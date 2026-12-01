@@ -407,11 +407,16 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1 };
+  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
   function roomTick(g, nx, horizon, name) {
+    if (name === 'clockwork') {      // v18: ticking, a low gear whirr and a distant chime
+      if (nx.rcrack < horizon) { var ot = panner(g.ctx, g.amb, Math.random() * 0.8 - 0.4); tone(g, ot, nx.rcrack, 'square', 2300, 1700, 0.012, 0.001, 0.03); nx.rcrack += 0.9 + Math.random() * 0.2; }
+      if (nx.rdrip < horizon) { if (Math.random() < 0.7) { var ow = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); noiseHit(g, ow, nx.rdrip, 'bandpass', 700, 4, 0.02, 0.1, 0.9); } else roomChime(g, nx.rdrip); nx.rdrip += 3 + Math.random() * 4; }
+      return;
+    }
     var hearth = name === 'cottage' || name === 'boatwright' || name === 'bedroom' || name === 'guestroom';
     if (nx.rcrack < horizon) {
       if (hearth && name !== 'guestroom') torchCrackle(g, nx.rcrack);

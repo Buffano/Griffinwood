@@ -6,7 +6,8 @@
  * API
  *   GW.Weather.install(scene, { getTime, seed, lite, onChange })   once, after GW.World.build
  *   GW.Weather.update(time, delta)     every frame, after GW.World.setDaylight
- *   GW.Weather.now()                   'clear' | 'rain' | 'fog'
+ *   GW.Weather.now()                   'clear' | 'rain' | 'snow' | 'fog'   ('snow' replaces 'rain' in winter, v18)
+ *   GW.Weather.setSeason(season)       v18: odds and look follow GW.Season ('spring' | 'summer' | 'autumn' | 'winter')
  *   GW.Weather.force(kind, opts)       'rain' | 'fog' | 'clear' to pin it (testing); null or 'auto'
  *                                      returns to the schedule; opts.instant skips the 1 s fade
  *   GW.Weather.state()                 { kind, rain, fog, day, forced, inRoom, lite, drops }
@@ -54,7 +55,7 @@
     rain: 0, fog: 0, kind: 'clear', forced: null, instant: false,
     lite: false, caps: null, inRoom: false, shown: true, built: false,
     drops: [], ripples: [], splashes: [], wisps: [], puddles: [], wet: 0, wetShown: -1, veil: null, fallback: null,
-    night: 0, tintN: -1, lastWorld: { rain: -1, fog: -1 }, audioT: 0, sprayIx: 0, rippleIx: 0, zoomS: 0
+    season: 'spring', snow: false, night: 0, tintN: -1, lastWorld: { rain: -1, fog: -1 }, audioT: 0, sprayIx: 0, rippleIx: 0, zoomS: 0
   };
 
   // ------------------------------------------------------------------ helpers
@@ -86,19 +87,28 @@
   }
 
   // ------------------------------------------------------------------ schedule
-  function plan(day, seed) {
+  // v18: odds per season. period = one spell per that many days (rain; snow in winter), len = spell length (day fractions),
+  // dawn / eve = chance of morning / evening fog. 'spring' is the original v10 schedule.
+  var ODDS = {
+    spring: { period: 3, len: [0.14, 0.14], dawn: 0.45, eve: 0.22 },
+    summer: { period: 4, len: [0.09, 0.10], dawn: 0.22, eve: 0.08 },
+    autumn: { period: 2, len: [0.16, 0.16], dawn: 0.62, eve: 0.30 },
+    winter: { period: 3, len: [0.16, 0.16], dawn: 0.38, eve: 0.16 }
+  };
+  function plan(day, seed, season) {
     seed = seed == null ? S.seed : seed;
     day = Math.max(0, day | 0);
-    var block = Math.floor(day / 3), slot = Math.floor(rng(hash(seed, 7001 + block))() * 3);
+    var O = ODDS[season || S.season] || ODDS.spring, per = O.period;
+    var block = Math.floor(day / per), slot = Math.floor(rng(hash(seed, 7001 + block))() * per);
     var r = rng(hash(seed, 31 + day)), p = { day: day, rain: null, fog: [] };
     var u1 = r(), u2 = r(), u3 = r();
-    if (day % 3 === slot) {
-      var len = 0.14 + u1 * 0.14, a = 0.30 + u2 * (0.86 - len - 0.30);
+    if (day % per === slot) {
+      var len = O.len[0] + u1 * O.len[1], a = 0.30 + u2 * (0.86 - len - 0.30);
       p.rain = { a: a, b: a + len, peak: 0.65 + 0.35 * u3 };
     }
     var f1 = r(), f2 = r(), f3 = r(), e1 = r(), e2 = r(), e3 = r();
-    if (f1 < 0.45 && !(p.rain && p.rain.a < 0.40)) p.fog.push({ a: 0.10, b: 0.31 + f2 * 0.06, peak: 0.7 + 0.3 * f3 });
-    if (e1 < 0.22 && !(p.rain && p.rain.b > 0.73)) p.fog.push({ a: 0.77 + e2 * 0.03, b: 0.93, peak: 0.55 + 0.3 * e3 });
+    if (f1 < O.dawn && !(p.rain && p.rain.a < 0.40)) p.fog.push({ a: 0.10, b: 0.31 + f2 * 0.06, peak: 0.7 + 0.3 * f3 });
+    if (e1 < O.eve && !(p.rain && p.rain.b > 0.73)) p.fog.push({ a: 0.77 + e2 * 0.03, b: 0.93, peak: 0.55 + 0.3 * e3 });
     return p;
   }
   function spell(w, t) { return w ? w.peak * smooth(w.a, w.a + RAMP, t) * (1 - smooth(w.b - RAMP, w.b, t)) : 0; }
@@ -107,7 +117,7 @@
     for (var i = 0; i < p.fog.length; i++) f = Math.max(f, spell(p.fog[i], t));
     return { rain: spell(p.rain, t), fog: f };
   }
-  function kindOf(rain, fog) { return rain > 0.3 ? 'rain' : fog > 0.3 ? 'fog' : 'clear'; }
+  function kindOf(rain, fog) { return rain > 0.3 ? (S.snow ? 'snow' : 'rain') : fog > 0.3 ? 'fog' : 'clear'; }
 
   // ------------------------------------------------------------------ art (all original, generated)
   function canvas(w, h) {
@@ -168,6 +178,15 @@
       var yy = Math.round(cy - ry * gl[0]), x0 = Math.round(cx - rx * gl[1] + r() * 3), n = Math.round(rx * gl[2]);
       for (var i = 0; i < n; i++) px(g, x0 + i, yy, 0xc8d8ee, 0.55);
     });
+    return c;
+  }
+  // v18 snowflakes: tiny soft pixels (1x1, 2x2, a 3x3 plus, a dim 2x2)
+  function flakeArt(n) {
+    var c = canvas(3, 3); if (!c) return null; var g = c.getContext('2d'), W = 0xffffff;
+    if (n === 0) px(g, 1, 1, W, 1);
+    else if (n === 1) { px(g, 1, 1, W, 1); px(g, 2, 1, W, 0.9); px(g, 1, 2, W, 0.9); px(g, 2, 2, W, 0.75); }
+    else if (n === 2) { px(g, 1, 1, W, 1); px(g, 0, 1, W, 0.55); px(g, 2, 1, W, 0.55); px(g, 1, 0, W, 0.55); px(g, 1, 2, W, 0.55); }
+    else { px(g, 1, 1, 0xdcebff, 0.8); px(g, 2, 1, 0xdcebff, 0.6); }
     return c;
   }
   function splashArt(f) {
@@ -234,6 +253,7 @@
     ['15', '12', '9', '6'].forEach(function (n) { ok = addTex(scene, 'gww-drop' + n, dropArt(+n)) && ok; });
     [[2, 0.95, 0], [4, 0.85, 0], [6, 0.65, 3], [8.5, 0.38, 5]].forEach(function (r, i) { ok = addTex(scene, 'gww-ring' + i, ringArt(r[0], r[1], r[2])) && ok; });
     ok = addTex(scene, 'gww-splash0', splashArt(0)) && addTex(scene, 'gww-splash1', splashArt(1)) && ok;
+    for (var fi = 0; fi < 4; fi++) ok = addTex(scene, 'gww-flake' + fi, flakeArt(fi)) && ok;
     for (var i = 0; i < 3; i++) ok = addTex(scene, 'gww-wisp' + i, wispArt(4100 + i * 77), true) && ok;
     for (i = 0; i < 4; i++) ok = addTex(scene, 'gww-puddle' + i, puddleArt(300 + i * 41)) && ok;
     if (!ok) return false;
@@ -241,7 +261,7 @@
     for (k = 0; k < C.drops; k++) {
       var len = [12, 9, 15, 6, 12, 9][k % 6];
       var img = scene.add.image(0, 0, 'gww-drop' + len).setOrigin(1, 1).setDepth(DEPTH.rain).setVisible(false);
-      S.drops.push({ img: img, on: false, sx: 0, sy: 0, ey: 0, v: 0, a: 0.62 + r() * 0.36, len: len });
+      S.drops.push({ img: img, on: false, sx: 0, sy: 0, ey: 0, v: 0, a: 0.62 + r() * 0.36, len: len, ph: r() * 6.283, fk: k % 4 });
     }
     for (k = 0; k < C.ripples; k++) S.ripples.push({ img: scene.add.image(0, 0, 'gww-ring0').setDepth(DEPTH.ripple).setVisible(false), t: -1, f: -1 });
     for (k = 0; k < C.splashes; k++) S.splashes.push({ img: scene.add.image(0, 0, 'gww-splash0').setOrigin(0.5, 1).setDepth(DEPTH.splash).setVisible(false), t: -1, f: -1 });
@@ -271,6 +291,7 @@
     d.sy = fresh ? d.ey - Math.random() * fall : d.ey - fall;
     d.sx = -0.05 * sw + Math.random() * sw * 1.3 + (d.ey - d.sy) / 3;   // lean: x drifts left 1/3 of the fall
     d.v = (sh / 800) * (850 + Math.random() * 450);
+    if (S.snow) { fall = sh * (0.3 + Math.random() * 0.5); d.sy = fresh ? d.ey - Math.random() * fall : d.ey - fall; d.sx = -0.05 * sw + Math.random() * sw * 1.1; d.v = (sh / 800) * (55 + Math.random() * 75); }
     d.on = true;
   }
   function puff(list, kind, wx, wy) {
@@ -283,7 +304,7 @@
     // streak art stays at the world's scale 2, kept between 1.5 and 4 screen px per art pixel
     var want = Math.round(S.caps.drops * clamp(S.rain * 1.15, 0, 1)), s = clamp(2 * V.z, 1.5, 4) / V.z, sec = dt / 1000, i, d;
     var zoomChanged = Math.abs(s - S.zoomS) > 0.01; S.zoomS = s;
-    var alphaK = (0.35 + 0.65 * clamp(S.rain / 0.85, 0, 1)) * (1 - 0.35 * S.night);
+    var alphaK = (0.35 + 0.65 * clamp(S.rain / 0.85, 0, 1)) * (1 - (S.snow ? 0.1 : 0.35) * S.night);
     if (Math.abs(S.night - S.tintN) > 0.03 || (S.night === 0 && S.tintN !== 0)) {   // re-tint only when the light really changed
       S.tintN = S.night; var tc = mix(0xffffff, NIGHT_TINT, S.night);
       for (i = 0; i < S.drops.length; i++) if (S.drops[i].img.setTint) S.drops[i].img.setTint(tc);
@@ -296,8 +317,9 @@
         else continue;
       }
       if (zoomChanged) d.img.setScale(s);
-      d.sy += d.v * sec; d.sx -= d.v * sec / 3;
-      if (d.sy >= d.ey) {
+      d.sy += d.v * sec; d.sx -= S.snow ? d.v * sec * 0.12 - Math.sin(time * 0.0016 + d.ph) * sec * 26 : d.v * sec / 3;
+      if (d.sy >= d.ey && S.snow) { if (i >= want) { d.on = false; d.img.setVisible(false); continue; } spawnDrop(d, V, false); }
+      else if (d.sy >= d.ey) {
         var wx = V.x + d.sx / V.z, wy = V.y + d.ey / V.z;
         if (Math.random() < 0.55) puff(S.splashes, 's', wx, wy);
         if (Math.random() < 0.3) {
@@ -354,12 +376,12 @@
     S.wetShown = -1; S.tintN = -1;
   }
   function pushWorld() {
-    var lw = S.lastWorld;
-    if (Math.abs(lw.rain - S.rain) < 0.004 && Math.abs(lw.fog - S.fog) < 0.004) return;
-    lw.rain = S.rain; lw.fog = S.fog;
-    if (GW.World && typeof GW.World.setWeather === 'function') { safe(function () { GW.World.setWeather(S.scene, { rain: S.rain, fog: S.fog }); }); return; }
+    var lw = S.lastWorld, wr = S.snow ? S.rain * 0.4 : S.rain;                      // snow greys the light less than rain
+    if (Math.abs(lw.rain - wr) < 0.004 && Math.abs(lw.fog - S.fog) < 0.004) return;
+    lw.rain = wr; lw.fog = S.fog;
+    if (GW.World && typeof GW.World.setWeather === 'function') { safe(function () { GW.World.setWeather(S.scene, { rain: wr, fog: S.fog }); }); return; }
     if (S.fallback) {
-      var k = S.rain * 0.32 + S.fog * 0.1, c = Math.round(255 * (1 - k));
+      var k = wr * 0.32 + S.fog * 0.1, c = Math.round(255 * (1 - k));
       S.fallback.setFillStyle((c << 16) | (Math.round(255 * (1 - k * 0.8)) << 8) | Math.round(255 * (1 - k * 0.5)), 1);
     }
   }
@@ -384,13 +406,13 @@
         safe(function () { if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent('gw-weather', { detail: { kind: k, prev: prev } })); });
       }
       // ground wetness: soaks in over ~8 s of rain, dries over ~30 s after it stops
-      var wt = S.rain > 0.25 ? 1 : 0;
+      var wt = S.rain > 0.25 && !S.snow ? 1 : 0;
       S.wet = wt > S.wet ? Math.min(1, S.wet + dt / 8000 * (S.instantWet ? 1e9 : 1)) : Math.max(0, S.wet - dt / 30000);
       S.instantWet = false;
       var room = inRoom(); S.inRoom = room;
       pushWorld();
       S.audioT -= dt;
-      if (S.audioT <= 0 && GW.Audio && GW.Audio.setWeather) { S.audioT = 200; GW.Audio.setWeather({ rain: S.rain, fog: S.fog, indoor: room }); }
+      if (S.audioT <= 0 && GW.Audio && GW.Audio.setWeather) { S.audioT = 200; GW.Audio.setWeather({ rain: S.snow ? 0 : S.rain, fog: S.fog, indoor: room, snow: S.snow ? S.rain : 0 }); }
       if (!S.built) return;
       setShown(!room);
       if (room) return;
@@ -421,7 +443,10 @@
       S.lite = lite;
       S.caps = { drops: lite ? 70 : 150, ripples: lite ? 10 : 20, splashes: lite ? 8 : 16, wisps: lite ? 6 : 10, puddles: lite ? 8 : 14 };
       if (L.reduced) S.caps.drops = Math.round(S.caps.drops / 2);
+      var sn = GW.Season && typeof GW.Season.get === 'function' ? GW.Season.get() : S.season; if (ODDS[sn]) S.season = sn;
+      S.snow = false;
       if (scene && scene.add && scene.textures) S.built = !!safe(function () { return build(scene); });
+      if (S.season === 'winter') Weather.setSeason('winter');
       safe(function () { if (scene.events) scene.events.once('shutdown', function () { S.scene = null; S.built = false; S.drops = []; S.ripples = []; S.splashes = []; S.wisps = []; S.puddles = []; }); });
       update(0, 16);
       return Weather;
@@ -429,6 +454,24 @@
   };
   Weather.update = update;
   Weather.now = function () { return S.kind; };
+  // v18: follow GW.Season. Winter turns rain into snow (flakes, no puddles or splashes); the odds table changes.
+  Weather.setSeason = function (season) {
+    return safe(function () {
+      if (!ODDS[season]) return false;
+      S.season = season; var snow = season === 'winter';
+      if (snow !== S.snow) {
+        S.snow = snow;
+        S.drops.forEach(function (d) {
+          d.on = false; d.img.setVisible(false);
+          d.img.setTexture(snow ? 'gww-flake' + d.fk : 'gww-drop' + d.len);
+          if (d.img.setOrigin) d.img.setOrigin(snow ? 0.5 : 1, snow ? 0.5 : 1);
+        });
+        S.ripples.concat(S.splashes).forEach(function (q) { q.t = -1; q.img.setVisible(false); });
+        S.wet = 0; S.wetShown = -1; S.tintN = -1;
+      }
+      return true;
+    });
+  };
   Weather.force = function (kind, o) {
     if (kind == null || kind === 'auto' || !FORCED[kind]) S.forced = null; else S.forced = kind;
     if (o && o.instant) { S.instant = true; S.instantWet = kind === 'rain'; if (kind !== 'rain') S.wet = 0; if (S.scene) update(0, 16); }
@@ -436,9 +479,9 @@
   };
   Weather.state = function () {
     return { kind: S.kind, rain: +S.rain.toFixed(3), fog: +S.fog.toFixed(3), day: S.day, forced: S.forced, inRoom: S.inRoom, lite: S.lite,
-      built: S.built, drops: S.drops.filter(function (d) { return d.on; }).length, seed: S.seed, err: S.lastError || null };
+      built: S.built, drops: S.drops.filter(function (d) { return d.on; }).length, seed: S.seed, season: S.season, snow: S.snow, err: S.lastError || null };
   };
-  Weather.plan = function (day) { return plan(day == null ? S.day : day); };
+  Weather.plan = function (day, season) { return plan(day == null ? S.day : day, null, season); };
   Weather.today = function () { return plan(S.day); };
   Weather._test = { plan: plan, targetAt: targetAt, kindOf: kindOf, S: S, setDay: function (d) { S.day = d | 0; } };
 })();

@@ -142,6 +142,14 @@
         archF(F, 88, 26, 0, 54, D(st[4])); archF(F, 89, 24, 0, 52, D(st[2])); archF(F, 90, 22, 0, 48, D(WOODX)); archF(F, 91, 20, 0, 46, D('#7a4a2e'));
         for (var kk = 93; kk < 109; kk += 4) { F(kk, 0, 1, 38, D('#5a3420')); F(kk + 1, 0, 1, 38, D('#8a5a3a')); }
         F(91, 12, 20, 2, D(IRON[1])); F(91, 32, 20, 2, D(IRON[1])); F(105, 20, 2, 3, D(GOLDD)); F(105, 21, 1, 1, D(GOLD));
+        // v18: the garden gate to the Academy Courtyard (ground level, left wall): stone arch, iron bars, green and a patch of sky behind
+        archF(F, 21, 30, 0, 56, D(st[4])); archF(F, 22, 28, 0, 54, D(st[2])); archF(F, 24, 24, 0, 50, D('#2a4a30'));
+        archF(F, 25, 22, 0, 47, D('#8fc4ea')); archF(F, 25, 22, 0, 30, D('#4f8f48')); archF(F, 25, 22, 0, 17, D('#3a7a3a'));
+        for (var gk = 0; gk < 22; gk += 3) { F(25 + gk, 3, 1, 14, D('#6a9a50')); F(26 + gk, 6, 1, 7, D('#a8d870')); }
+        F(29, 30, 7, 2, D('#ffffff')); F(31, 32, 5, 1, D('#ffffff')); F(38, 26, 6, 1, D('#eef6ff'));
+        F(30, 20, 3, 5, D('#e4c878')); F(31, 25, 1, 1, D('#fff0b0'));
+        for (var bk = 28; bk < 45; bk += 4) { F(bk, 0, 1, 46, D(IRON[2])); }
+        F(25, 14, 22, 2, D(IRON[1])); F(25, 34, 22, 2, D(IRON[1])); F(35, 22, 2, 3, D(GOLDD));
         // the snoring portrait above the gallery, past the last banner (egg)
         var pu0 = 106, pb = 84, sk = '#f0c8a8';
         F(pu0, pb, 17, 25, D(GOLDD)); F(pu0 + 1, pb + 1, 15, 23, D(GOLD)); F(pu0 + 2, pb + 2, 13, 21, D('#2f4f3f')); F(pu0 + 2, pb + 22, 13, 1, D('#4a6f5f'));
@@ -160,7 +168,7 @@
     }
     function plaqueAt(wall, u, v, lines, ink) { var cv = plaqueCanvas(lines, ink), p = wp(wall, u, v); g.drawImage(cv, Math.round(p[0] - cv.width / 2), Math.round(p[1] - cv.height / 2)); }
     [['R', 9, 0], ['R', 107, 1], ['L', 11, 2], ['L', 65, 3]].forEach(function (d) { plaqueAt(d[0], d[1] + 12, 130, [HOUSES[d[2]].name], HOUSES[d[2]].t); });
-    plaqueAt('R', 27, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('R', 117, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('L', 101, 28, ['HALL'], GOLDH);
+    plaqueAt('R', 27, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('R', 117, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('L', 101, 28, ['HALL'], GOLDH); plaqueAt('L', 36, 40, ['GARDEN'], '#d8f4c8');
     wallShade('R', 0, NX * 16, 52, GZ - 1, 0.28); wallShade('L', 0, NY * 16, 52, GZ - 1, 0.28);
     // ---- floor shadows under the gallery
     poly(g, [P(0, 0.0, 0), P(NX, 0.0, 0), P(NX, 1.5, 0), P(0, 1.5, 0)], 'rgba(34,18,52,0.30)');
@@ -237,6 +245,10 @@
         var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf(room) >= 0; } catch (e) { ok = false; }
         if (ok) GW.Interior.go(room); else if (sc && sc.say) sc.say(['The classroom doors are chained. A note says: "Opening when the stairs agree on a floor plan."', 'Sealed classroom. Faint chalk-scratching from within: someone is already late for a lesson that does not exist yet.'][k]); } });
     });
+    var cdr = wallRect('L', 21, 51, 0, 56);          // v18: the garden gate to the Academy Courtyard
+    add({ id: 'courtyard-door', x: cdr.x, y: cdr.y, w: cdr.w, h: cdr.h, stop: true, fn: function (sc) {
+      var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf('courtyard') >= 0; } catch (e) { ok = false; }
+      if (ok) GW.Interior.go('courtyard'); else if (sc && sc.say) sc.say('An iron garden gate, ajar. Beyond it: grass, a fountain, and the sound of someone eating lunch loudly.'); } });
     var nb = wallRect('R', 54, 90, 14, 46);
     add({ id: 'notice', x: nb.x, y: nb.y, w: nb.w, h: nb.h, texts: ['NOTICE: The staircase timetable is available on request, but it moves.', 'NOTICE: Please do not feed the third step. It bites.', 'NOTICE: Lost: one left shoe. Found: the left shoe, going up. It is not lost; it is climbing.', 'NOTICE: Moving stairs yield to moving students. Moving students yield to moving pudding.'] });
     var wn = wallRect('R', 61, 93, GZ + 6, GZ + 62);

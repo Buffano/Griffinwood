@@ -84,6 +84,23 @@
     'rim-room2-blanket-fort': { t: 'Password, Please', r: ['Knock on the blanket.', 'Something small wants the password.'] },
     'rim-room2-kettle-lullaby': { t: 'The Flat Lullaby', r: ['A kettle that hums instead of boiling,', 'one note too flat.'] },
     'rim-fox-tail-count': { t: 'Count the Tails', r: ['Three, then four, then five, then more,', 'a shy one counts what it keeps in store.'] },
+    'court-fountain-mutters': { t: 'The Muttering Fountain', r: ['The yard\'s water grumbles like a retired caretaker.', 'Listen close; it has opinions.'] },
+    'court-lost-property': { t: 'Lost Property', r: ['Somebody on the gate watch has lost something round and metal.', 'It sits on a stool, with a label, behind a bench.'] },
+    'court-sparrow-exams': { t: 'The Sparrow Who Sits Exams', r: ['One small bird is sitting an exam on the study table.', 'Its answer to question five was "seeds".'] },
+    'common-ember-toast-plate': { t: 'Toast of the Day', r: ['A plate that is never empty and never cold.', 'The card on it is true every single day.'] },
+    'common-ember-toast-clock': { t: 'Toast O\'Clock', r: ['Twelve numbers and one slice on the wall.', 'Every hand points at the same snack.'] },
+    'common-tidewing-conch': { t: 'Somebody Else\'s Holiday', r: ['Hold it close and hear a holiday.', 'It is not yours, and it asks to go back.'] },
+    'common-tidewing-tide-chart': { t: 'Two Tides, Both Meals', r: ['A chart that knows two times, both meals.', 'The rest, it admits, is guesswork.'] },
+    'common-thornfox-acorn-jar': { t: 'Acorn Savings', r: ['A bank with no vault and a lid you can see through.', 'Withdrawals are for autumn, and for squirrels.'] },
+    'common-thornfox-wanted-biscuit': { t: 'Wanted: One Biscuit', r: ['A poster for a crumb that has run away.', 'The reward is the other half.'] },
+    'common-starmoth-star-jar': { t: 'Shy Starlight', r: ['A jar of light that is rather shy.', 'It glances out and thinks better of it.'] },
+    'common-starmoth-orrery': { t: 'Three Minutes Late', r: ['Three small moons go round a gold sun.', 'One is always three minutes behind.'] },
+    'clock-lost-minutes': { t: 'Lost Minutes', r: ['Minutes go missing somewhere.', 'Look for jars that label them.'] },
+    'clock-pendulum-thought': { t: 'The Pendulum\'s Thought', r: ['Something swings, then hesitates.', 'It wonders if this is all.'] },
+    'clock-spare-hours': { t: 'Spare Hours', r: ['Seven drawers, one empty.', 'Tuesday has been borrowed.'] },
+    'clock-cog-fern': { t: 'The Cog Fern', r: ['A plant with leaves of gears.', 'Oil it, never wind it.'] },
+    'clock-guardian-key': { t: 'Be Kind, Wind Him', r: ['The warden runs down eventually.', 'Be kind and wind him up.'] },
+    'clock-mainspring': { t: 'The Mainspring', r: ['Lettuce is due at three, says the wyrm,', 'and not a minute before a quarter past.'] },
     'rim-obs-lens': { t: 'The Great Lens', r: ['Look once: a bird of green.', 'Look twice: your nose, quite seen.'] },
     'rim-obs-aurora-chart': { t: 'The Smug Forecast', r: ['Tonight is green, tomorrow too,', 'but tomorrow knows it, wouldn\'t you?'] },
     'rim-obs-star-ice': { t: 'Jars of Starlight', r: ['A star in ice, a cork on top;', 'do not shake it, do not stop.'] },
@@ -149,6 +166,23 @@
     { id: 'rim-room2-blanket-fort', room: 'rim-inn-room2', label: 'A blanket fort in the Snug. Sign: "KNOCK FIRST (ON THE BLANKET). PASSWORD REQUIRED." A small voice: "Close. Try again."' },
     { id: 'rim-room2-kettle-lullaby', room: 'rim-inn-room2', label: 'A kettle in the Snug that will not boil while anyone sleeps. It hums a lullaby, one note too flat.' },
     { id: 'rim-fox-tail-count', room: 'rimeveil', label: 'A snow fox who is very sure about how many tails it has. It counts them for you, twice, and gets a different answer the second time.' },
+    { id: 'court-fountain-mutters', room: 'courtyard', label: 'The three-tier fountain in the Academy Courtyard mutters to itself. The groundskeeper has told it off for years.' },
+    { id: 'court-lost-property', room: 'courtyard', label: 'A guard\'s helmet sits on a little stool by the courtyard gate, with a label: LOST PROPERTY (PLEASE CLAIM, IT IS DRAFTY).' },
+    { id: 'court-sparrow-exams', room: 'courtyard', label: 'A sparrow on the courtyard study table marks the paper with its feet. Its answer to question five was "seeds".' },
+    { id: 'common-ember-toast-plate', room: 'common-ember', label: 'Ember Hart common room toast plate: a card says TOAST OF THE DAY. It always says that.' },
+    { id: 'common-ember-toast-clock', room: 'common-ember', label: 'An Ember Hart wall clock that tells you when it is toast o\'clock. It is.' },
+    { id: 'common-tidewing-conch', room: 'common-tidewing', label: 'A conch on a Tidewing common room table that plays the sound of someone else\'s holiday.' },
+    { id: 'common-tidewing-tide-chart', room: 'common-tidewing', label: 'A Tidewing tide chart. High tide is after lunch. Low tide is before lunch. The rest is guesswork.' },
+    { id: 'common-thornfox-acorn-jar', room: 'common-thornfox', label: 'A jar of acorns marked SAVINGS in the Thornfox common room. The squirrels have a key.' },
+    { id: 'common-thornfox-wanted-biscuit', room: 'common-thornfox', label: 'A Thornfox poster seeking the last biscuit. A pawprint has already signed for it.' },
+    { id: 'common-starmoth-star-jar', room: 'common-starmoth', label: 'A jar of shy starlight on the Starmoth common room table. Do not open.' },
+    { id: 'common-starmoth-orrery', room: 'common-starmoth', label: 'A Starmoth orrery with a moon that is always three minutes late.' },
+    { id: 'clock-lost-minutes', room: 'dungeon-clock', label: 'Jars on a shelf in the Clockwork Vault labelled MINUTES (LOST). Some are labelled FOUND, and are empty.' },
+    { id: 'clock-pendulum-thought', room: 'dungeon-clock', label: 'The great pendulum hesitates at the top of each swing, wondering if this is all.' },
+    { id: 'clock-spare-hours', room: 'dungeon-clock', label: 'A cabinet of seven drawers, one empty. A note: "Tuesday has been borrowed."' },
+    { id: 'clock-cog-fern', room: 'dungeon-clock', label: 'A potted fern with leaves of tiny gears. A tag: oil it, never wind it.' },
+    { id: 'clock-guardian-key', room: 'dungeon-clock', label: 'Tickwick the clockwork warden winds down; tap him gently and a brass key turns up in his hand.' },
+    { id: 'clock-mainspring', room: 'dungeon-clock', label: 'Behind the Mainspring Door: a golden coiled spring that has been waiting for exactly 3:15.' },
     { id: 'rim-obs-lens', room: 'rim-observatory', label: 'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.' },
     { id: 'rim-obs-aurora-chart', room: 'rim-observatory', label: 'The aurora forecast, scratched in ice: \'TOMORROW: green, but smug.\'' },
     { id: 'rim-obs-star-ice', room: 'rim-observatory', label: 'A shelf of jars, each holding ice with a trapped star in it. \'Do not shake. Do not lick. Do not tell the moths.\'' },
@@ -198,7 +232,10 @@
     { id: 'glacier-whale', r: 'Rare \u00b7 frozen', g: 'rimeveil', n: 'Glacier Whale', l: 'A whale caught mid-leap in the ice. Click it and it wakes for a moment, blinks, and sinks back to its long sleep with a polite, glacial sigh.', h: 'Rare: the frozen whale in the Rimeveil waters. Give it a poke.' },
     { id: 'ice-moth', r: 'Common \u00b7 near lamps', g: 'rimeveil', n: 'Ice Moth', l: 'A moth with wings of thin frost that circles every lamp in the Rimeveil. It has never once caught a cold.', h: 'Look around the frost lamps in the Rimeveil.' },
     { id: 'snow-wisp', r: 'Uncommon \u00b7 follows you', g: 'rimeveil', n: 'Snow-wisp', l: 'A shy puff of drifting snow that follows the traveller who is not looking at it. The Beast-keeping wardens note: it is not hungry, just sad.', h: 'Wander the Rimeveil; it follows your cursor from a polite distance.' },
-    { id: 'snow-kitsune', r: 'Rare \u00b7 shy', g: 'rimeveil', n: 'Frostbrush', l: 'A snow fox with a tail for every secret the Rimeveil has given up: three to begin with, and more as the realm opens up. It counts them when it thinks nobody is listening. It is wrong, very politely, every time.', h: 'Wander the Rimeveil and watch for a frost puff. It is shy: click it quickly, before it notices you noticing.' }
+    { id: 'snow-kitsune', r: 'Rare \u00b7 shy', g: 'rimeveil', n: 'Frostbrush', l: 'A snow fox with a tail for every secret the Rimeveil has given up: three to begin with, and more as the realm opens up. It counts them when it thinks nobody is listening. It is wrong, very politely, every time.', h: 'Wander the Rimeveil and watch for a frost puff. It is shy: click it quickly, before it notices you noticing.' },
+    { id: 'cog-beetle', r: 'Common \u00b7 Clockwork Vault', g: 'below', n: 'Cog Beetle', l: 'A beetle with a brass shell and a tiny mainspring. It winds itself by spinning in circles, which it considers a hobby.', h: 'Scuttling around the Clockwork Vault, level 3.' },
+    { id: 'chime-wren', r: 'Uncommon \u00b7 Clockwork Vault', g: 'below', n: 'Chime Wren', l: 'A small bird with a bell in its chest that rings on roughly the hour. Roughly. It has been wrong since before the vault was shut.', h: 'Listen for a small bell in the Clockwork Vault.' },
+    { id: 'sprocket-snail', r: 'Rare \u00b7 Clockwork Vault', g: 'below', n: 'Sprocket Snail', l: 'The fastest thing in the vault. It has just not started.', h: 'Slowly crossing the floor of the Clockwork Vault.' }
   );
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
@@ -507,6 +544,26 @@
   ICONS['rim-room2-kettle-lullaby'] = paint16(function (a) {
     a.blob(7, 10, 4.4, 3.6, 'g'); a.rect(10, 8, 4, 2, 'k'); a.rect(5, 5, 4, 2, 'k'); a.rect(3, 14, 10, 1, 'k'); a.px(6, 2, 'w'); a.px(8, 1, 'c'); a.px(10, 2, 'w'); a.px(5, 9, 'w');
   });
+  ICONS['cog-beetle'] = paint16(function (a) { a.blob(8,9,4.4,3.4,'y'); a.rect(4,8,8,1,'Y'); a.rect(7,5,2,2,'r'); a.px(5,12,'o'); a.px(8,13,'o'); a.px(11,12,'o'); a.px(3,10,'o'); a.px(13,10,'o'); a.px(8,2,'y'); });
+  ICONS['chime-wren'] = paint16(function (a) { a.blob(8,9,3.6,3,'y'); a.blob(5,6,2,1.8,'Y'); a.px(3,6,'o'); a.px(2,6,'o'); a.px(5,5,'k'); a.rect(7,10,2,2,'y'); a.px(8,11,'k'); a.px(10,12,'o'); a.px(7,13,'o'); });
+  ICONS['sprocket-snail'] = paint16(function (a) { a.blob(9,8,3.6,3.4,'y'); a.blob(9,8,1.6,1.4,'b'); a.rect(2,12,9,2,'o'); a.px(2,10,'o'); a.px(2,9,'o'); a.px(1,8,'k'); a.px(3,8,'k'); });
+  ICONS['court-fountain-mutters'] = paint16(function (a) { a.rect(3,12,10,2,'g'); a.rect(5,9,6,3,'c'); a.rect(7,6,2,3,'c'); a.px(8,3,'w'); a.px(7,4,'w'); a.px(9,4,'w'); a.px(6,5,'w'); a.px(10,5,'w'); a.rect(2,14,12,1,'k'); });
+  ICONS['court-lost-property'] = paint16(function (a) { a.blob(8,7,4,3.4,'g'); a.rect(4,8,8,2,'g'); a.px(8,2,'r'); a.px(8,3,'r'); a.rect(6,6,4,2,'k'); a.rect(5,11,6,1,'t'); a.rect(5,12,1,3,'t'); a.rect(10,12,1,3,'t'); });
+  ICONS['court-sparrow-exams'] = paint16(function (a) { a.rect(2,10,12,4,'w'); a.rect(2,10,12,1,'k'); a.blob(8,7,2.6,2.2,'t'); a.px(10,6,'k'); a.px(11,7,'o'); a.px(6,9,'t'); a.px(9,9,'t'); a.rect(4,12,6,1,'g'); });
+  ICONS['common-ember-toast-plate'] = paint16(function (a) { a.blob(8,10,6,2.4,'w'); a.rect(4,6,3,4,'y'); a.rect(8,5,3,5,'y'); a.rect(5,6,1,1,'o'); a.rect(9,6,1,1,'o'); a.rect(2,12,12,1,'k'); });
+  ICONS['common-ember-toast-clock'] = paint16(function (a) { a.blob(8,8,5.4,5.4,'w'); a.rect(7,3,2,6,'k'); a.rect(8,8,3,1,'k'); a.rect(7,4,2,2,'y'); a.rect(2,14,12,1,'k'); });
+  ICONS['common-tidewing-conch'] = paint16(function (a) { a.blob(8,8,4,3.4,'p'); a.blob(9,8,2,1.8,'w'); a.rect(3,12,10,2,'c'); a.px(12,5,'p'); a.px(13,4,'p'); });
+  ICONS['common-tidewing-tide-chart'] = paint16(function (a) { a.rect(2,2,12,12,'t'); a.rect(3,3,10,10,'w'); a.line(3,9,6,6,'b'); a.line(6,6,9,10,'b'); a.line(9,10,13,5,'b'); a.px(12,4,'y'); });
+  ICONS['common-thornfox-acorn-jar'] = paint16(function (a) { a.rect(4,3,8,2,'t'); a.rect(5,5,6,9,'c'); a.blob(8,11,2.6,2.4,'o'); a.blob(8,8,1.6,1.4,'o'); a.rect(5,14,6,1,'k'); });
+  ICONS['common-thornfox-wanted-biscuit'] = paint16(function (a) { a.rect(3,2,10,12,'y'); a.rect(4,3,8,10,'w'); a.blob(8,9,2,1.8,'t'); a.px(6,7,'t'); a.px(10,7,'t'); a.px(8,5,'t'); });
+  ICONS['common-starmoth-star-jar'] = paint16(function (a) { a.rect(5,3,6,2,'t'); a.rect(4,5,8,9,'c'); a.px(8,8,'y'); a.px(7,9,'y'); a.px(9,9,'y'); a.px(8,10,'y'); a.px(8,7,'w'); });
+  ICONS['common-starmoth-orrery'] = paint16(function (a) { a.blob(8,8,2,2,'y'); a.blob(8,8,6,3,'c'); a.px(3,8,'w'); a.px(13,8,'w'); a.px(8,4,'w'); a.px(8,12,'w'); a.rect(5,13,6,1,'k'); });
+  ICONS['clock-lost-minutes'] = paint16(function (a) { a.rect(5,3,6,2,'t'); a.rect(4,5,8,9,'c'); a.blob(8,10,2.2,2.2,'w'); a.px(8,9,'k'); a.px(8,10,'k'); a.px(9,10,'k'); });
+  ICONS['clock-pendulum-thought'] = paint16(function (a) { a.rect(8,1,1,9,'g'); a.blob(8,12,2.8,2.4,'y'); a.px(8,11,'Y'); a.rect(5,1,7,1,'k'); });
+  ICONS['clock-spare-hours'] = paint16(function (a) { a.rect(2,2,12,12,'t'); a.rect(4,4,8,3,'T'); a.rect(4,8,8,3,'T'); a.px(8,5,'y'); a.px(8,9,'y'); a.rect(3,13,10,1,'k'); });
+  ICONS['clock-cog-fern'] = paint16(function (a) { a.rect(5,10,6,4,'o'); a.blob(5,6,2.2,2.2,'y'); a.blob(11,6,2.2,2.2,'y'); a.blob(8,3,2.2,2.2,'y'); a.rect(8,5,1,5,'g'); });
+  ICONS['clock-guardian-key'] = paint16(function (a) { a.blob(5,5,3,3,'y'); a.rect(5,5,2,2,'k'); a.rect(7,7,2,7,'y'); a.rect(9,11,3,1,'y'); a.rect(9,13,2,1,'y'); });
+  ICONS['clock-mainspring'] = paint16(function (a) { a.blob(8,8,5.4,5.4,'y'); a.blob(8,8,3.8,3.8,'k'); a.blob(8,8,2.6,2.6,'y'); a.blob(8,8,1.2,1.2,'k'); a.px(8,8,'w'); });
   ICONS['tide-crab'] = paint16(function (a) {
     a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
     a.rect(4, 3, 8, 1, 'k');

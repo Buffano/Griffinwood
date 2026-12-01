@@ -425,6 +425,7 @@
     if (!scene.textures.exists(key)) {
       scene.textures.addCanvas(key, canvas);
       safe('filter', function () { scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); });
+      regTex(key, canvas);
     }
     return key;
   }
@@ -700,16 +701,18 @@
   function buildFx(scene, st) {
     var pk = [0xf6adc8, 0xdccdf9, 0xffdcea, 0xffffff].map(function (c, i) { return pixTex(scene, 'gw-petal-' + i, 2, 1, c); });
     var pollen = pixTex(scene, 'gw-pollen', 1, 1, 0xfff0a0);
+    [0xe0702a, 0xf0a030, 0xc04030, 0x9a6a30].forEach(function (c, i) { pixTex(scene, 'gw-leaf-' + i, 2, 2, c); });       // v18 autumn leaves
+    pixTex(scene, 'gw-frost', 1, 1, 0xeaf4ff);                                                                       // v18 winter sparkle
     var r = A.rng(777), i, x, y, img, B = BOUNDS, cx = B.x + B.w / 2, cy = B.y + B.h / 2;
     for (i = 0; i < 46; i++) {
       x = GX0 + r() * GW_; y = GY0 + r() * GH_;
       img = scene.add.image(x, y, pk[i % pk.length]).setScale(2).setDepth(DEPTH.drift).setAlpha(0.9);
-      st.drift.push({ img: img, bx: x, by: y, ph: r() * 6.28, sp: 0.012 + r() * 0.02, amp: 14 + r() * 16, a0: 0.9 });
+      st.drift.push({ img: img, bx: x, by: y, ph: r() * 6.28, sp: 0.012 + r() * 0.02, amp: 14 + r() * 16, a0: 0.9, kind: 'petal', ix: i });
     }
     for (i = 0; i < 50; i++) {
       x = GX0 + r() * GW_; y = GY0 + r() * GH_;
       img = scene.add.image(x, y, pollen).setScale(2).setDepth(DEPTH.drift).setAlpha(0.7);
-      st.drift.push({ img: img, bx: x, by: y, ph: r() * 6.28, sp: 0.004 + r() * 0.008, amp: 8 + r() * 10, a0: 0.7 });
+      st.drift.push({ img: img, bx: x, by: y, ph: r() * 6.28, sp: 0.004 + r() * 0.008, amp: 8 + r() * 10, a0: 0.7, kind: 'pollen', ix: i });
     }
     // soft sun shafts from the upper left
     var sk = 'gw-shaft';
@@ -757,6 +760,211 @@
     for (i = 0; i < st.shafts.length; i++) { s = st.shafts[i]; s.img.setAlpha(st.shaftK * (0.75 + 0.25 * Math.sin(time * 0.0005 + s.ph))); }
   }
 
+  // =====================================================================================================
+  // v18 seasons: spring (the original look), summer, autumn, winter. Manual (GW.Season, below).
+  // Every registered scenery canvas (ground, canopies, bushes, hedges, planters, reeds, lilies and the three
+  // buildings' roofs and ivy) keeps a snapshot of its spring pixels; a season change repaints the same canvas
+  // in place from a recolour of that snapshot (cached per season) and refreshes the texture. No per-frame work.
+  // =====================================================================================================
+  var SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+  var SEAS = { cur: 'spring', reg: {}, base: {}, cache: {}, scene: null, st: null };
+  var SEASON_GRADE = { spring: 0xffffff, summer: 0xfff9e8, autumn: 0xffe9cc, winter: 0xdce6ff };   // multiplied into the day/night grade
+  var SEASON_BLOOM = { spring: 1, summer: 1.7, autumn: 1.1, winter: 0.7 };
+  function rgbOf(c) { return [c >> 16 & 255, c >> 8 & 255, c & 255]; }
+  function rampOf(list) { return list.map(rgbOf); }
+  var RMP = {
+    grassAut: rampOf([0x55501f, 0x726a27, 0x927f2f, 0xb09a3c, 0xcbb554]),
+    oakAut: rampOf([0x6a2a18, 0xa04a1c, 0xd0702a, 0xe8962e, 0xf4bc48]),
+    lindenAut: rampOf([0x8a5a18, 0xc08a20, 0xe0b030, 0xf0cc48, 0xfae272]),
+    willowAut: rampOf([0x7a6a20, 0xa89430, 0xcdb440, 0xe4cc5a, 0xf2e07c]),
+    bushAut: rampOf([0x3f4a20, 0x5c6422, 0x7a7a2a, 0xa08a30, 0xc0a040]),
+    reedAut: rampOf([0x6a5230, 0x8a6c3c, 0xa8864a, 0xc4a05a, 0xd8b870]),
+    ivyAut: rampOf([0x6a1a24, 0x9a2a30, 0xc8453a, 0xe06a48, 0xf09060]),
+    pinkAut: rampOf([0x7a1e22, 0xa8302a, 0xd0502e, 0xe8763c, 0xf5a060]),
+    violetAut: rampOf([0x4a1a3a, 0x702848, 0x9a3c52, 0xc05c64, 0xdc8878]),
+    mumAut: rampOf([0xa8452a, 0xd06a2a, 0xe8a030]),
+    leafSum: rampOf([0x25683a, 0x3a8a40, 0x5aaa48, 0x82c860, 0xaee07c]),
+    grassWin: rampOf([0xa9bbd4, 0xc2d1e5, 0xd9e5f2, 0xedf3fa, 0xfdfeff]),
+    frostWin: rampOf([0x6f7e98, 0x93a4bd, 0xbccbdf, 0xe0eaf5, 0xffffff]),
+    coneWin: rampOf([0x1f4a44, 0x2f6a58, 0x6a9a90, 0xcfe0e6, 0xffffff]),
+    bushWin: rampOf([0x35564f, 0x4d7468, 0xa8c4c0, 0xe4eef2, 0xffffff]),
+    willowWin: rampOf([0x8a8a68, 0xa8a888, 0xc8c6a8, 0xe4e2cc, 0xf2f0e0]),
+    reedWin: rampOf([0x9a8a6a, 0xb8a888, 0xd0c4a4, 0xe4dcc4, 0xf0eadc]),
+    ivyWin: rampOf([0x4a3e38, 0x625248, 0x7c6a5c, 0x988676, 0xb4a290])
+  };
+  function hsh(x, y, s) {
+    var h = (x | 0) * 374761393 + (y | 0) * 668265263 + (s | 0) * 2246822519;
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function strHash(str) { var h = 7; for (var i = 0; i < str.length; i++) h = (Math.imul(h, 31) + str.charCodeAt(i)) | 0; return h; }
+  function hslOf(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, sa = 0;
+    if (d > 0) {
+      sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      h *= 60;
+    }
+    return [h, sa, l];
+  }
+  function hue2(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+  function rgbFromHsl(h, sa, l) {
+    h = ((h % 360) + 360) % 360 / 360; sa = Math.max(0, Math.min(1, sa)); l = Math.max(0, Math.min(1, l));
+    if (sa === 0) { var v = Math.round(l * 255); return [v, v, v]; }
+    var q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, p = 2 * l - q;
+    return [Math.round(hue2(p, q, h + 1 / 3) * 255), Math.round(hue2(p, q, h) * 255), Math.round(hue2(p, q, h - 1 / 3) * 255)];
+  }
+  function rampAt(R, t) {
+    t = Math.max(0, Math.min(1, t)) * (R.length - 1);
+    var i = Math.min(R.length - 2, Math.floor(t)), f = t - i, a = R[i], b = R[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  function lt(l) { return (l - 0.18) / 0.62; }                       // lightness -> ramp position
+  function put3(d, i, c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
+
+  var PALS = (function () {                                          // exact palette colours used by buildings.js
+    var m = {};
+    function add(list, fam) { list.forEach(function (h, i) { m[parseInt(h.slice(1), 16)] = { f: fam, i: i }; }); }
+    add(['#9db3dc', '#7f97c6', '#657db0', '#4e6394', '#3a4a76'], 'roof'); add(['#f6a07c', '#e57a5c', '#cc5a4a', '#a8433f', '#7c2e33'], 'roof');
+    add(['#a5cdf0', '#7fb0e2', '#5f90cc', '#4671ac', '#335287'], 'roof'); add(['#2a5f3a', '#3b8246', '#5aa852', '#8bcf68'], 'ivy');
+    return m;
+  })();
+  var SNOWROOF = [[255, 255, 255], [240, 245, 252], [223, 232, 245], [201, 214, 234], [180, 195, 220]], SNOWP = [0.97, 0.92, 0.8, 0.64, 0.5];
+
+  function seasonKind(key) {
+    var m;
+    if (key === 'gw-ground') return { k: 'ground' };
+    if ((m = /^gw-tree-(oak|linden|blossom|violet)\d-c$/.exec(key))) return { k: 'canopy', v: m[1] };
+    if (key === 'gw-willow-c') return { k: 'canopy', v: 'willow' };
+    if (/^gw-cone/.test(key)) return { k: 'cone' };
+    if (/^gw-bush-/.test(key)) return { k: 'bush' };
+    if (/^gw-(hedge-|arch$)/.test(key)) return { k: 'hedge' };
+    if (/^gw-planter-/.test(key)) return { k: 'planter' };
+    if (/^gw-reeds-/.test(key)) return { k: 'reeds' };
+    if (/^gw-lily/.test(key)) return { k: 'lily' };
+    if (/^gwb-(castle|shop|cottage)$/.test(key)) return { k: 'building' };
+    return null;
+  }
+  function regTex(key, canvas) { var k = seasonKind(key); if (k && canvas && !SEAS.reg[key]) SEAS.reg[key] = { c: canvas, spec: k, seed: strHash(key) }; }
+
+  function recolor(base, w, h, season, spec, seed) {
+    var out = new ImageData(new Uint8ClampedArray(base.data), w, h), d = out.data, n = w * h, k = spec.k, v = spec.v, i, x, y, p, r, g, b, a, hsl, H, S, L, c, u;
+    for (p = 0; p < n; p++) {
+      i = p * 4; a = d[i + 3]; if (a < 8) continue;
+      x = p % w; y = (p / w) | 0; r = d[i]; g = d[i + 1]; b = d[i + 2];
+      if (k === 'building') {
+        var e = PALS[(r << 16) | (g << 8) | b]; if (!e) continue;
+        if (e.f === 'roof') { if (season === 'winter' && hsh(x, y, seed) < SNOWP[e.i]) put3(d, i, SNOWROOF[e.i]); continue; }
+        hsl = hslOf(r, g, b); L = lt(hsl[2]);                                           // ivy
+        if (season === 'autumn') put3(d, i, rampAt(RMP.ivyAut, L + (hsh(x, y, seed + 1) - 0.5) * 0.25));
+        else if (season === 'winter') put3(d, i, rampAt(RMP.ivyWin, L));
+        else if (season === 'summer') put3(d, i, rgbFromHsl(hsl[0] - 4, Math.min(1, hsl[1] * 1.12), hsl[2] + 0.02));
+        continue;
+      }
+      hsl = hslOf(r, g, b); H = hsl[0]; S = hsl[1]; L = hsl[2]; u = hsh(x, y, seed);
+      var green = S > 0.16 && H >= 62 && H <= 178, pink = S > 0.2 && (H >= 300 || H <= 16) && L > 0.38, violet = S > 0.18 && H >= 228 && H < 300,
+          yel = S > 0.42 && H > 16 && H < 62, bluef = S > 0.3 && H >= 222 && H < 245, water = k === 'ground' && S > 0.22 && H >= 183 && H < 224,
+          flower = !green && (pink || violet || yel || (k !== 'ground' && bluef)) && (k !== 'ground' || L > 0.45);
+      if (k === 'ground') {
+        if (green && L > 0.24) {
+          if (season === 'autumn') { var ga = rampAt(RMP.grassAut, lt(L) + (u - 0.5) * 0.2); if (u > 0.93) ga = rampAt(RMP.pinkAut, 0.2 + L * 0.3); put3(d, i, ga); }
+          else if (season === 'winter') put3(d, i, u < 0.045 ? [124, 150, 132] : rampAt(RMP.grassWin, lt(L) + (u - 0.5) * 0.12));
+          else if (season === 'summer') { put3(d, i, rgbFromHsl(H - 5, Math.min(1, S * 1.12), L + 0.025)); if (u > 0.9915) put3(d, i, rgbOf(FLOWERS[(u * 9973 | 0) % FLOWERS.length])); }
+        } else if (pink && !green) {
+          if (season === 'autumn') put3(d, i, rampAt(RMP.pinkAut, lt(L)));
+          else if (season === 'winter') put3(d, i, rampAt(RMP.grassWin, 0.55));
+          else if (season === 'summer') put3(d, i, rampAt(RMP.leafSum, lt(L) * 0.8));
+        } else if (flower) {
+          if (season === 'autumn') put3(d, i, u < 0.55 ? rampAt(RMP.grassAut, lt(L)) : rampAt(RMP.mumAut, u));
+          else if (season === 'winter') put3(d, i, rampAt(RMP.grassWin, 0.6));
+        } else if (water) {
+          if (season === 'winter') put3(d, i, u < 0.04 ? [234, 246, 252] : [r + (196 - r) * 0.3, g + (222 - g) * 0.3, b + (238 - b) * 0.3]);
+        } else if (season === 'winter' && S < 0.36 && L > 0.38 && H > 8 && H < 55) {      // paving: a patchy dusting
+          put3(d, i, u < 0.16 ? [242, 247, 252] : [r + (214 - r) * 0.42, g + (226 - g) * 0.42, b + (242 - b) * 0.42]);
+        }
+        continue;
+      }
+      // scenery (canopies, bushes, hedges, planters, cone, reeds, lilies)
+      if (season === 'autumn') {
+        if (green) {
+          var R2 = k === 'reeds' ? RMP.reedAut : k === 'bush' || k === 'hedge' || k === 'planter' ? RMP.bushAut : k === 'cone' ? null : v === 'linden' ? RMP.lindenAut : v === 'willow' ? RMP.willowAut : RMP.oakAut;
+          if (!R2) { put3(d, i, rgbFromHsl(H + 4, S * 0.85, L - 0.02)); continue; }
+          var tt = lt(L) + (u - 0.5) * 0.28; if (u > 0.9) tt -= 0.28;
+          put3(d, i, rampAt(R2, tt));
+        } else if (pink) {
+          if (k === 'canopy') put3(d, i, rampAt(RMP.pinkAut, lt(L) + (u - 0.5) * 0.2));
+          else put3(d, i, u < 0.4 ? [138, 106, 60] : rampAt(RMP.mumAut, u));
+        } else if (violet) {
+          if (k === 'canopy') put3(d, i, rampAt(RMP.violetAut, lt(L) + (u - 0.5) * 0.2));
+          else put3(d, i, u < 0.4 ? [138, 106, 60] : rampAt(RMP.mumAut, u));
+        } else if (flower) put3(d, i, u < 0.4 ? [138, 106, 60] : rampAt(RMP.mumAut, u));
+      } else if (season === 'winter') {
+        if (k === 'canopy') {
+          var dropP = v === 'willow' ? 0.3 : 0.47;
+          if (green || pink || violet || (L < 0.2)) {
+            if (hsh(x >> 1, y >> 1, seed + 5) < dropP) { d[i + 3] = 0; continue; }
+            put3(d, i, rampAt(v === 'willow' ? RMP.willowWin : RMP.frostWin, lt(L) + (u - 0.5) * 0.18));
+          }
+        } else if (k === 'cone') { if (green) put3(d, i, rampAt(RMP.coneWin, lt(L) * 1.05 + (u - 0.5) * 0.16)); }
+        else if (k === 'bush' || k === 'hedge') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (u - 0.5) * 0.2)); else if (flower) put3(d, i, u < 0.7 ? [238, 244, 250] : [107, 90, 74]); }
+        else if (k === 'planter') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (u - 0.5) * 0.2)); else if (flower) put3(d, i, u < 0.75 ? [240, 246, 252] : [107, 90, 74]); }
+        else if (k === 'reeds') { if (green) put3(d, i, rampAt(RMP.reedWin, lt(L))); }
+        else if (k === 'lily') { if (u < 0.55) d[i + 3] = 0; else put3(d, i, [216, 235, 242]); }
+      } else if (season === 'summer') {
+        if (green) put3(d, i, rgbFromHsl(H - 5, Math.min(1, S * 1.12), L + 0.025));
+        else if (k === 'canopy' && v === 'blossom' && pink) { if (u < 0.07) { /* a few blossoms linger */ } else put3(d, i, rampAt(RMP.leafSum, lt(L) * 0.85 + (u - 0.5) * 0.15)); }
+        else if (k === 'canopy' && v === 'violet') put3(d, i, rgbFromHsl(H, Math.min(1, S * 1.1), L + 0.01));
+        else if (flower && k !== 'canopy') put3(d, i, rgbFromHsl(H, Math.min(1, S * 1.28), L + 0.035));
+      }
+    }
+    return out;
+  }
+  function refreshTex(scene, key) {
+    var T = null; try { T = scene.textures.get(key); } catch (e) {}
+    if (T && typeof T.refresh === 'function') T.refresh();
+    else if (T && T.source && T.source[0] && T.source[0].update) T.source[0].update();
+  }
+  function paintSeason(scene, ent, key, season) {
+    var c = ent.c, ctx = c.getContext('2d'), w = c.width, h = c.height;
+    if (!SEAS.base[key]) SEAS.base[key] = ctx.getImageData(0, 0, w, h);
+    var data;
+    if (season === 'spring') data = SEAS.base[key];
+    else { var ck = key + '|' + season; data = SEAS.cache[ck] || (SEAS.cache[ck] = recolor(SEAS.base[key], w, h, season, ent.spec, ent.seed)); }
+    ctx.putImageData(data, 0, 0); refreshTex(scene, key);
+  }
+  function seasonFx(scene, st, season) {
+    var leaf = ['gw-leaf-0', 'gw-leaf-1', 'gw-leaf-2', 'gw-leaf-3'], petal = ['gw-petal-0', 'gw-petal-1', 'gw-petal-2', 'gw-petal-3'];
+    for (var i = 0; i < st.drift.length; i++) {
+      var d = st.drift[i]; if (!d.kind) continue;
+      if (d.sp0 == null) d.sp0 = d.sp;
+      var off = false, key = null, mult = 1, sc = 2;
+      if (d.kind === 'petal') {
+        if (season === 'spring') key = petal[d.ix % 4];
+        else if (season === 'autumn') { key = leaf[d.ix % 4]; mult = 1.9; }
+        else off = true;
+      } else {
+        if (season === 'autumn') off = true;
+        else if (season === 'winter') { key = 'gw-frost'; mult = 0.55; } else key = 'gw-pollen';
+      }
+      d.off = off; d.img.setVisible(!off && (st.driftK == null || st.driftK > 0.02));
+      if (key && scene.textures.exists(key)) d.img.setTexture(key);
+      d.sp = d.sp0 * mult;
+    }
+  }
+  function applySeason(scene, season) {
+    var st = scene && scene.__gwWorld; if (!st) return;
+    SEAS.scene = scene; SEAS.st = st;
+    ['gwb-castle', 'gwb-shop', 'gwb-cottage'].forEach(function (k) {         // buildings.js textures (built after the world)
+      if (SEAS.reg[k] || !scene.textures.exists(k)) return;
+      var T = scene.textures.get(k), src = T && (T.getSourceImage ? T.getSourceImage() : null);
+      if (src && src.getContext) regTex(k, src);
+    });
+    Object.keys(SEAS.reg).forEach(function (key) { safe('season-' + key, function () { paintSeason(scene, SEAS.reg[key], key, season); }); });
+    st.season = season; seasonFx(scene, st, season);
+    World.setDaylight(scene, st.lastT != null ? st.lastT : 0.3);
+  }
+
   // ---------- public API ----------
   World.DEFAULT_LAYOUT = DEFAULT_LAYOUT;
   World.plan = plan;
@@ -767,7 +975,7 @@
     var out = { blocked: P.blocked, spots: P.spots, bounds: { x: BOUNDS.x, y: BOUNDS.y, w: BOUNDS.w, h: BOUNDS.h }, center: iso(20, 14.5) };
     A = GW.WorldArt;
     if (!A || !scene) { warn('js/world-art.js is not loaded; scenery skipped'); return out; }
-    scene.__gwWorld = st; st.P = P; ART = {};
+    scene.__gwWorld = st; st.P = P; ART = {}; SEAS.reg = {}; SEAS.base = {}; SEAS.cache = {};
     safe('ground', function () { buildGround(scene, P, st); });
     safe('structures', function () { buildStructures(scene, P, st); });
     safe('props', function () { buildProps(scene, P, st); });
@@ -779,6 +987,8 @@
       scene.events.once('shutdown', function () { scene.events.off('update', onUpd); });
     });
     safe('daylight', function () { World.setDaylight(scene, 0.3); });
+    SEAS.scene = scene;
+    if (SEAS.cur !== 'spring') safe('season', function () { applySeason(scene, SEAS.cur); });
     return out;
   };
 
@@ -790,11 +1000,14 @@
     var night = smooth(0.5, 0.9, n);
     var dusk = Math.min(1, Math.exp(-Math.pow((t - 0.73) / 0.07, 2)) + 0.8 * Math.exp(-Math.pow((t - 0.25) / 0.06, 2))) * (1 - night * 0.7);
     var wr = st.wRain || 0, wf = st.wFog || 0, oc = Math.min(1, wr + 0.55 * wf);   // v10 weather (World.setWeather)
+    st.lastT = t;
     var gc = mixc(mixc(DAY_GRADE, DUSK_GRADE, dusk), NIGHT_GRADE, night);
+    var sg = SEASON_GRADE[st.season || 'spring'] || 0xffffff;
+    if (sg !== 0xffffff) gc = mixc(gc, mulc(gc, sg), 1 - 0.55 * night);                   // v18 seasonal tint (softer at night)
     if (wr > 0.001) gc = mixc(gc, mulc(gc, RAIN_GRADE), wr);
     if (wf > 0.001) gc = mixc(gc, mulc(gc, FOG_GRADE), wf);
     st.grade.setFillStyle(gc, 1);
-    st.bloom.setFillStyle(mixc(mixc(0xffb070, 0xff8a50, dusk), 0x4a3a9a, night), (0.05 + 0.09 * dusk + 0.07 * night) * (1 - 0.6 * oc));
+    st.bloom.setFillStyle(mixc(mixc(0xffb070, 0xff8a50, dusk), 0x4a3a9a, night), (0.05 * (SEASON_BLOOM[st.season || 'spring'] || 1) + 0.09 * dusk + 0.07 * night) * (1 - 0.6 * oc));
     st.vign.setAlpha(0.6 + 0.4 * night);
     st.glintK = 1 - 0.55 * night;
     st.shaftK = (1 - night) * (0.13 + 0.16 * dusk) * (1 - oc);
@@ -822,6 +1035,15 @@
 
   // v10 hook for js/weather.js: rain / fog strength 0..1. Folded into the next setDaylight call:
   // the grade turns slate (rain) or milky (fog), sun shafts and cast shadows fade, petals hide in rain.
+  // v18: repaint the village for a season ('spring' | 'summer' | 'autumn' | 'winter'). Call again after GW.Buildings.build so the
+  // buildings' roofs follow (GW.Season.apply() does exactly that).
+  World.setSeason = function (scene, season) {
+    if (SEASONS.indexOf(season) < 0) return false;
+    SEAS.cur = season; safe('setSeason', function () { applySeason(scene, season); }); return true;
+  };
+  World.season = function () { return SEAS.cur; };
+  World.seasons = SEASONS;
+
   World.setWeather = function (scene, w) {
     var st = scene && scene.__gwWorld;
     if (!st || !w) return;
@@ -829,7 +1051,7 @@
     var pa = 1 - st.wRain;
     if (st.driftK == null || Math.abs(pa - st.driftK) > 0.02 || (pa === 1 && st.driftK !== 1)) {
       st.driftK = pa;
-      for (var i = 0; i < st.drift.length; i++) st.drift[i].img.setAlpha((st.drift[i].a0 || 0.8) * pa).setVisible(pa > 0.02);
+      for (var i = 0; i < st.drift.length; i++) st.drift[i].img.setAlpha((st.drift[i].a0 || 0.8) * pa).setVisible(pa > 0.02 && !st.drift[i].off);
     }
   };
 
@@ -903,4 +1125,44 @@
     A.rect(g, 3, 3, 3, 3, PALE); A.rect(g, 4, 4, 1, 1, 0xffffff); A.rect(g, 2, 2, 1, 1, GOLD); A.rect(g, 6, 2, 1, 1, GOLD); A.rect(g, 2, 6, 1, 1, GOLD); A.rect(g, 6, 6, 1, 1, GOLD);
     return tex(scene, key, o.c);
   }
+
+  // =====================================================================================================
+  // v18 GW.Season: the manual season switch.
+  //   GW.Season.get()            'spring' | 'summer' | 'autumn' | 'winter'  (default 'spring', saved in localStorage)
+  //   GW.Season.set(name)        repaints the village, retunes weather, fires listeners; returns true on success
+  //   GW.Season.cycle()          spring -> summer -> autumn -> winter -> spring; returns the new season
+  //   GW.Season.apply()          re-apply the current season (call once after GW.Buildings.build so roofs and ivy follow)
+  //   GW.Season.onChange(fn)     fn(season, prev); returns an unsubscribe function. Also a window 'gw-season' CustomEvent.
+  //   GW.Season.label([s]) / GW.Season.icon([s]) / GW.Season.pick({spring:..,summer:..,autumn:..,winter:..})
+  // =====================================================================================================
+  var Season = (GW.Season = GW.Season || {});
+  var SKEY = 'griffinwood-season-v1', SLISTEN = [];
+  function storedSeason() { try { var v = window.localStorage.getItem(SKEY); return SEASONS.indexOf(v) >= 0 ? v : 'spring'; } catch (e) { return 'spring'; } }
+  SEAS.cur = storedSeason();
+  var SLABEL = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
+  var SICON = { spring: '🌸', summer: '☀️', autumn: '🍂', winter: '❄️' };
+  Season.list = SEASONS.slice();
+  Season.get = function () { return SEAS.cur; };
+  Season.label = function (s) { return SLABEL[s || SEAS.cur] || ''; };
+  Season.icon = function (s) { return SICON[s || SEAS.cur] || ''; };
+  Season.pick = function (m, s) { m = m || {}; var v = m[s || SEAS.cur]; return v != null ? v : m.spring; };
+  Season.apply = function (scene) {
+    scene = scene || SEAS.scene; if (!scene) return false;
+    World.setSeason(scene, SEAS.cur);
+    if (GW.Weather && typeof GW.Weather.setSeason === 'function') safe('weather-season', function () { GW.Weather.setSeason(SEAS.cur); });
+    return true;
+  };
+  Season.set = function (s, opt) {
+    if (SEASONS.indexOf(s) < 0) return false;
+    var prev = SEAS.cur; SEAS.cur = s;
+    try { window.localStorage.setItem(SKEY, s); } catch (e) {}
+    Season.apply();
+    if (s !== prev || (opt && opt.force)) {
+      SLISTEN.slice().forEach(function (fn) { safe('season-listener', function () { fn(s, prev); }); });
+      safe('season-event', function () { if (window.dispatchEvent && window.CustomEvent) window.dispatchEvent(new window.CustomEvent('gw-season', { detail: { season: s, prev: prev } })); });
+    }
+    return true;
+  };
+  Season.cycle = function () { var n = SEASONS[(SEASONS.indexOf(SEAS.cur) + 1) % SEASONS.length]; Season.set(n); return n; };
+  Season.onChange = function (fn) { if (typeof fn !== 'function') return function () {}; SLISTEN.push(fn); return function () { var i = SLISTEN.indexOf(fn); if (i >= 0) SLISTEN.splice(i, 1); }; };
 })();

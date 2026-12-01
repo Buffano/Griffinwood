@@ -30,6 +30,7 @@
     #info{right:190px;bottom:58px;max-width:none;font-size:12px}
     #hint{display:none}
   }
+  #season-btn{pointer-events:auto;margin-top:6px;background:#4a3a6e;color:#f7f1e3;border:1px solid #e8b84a;border-radius:5px;padding:4px 8px;font-family:inherit;font-weight:bold;cursor:pointer}
   #skip{pointer-events:auto;margin-top:6px;background:#e8b84a;color:#2b2140;border:0;border-radius:5px;padding:4px 8px;font-family:inherit;font-weight:bold;cursor:pointer}
   body.gw-in-shop #people, body.gw-in-shop #hint{display:none}
   #hint{position:fixed;bottom:10px;right:10px;font-size:12px;opacity:.8;pointer-events:none}
@@ -48,7 +49,7 @@
 <body>
 <div id="game"></div>
 <div id="hud">
-  <div class="card"><div id="title">GRIFFINWOOD VILLAGE</div><div id="clock">Morning</div><button id="skip" title="Jump ahead in time">Skip ahead ⏩</button></div>
+  <div class="card"><div id="title">GRIFFINWOOD VILLAGE</div><div id="clock">Morning</div><button id="skip" title="Jump ahead in time">Skip ahead ⏩</button> <button id="season-btn" title="Change the season">Season</button></div>
   <div class="card">Easter eggs: <b id="found">0</b> / <span id="total">0</span></div>
 </div>
 <div id="people" class="card"><h3 id="peopleToggle" role="button" tabindex="0" aria-expanded="true"><span class="tri">▾</span> Villagers</h3><ul id="peopleList"></ul></div>
@@ -76,11 +77,13 @@
 <script src="js/interior-hall.js"></script>
 <script src="js/interior-library.js"></script>
 <script src="js/interior-staircase.js"></script>
+<script src="js/interior-courtyard.js"></script>
 <script src="js/interior-royal.js"></script>
 <script src="js/interior-kitchen.js"></script>
 <script src="js/interior-owlery.js"></script>
 <script src="js/interior-barracks.js"></script>
 <script src="js/interior-dungeon.js"></script>
+<script src="js/interior-dungeon3.js"></script>
 <script src="js/interior-tavern.js"></script>
 <script src="js/interior-bedroom.js"></script>
 <script src="js/interior-tower.js"></script>
@@ -88,6 +91,7 @@
 <script src="js/interior-classrooms.js"></script>
 <script src="js/interior-houses-1.js"></script>
 <script src="js/interior-houses-2.js"></script>
+<script src="js/interior-houses-common.js"></script>
 <script src="js/interior-pantry.js"></script>
 <script src="js/interior-isle.js"></script>
 <script src="js/journal.js"></script>
@@ -168,6 +172,23 @@ const EGGS = [
   {id:'rim-room2-blanket-fort', room:'rim-inn-room2', label:'A blanket fort in the Snug. Sign: "KNOCK FIRST (ON THE BLANKET). PASSWORD REQUIRED." A small voice: "Close. Try again."'},
   {id:'rim-room2-kettle-lullaby', room:'rim-inn-room2', label:'A kettle in the Snug that will not boil while anyone sleeps. It hums a lullaby, one note too flat.'},
   {id:'rim-fox-tail-count', room:'rimeveil', label:'A snow fox who is very sure about how many tails it has. It counts them for you, twice, and gets a different answer the second time.'},
+  {id:'court-fountain-mutters', room:'courtyard', label:'The three-tier fountain in the Academy Courtyard mutters to itself. The groundskeeper has told it off for years.'},
+  {id:'court-lost-property', room:'courtyard', label:'A guard\'s helmet sits on a little stool by the courtyard gate, with a label: LOST PROPERTY (PLEASE CLAIM, IT IS DRAFTY).'},
+  {id:'court-sparrow-exams', room:'courtyard', label:'A sparrow on the courtyard study table marks the paper with its feet. Its answer to question five was "seeds".'},
+  {id:'common-ember-toast-plate', room:'common-ember', label:'Ember Hart common room toast plate: a card says TOAST OF THE DAY. It always says that.'},
+  {id:'common-ember-toast-clock', room:'common-ember', label:'An Ember Hart wall clock that tells you when it is toast o\'clock. It is.'},
+  {id:'common-tidewing-conch', room:'common-tidewing', label:'A conch on a Tidewing common room table that plays the sound of someone else\'s holiday.'},
+  {id:'common-tidewing-tide-chart', room:'common-tidewing', label:'A Tidewing tide chart. High tide is after lunch. Low tide is before lunch. The rest is guesswork.'},
+  {id:'common-thornfox-acorn-jar', room:'common-thornfox', label:'A jar of acorns marked SAVINGS in the Thornfox common room. The squirrels have a key.'},
+  {id:'common-thornfox-wanted-biscuit', room:'common-thornfox', label:'A Thornfox poster seeking the last biscuit. A pawprint has already signed for it.'},
+  {id:'common-starmoth-star-jar', room:'common-starmoth', label:'A jar of shy starlight on the Starmoth common room table. Do not open.'},
+  {id:'common-starmoth-orrery', room:'common-starmoth', label:'A Starmoth orrery with a moon that is always three minutes late.'},
+  {id:'clock-lost-minutes', room:'dungeon-clock', label:'Jars on a shelf in the Clockwork Vault labelled MINUTES (LOST). Some are labelled FOUND, and are empty.'},
+  {id:'clock-pendulum-thought', room:'dungeon-clock', label:'The great pendulum hesitates at the top of each swing, wondering if this is all.'},
+  {id:'clock-spare-hours', room:'dungeon-clock', label:'A cabinet of seven drawers, one empty. A note: "Tuesday has been borrowed."'},
+  {id:'clock-cog-fern', room:'dungeon-clock', label:'A potted fern with leaves of tiny gears. A tag: oil it, never wind it.'},
+  {id:'clock-guardian-key', room:'dungeon-clock', label:'Tickwick the clockwork warden winds down; tap him gently and a brass key turns up in his hand.'},
+  {id:'clock-mainspring', room:'dungeon-clock', label:'Behind the Mainspring Door: a golden coiled spring that has been waiting for exactly 3:15.'},
   {id:'rim-obs-lens', room:'rim-observatory', label:'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.'},
   {id:'rim-obs-aurora-chart', room:'rim-observatory', label:'The aurora forecast, scratched in ice: \'TOMORROW: green, but smug.\''},
   {id:'rim-obs-star-ice', room:'rim-observatory', label:'A shelf of jars, each holding ice with a trapped star in it. \'Do not shake. Do not lick. Do not tell the moths.\''},
@@ -186,7 +207,7 @@ const RIM_EGGS = EGGS.filter(e => e.room === 'rimeveil');
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
 if (GW.Journal) try { GW.Journal.install({ eggs: EGGS, isFound: id => found.has(id),
-  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
+  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} try { if (window.GW && GW.Clock) GW.Clock.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
   onResetBestiary: () => { setTimeout(() => location.reload(), 250); } }); } catch (e) { console.warn('journal', e); }
 
 let infoTimer = null;
@@ -310,7 +331,8 @@ class Village extends Phaser.Scene {
     if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
     // Music, ambience and sound effects (audio module)
     if (GW.Audio) { try { GW.Audio.install({ getTime: () => this.timeOfDay }); } catch (e) { console.warn('audio', e); } }
-    if (GW.Weather) try { GW.Weather.install(this, { getTime: () => this.timeOfDay, onChange: (k) => { if (k === 'rain') showInfo('It is starting to rain.', 4000); } }); } catch (e) { console.warn('weather', e); }
+    if (GW.Weather) try { GW.Weather.install(this, { getTime: () => this.timeOfDay, onChange: (k) => { if (k === 'rain') showInfo('It is starting to rain.', 4000); else if (k === 'snow') showInfo('It is starting to snow.', 4000); } }); } catch (e) { console.warn('weather', e); }
+    if (GW.Season) try { GW.Season.apply(); } catch (e) { console.warn('season', e); }
 
     // Magical creatures (creatures module)
     if (GW.Creatures) try {
@@ -429,6 +451,13 @@ document.getElementById('skip').addEventListener('click', () => {
   sc.timeOfDay = stops.find(s => s > t + 0.02) ?? stops[0];
   if (GW.Activities.setTime) GW.Activities.setTime(sc.timeOfDay);
 });
+(function () {
+  const b = document.getElementById('season-btn');
+  function lab() { try { b.textContent = GW.Season.icon() + ' ' + GW.Season.label(); } catch (e) { b.style.display = 'none'; } }
+  lab();
+  b.addEventListener('click', () => { try { GW.Season.cycle(); } catch (e) {} lab(); });
+  try { GW.Season.onChange(lab); } catch (e) {}
+})();
 (function () {
   const box = document.getElementById('people'), head = document.getElementById('peopleToggle'), KEY = 'griffinwood-vlist-v1';
   function apply(col) { box.classList.toggle('collapsed', col); head.setAttribute('aria-expanded', col ? 'false' : 'true'); }

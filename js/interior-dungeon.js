@@ -16,6 +16,7 @@
  *   tapping Fluffikins or the harp calls GW.Audio.roomCue('snore') to swell the snore. Both are optional (fail soft) and stop when the room closes.
  * v14: the sealed vault door now opens with the Moon Stag's key (GW.Key, js/creatures.js): tap it with the key and the moon-shaped lock glows and
  *   the door opens onto DUNGEON LEVEL 2, the room 'dungeon-vault' (below). Without the key it only teases. GW.Interior.go('dungeon-vault') / go('dungeon').
+ * v18: a brass-gear hatch in the vault floor (click: GW.Interior.go('dungeon-clock')) leads down to LEVEL 3, the Clockwork Vault (js/interior-dungeon3.js).
  * All art, characters and jokes are original; nods to other games live only in words.
  */
 (function () {
@@ -45,6 +46,22 @@
   }
   function ellO(g, cx, cy, rx, ry, col) { ell(g, cx, cy, rx + 1, ry + 1, OUT); ell(g, cx, cy, rx, ry, col); }
   function outlinePoly(g, pts, col) { [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (o) { poly(g, pts.map(function (p) { return [p[0] + o[0], p[1] + o[1]]; }), OUT); }); poly(g, pts, col); }
+  // v18: a gear lying flat on the floor, drawn in the iso projection (centre ix,iy, radius in cells, teeth, rotation in radians, height z)
+  function flatGear(g, cx, cy, r, teeth, rot, z, cols) {
+    cols = cols || {}; var top = cols.top || '#e0a83c', hi = cols.hi || '#fff0a0', side = cols.side || '#9a6a24', hole = cols.hole || '#2a1e2a', n = teeth * 4, pts = [], i, a, rad;
+    for (i = 0; i < n; i++) { a = rot + i * 2 * Math.PI / n; rad = (i & 3) === 1 || (i & 3) === 2 ? r : r * 0.82; pts.push(P(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, z || 0)); }
+    var low = pts.map(function (q) { return [q[0], q[1] + 2]; });
+    outlinePoly(g, low, side); poly(g, low, side);
+    outlinePoly(g, pts, top); poly(g, pts, top);
+    var ring = [], k; for (k = 0; k < 20; k++) { a = k * Math.PI / 10; ring.push(P(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, z || 0)); }
+    poly(g, ring, side);
+    var ring2 = []; for (k = 0; k < 20; k++) { a = k * Math.PI / 10; ring2.push(P(cx + Math.cos(a) * r * 0.46, cy + Math.sin(a) * r * 0.46, z || 0)); }
+    poly(g, ring2, top);
+    for (k = 0; k < 4; k++) { a = rot + k * Math.PI / 2; var p0 = P(cx, cy, z || 0), p1 = P(cx + Math.cos(a) * r * 0.46, cy + Math.sin(a) * r * 0.46, z || 0); line(g, p0[0], p0[1], p1[0], p1[1], hole); }
+    var hb = []; for (k = 0; k < 12; k++) { a = k * Math.PI / 6; hb.push(P(cx + Math.cos(a) * r * 0.18, cy + Math.sin(a) * r * 0.18, z || 0)); }
+    poly(g, hb, hole);
+    var h0 = P(cx - r * 0.5, cy - r * 0.5, z || 0); R(g, h0[0], h0[1], 1, 1, hi);
+  }
   function box(g, x0, y0, x1, y1, z0, z1, top, lf, rf) {
     poly(g, [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], lf); poly(g, [P(x1, y1, z0), P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1)], rf);
     poly(g, [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], top);
@@ -794,6 +811,7 @@
   // Eggs (room 'dungeon-vault'): 'vault-moon-lock' (the chest's crescent lock) and 'vault-spare-key' (a tagged spare key on a nail).
   var GEOM_V = { nx: 10, ny: 8, wh: 100 }, DUV = 92;      // the stair door on the left wall (wall space u)
   var SEAL = [5.3, 4.3];                                    // the moon seal in the floor, and the chest on it
+  var HATCH = [9.0, 4.35];                                  // v18: the brass-gear hatch down to level 3
   var VFLAG = ['#6a6a86', '#62627e', '#5a5a76', '#717190'];
   var ART_V = null;
   function sealPx(ix, iy) {                                  // 0 none, 1 ring, 2 crescent
@@ -996,6 +1014,18 @@
     add({ x: slr.x, y: slr.y, w: slr.w, h: slr.h, texts: ['A thin slit high in the wall. At night a stripe of moonlight slips through and lands exactly on the chest, as if rehearsed.', 'The slit lets in a draught and, after dark, a thin white line of moon.'] });
     var seal = rectOf([P(SEAL[0] - 2.2, SEAL[1], 0), P(SEAL[0] + 2.2, SEAL[1], 0), P(SEAL[0], SEAL[1] - 2.2, 0), P(SEAL[0], SEAL[1] + 2.2, 0)]);
     add({ x: seal.x, y: seal.y, w: seal.w, h: seal.h, texts: ['A silver moon inlaid in the floor. It glows brightest at night, and looks pleased to see you.', 'The inlaid crescent is warm, which no floor tile should be. It hums very slightly, in key.'] });
+    // ---- v18: the brass-gear hatch in the floor: the way down to LEVEL 3, the Clockwork Vault
+    var HX = HATCH[0], HY = HATCH[1], HW = 0.72;
+    shadowOn(g, HX + 0.05, HY + 0.05, 30, 11, 0.4);
+    box(g, HX - HW, HY - HW, HX + HW, HY + HW, 0, 3, '#6e6a80', '#4a465c', '#3a364a');
+    box(g, HX - HW + 0.1, HY - HW + 0.1, HX + HW - 0.1, HY + HW - 0.1, 3, 4, '#85809a', '#5a566c', '#484458');
+    flatGear(g, HX, HY, 0.5, 10, 0.2, 4, { top: '#e0a83c', side: '#8a5a1c', hole: '#3a2a22' });
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (c) { var rp = P(HX + c[0] * (HW - 0.17), HY + c[1] * (HW - 0.17), 4); R(g, rp[0], rp[1], 1, 1, '#c8c4d8'); });
+    var hrp = P(HX, HY + HW - 0.05, 4); R(g, hrp[0] - 4, hrp[1] - 1, 9, 2, OUT); R(g, hrp[0] - 3, hrp[1] - 1, 7, 1, '#d8a030');
+    var hsg = plank(31, 11, ['DOWN?'], '#e8d8b0', '#4a2c1c', '#2a1810'), hsp = P(HX - 0.2, HY + HW + 0.45, 0); g.drawImage(hsg, hsp[0] - 14, hsp[1] - 4);
+    art.hatchR = rectOf([P(HX - HW, HY + HW, 0), P(HX + HW, HY - HW, 0), P(HX - HW, HY - HW, 5), P(HX + HW, HY + HW, 5)]);
+    glow(gg, P(HX, HY, 3)[0], P(HX, HY, 3)[1], 18, '#ffb860', 0.16);
+    art.statics.push({ x: art.hatchR.x, y: art.hatchR.y, w: art.hatchR.w, h: art.hatchR.h, id: 'clock-hatch', stop: true, fn: function (sc) { sc.def.down(sc, art.hatchR); } });
     finishRoom(K);
     ART_V = art;
     void k; void i;
@@ -1020,13 +1050,18 @@
     if (sc.upT > 0) return; sc.upT = 800;
     sc.say(pick(VUP), rect.x + rect.w / 2, rect.y - 2, 'parch');
   }
+  var VDOWN = ['The iron hatch swings up on its own. Warm brass light, a steady tick-tock and a smell of clean machine oil climb out of it. Down you go.', 'The gear on the hatch turns a quarter, politely. Below: ticking, whirring, and a very large clock.', 'Click, clack, hatch. A brass stair spirals down into the sound of a thousand tiny appointments.'];
+  function vaultDown(sc, rect) {
+    if (sc.downT > 0 || sc.upT > 0) return; sc.downT = 1300;
+    sc.say(pick(VDOWN), rect.x + rect.w / 2, rect.y - 2, 'parch');
+  }
   GW.Interior.addRoom({
     key: 'dungeon-vault', geom: GEOM_V, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 },
     zonePoly: function () { return null; },
     title: 'The Vault', sub: 'Dungeon level 2 · very shiny, mostly', subClosed: 'Dungeon level 2 · very shiny, mostly',
     paint: paintVault, overlays: vaultOverlays,
     closed: function () { return false; },
-    up: vaultUp,
+    up: vaultUp, down: vaultDown,
     build: function (sc, art) {
       var A = sc.A, i, ADDM = null; try { ADDM = Phaser.BlendModes.ADD; } catch (e) { ADDM = 1; }
       sc.applyLight = function (t) {          // two lighting states: warm torchlight by day, cool moonlight (a beam, a glowing seal and lock) at night
@@ -1042,12 +1077,13 @@
       sc.motes = []; var sp = art.slitP, ep = P(SEAL[0], SEAL[1] - 0.1, 19);       // dust in the moonbeam
       for (i = 0; i < 9; i++) sc.motes.push({ u: Math.random(), sp: 0.00006 + Math.random() * 0.00005, ph: Math.random() * 6.28, im: A(sc.add.image(sp[0], sp[1], 'gwi-sparkle', 'f1').setOrigin(0.5, 0.5).setDepth(5395).setAlpha(0).setScale(0.8)) });
       sc.slitP = sp; sc.endP = ep; void ADDM;
-      sc.upT = 0; sc.ambOn = true; amb('setRoomAmbience', 'dungeon');
+      sc.upT = 0; sc.downT = 0; sc.ambOn = true; amb('setRoomAmbience', 'dungeon');
       var ambOff = function () { if (sc.ambOn) { sc.ambOn = false; amb('setRoomAmbience', null); } };
       sc.ambOff = ambOff; try { sc.events.once('shutdown', ambOff); sc.events.once('destroy', ambOff); } catch (e) { /* tick covers it */ }
     },
     tick: function (sc, dt, t, time) {
-      if ((sc.closing || sc.upT > 0) && sc.ambOff) sc.ambOff();
+      if ((sc.closing || sc.upT > 0 || sc.downT > 0) && sc.ambOff) sc.ambOff();
+      if (sc.downT > 0) { sc.downT -= dt; if (sc.downT <= 0) { sc.downT = 0; try { GW.Interior.go('dungeon-clock'); } catch (e) { /* stays here */ } return; } }
       if (sc.upT > 0) { sc.upT -= dt; if (sc.upT <= 0) { sc.upT = 0; try { GW.Interior.go('dungeon'); } catch (e) { /* stays here */ } return; } }
       var mk0 = sc.moonK || 0, i;
       sc.glints.forEach(function (gl) { var a = Math.pow(Math.max(0, Math.sin(time / 520 + gl.j * 1.9)), 7); gl.im.setFrame('f' + ((Math.floor(time / 260) + gl.j) % 2)).setAlpha(a * 0.9).setTint(mk0 > 0.5 ? 0xcfe4ff : 0xffe49a); });
@@ -1059,6 +1095,9 @@
     }
   });
 
+  // v18: shared drawing helpers for the Clockwork Vault (js/interior-dungeon3.js, loaded after this file)
+  GW.Interior._dgn = { cvs: cvs, ell: ell, ellO: ellO, outlinePoly: outlinePoly, box: box, shadowOn: shadowOn, wallBlit: wallBlit, rectOf: rectOf, glow: glow, pick: pick, text: text, plank: plank,
+    stairArch: stairArch, stoneCaps: stoneCaps, finishRoom: finishRoom, amb: amb, archTop: archTop, flatGear: flatGear, darken: darken };
   GW.Interior.EGGS.push(
     { id: 'retired-adventurer', room: 'dungeon', label: 'A retired adventurer\'s dungeon cell. A knee brace hangs on the wall, an arrow through it. A note: "I used to be an adventurer like you... then I took an arrow to the knee."' },
     { id: 'dangerous-turnip', room: 'dungeon', label: 'A hooded old statue by a dungeon torch, holding out a sword. A turnip sits at his feet. Plaque: "It\'s dangerous to go alone! Take this."' },
