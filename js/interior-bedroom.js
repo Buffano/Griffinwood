@@ -850,13 +850,16 @@
     };
   }
   function nightGuard() {
-    var walkable = ['entry', 'c1', 'c2', 'c3', 'c4'];
+    var walkable = ['entry', 'c1', 'c2', 'c3', 'c4', 'm1'];  // (the framework skips the ones that would hide a door)
+    // v17: the corridor is one long strip in front of the doors, so the watch also stops at m1, a clear patch of wall between the guest and bedroom doors
+    var GWE = wedges(); GWE.c1 = GWE.c1.concat(['m1']); GWE.c3 = GWE.c3.concat(['m1']); GWE.m1 = ['c1', 'c2', 'c3'];
+    var gsp = wspots([7000, 13000], { m1: { x: 8.1, y: 2.05, face: 'down', wait: [7000, 13000] } });
     return {
       name: 'Night Guard Ferrin Dusk', role: 'Night Guard', look: WGUARD, lamp: true, leaveAct: 'Handing the lantern to the dawn watch', awayAct: 'Off watch, asleep in the barracks',
       present: function (t) { return t >= 0.8 || t < 0.24; },
       start: function () { return 'c2'; },
-      next: function (at) { var opts = (WE[at] || []).filter(function (n) { return walkable.indexOf(n) >= 0; }); return opts.length ? opts[(Math.random() * opts.length) | 0] : 'c2'; },
-      spots: wspots([7000, 13000], null), edges: wedges(),
+      next: function (at) { var opts = (GWE[at] || []).filter(function (n) { return walkable.indexOf(n) >= 0; }); return opts.length ? opts[(Math.random() * opts.length) | 0] : 'c2'; },
+      spots: gsp, edges: GWE,
       lines: {
         entry: ['Evening. Mind the runner. It has opinions about boots.'], c1: ['All quiet at the guest door. The mint is on duty too.'], c2: ['Lantern lit, doors shut. Nothing gets past me. Except the cat.', 'The window is secure. The moon is not. The moon does what it likes.'], c3: ['Their Majesties are abed. I am not allowed to say whether the King snores. He snores.'], c4: ['The tower stair is clear. Somebody left a slipper on it again.'],
         click: ['Halt! ...Oh, it is only you. Carry on. Quietly.', 'Night watch, Royal Wing. I count the doors. There are three. I count them again if it is dull.', 'Shh. Their Majesties are asleep. The cat is also asleep, which is more dangerous.'],

@@ -794,6 +794,42 @@
     while (q.length) { var n = q.shift(); if (n === b) break; (pd.edges[n] || []).forEach(function (m) { if (!seen[m]) { seen[m] = 1; prev[m] = n; q.push(m); } }); }
     var out = [b]; while (out[0] !== a && prev[out[0]]) out.unshift(prev[out[0]]); return out;
   }
+  // ---- v17: door keep-clear zones. Nobody may stop (idle / wait / reserve a spot) where they would hide a door: within KC_R cells of the
+  // room's entrance spot, or with their click box over any door-like static (an exit with a handler). They may still walk through.
+  var KC_R = 0.9, KC_ID = /door|arch|stair|hatch|trap|vault|classroom|exit/i;
+  function kcRects(art) {
+    if (!art) return [];
+    if (art._kcRects) return art._kcRects;
+    var out = [];
+    (art.statics || []).forEach(function (s) { if (s && s.fn && s.stop && s.id && KC_ID.test(String(s.id)) && !/window|porthole/i.test(String(s.id))) out.push({ id: String(s.id), x0: s.x + s.w * 0.2, y0: s.y + s.h * 0.2, x1: s.x + s.w * 0.8, y1: s.y + s.h * 0.85 }); });      // the heart of the door: a person covering this blocks the tap
+    art._kcRects = out; return out;
+  }
+  function kcBlockedAt(art, pd, x, y, z) {
+    var d = pd.spots && pd.spots.door, i;
+    if (d && Math.hypot(x - d.x, y - d.y) < KC_R) return true;
+    var p = P(x, y, z || 0), rs = kcRects(art);
+    for (i = 0; i < rs.length; i++) { var r = rs[i]; if (p[0] + 9 > r.x0 && p[0] - 9 < r.x1 && p[1] > r.y0 && p[1] - 35 < r.y1) return true; }
+    return false;
+  }
+  function kcSpot(art, pd, name) {          // is standing at this named spot a door-blocker? (the entrance spot itself is only for passing through)
+    var sp = pd.spots && pd.spots[name]; if (!sp || name === 'door' || pd.dest === name || (pd.kcOK && pd.kcOK.indexOf(name) >= 0)) return false;   // dest / kcOK: spots whose whole point is the door (passers who go through it)
+    var c = pd._kc || (pd._kc = {}); if (c[name] === undefined) c[name] = kcBlockedAt(art, pd, sp.x, sp.y, sp.z);
+    return c[name];
+  }
+  function kcEscape(art, pd, at) {          // the nearest reachable spot that does not block a door
+    var here = pd.spots[at], best = null, bd = 1e9, k;
+    for (k in pd.spots) { if (k === 'door' || k === at || kcSpot(art, pd, k)) continue; var q = pd.spots[k], d = Math.hypot(q.x - here.x, q.y - here.y); if (route(pd, at, k).length > 1 && route(pd, at, k)[0] === at && d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  function kcChoose(art, pd, at, t, leaving) {      // pd.next(), never to a door-blocking spot; a person already standing in a door zone is moved out
+    var to = pd.next(at, t);
+    if (leaving || !art || pd.dest) return to;      // (passers with a `dest` just walk through; they stop at the door on purpose)
+    for (var i = 0; i < 10 && to && kcSpot(art, pd, to); i++) to = pd.next(at, t);
+    if (to && kcSpot(art, pd, to)) to = null;
+    if ((!to || to === at) && at !== 'door' && kcSpot(art, pd, at)) to = kcEscape(art, pd, at);
+    if (to && to === at) to = null;
+    return to;
+  }
   function pickLine(pool) { return pool && pool.length ? pool[(Math.random() * pool.length) | 0] : null; }
 
   // ------------------------------------------------------------------ the interior scene (one scene, any registered room)
@@ -1010,7 +1046,7 @@
       setAnim(v, name) { if (v.anim !== name) { v.anim = name; v.fi = 0; v.ft = 0; } }
       tickPerson(v, dt, t) {
         var pd = v.pd, here = pd.present(t), sc = this;
-        if (v.away && here && !v.arriving) { v.away = false; v.arriving = true; v.x = pd.spots.door.x; v.y = pd.spots.door.y; v.alpha = 0; v.at = 'door'; v.path = route(pd, 'door', pd.next('door', t)).slice(1); v.wait = 0; if (pd.doorFx) pd.doorFx(sc, v, 'in'); else this.doorT = 1600; this.sayP(v, pickLine(pd.lines.arrive)); }
+        if (v.away && here && !v.arriving) { v.away = false; v.arriving = true; v.x = pd.spots.door.x; v.y = pd.spots.door.y; v.alpha = 0; v.at = 'door'; var to0 = kcChoose(this.art, pd, 'door', t, false) || kcEscape(this.art, pd, 'door') || pd.next('door', t); v.path = route(pd, 'door', to0).slice(1); v.wait = 0; if (pd.doorFx) pd.doorFx(sc, v, 'in'); else this.doorT = 1600; this.sayP(v, pickLine(pd.lines.arrive)); }
         if (!v.away && !here && !v.leaving) { v.leaving = true; v.path = route(pd, v.at, 'door').slice(1); v.wait = 0; v.act = pd.leaveAct || 'Going home'; this.sayP(v, pickLine(pd.lines.leave)); }
         if (v.away) { v.alpha = 0; return; }
         if (v.arriving && v.alpha < 1) v.alpha = Math.min(1, v.alpha + dt / 500);
@@ -1030,7 +1066,7 @@
           v.alpha = Math.max(0, v.alpha - dt / 500); if (v.alpha === 0) { v.away = true; v.leaving = false; v.fading = false; v.act = pd.awayAct || 'Gone home'; }
         } else if (!v.leaving) {
           v.wait -= dt;
-          if (v.wait <= 0) { var to = pd.next(v.at, t); if (to && to !== v.at) v.path = route(pd, v.at, to).slice(1); else v.wait = 3000; }
+          if (v.wait <= 0 || (v.at !== 'door' && !v.arriving && v._kcFail !== v.at && kcSpot(sc.art, pd, v.at))) { if (v.wait > 0) v.wait = 0; var to = kcChoose(sc.art, pd, v.at, t, false); if (to && to !== v.at) { v.path = route(pd, v.at, to).slice(1); v._kcFail = null; } else { v.wait = 3000; v._kcFail = v.at; } }
           v.talkT -= dt;
           if (v.talkT <= 0) { v.talkT = 9000 + Math.random() * 6000; if (Math.random() < 0.6) { var sp2 = pd.spots[v.at] || {}; sc.sayP(v, pickLine(pd.lines[v.at] || pd.lines[sp2.anim])); } }
         }
@@ -1183,6 +1219,7 @@
     ],
     _lib: { sight: sight, setGeom: setGeom, G: function () { return { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUTLINE: OUTLINE }; }, P: P, mk: mk, rng: rng, R: R, hx: hx, mix: mix, poly: poly, line: line, halo: halo, inPoly: inPoly, roomKit: roomKit, finishKit: finishKit, prep: prep, paintPerson: paintPerson, sfx: sfx, nightOf: nightOf, crisp: crisp, timeNow: timeNow, S: S,
       C: { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUT: OUT, WOOD: WOOD, WOODH: WOODH, WOODD: WOODD, WOODX: WOODX, GOLD: GOLD, GOLDH: GOLDH, GOLDD: GOLDD, PUR: PUR, PURD: PURD, PURH: PURH, IRON: IRON, STONE: STONE, POTS: POTS, PLA: PLA, PLAS: PLAS } },
+    _doors: { R: KC_R, rects: kcRects, blockedAt: kcBlockedAt, spot: kcSpot, choose: kcChoose, escape: kcEscape },
     _paint: function () { return { room: paintShopRoom(), furniture: paintFurniture(), velda: paintPerson(VELDA), P: P, RW: RW, RH: RH, OUTLINE: OUTLINE, rooms: ROOMS }; }
   };
 })();

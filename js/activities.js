@@ -502,7 +502,9 @@
         // v10: a 'barracks' drill from late morning through midday is inside (hidden), through the same door; else outside
         if (kind === 'barracks' && S.t >= DRILL_IN[0] && S.t < DRILL_IN[1]) return mkPlan('drill', { spot: d, goal: { gx: d.gx, gy: d.gy }, tight: true, inside: true, room: 'barracks',
           hide: true, label: 'Heading into the barracks', actLabel: 'Training recruits in the barracks', dur: 16000, every: 0, fx: null, lines: [] });
-        return mkPlan('drill', { spot: d, goal: { gx: d.gx, gy: d.gy }, tight: true });
+        // v17: outside, he drills a couple of cells off the door so he never hides the door tap (inside visits still go through the door cell)
+        const dOut = freeNear(d.gx, d.gy, (x, y) => Math.hypot(x - d.gx, y - d.gy) >= 2.3), dd = { gx: dOut.gx, gy: dOut.gy, facing: d.facing };
+        return mkPlan('drill', { spot: dd, goal: { gx: dd.gx, gy: dd.gy }, tight: true });
       }
       case 'lamp': ref = ['lamp-1', 'lamp-2', 'lantern-post'][a.si % 3]; break;
       case 'stargaze': ref = 'terrace-rail'; break;

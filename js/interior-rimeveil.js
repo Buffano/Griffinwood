@@ -1,4 +1,4 @@
-/* Griffinwood Village - js/interior-rimeveil.js (v16, agent B)
+/* Griffinwood Village - js/interior-rimeveil.js (v16, agent B; v17: hall-sized inn, bar lane for Hild, two guest rooms)
  * Two interiors inside the Rimeveil (the ice realm behind the Brinehaven ruin gate), both noZone rooms opened from the realm map
  * with GW.Interior.go(key); the door / stair in each room (or Esc, or the close button) leaves back to the realm with
  * GW.Interior.close(), the same way the Brinehaven cottages do.
@@ -7,7 +7,10 @@
  *   'rim-observatory'  The Aurora Observatory: a star-ring floor, a great ice lens on a brass stand, star charts scratched on ice
  *                      sheets, a shelf of jars with a trapped star in each, ice moths drifting under the roof.
  * Both windows show the same endless aurora night (no day / dusk / night variants: the Rimeveil has no sun); the aurora shimmers.
- * Eggs (5, room key = the room):
+ * v17: 'rim-inn' is hall scale (13 x 7) with a bar Hild walks behind (a fixed 3-stop lane, bar drawn again as a depth piece) and two doors
+ *   on a low landing to 'rim-inn-room1' (The Frost Garret) and 'rim-inn-room2' (The Snug); each has a back door to 'rim-inn' via GW.Interior.go.
+ *   New eggs (4): 'rim-room1-frost-pillow' 'rim-room1-window-frost' 'rim-room2-blanket-fort' 'rim-room2-kettle-lullaby'.
+ * Eggs (5 from v16, room key = the room):
  *   'rim-inn-frozen-toast'  'rim-inn-mitten-colony'  'rim-obs-lens'  'rim-obs-aurora-chart'  'rim-obs-star-ice'
  * Audio: reuses existing beds through GW.Audio.setRoomAmbience (inn: 'bedroom'; observatory: 'staircase' for its chimes), fail soft.
  * All art, names and jokes are original. Load after js/interior.js.
@@ -19,9 +22,10 @@
   var L = GW.Interior._lib, C = L.C, P = L.P, mk = L.mk, R = L.R, mix = L.mix, poly = L.poly, line = L.line, halo = L.halo, rng = L.rng;
   var OUT = C.OUT, GOLD = C.GOLD, GOLDD = C.GOLDD, GOLDH = C.GOLDH, IRON = C.IRON, WOOD = C.WOOD, WOODH = C.WOODH, WOODD = C.WOODD, WOODX = C.WOODX;
   var IC = ['#eaf6ff', '#cfe6f6', '#a9cde6', '#7fa9c8', '#56809f', '#35567a'];   // ice ramp, light to dark
-  var GEOM_INN = { nx: 8, ny: 7, wh: 132 }, GEOM_OBS = { nx: 7, ny: 7, wh: 140 };
-  var IWIN = { u0: 22, w: 40, v0: 34, h: 62 };       // inn: the frosted window (right wall)
-  var HEARTH = { u0: 80, w: 28 };                     // inn: the hearth (right wall)
+  var GEOM_INN = { nx: 13, ny: 7, wh: 132 }, GEOM_OBS = { nx: 7, ny: 7, wh: 140 };
+  var IWIN = { u0: 106, w: 36, v0: 34, h: 62 };       // inn: the frosted window (right wall)
+  var HEARTH = { u0: 60, w: 28 };
+  var RD = [{ u0: 154, w: 20 }, { u0: 180, w: 20 }];   // inn: the two guest-room doors (right wall)                     // inn: the hearth (right wall)
   var IDOOR = { u0: 78, w: 26 };                      // inn: the door (left wall)
   var OWIN = { u0: 14, w: 66, v0: 24, h: 96 };        // observatory: the great window (right wall)
   var ODOOR = { u0: 70, w: 26 };                      // observatory: the stair down (left wall)
@@ -65,11 +69,12 @@
   // Hild Rimestead: the village body generator, a dusty-blue felt hat, a grey braid, an ice-blue dress. 26 x 36 frames like every villager.
   var HILD = { id: 'rim-hild', style: 'sun', hat: 0x8aa6c4, coat: 0x3a6a8a, skin: 0xe8c8a8, hair: 0xb0b8c8, accent: 0xf4efe0, glove: 0xe8c8a8, shoe: 0x45281a };
   var HFW = 26, HFH = 36;
-  function hildSheet() {                                    // f0 idle, f1/f2 wiping (the arm-forward sweep frames, with no broom drawn: hands only)
+  function hildSheet() {                                    // f0 idle, f1/f2 wiping, f3 blink, f4-9 walking toward +iy (down-left), f10-15 walking toward -iy (up-right)
     if (!(GW.Sprites && typeof GW.Sprites._drawChar === 'function')) return null;
-    var frames = [GW.Sprites._drawChar(HILD, { anim: 'idle', dir: 'down', f: 0 }), GW.Sprites._drawChar(HILD, { anim: 'idle', dir: 'down', f: 1 }), GW.Sprites._drawChar(HILD, { anim: 'idle', dir: 'down', f: 2 })];
-    try { var w1 = GW.Sprites._drawChar(HILD, { anim: 'wave', dir: 'down', f: 1 }), w2 = GW.Sprites._drawChar(HILD, { anim: 'wave', dir: 'down', f: 3 }); frames = [frames[0], w1, w2, frames[2]]; } catch (e) { /* idle only */ }
-    return { c: bufsToCanvas(frames, HFW, HFH), n: frames.length };
+    var frames = [GW.Sprites._drawChar(HILD, { anim: 'idle', dir: 'down', f: 0 }), null, null, GW.Sprites._drawChar(HILD, { anim: 'idle', dir: 'down', f: 2 })], k, walk = true;
+    try { frames[1] = GW.Sprites._drawChar(HILD, { anim: 'wave', dir: 'down', f: 1 }); frames[2] = GW.Sprites._drawChar(HILD, { anim: 'wave', dir: 'down', f: 3 }); } catch (e) { frames[1] = frames[2] = frames[0]; }
+    try { for (k = 0; k < 6; k++) frames.push(GW.Sprites._drawChar(HILD, { anim: 'walk', dir: 'left', f: k })); for (k = 0; k < 6; k++) frames.push(GW.Sprites._drawChar(HILD, { anim: 'walk', dir: 'right', f: k })); } catch (e2) { walk = false; frames = frames.slice(0, 4); }
+    return { c: bufsToCanvas(frames, HFW, HFH), n: frames.length, walkL: walk ? 4 : -1, walkR: walk ? 10 : -1 };
   }
   // the frost-fox, curled asleep: 24 x 12, two breathing frames, faces left
   function foxBuf(f) {
@@ -190,14 +195,20 @@
   }
   function shadowOn(g, cx, cy, rx, ry, a) { g.fillStyle = 'rgba(14,30,56,' + (a || 0.28) + ')'; var c = P(cx, cy, 0); for (var j = -ry; j <= ry; j++) { var ww = Math.round(rx * Math.sqrt(1 - (j * j) / (ry * ry + 0.01))); g.fillRect(c[0] - ww, c[1] + j, ww * 2, 1); } }
 
-  // =================================================================== THE HOLLOW HEARTH INN
-  var INN = null;
+  // =================================================================== THE HOLLOW HEARTH INN (v17: hall scale, a bar with a lane behind it, two guest-room doors)
+  var INN = null, LZ = 4;                                   // LZ: the height of the little landing in front of the guest-room doors
+  var DOOR_CELLS = [{ ix: 0.1, iy: 5.7, id: 'inn-door' }, { ix: 10.2, iy: 0.1, id: 'room1' }, { ix: 11.7, iy: 0.1, id: 'room2' }];   // door keep-clear: nobody idles within DOOR_R of these
+  var DOOR_R = 0.9;
+  var BAR = { x0: 1.5, y0: 1.2, x1: 2.3, y1: 4.0 };
+  var LANE_X = 0.9, STOPS = [{ y: 1.6, k: 'hearth' }, { y: 2.8, k: 'shelf' }, { y: 3.75, k: 'tap' }];   // Hild's fixed lane behind the bar, in room cells
+  var RUGC = { x: (HEARTH.u0 + HEARTH.w / 2) / 16, y: 1.9 };
   function innFloor(ix, iy, x, y) {
-    var dx = (ix - 5.9) / 1.9, dy = (iy - 2.0) / 1.15, rr = Math.sqrt(dx * dx + dy * dy);
+    var dx = (ix - RUGC.x) / 1.9, dy = (iy - RUGC.y) / 1.15, rr = Math.sqrt(dx * dx + dy * dy);
     if (rr < 1) {
       if (rr > 0.9) return '#3a1812'; if (rr > 0.82) return '#e8a040'; if (rr > 0.6) return ((x + y) & 3) === 0 ? '#c84a2a' : '#b8402a';
       if (rr > 0.52) return '#e8a040'; if (rr > 0.25) return ((x * 3 + y) % 5) === 0 ? '#a83a26' : '#8a2a22'; return '#d8803a';
     }
+    if (ix > 9.3 && ix < 13 && iy < 1.4 && iy > 1.2) return '#6a4228';
     var r = Math.floor(iy / 0.9), off = (r % 2) * 0.5, cI = Math.floor((ix + off) / 1.1), fu = (ix + off) / 1.1 - cI, fv = iy / 0.9 - r;
     var base = ['#bcd6e8', '#b0cde2', '#c6deee', '#a8c6dc'][(cI * 5 + r * 3) & 3];
     if (fu < 0.04 || fv < 0.07) return '#6f93b0';
@@ -205,15 +216,54 @@
     if (fu < 0.1 || fv < 0.14) base = mix(base, '#e8f6ff', 0.35);
     return base;
   }
-  function frozenFolk(g, cx, by, coat, hat, dir) {    // a patron caught mid-toast, glazed with ice
-    R(g, cx - 5, by - 13, 10, 13, OUT); R(g, cx - 4, by - 12, 8, 11, coat); R(g, cx - 4, by - 12, 2, 11, mix(coat, '#ffffff', 0.3)); R(g, cx - 4, by - 2, 8, 1, mix(coat, '#000000', 0.3));
-    R(g, cx - 4, by - 21, 8, 9, OUT); R(g, cx - 3, by - 20, 6, 7, '#d6ecf8'); R(g, cx - 2, by - 18, 1, 1, '#35567a'); R(g, cx + 1, by - 18, 1, 1, '#35567a'); R(g, cx - 1, by - 15, 2, 1, '#35567a');
-    R(g, cx - 4, by - 23, 8, 3, OUT); R(g, cx - 3, by - 23, 6, 2, hat); R(g, cx - 3, by - 24, 6, 1, mix(hat, '#ffffff', 0.4));
-    var ax = cx + dir * 5;                                           // the raised arm and mug
-    R(g, ax - (dir < 0 ? 1 : 0), by - 22, 2, 11, OUT); R(g, ax - (dir < 0 ? 0 : -1) - 1 + (dir < 0 ? 0 : 1), by - 21, 1, 9, coat);
-    R(g, ax + dir * 2 - 2, by - 29, 6, 7, OUT); R(g, ax + dir * 2 - 1, by - 28, 4, 5, '#e0a840'); R(g, ax + dir * 2 - 1, by - 28, 1, 5, '#f8d070'); R(g, ax + dir * 2 - 1, by - 31, 5, 3, '#ffffff'); R(g, ax + dir * 2, by - 32, 2, 1, '#ffffff');
-    g.fillStyle = 'rgba(176,222,250,0.34)'; g.fillRect(cx - 5, by - 24, 10, 24);
-    for (var k = 0; k < 14; k++) R(g, cx - 5 + ((k * 7) % 10), by - 24 + ((k * 5) % 24), 1, 1, k % 3 ? '#ffffff' : '#9fd8f0');
+  // frozen patrons: the village body generator (a stand-in for the old hand-drawn blobs), glazed with ice, a mug held high
+  function patronLook(n, coat, hat, skin, hair) { return { id: 'rim-patron-' + n, style: 'sun', hat: hat, coat: coat, skin: skin, hair: hair, accent: 0xf4efe0, glove: skin, shoe: 0x45281a }; }
+  function patronCanvas(look, dir, up) {
+    if (!(GW.Sprites && typeof GW.Sprites._drawChar === 'function')) return null;
+    var b; try { b = GW.Sprites._drawChar(look, { anim: 'idle', dir: dir, f: 0 }); } catch (e) { return null; }
+    var o = mk(HFW, HFH), img = o.g.createImageData(HFW, HFH), d = img.data, x, y;
+    for (y = 0; y < HFH; y++) for (x = 0; x < HFW; x++) {
+      var c = b.p[y * b.w + x]; if (c === null || c === undefined) continue;
+      var lum = (((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255)) / 3, k = lum < 60 ? 0.12 : 0.38;      // outlines stay dark
+      c = pmx(c, 0xcfe6f6, k); var q = (y * HFW + x) * 4; d[q] = (c >> 16) & 255; d[q + 1] = (c >> 8) & 255; d[q + 2] = c & 255; d[q + 3] = 255;
+    }
+    o.g.putImageData(img, 0, 0);
+    var mx = dir === 'right' ? 17 : dir === 'left' ? 4 : 18, my = up ? 9 : 14;     // the raised mug and its frozen foam
+    o.g.fillStyle = '#3a2a3a'; o.g.fillRect(mx - 1, my - 1, 6, 7); o.g.fillStyle = '#e0a840'; o.g.fillRect(mx, my, 4, 5); o.g.fillStyle = '#f8d070'; o.g.fillRect(mx, my, 1, 5);
+    o.g.fillStyle = '#ffffff'; o.g.fillRect(mx, my - 2, 5, 2); o.g.fillRect(mx + 1, my - 3, 2, 1);
+    o.g.globalCompositeOperation = 'source-atop'; o.g.fillStyle = 'rgba(176,222,250,0.22)'; o.g.fillRect(0, 0, HFW, HFH);
+    for (var k2 = 0; k2 < 12; k2++) { o.g.fillStyle = k2 % 3 ? '#ffffff' : '#9fd8f0'; o.g.fillRect(3 + ((k2 * 7) % 20), 2 + ((k2 * 5) % 33), 1, 1); }
+    o.g.globalCompositeOperation = 'source-over';
+    return o.c;
+  }
+  function frozenFolk(g, cx, by, n, coat, hat, dir) {
+    var look = patronLook(n, coat, hat, [0xe8c8a8, 0xdcae86, 0xc8946a][n % 3], [0x3a2a22, 0xb8502a, 0x1c1018][n % 3]);
+    var cv = patronCanvas(look, dir > 0 ? 'right' : dir < 0 ? 'left' : 'down', true);
+    if (cv) g.drawImage(cv, Math.round(cx - HFW / 2), Math.round(by - HFH + 2));
+    else { R(g, cx - 5, by - 13, 10, 13, OUT); R(g, cx - 4, by - 12, 8, 11, '#' + ('000000' + coat.toString(16)).slice(-6)); R(g, cx - 4, by - 21, 8, 9, OUT); R(g, cx - 3, by - 20, 6, 7, '#d6ecf8'); }
+  }
+  function isoBoxOn(q, x0, y0, x1, y1, z0, z1, top, l, r) {
+    poly(q, [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], l); poly(q, [P(x1, y1, z0), P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1)], r);
+    poly(q, [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], top);
+  }
+  function boxRect(x0, y0, x1, y1, z0, z1, pad) {
+    var pts = [P(x0, y1, z0), P(x1, y1, z0), P(x1, y0, z0), P(x0, y0, z1), P(x1, y0, z1), P(x0, y1, z1), P(x1, y1, z1)], a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    pts.forEach(function (p) { a = Math.min(a, p[0]); c = Math.max(c, p[0]); b = Math.min(b, p[1]); d = Math.max(d, p[1]); }); pad = pad || 0;
+    return { x: a - pad, y: b - pad, w: c - a + pad * 2, h: d - b + pad * 2 };
+  }
+  function drawBar(q, withShadow) {                      // the bar, painted twice: into the room, and as a depth piece Hild walks behind
+    if (withShadow) shadowOn(q, 1.9, 2.6, 18, 11, 0.26);
+    isoBoxOn(q, BAR.x0, BAR.y0, BAR.x1, BAR.y1, 0, 16, '#dff0fb', '#7a5434', '#5e3a22');
+    for (var y = 1.5; y < BAR.y1 - 0.2; y += 0.55) { var a = P(BAR.x1, y, 2), b = P(BAR.x1, y, 14); line(q, a[0], a[1], b[0], b[1], WOODD); line(q, a[0] + 1, a[1], b[0] + 1, b[1], WOODH); }
+    isoBoxOn(q, BAR.x0 - 0.05, BAR.y0 - 0.05, BAR.x1 + 0.1, BAR.y1 + 0.05, 16, 18.5, '#eaf6ff', '#a9cde6', '#7fa9c8');
+    var m1 = P(1.95, 2.2, 18.5); R(q, m1[0] - 3, m1[1] - 5, 6, 5, OUT); R(q, m1[0] - 2, m1[1] - 4, 4, 3, '#d8a040'); R(q, m1[0] - 2, m1[1] - 4, 4, 1, '#ffffff');
+    var m2 = P(1.95, 3.0, 18.5); R(q, m2[0] - 3, m2[1] - 5, 6, 5, OUT); R(q, m2[0] - 2, m2[1] - 4, 4, 3, '#c8503a'); R(q, m2[0] - 2, m2[1] - 4, 4, 1, '#ffd0c0');
+    var tp = P(1.7, STOPS[2].y, 18.5); R(q, tp[0] - 1, tp[1] - 9, 3, 9, IRON[1]); R(q, tp[0] - 3, tp[1] - 10, 7, 2, IRON[2]); R(q, tp[0] + 2, tp[1] - 8, 2, 5, IRON[2]); R(q, tp[0] - 1, tp[1] - 12, 3, 3, GOLD);
+  }
+  function innDoorPaint(F, D, d, plank, shade) {
+    var i; archF(F, d.u0 - 3, d.w + 6, LZ, 52, D(IC[5])); archF(F, d.u0 - 2, d.w + 4, LZ, 50, D(IC[3])); archF(F, d.u0, d.w, LZ, 46, D(plank));
+    for (i = d.u0 + 3; i < d.u0 + d.w - 1; i += 4) F(i, LZ + 2, 1, 40, D(shade));
+    F(d.u0, LZ + 12, d.w, 3, D(IRON[1])); F(d.u0, LZ + 30, d.w, 3, D(IRON[1])); F(d.u0 + d.w - 6, LZ + 22, 2, 3, D(GOLD)); F(d.u0, LZ + 46, d.w, 2, D(IC[0]));
   }
   function paintInn() {
     L.setGeom(GEOM_INN);
@@ -223,7 +273,6 @@
       iceWall(F, D, len, r2, WH);
       if (lit) {
         windowF(F, D, IWIN, WH);
-        // the hearth: a rubble-stone surround, a deep opening, logs and fire, a thick mantel and a chimney breast
         var h = HEARTH, u0 = h.u0, w = h.w;
         F(u0 - 8, 0, w + 16, 118, D('#8a93a4'));
         for (var v = 4; v < 118; v += 8) { F(u0 - 8, v, w + 16, 1, D('#5a6478')); for (var u = u0 - 8 + ((v / 8) & 1 ? 4 : 0); u < u0 + w + 8; u += 9) F(u, v, 1, 8, D('#5a6478')); }
@@ -232,14 +281,18 @@
         F(u0 + 2, 0, w - 4, 22, D('#7a2a12')); F(u0 + 4, 2, w - 8, 4, D('#4a2a18')); F(u0 + 6, 5, w - 12, 3, D('#6a3a20'));
         F(u0 + 6, 7, w - 12, 12, D('#e8601e')); F(u0 + 9, 9, w - 18, 14, D('#ff9a2a')); F(u0 + 11, 11, w - 22, 12, D('#ffd24a')); F(u0 + 13, 12, w - 26, 8, D('#fff2a0'));
         F(u0 - 12, 74, w + 24, 6, D('#6a4a30')); F(u0 - 12, 79, w + 24, 1, D('#a8805a')); F(u0 - 12, 74, w + 24, 1, D('#3a2616'));
-        // the mantel's mitten colony: tiny mittens, a few with tiny doors, one in a tiny crown
         var mc = ['#d8483f', '#3f7a96', '#f2c44e', '#7a5ac0', '#e8f0e8', '#5aa852', '#e8883a', '#c0508a'];
         for (i = 0; i < 9; i++) { var mu = u0 - 8 + i * 6 + (i % 2); F(mu, 80, 5, 6, D(OUT)); F(mu + 1, 80, 3, 5, D(mc[i % 8])); F(mu - 1, 83, 2, 2, D(mc[i % 8])); F(mu + 1, 84, 3, 1, D(mix(mc[i % 8], '#000000', 0.3))); }
         F(u0 + 2 * 6 - 8 + 2, 86, 3, 1, D(GOLD)); F(u0 + 2 * 6 - 8 + 2, 87, 1, 1, D(GOLD)); F(u0 + 2 * 6 - 8 + 4, 87, 1, 1, D(GOLD));
         for (i = 0; i < 2; i++) { var du2 = u0 - 6 + 20 + i * 17; F(du2, 80, 3, 4, D('#2a1830')); F(du2, 84, 3, 1, D('#f0d070')); }
         F(u0 + w + 5, 80, 1, 9, D(IRON[2])); F(u0 + w + 5, 87, 4, 3, D('#f6ecc4'));
+        // the coat pegs by the corner: scarves, a lantern, a very long hat
+        F(4, 66, 44, 3, D(WOOD)); F(4, 69, 44, 1, D(WOODD)); F(4, 65, 44, 1, D(WOODH));
+        [['#d8483f', 10], ['#3f7a96', 20], ['#f2c44e', 30], ['#7a5ac0', 40]].forEach(function (s, q) { F(s[1], 50, 5, 16, D(OUT)); F(s[1] + 1, 51, 3, 14, D(s[0])); F(s[1] + 1, 51, 1, 14, D(mix(s[0], '#ffffff', 0.35))); F(s[1], 49 - (q & 1) * 2, 5, 2, D(mix(s[0], '#000000', 0.3))); F(s[1] + 2, 66, 1, 1, D(GOLD)); });
+        // the guest-room doors, a low landing and the lamp between them
+        innDoorPaint(F, D, RD[0], '#5a7a9a', '#3a5a7a'); innDoorPaint(F, D, RD[1], '#7a4a2e', '#5a3420');
+        F(RD[0].u0 + RD[0].w + 3, 100, 1, 14, D(IRON[1])); F(RD[0].u0 + RD[0].w, 88, 7, 12, D(IRON[1])); F(RD[0].u0 + RD[0].w + 1, 89, 5, 10, D('#ffd070'));
       } else {
-        // the left wall: the door (frosted planks, iron bands, a lantern beside it) and the bar's mug shelf
         var du = IDOOR.u0, dw = IDOOR.w;
         archF(F, du - 3, dw + 6, 0, 58, D(IC[5])); archF(F, du - 2, dw + 4, 0, 56, D(IC[3])); archF(F, du, dw, 0, 52, D('#5a3c28'));
         for (i = du + 3; i < du + dw - 1; i += 4) F(i, 2, 1, 46, D('#3a2418'));
@@ -249,103 +302,106 @@
         F(26, 40, 50, 3, D(WOOD)); F(26, 43, 50, 1, D(WOODD)); F(26, 39, 50, 1, D(WOODH));
         var mugc = ['#d8a040', '#c8503a', '#3f7a96', '#e8dcc0', '#7a5ac0'];
         for (i = 0; i < 9; i++) { var mu2 = 28 + i * 5.4 | 0; F(mu2, 43, 4, 4, D(OUT)); F(mu2 + 1, 43, 2, 3, D(mugc[i % 5])); F(mu2 + 3, 44, 1, 2, D(OUT)); }
-        F(14, 63, 2, 7, D(IRON[2])); F(10, 60, 10, 6, D('#6a8aa8')); F(11, 61, 8, 1, D('#cfe6f6'));       // a wall-hung ice-pick, for stubborn ice
+        F(14, 63, 2, 7, D(IRON[2])); F(10, 60, 10, 6, D('#6a8aa8')); F(11, 61, 8, 1, D('#cfe6f6'));
       }
       return null;
     }
-    var floorKit = L.roomKit({ seed: 91, noWindow: true, door: { none: true, u0: 400 }, floorFn: innFloor, wallPaint: wallPaint });
-    var K = floorKit, g = K.g, gg = K.gg, mg = K.mg, art = K.art, add = function (s) { art.statics.push(s); return s; };
+    var K = L.roomKit({ seed: 91, noWindow: true, door: { none: true, u0: 400 }, floorFn: innFloor, wallPaint: wallPaint });
+    var g = K.g, gg = K.gg, mg = K.mg, art = K.art, add = function (s) { art.statics.push(s); return s; };
     function wp(wall, u, v) { return wpf(wall, u, v); }
     function plaqueAt(wall, u, v, lines, ink, bg) { var cv = plaqueCanvas(lines, ink, bg), p = wp(wall, u, v); g.drawImage(cv, Math.round(p[0] - cv.width / 2), Math.round(p[1] - cv.height / 2)); }
     plaqueAt('L', IDOOR.u0 + IDOOR.w / 2, 64, ['OUT'], GOLDH);
     plaqueAt('L', 46, 82, ['DO NOT', 'LICK THE', 'WALLS'], '#ffb0a0');
     plaqueAt('R', HEARTH.u0 + HEARTH.w / 2, 100, ['POP 41'], '#fff2c0');
+    plaqueAt('R', RD[0].u0 + RD[0].w / 2, LZ + 62, ['GARRET'], '#cfe8ff');
+    plaqueAt('R', RD[1].u0 + RD[1].w / 2, LZ + 62, ['SNUG'], '#ffd9a0');
     function sconce(wall, u, v) { var p = wp(wall, u, v); R(g, p[0] - 1, p[1] - 3, 3, 6, IRON[1]); R(g, p[0] - 3, p[1] + 1, 7, 2, IRON[2]); K.candle(p[0], p[1] + 1, 4, false); }
-    sconce('R', 8, 72); sconce('R', 66, 60); sconce('L', 12, 80); sconce('L', 106, 60);
-    // ---- hearth flames, glow and warmth (the flame sprites are the framework's)
+    sconce('R', 52, 80); sconce('L', 12, 80); sconce('L', 106, 60); sconce('R', 100, 60);
+    // ---- hearth flames and glow
     var hf = [[HEARTH.u0 + 9, 10], [HEARTH.u0 + 15, 14], [HEARTH.u0 + 21, 10], [HEARTH.u0 + 12, 7], [HEARTH.u0 + 18, 8]];
     hf.forEach(function (f) { var p = wp('R', f[0], f[1]); art.flames.push([p[0], p[1]]); });
     var hc = wp('R', HEARTH.u0 + HEARTH.w / 2, 18); halo(gg, hc[0], hc[1], 54, '#ff8a30', 0.6); halo(gg, hc[0], hc[1] + 2, 28, '#ffd070', 0.5); halo(mg, hc[0], hc[1], 20, '#ff9a40', 0.3);
     art.hearthAt = hc;
-    // ---- the bar: ice-slab top on a timber front, three stools, a keg
-    shadowOn(g, 1.3, 3.5, 22, 10, 0.26);
-    K.isoBox(0.85, 2.25, 1.65, 4.65, 0, 16, '#dff0fb', '#7a5434', '#5e3a22');
-    K.isoBox(0.85, 2.25, 1.65, 4.65, 16, 18, '#eaf6ff', '#a9cde6', '#7fa9c8');
-    var bt = P(1.25, 3.1, 19); R(g, bt[0] - 3, bt[1] - 5, 6, 5, OUT); R(g, bt[0] - 2, bt[1] - 4, 4, 3, '#d8a040'); R(g, bt[0] - 2, bt[1] - 4, 4, 1, '#ffffff');
-    var bt2 = P(1.35, 4.1, 19); R(g, bt2[0] - 3, bt2[1] - 5, 6, 5, OUT); R(g, bt2[0] - 2, bt2[1] - 4, 4, 3, '#c8503a'); R(g, bt2[0] - 2, bt2[1] - 4, 4, 1, '#ffd0c0');
-    [[2.2, 2.9], [2.2, 3.7], [2.2, 4.5]].forEach(function (s) {
+    // ---- the landing and its rail, in front of the two guest-room doors
+    var LX0 = 9.2, LX1 = 13, LY1 = 1.45;
+    isoBoxOn(g, LX0, 0, LX1, LY1, 0, LZ, '#9a6a3e', '#6a4228', '#52331e');
+    for (k = 0; k < 6; k++) { var pa = P(LX0 + 0.3 + k * 0.6, 0.02, LZ), pb = P(LX0 + 0.3 + k * 0.6, LY1, LZ); line(g, pa[0], pa[1], pb[0], pb[1], '#7a4a2a'); }
+    [LX0 + 0.05, (LX0 + LX1) / 2, LX1 - 0.05].forEach(function (px) { var pp = P(px, LY1, LZ); R(g, pp[0] - 1, pp[1] - 12, 3, 12, WOODD); R(g, pp[0] - 1, pp[1] - 13, 3, 2, WOODH); });
+    line(g, P(LX0 + 0.05, LY1, LZ + 11)[0], P(LX0 + 0.05, LY1, LZ + 11)[1], P(LX1 - 0.05, LY1, LZ + 11)[0], P(LX1 - 0.05, LY1, LZ + 11)[1], WOODH);
+    line(g, P(LX0 + 0.05, LY1, LZ + 10)[0], P(LX0 + 0.05, LY1, LZ + 10)[1], P(LX1 - 0.05, LY1, LZ + 10)[0], P(LX1 - 0.05, LY1, LZ + 10)[1], WOODD);
+    // ---- the bar (into the room; the depth piece is made below) and three stools on the customers' side
+    drawBar(g, true);
+    [[2.95, 1.9], [2.95, 2.8], [2.95, 3.7]].forEach(function (s) {
       var sp = P(s[0], s[1], 11); shadowOn(g, s[0], s[1], 8, 3, 0.22);
       [[-4, 0], [4, 0]].forEach(function (o) { line(g, sp[0] + o[0], sp[1] + 2, sp[0] + o[0] * 0.8, sp[1] + 12, WOODD); }); ell(g, sp[0], sp[1] + 2, 8, 4, OUT); ell(g, sp[0], sp[1] + 1, 7, 3, WOOD); ell(g, sp[0], sp[1], 6, 2, '#8ab6d4');
     });
-    var kp = P(2.725, 5.75, 0); shadowOn(g, 2.725, 5.75, 12, 4, 0.24);
+    var kp = P(1.0, 4.5, 0); shadowOn(g, 1.0, 4.5, 12, 4, 0.24);
     R(g, kp[0] - 8, kp[1] - 18, 17, 19, OUT); R(g, kp[0] - 7, kp[1] - 17, 15, 17, '#9a6a3a'); R(g, kp[0] - 7, kp[1] - 17, 3, 17, '#c8955f'); R(g, kp[0] + 5, kp[1] - 17, 3, 17, '#6a4228');
     R(g, kp[0] - 8, kp[1] - 14, 17, 2, IRON[1]); R(g, kp[0] - 8, kp[1] - 5, 17, 2, IRON[1]); ell(g, kp[0], kp[1] - 18, 8, 3, OUT); ell(g, kp[0], kp[1] - 18, 7, 2, '#b88250'); R(g, kp[0] - 1, kp[1] - 11, 3, 3, IRON[2]);
-    art.keg = P(2.725, 5.75, 8); art.barAt = P(1.25, 3.5, 12);
+    art.keg = P(1.0, 4.5, 8);
+    // ---- a second table by the door (empty: the travellers are all at the window)
+    var t2 = { x: 6.4, y: 5.1 }, tp2 = P(t2.x, t2.y, 16); shadowOn(g, t2.x, t2.y, 18, 7, 0.26);
+    [[-0.4, -0.15], [0.45, -0.1], [0, 0.45]].forEach(function (f) { var b = P(t2.x + f[0], t2.y + f[1], 0); line(g, tp2[0], tp2[1] + 2, b[0], b[1], WOODD); });
+    ell(g, tp2[0], tp2[1] + 3, 17, 8, OUT); ell(g, tp2[0], tp2[1] + 2, 16, 7, WOODD); ell(g, tp2[0], tp2[1], 15, 6, '#c8e2f2'); ell(g, tp2[0], tp2[1] - 1, 12, 4, '#e2f2fc');
+    K.candle(tp2[0] + 2, tp2[1] - 1, 5, true);
+    [[t2.x - 1.1, t2.y + 0.2], [t2.x + 1.1, t2.y + 0.3]].forEach(function (s) { var sp = P(s[0], s[1], 10); shadowOn(g, s[0], s[1], 7, 3, 0.2); ell(g, sp[0], sp[1] + 2, 7, 3, OUT); ell(g, sp[0], sp[1] + 1, 6, 3, WOOD); ell(g, sp[0], sp[1], 5, 2, '#8ab6d4'); });
     // ---- the window table and its three frozen patrons (the back one first, so the table sits in front of him)
-    var tcx = 3.0, tcy = 1.9;
-    frozenFolk(g, P(tcx - 0.55, 0.8, 0)[0], P(tcx - 0.55, 0.8, 0)[1], '#5a7ab0', '#c8503a', 1);
+    var tcx = 8.4, tcy = 2.1;
+    frozenFolk(g, P(tcx - 0.55, 0.85, 0)[0], P(tcx - 0.55, 0.85, 0)[1], 0, 0x5a7ab0, 0xc8503a, 0);
     shadowOn(g, tcx, tcy, 22, 8, 0.28);
     var tb = P(tcx, tcy, 18);
     [[tcx - 0.4, tcy - 0.15], [tcx + 0.45, tcy - 0.1], [tcx, tcy + 0.5]].forEach(function (f) { var b = P(f[0], f[1], 0); line(g, tb[0], tb[1] + 2, b[0], b[1], WOODD); line(g, tb[0] + 1, tb[1] + 2, b[0] + 1, b[1], WOOD); });
     ell(g, tb[0], tb[1] + 3, 20, 9, OUT); ell(g, tb[0], tb[1] + 2, 19, 8, WOODD); ell(g, tb[0], tb[1], 18, 7, '#c8e2f2'); ell(g, tb[0], tb[1] - 1, 15, 5, '#e2f2fc');
     for (k = 0; k < 4; k++) R(g, tb[0] - 9 + k * 5, tb[1] - 1 + (k % 2), 3, 1, '#ffffff');
     [[-9, 2], [3, 3], [10, 0]].forEach(function (o) { R(g, tb[0] + o[0], tb[1] + o[1] - 4, 4, 4, OUT); R(g, tb[0] + o[0] + 1, tb[1] + o[1] - 3, 2, 2, '#e0a840'); });
-    var fL = P(tcx - 1.35, tcy + 0.5, 0), fR = P(tcx + 1.3, tcy + 0.1, 0);
-    frozenFolk(g, fL[0], fL[1], '#7a4a8a', '#e8b050', 1); frozenFolk(g, fR[0], fR[1], '#3f8a7a', '#d8483f', -1);
+    var fL = P(tcx - 1.4, tcy + 0.5, 0), fR = P(tcx + 1.35, tcy + 0.1, 0);
+    frozenFolk(g, fL[0], fL[1], 1, 0x7a4a8a, 0xe8b050, 1); frozenFolk(g, fR[0], fR[1], 2, 0x3f8a7a, 0xd8483f, -1);
     var toast = P(tcx, tcy - 0.25, 34); halo(mg, toast[0], toast[1] - 8, 16, '#bfe8ff', 0.4);
-    for (k = 0; k < 6; k++) R(g, toast[0] - 12 + k * 5, toast[1] - 14 + (k % 3), 2, 2, k % 2 ? '#ffffff' : '#9fd8f0');   // frozen foam droplets hanging mid-air
+    for (k = 0; k < 6; k++) R(g, toast[0] - 12 + k * 5, toast[1] - 14 + (k % 3), 2, 2, k % 2 ? '#ffffff' : '#9fd8f0');
     var tz = { x: fL[0] - 14, y: fL[1] - 38, w: fR[0] - fL[0] + 28, h: 44 };
     art.statics.unshift({ id: 'rim-inn-frozen-toast', egg: 'rim-inn-frozen-toast', x: tz.x, y: tz.y, w: tz.w, h: tz.h,
       texts: ['Three travellers at the window table, frozen mid-toast, mugs clinking. A card on the table: "Cheers! (Mid-cheer. Please wait for the thaw.)" The foam has been hanging in the air since the first frost.',
         'Mid-toast and mid-laugh, with one eyebrow still raised. Hild says they come in every winter, shout "to absent friends!" and freeze solid until the spring. They always tip well.'] });
     art.eggs['rim-inn-frozen-toast'] = { sx: tb[0] + 2, sy: tb[1] - 38 };
-    // ---- the hearth rug is in the floor; the mantel's mitten colony is the second egg
     var mz = wallRect('R', HEARTH.u0 - 12, HEARTH.u0 + HEARTH.w + 12, 80, 112);
     art.statics.unshift({ id: 'rim-inn-mitten-colony', egg: 'rim-inn-mitten-colony', x: mz.x, y: mz.y, w: mz.w, h: mz.h,
       texts: ['A whole village of lost mittens, living on the mantel. Population: 41. Their sign says: "Mittenburrow. Left-handed or right-handed, all are welcome. Thumbs optional."',
         'Hild says the mittens arrive one at a time, all winter, from nowhere. The village now has a mayor (a very large red one) and a small, hard-working glove union.'] });
     var mp = wp('R', HEARTH.u0 + HEARTH.w / 2 + 6, 92); art.eggs['rim-inn-mitten-colony'] = { sx: mp[0], sy: mp[1] - 2 };
-    // ---- statics
+    // ---- statics: the three doors, the window, the hearth, the sign, the mugs, the bar, the keg, the coat pegs
     var dr = wallRect('L', IDOOR.u0 - 2, IDOOR.u0 + IDOOR.w + 2, 0, 56);
     art.statics.unshift({ id: 'inn-door', x: dr.x, y: dr.y, w: dr.w, h: dr.h, stop: true, fn: leave('rim-inn', 'Out into the cold, the aurora and the quiet. The door shuts behind you with a very small "fwump".', wp('L', IDOOR.u0 + 13, 60)[0], wp('L', IDOOR.u0 + 13, 60)[1]) });
+    [[RD[0], 'rim-inn-room1', 'inn-room1-door', 'The Frost Garret: a creak of stairs, and a cold draught that smells of clean linen.'], [RD[1], 'rim-inn-room2', 'inn-room2-door', 'The Snug. The door is warm to the touch. So is the air behind it.']].forEach(function (d) {
+      var r = wallRect('R', d[0].u0 - 3, d[0].u0 + d[0].w + 3, LZ, LZ + 54);
+      art.statics.unshift({ id: d[2], x: r.x, y: r.y, w: r.w, h: r.h, stop: true, fn: function (sc) { var p = wp('R', d[0].u0 + 10, LZ + 54); sc.say(d[3], p[0], p[1], 'parch'); setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === 'rim-inn') GW.Interior.go(d[1]); } catch (e) { /* stays here */ } }, 650); } });
+    });
     var wr = wallRect('R', IWIN.u0 - 4, IWIN.u0 + IWIN.w + 4, IWIN.v0 + 4, IWIN.v0 + IWIN.h);
     add({ id: 'inn-window', x: wr.x, y: wr.y, w: wr.w, h: wr.h, texts: ['Green ribbons over the frozen sea, and a floating island with one tiny fire on it. Someone out there is also being cosy.', 'The window is frosted at the edges in a very organised pattern. Hild says the frost has opinions on interior design.'] });
     var hr = wallRect('R', HEARTH.u0 - 8, HEARTH.u0 + HEARTH.w + 8, 0, 74);
     add({ id: 'inn-hearth', x: hr.x, y: hr.y, w: hr.w, h: hr.h, texts: ['The hearthfire. It burns orange in a world that is mostly blue, and it knows it. Everyone leans toward it politely.', 'The fire cracks a tiny pop. A spark lands on the rug, looks around, and goes out out of embarrassment.'] });
+    var cp2 = wallRect('R', 4, 48, 48, 72);
+    add({ id: 'inn-pegs', x: cp2.x, y: cp2.y, w: cp2.w, h: cp2.h, texts: ['Coat pegs, four scarves, and a notice: "PLEASE TAKE YOUR OWN SCARF. THE GREEN ONE IS NOT YOURS. NOBODY KNOWS WHOSE IT IS ANY MORE."', 'The scarves are warm from the fire. The red one has been here since before the toast and has started to look at home.'] });
     var sg = wallRect('L', 26, 52, 70, 96);
     add({ id: 'inn-sign', x: sg.x, y: sg.y, w: sg.w, h: sg.h, texts: ['"DO NOT LICK THE WALLS." Underneath, in smaller letters: "Yes, you. Yes, again. Hild is not coming to unstick you a third time."', 'A scratch under the sign tallies the tongues: IIII IIII IIII II. A second sign beside it: "Warm tea is by the fire. Warm tongues are by the fire."'] });
     var sh = wallRect('L', 26, 76, 38, 50);
     add({ id: 'inn-mugs', x: sh.x, y: sh.y, w: sh.w, h: sh.h, texts: ['A shelf of mugs. Each one is carved with a name and a pun: "Brr-ian", "Mugnus", "Ice Tea (Hild: I know)".', 'The mugs are warmed by the fire all day. The cup that says "Do Not Freeze" has frozen. Hild respects the irony.'] });
-    var bz = P(1.25, 3.4, 12); add({ id: 'inn-bar', x: bz[0] - 26, y: bz[1] - 20, w: 56, h: 44, texts: ['The bar: a single slab of clear ice polished until it is almost a mirror. It stays cold. The drinks do not. Hild keeps the secret.', 'On the bar: two mugs and a tally of stories. One story is "the time the lake sneezed". Nobody believes it. The lake is not saying.'] });
+    var br = boxRect(BAR.x0, BAR.y0, BAR.x1, BAR.y1, 0, 18, 2); add({ id: 'inn-bar', x: br.x, y: br.y + 6, w: br.w, h: br.h - 6, texts: ['The bar: a single slab of clear ice polished until it is almost a mirror. It stays cold. The drinks do not. Hild keeps the secret.', 'On the bar: two mugs and a tally of stories. One story is "the time the lake sneezed". Nobody believes it. The lake is not saying.'] });
     var kz = art.keg; add({ id: 'inn-keg', x: kz[0] - 11, y: kz[1] - 14, w: 22, h: 24, texts: ['A keg of "Snowdrop Stout". It tastes of pine, a little pepper, and the sound of a quiet evening.', 'A keg with a chalk note: "ICE-COLD ALE: NOT A MISTAKE. IT IS ALWAYS ICE-COLD. THIS IS THE ONLY WAY."'] });
-    art.barAt2 = P(0.5, 3.4, 0);
-    // ---- sprites (canvases; the sprites are made in build)
-    var IK = mk(48, 28);                                   // Hild Rimestead: three frames (idle, wipe left, wipe right), 16 x 28 each
-    for (var f = 0; f < 3; f++) {
-      var x0 = f * 16, wob = f === 1 ? -1 : f === 2 ? 1 : 0;
-      R(IK.g, x0 + 4, 12, 9, 15, OUT); R(IK.g, x0 + 5, 13, 7, 13, '#3a6a8a'); R(IK.g, x0 + 5, 13, 2, 13, '#5a8aaa'); R(IK.g, x0 + 6, 16, 5, 10, '#f4efe0'); R(IK.g, x0 + 6, 16, 5, 1, '#ffffff'); R(IK.g, x0 + 7, 21, 3, 1, '#d8d0bc');
-      R(IK.g, x0 + 4, 3, 9, 10, OUT); R(IK.g, x0 + 5, 4, 7, 8, '#e8c8a8'); R(IK.g, x0 + 5, 4, 7, 2, '#b0b8c8'); R(IK.g, x0 + 4, 4, 1, 6, '#b0b8c8'); R(IK.g, x0 + 12, 4, 1, 6, '#b0b8c8'); R(IK.g, x0 + 3, 10, 2, 7, '#b0b8c8');
-      R(IK.g, x0 + 6, 8, 1, 1, '#2a1a10'); R(IK.g, x0 + 10, 8, 1, 1, '#2a1a10'); R(IK.g, x0 + 7, 10, 3, 1, '#a8603a');
-      R(IK.g, x0 + 9 + wob, 16, 3, 6, OUT); R(IK.g, x0 + 10 + wob, 17, 2, 4, '#3a6a8a'); R(IK.g, x0 + 11 + wob * 2, 20, 4, 4, OUT); R(IK.g, x0 + 12 + wob * 2, 21, 2, 2, '#d8a040');
+    // ---- the bar as a depth piece (drawn again over the room, so Hild, walking the lane behind it, is hidden to her waist)
+    var pc = mk(G.RW, G.RH); drawBar(pc.g, false); art.barPiece = pc.c;
+    // ---- sprites
+    var HS = hildSheet(); art.hildTex = HS ? HS.c : null; art.hildN = HS ? HS.n : 0; art.hildW = HFW; art.hildH = HFH; art.hildWalkL = HS ? HS.walkL : -1; art.hildWalkR = HS ? HS.walkR : -1;
+    if (!HS) {                                              // no village body generator: a plain stand-in so the room still works
+      var IK = mk(HFW * 4, HFH); for (var f = 0; f < 4; f++) { R(IK.g, f * HFW + 8, 8, 10, 27, OUT); R(IK.g, f * HFW + 9, 9, 8, 25, '#3a6a8a'); R(IK.g, f * HFW + 9, 4, 8, 7, '#e8c8a8'); }
+      art.hildTex = IK.c; art.hildN = 4; art.hildWalkL = 0; art.hildWalkR = 0;
     }
-    art.hildTex = IK.c; art.hildN = 3; art.hildW = 16; art.hildH = 28;
-    var HS = hildSheet(); if (HS) { art.hildTex = HS.c; art.hildN = HS.n; art.hildW = HFW; art.hildH = HFH; }
-    var FX = mk(48, 10);                                   // the frost-fox, curled: two breathing frames, 24 x 10
-    for (f = 0; f < 2; f++) {
-      var fx = f * 24, up = f;
-      ell(FX.g, fx + 12, 7 - up * 0, 10, 3 + up, OUT); ell(FX.g, fx + 12, 6, 9, 2 + up, '#f0f6fc'); ell(FX.g, fx + 11, 5, 5, 1 + up, '#ffffff');
-      R(FX.g, fx + 3, 4, 5, 4, OUT); R(FX.g, fx + 4, 4, 3, 3, '#d6ecf8'); R(FX.g, fx + 3, 2, 2, 3, OUT); R(FX.g, fx + 3, 3, 1, 2, '#9fc0dc'); R(FX.g, fx + 6, 2, 2, 3, OUT); R(FX.g, fx + 7, 3, 1, 2, '#9fc0dc');
-      R(FX.g, fx + 5, 5, 2, 1, '#35567a'); R(FX.g, fx + 3, 6, 1, 1, '#35567a');
-      R(FX.g, fx + 16, 4, 6, 4, OUT); R(FX.g, fx + 17, 5, 5, 2, '#7ab0d8'); R(FX.g, fx + 19, 5, 3, 2, '#fff2c0');
-    }
-    art.foxTex = bufsToCanvas([foxBuf(0), foxBuf(1)], 24, 12); void FX;
+    art.foxTex = bufsToCanvas([foxBuf(0), foxBuf(1)], 24, 12);
     var SN = mk(3, 3); R(SN.g, 1, 0, 1, 3, '#ffffff'); R(SN.g, 0, 1, 3, 1, '#ffffff'); art.snowTex = SN.c;
-    var AU = mk(1, 1); art.auroraDummy = AU.c;
     L.finishKit(K);
     INN = art;
     return art;
   }
-  var HILD_LINES = ['Hild Rimestead wipes a mug that is already spotless. "Warm yourself. The fire is free. The tea costs a story."', 'Hild nods at the frozen toast. "They come every winter. Always the same toast. I have learned to appreciate the consistency."', '"Do not lick the walls," Hild says without turning round. "I have eyes in the back of my apron."'];
+  var HILD_LINES = ['Hild Rimestead wipes a mug that is already spotless. "Warm yourself. The fire is free. The tea costs a story."', 'Hild nods at the frozen toast. "They come every winter. Always the same toast. I have learned to appreciate the consistency."', '"Do not lick the walls," Hild says without turning round. "I have eyes in the back of my apron."', 'Hild: "Rooms? Two. The Garret is cold and clean. The Snug is warm and crowded. Pick one. Do not pick both."'];
   var FOX_LINES = ['A frost-fox, curled up on the hearth rug, white as new snow. One ear twitches. The tail has a small burn mark; the fox does not regret it.', 'The fox is asleep. Its breath makes a very tiny cloud and a very tiny noise. It is the best noise in the inn.'];
 
   GW.Interior.addRoom({
@@ -358,17 +414,18 @@
     build: function (sc, art) {
       ambience(sc, 'bedroom');
       var A = sc.A, T0 = 'gwi-rimi-', cr = L.crisp;
-      sc.frames(cr(sc, T0 + 'hild', art.hildTex), art.hildN || 3, art.hildW || 16, art.hildH || 28); sc.frames(cr(sc, T0 + 'fox', art.foxTex), 2, 24, 12); cr(sc, T0 + 'snow', art.snowTex);
+      sc.frames(cr(sc, T0 + 'hild', art.hildTex), art.hildN || 4, art.hildW || HFW, art.hildH || HFH); sc.frames(cr(sc, T0 + 'fox', art.foxTex), 2, 24, 12); cr(sc, T0 + 'snow', art.snowTex);
       var ADDB = (window.Phaser && Phaser.BlendModes) ? Phaser.BlendModes.ADD : 1;
-      var st = sc.rimi = { t: 0, wipe: 0, snow: [] };
-      var hp = art.barAt2, fp = P(5.9, 2.0, 1), rp = [art.hearthAt[0], art.hearthAt[1]];
-      st.hild = A(sc.add.image(hp[0] + 2, hp[1] + 4, T0 + 'hild', 'f0').setOrigin(0.5, 1).setDepth(150));
+      var st = sc.rimi = { t: 0, wipe: 0, snow: [], stop: 1, dir: 1, y: STOPS[1].y, dwell: 2500, talk: 0, trail: [] };
+      var fp = P(RUGC.x, 2.0, 1);
+      var hp = P(LANE_X, st.y, 0);
+      st.hild = A(sc.add.image(hp[0], hp[1] + 2, T0 + 'hild', 'f0').setOrigin(0.5, 1).setDepth(130));
       st.fox = A(sc.add.image(fp[0], fp[1] + 4, T0 + 'fox', 'f0').setOrigin(0.5, 1).setDepth(150));
-      st.glow = A(sc.add.image(rp[0], rp[1], T0 + 'snow').setOrigin(0.5, 0.5).setDepth(5205).setBlendMode(ADDB).setScale(30, 20).setAlpha(0).setVisible(false));   // v16: the scaled pixel read as a flat rectangle; the painted halo already glows
+      cr(sc, T0 + 'pc-bar', art.barPiece); var bi = A(sc.add.image(0, 0, T0 + 'pc-bar').setOrigin(0, 0).setDepth(100 + (BAR.x1 + BAR.y1) * 10));
+      sc.boxes = [{ x0: BAR.x0, y0: BAR.y0, x1: BAR.x1, y1: BAR.y1, img: bi }];
       for (var i = 0; i < 9; i++) { var s = A(sc.add.image(0, 0, T0 + 'snow').setDepth(5206).setBlendMode(ADDB).setAlpha(0)); st.snow.push({ img: s, ph: i * 1.9, k: i }); }
-      st.hp = hp; st.fp = fp;
       sc.dyn.push(function (ax, ay) {
-        var hh = (art.hildH || 28) - 4; if (Math.abs(ax - st.hild.x) < 9 && ay > st.hild.y - hh && ay < st.hild.y + 1) return { kind: 'static', s: { x: st.hild.x - 9, y: st.hild.y - hh, w: 18, h: hh, texts: HILD_LINES, i: (Math.random() * HILD_LINES.length) | 0, fn: function () { st.wipe = 1500; } } };
+        var hh = (art.hildH || HFH) - 4; if (Math.abs(ax - st.hild.x) < 9 && ay > st.hild.y - hh && ay < st.hild.y + 1) return { kind: 'static', s: { x: st.hild.x - 9, y: st.hild.y - hh, w: 18, h: hh, texts: HILD_LINES, i: (Math.random() * HILD_LINES.length) | 0, fn: function () { st.wipe = 1500; st.talk = 2200; } } };
         if (Math.abs(ax - st.fox.x) < 13 && ay > st.fox.y - 11 && ay < st.fox.y + 1) return { kind: 'static', s: { x: st.fox.x - 13, y: st.fox.y - 11, w: 26, h: 11, texts: FOX_LINES, i: (Math.random() * FOX_LINES.length) | 0 } };
         return null;
       });
@@ -376,15 +433,145 @@
     tick: function (sc, dt, t, time) {
       var st = sc.rimi, art = sc.art; if (!st) return;
       if (sc.closing && sc.ambOff) sc.ambOff();
-      st.t += dt; st.wipe = Math.max(0, st.wipe - dt);
-      var hn = art.hildN || 3; st.hild.setFrame('f' + (st.wipe > 0 ? [1, 2][Math.floor(time / 260) % 2] : hn > 3 ? (Math.floor(time / 2600) % 7 === 0 ? 3 : 0) : (Math.floor(time / 2600) % 7 === 0 ? 1 : 0)));
+      st.t += dt; st.wipe = Math.max(0, st.wipe - dt); st.talk = Math.max(0, st.talk - dt);
+      // Hild: a fixed lane behind the bar, ping-pong between three stops (hearth end, shelf, tap); she wipes at every stop and never leaves the lane
+      var tgt = STOPS[st.stop].y, moving = false;
+      if (st.talk <= 0) {
+        if (Math.abs(st.y - tgt) > 0.02) {
+          moving = true; var stp = Math.min(Math.abs(tgt - st.y), 0.00085 * dt); st.y += (tgt > st.y ? 1 : -1) * stp;
+          if (Math.abs(st.y - tgt) <= 0.02) { st.y = tgt; moving = false; st.dwell = 3200 + (Math.floor(st.t) % 2300); st.wipe = Math.max(st.wipe, 2600); }
+        } else {
+          st.dwell -= dt;
+          if (st.dwell <= 0) { if (st.stop === 0) st.dir = 1; else if (st.stop === STOPS.length - 1) st.dir = -1; st.stop += st.dir; }
+        }
+      }
+      st.y = Math.max(STOPS[0].y, Math.min(STOPS[STOPS.length - 1].y, st.y));
+      var hp = P(LANE_X, st.y, 0); st.hild.setPosition(Math.round(hp[0]), Math.round(hp[1] + 2));
+      var hn = art.hildN || 4, fr;
+      if (moving && art.hildWalkL >= 0 && hn > 8) { var wi = Math.floor(time / 110) % 6; fr = (tgt > st.y ? art.hildWalkL : art.hildWalkR) + wi; }
+      else if (st.wipe > 0) fr = [1, 2][Math.floor(time / 260) % 2];
+      else fr = hn > 3 ? (Math.floor(time / 2600) % 7 === 0 ? 3 : 0) : 0;
+      st.hild.setFrame('f' + fr);
       st.fox.setFrame('f' + (Math.floor(time / 1300) % 2));
-      st.glow.setAlpha(0.1 + 0.05 * Math.sin(time / 140) + 0.04 * Math.sin(time / 53));
       st.snow.forEach(function (d) {
-        var ph = ((st.t / 9000 + d.ph * 0.11) % 1), ix = 1.5 + d.k * 0.55 + Math.sin(st.t / 2600 + d.ph) * 0.5, iy = 0.6 + ph * 0.0 + d.k * 0.4, z = 118 - ph * 112, p = P(ix, iy, z);
+        var ph = ((st.t / 9000 + d.ph * 0.11) % 1), ix = 1.5 + d.k * 1.2 + Math.sin(st.t / 2600 + d.ph) * 0.5, iy = 0.6 + d.k * 0.6, z = 118 - ph * 112, p = P(ix, iy, z);
         d.img.setPosition(Math.round(p[0]), Math.round(p[1])).setAlpha(0.7 * Math.min(1, ph * 6, (1 - ph) * 6));
       });
       void art; void t;
+    }
+  });
+
+  // =================================================================== THE GUEST ROOMS (v17): two small rooms off the inn's landing
+  var GEOM_R1 = { nx: 7, ny: 6, wh: 118 }, GEOM_R2 = { nx: 6, ny: 6, wh: 112 };
+  var R1WIN = { u0: 22, w: 32, v0: 30, h: 56 }, R2WIN = { u0: 14, w: 30, v0: 30, h: 52 }, RBACK1 = { u0: 38, w: 22 }, RBACK2 = { u0: 40, w: 22 };
+  function woodWall(F, D, len, r2, WH) {                         // The Snug: warm timber boards, a dado and a row of knitted things
+    var u, i;
+    F(0, 0, len, WH, D('#8a5a3a'));
+    for (u = 0; u < len; u += 7) { F(u, 0, 6, WH, D(['#9a6a42', '#8a5a3a', '#a2744a'][(u / 7 | 0) % 3])); F(u + 6, 0, 1, WH, D('#4a2c1c')); }
+    for (i = 0; i < len * WH / 30; i++) F(r2() * len | 0, r2() * WH | 0, 1, 2, D(r2() < 0.5 ? '#6a4228' : '#b88250'));
+    F(0, 0, len, 12, D('#5e3a22')); F(0, 12, len, 2, D('#a9744a')); F(0, WH - 10, len, 10, D('#4a2c1c')); F(0, WH - 10, len, 1, D('#a9744a'));
+    for (u = 6; u < len - 6; u += 18) { F(u, WH - 9, 2, 9, D('#7a4a2a')); F(u + 8, WH - 5, 6, 4, D('#d8483f')); }
+  }
+  function guestRoom(o) {
+    var ART = null;
+    function paint() {
+      L.setGeom(o.geom);
+      if (ART) return ART;
+      var G = L.G(), WH = G.WH;
+      var K = L.roomKit({ seed: o.seed, noWindow: true, door: { none: true, u0: 400 }, rug: o.rug,
+        planks: o.planks, wallPaint: function (F, D, len, lit, r2) {
+          if (o.warm) woodWall(F, D, len, r2, WH); else iceWall(F, D, len, r2, WH);
+          if (lit) windowF(F, D, o.win, WH);
+          else { var d = o.back, i; archF(F, d.u0 - 3, d.w + 6, 0, 52, D(IC[5])); archF(F, d.u0 - 2, d.w + 4, 0, 50, D(IC[3])); archF(F, d.u0, d.w, 0, 46, D(o.warm ? '#4a2a1a' : '#5a7a9a'));
+            for (i = d.u0 + 3; i < d.u0 + d.w - 1; i += 4) F(i, 2, 1, 40, D(o.warm ? '#9a6a42' : '#3a5a7a')); F(d.u0, 12, d.w, 3, D(IRON[1])); F(d.u0, 30, d.w, 3, D(IRON[1])); F(d.u0 + d.w - 6, 22, 2, 3, D(GOLD)); }
+          return null;
+        } });
+      var g = K.g, gg = K.gg, mg = K.mg, art = K.art;
+      function wp(wall, u, v) { return wpf(wall, u, v); }
+      function sconce(wall, u, v) { var p = wp(wall, u, v); R(g, p[0] - 1, p[1] - 3, 3, 6, IRON[1]); R(g, p[0] - 3, p[1] + 1, 7, 2, IRON[2]); K.candle(p[0], p[1] + 1, 4, false); }
+      var pl = plaqueCanvas(o.plaque, o.plaqueInk, '#16243a'), pp = wp('L', o.back.u0 + o.back.w / 2, 62); g.drawImage(pl, Math.round(pp[0] - pl.width / 2), Math.round(pp[1] - pl.height / 2));
+      o.furnish(K, art, g, gg, mg, wp, sconce);
+      var br = wallRect('L', o.back.u0 - 2, o.back.u0 + o.back.w + 2, 0, 54);
+      art.statics.unshift({ id: o.key + '-back', x: br.x, y: br.y, w: br.w, h: br.h, stop: true, fn: function (sc) { var p = wp('L', o.back.u0 + 12, 60); sc.say('Back along the landing to the common room, and the warm smell of the hearth.', p[0], p[1], 'parch'); setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === o.key) GW.Interior.go('rim-inn'); } catch (e) { /* stays here */ } }, 650); } });
+      var wr = wallRect('R', o.win.u0 - 4, o.win.u0 + o.win.w + 4, o.win.v0 + 4, o.win.v0 + o.win.h);
+      var wegg = o.winEgg; art.statics.push({ id: o.key + '-window', egg: wegg ? wegg.id : undefined, x: wr.x, y: wr.y, w: wr.w, h: wr.h, texts: wegg ? wegg.texts : o.winTexts });
+      if (wegg) { var we = wp('R', o.win.u0 + o.win.w / 2, o.win.v0 + o.win.h - 6); art.eggs[wegg.id] = { sx: we[0], sy: we[1] }; }
+      var SN = mk(3, 3); R(SN.g, 1, 0, 1, 3, '#ffffff'); R(SN.g, 0, 1, 3, 1, '#ffffff'); art.snowTex = SN.c;
+      L.finishKit(K); ART = art; return art;
+    }
+    GW.Interior.addRoom({
+      key: o.key, geom: o.geom, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; },
+      signAt: function () { return { x: -99999, y: -99999 }; },
+      title: o.title, sub: o.sub, subClosed: 'Quiet',
+      paint: paint, overlays: function (art) { L.setGeom(o.geom); return overlaysFor(o.win, o.seed)(art); },
+      closed: function () { return false; },
+      windowLine: function () { return 'Aurora over the ice.'; },
+      build: function (sc, art) {
+        ambience(sc, 'bedroom');
+        var A = sc.A, T0 = 'gwi-' + o.key + '-', cr = L.crisp, ADDB = (window.Phaser && Phaser.BlendModes) ? Phaser.BlendModes.ADD : 1;
+        cr(sc, T0 + 'snow', art.snowTex); var st = sc.rimr = { t: 0, snow: [] };
+        for (var i = 0; i < 7; i++) { var s = A(sc.add.image(0, 0, T0 + 'snow').setDepth(5206).setBlendMode(ADDB).setAlpha(0)); st.snow.push({ img: s, ph: i * 1.9, k: i }); }
+      },
+      tick: function (sc, dt, t, time) {
+        var st = sc.rimr; if (!st) return; if (sc.closing && sc.ambOff) sc.ambOff();
+        st.t += dt; st.snow.forEach(function (d) { var ph = ((st.t / 9000 + d.ph * 0.13) % 1), p = P(1.0 + d.k * 0.7 + Math.sin(st.t / 2600 + d.ph) * 0.4, 0.5 + d.k * 0.5, 108 - ph * 100); d.img.setPosition(Math.round(p[0]), Math.round(p[1])).setAlpha(0.6 * Math.min(1, ph * 6, (1 - ph) * 6)); });
+        void time; void t;
+      }
+    });
+  }
+  function bedOn(g, x0, y0, x1, y1, blanket) {                 // an inn bed: timber frame, mattress, a folded blanket, a pillow, a headboard
+    shadowOn(g, (x0 + x1) / 2, (y0 + y1) / 2, 28, 12, 0.28);
+    isoBoxOn(g, x0, y0, x1, y1, 0, 8, '#8a5a3a', '#7a4a2a', '#5e3a22');
+    isoBoxOn(g, x0 + 0.04, y0 + 0.04, x1 - 0.04, y1 - 0.04, 8, 13, '#f2f6fa', '#d8e2ee', '#b8c6d8');
+    isoBoxOn(g, x0 + 0.7, y0 + 0.02, x1 - 0.02, y1 - 0.02, 13, 15.5, blanket, mix(blanket, '#000000', 0.2), mix(blanket, '#000000', 0.3));
+    isoBoxOn(g, x0 + 0.08, y0 + 0.14, x0 + 0.62, y1 - 0.14, 13, 17, '#ffffff', '#e0e8f2', '#c8d4e4');
+    isoBoxOn(g, x0 - 0.1, y0, x0 + 0.02, y1, 0, 24, '#7a4a2a', '#6a4228', '#5e3a22');
+  }
+  guestRoom({
+    key: 'rim-inn-room1', geom: GEOM_R1, seed: 17, title: 'The Frost Garret', sub: 'Clean linen · colder than the common room', win: R1WIN, back: RBACK1,
+    plaque: ['GARRET'], plaqueInk: '#cfe8ff', planks: ['#c8d6e2', '#b4c6d6', '#98aec2', '#7890a8', '#e0ecf6'],
+    rug: function (ix, iy) { var dx = (ix - 3.8) / 1.6, dy = (iy - 3.3) / 1.2, r = Math.sqrt(dx * dx + dy * dy); if (r > 1) return null; return r > 0.86 ? '#2a4a6a' : r > 0.7 ? '#e8f0f8' : r > 0.5 ? '#5a86aa' : '#9fc4e0'; },
+    winEgg: { id: 'rim-room1-window-frost', texts: ['The frost on the window is writing a word, slowly: H... E... L... L... O. It stops, rubs itself out, and starts again. It has been trying to say it for three winters. Nobody has the heart to answer.', 'The frost on the glass spells "WIPE ME". Underneath, in smaller frost: "(not yet)". The window is very conflicted.'] },
+    furnish: function (K, art, g, gg, mg, wp, sconce) {
+      bedOn(g, 1.0, 0.3, 3.5, 1.65, '#4a78a8');
+      var bz = boxRect(1.0, 0.3, 3.5, 1.65, 0, 17, 2);
+      art.statics.unshift({ id: 'rim-room1-frost-pillow', egg: 'rim-room1-frost-pillow', x: bz.x, y: bz.y + 4, w: bz.w, h: bz.h - 4,
+        texts: ['A neat bed, and a pillow with a dent in it shaped like someone who is not there. The dent is warm. A note is tucked under it: "Back in a minute. - The Draught."', 'The sheets are cold on top and warm underneath. A very small whistling comes from the pillow, like a polite yawn. The Draught sleeps here every night. It pays in cold spots.'] });
+      var pp = P(1.35, 1.0, 20); art.eggs['rim-room1-frost-pillow'] = { sx: pp[0] + 2, sy: pp[1] - 6 };
+      shadowOn(g, 5.4, 0.7, 12, 5, 0.24); isoBoxOn(g, 4.9, 0.3, 5.9, 1.1, 0, 20, '#a9cde6', '#7a5434', '#5e3a22'); var bs = P(5.4, 0.7, 20); ell(g, bs[0], bs[1], 7, 3, OUT); ell(g, bs[0], bs[1], 6, 2, '#eaf6ff');
+      shadowOn(g, 5.8, 2.6, 16, 7, 0.24); isoBoxOn(g, 5.2, 2.2, 6.4, 3.0, 0, 12, '#8a5a3a', '#7a4a2a', '#5e3a22'); var tr = P(5.8, 2.6, 12); R(g, tr[0] - 2, tr[1] - 2, 4, 3, GOLD);
+      shadowOn(g, 3.9, 0.55, 8, 4, 0.22); isoBoxOn(g, 3.7, 0.3, 4.3, 0.8, 0, 14, '#8a5a3a', '#7a4a2a', '#5e3a22'); var cn = P(4.0, 0.55, 14); K.candle(cn[0], cn[1], 5, true);
+      sconce('R', 100, 74); sconce('L', 14, 74);
+      var ic = P(3.4, 2.2, 95); for (var q = 0; q < 5; q++) R(g, ic[0] - 8 + q * 4, ic[1] - 6 + (q % 2) * 3, 2, 6 + (q % 3) * 2, q % 2 ? '#eaf6ff' : '#bfe0f4');
+    }
+  });
+  guestRoom({
+    key: 'rim-inn-room2', geom: GEOM_R2, seed: 29, warm: true, title: 'The Snug', sub: 'Blankets · a kettle · a fort', win: R2WIN, back: RBACK2,
+    plaque: ['SNUG'], plaqueInk: '#ffd9a0',
+    rug: function (ix, iy) { var dx = (ix - 3.0) / 2.0, dy = (iy - 3.4) / 1.5, r = Math.sqrt(dx * dx + dy * dy); if (r > 1) return null; return r > 0.88 ? '#5a2a2a' : r > 0.7 ? '#e8b050' : r > 0.5 ? '#c84a2a' : '#e8883a'; },
+    winTexts: ['Aurora over the ice. The curtains are knitted and have knitted stars on them. One star is a mistake and has been kept.', 'The window is steamed over from the kettle. Someone has drawn a face in the steam. It is smiling in a way that does not need an explanation.'],
+    furnish: function (K, art, g, gg, mg, wp, sconce) {
+      shadowOn(g, 4.4, 0.8, 12, 5, 0.26); isoBoxOn(g, 3.8, 0.3, 5.0, 1.3, 0, 26, '#4d5266', '#2f3344', '#1e2030');
+      var sv = P(4.4, 0.8, 26); R(g, sv[0] - 2, sv[1] - 40, 5, 40, IRON[1]); R(g, sv[0] - 2, sv[1] - 40, 1, 40, IRON[0]);
+      var fd = P(5.0, 1.3, 12); R(g, fd[0] - 6, fd[1] - 8, 7, 8, OUT); R(g, fd[0] - 5, fd[1] - 7, 5, 6, '#e8601e'); R(g, fd[0] - 4, fd[1] - 6, 3, 4, '#ffd24a'); halo(gg, fd[0] - 2, fd[1] - 4, 34, '#ff8a30', 0.55);
+      R(g, sv[0] - 5, sv[1] - 10, 10, 9, OUT); R(g, sv[0] - 4, sv[1] - 9, 8, 7, '#b8bcc8'); R(g, sv[0] - 4, sv[1] - 9, 8, 1, '#e8ecf4'); R(g, sv[0] + 3, sv[1] - 8, 4, 2, OUT); R(g, sv[0] - 2, sv[1] - 13, 4, 3, OUT); R(g, sv[0] - 1, sv[1] - 12, 2, 2, '#e8ecf4');
+      var kz = boxRect(3.8, 0.3, 5.0, 1.3, 0, 36, 1);
+      art.statics.unshift({ id: 'rim-room2-kettle-lullaby', egg: 'rim-room2-kettle-lullaby', x: kz.x, y: kz.y, w: kz.w, h: kz.h,
+        texts: ['A fat kettle on the little stove, humming. It is not boiling; it is humming a lullaby, very low, one note too flat. A tag on the handle: "WILL NOT BOIL WHILE ANYONE IS SLEEPING. PLEASE STOP BEING SO LOUD."', 'The kettle stops humming when you lean in, clears its throat with a small tink, and carries on. The lullaby has verses. Some of them are about you.'] });
+      art.eggs['rim-room2-kettle-lullaby'] = { sx: sv[0] + 1, sy: sv[1] - 22 };
+      var fp = P(2.2, 3.9, 0); shadowOn(g, 2.2, 3.9, 26, 10, 0.3);
+      poly(g, [[fp[0] - 28, fp[1]], [fp[0] + 28, fp[1]], [fp[0] + 2, fp[1] - 34]], '#3a2230'); poly(g, [[fp[0] - 26, fp[1] - 1], [fp[0] + 26, fp[1] - 1], [fp[0] + 2, fp[1] - 32]], '#c84a4a');
+      poly(g, [[fp[0] - 8, fp[1] - 1], [fp[0] + 26, fp[1] - 1], [fp[0] + 2, fp[1] - 32]], '#4e78a8'); poly(g, [[fp[0] + 8, fp[1] - 1], [fp[0] + 26, fp[1] - 1], [fp[0] + 2, fp[1] - 32]], '#e8b050');
+      for (var q = 0; q < 10; q++) R(g, fp[0] - 20 + q * 4, fp[1] - 4 - (q % 3) * 5, 3, 3, ['#e8f0e8', '#7a5ac0', '#5aa852'][q % 3]);
+      poly(g, [[fp[0] - 8, fp[1]], [fp[0] + 6, fp[1]], [fp[0] + 2, fp[1] - 16]], '#1a1018'); R(g, fp[0] - 3, fp[1] - 8, 2, 1, '#fff2a0'); R(g, fp[0] + 2, fp[1] - 8, 2, 1, '#fff2a0');
+      R(g, fp[0] + 12, fp[1] + 1, 12, 8, '#5a3a22'); R(g, fp[0] + 13, fp[1] + 2, 10, 6, '#f4efe0'); R(g, fp[0] + 14, fp[1] + 3, 6, 1, '#a8433f'); R(g, fp[0] + 14, fp[1] + 5, 7, 1, '#a8433f');
+      var fz = { x: fp[0] - 28, y: fp[1] - 34, w: 58, h: 44 };
+      art.statics.unshift({ id: 'rim-room2-blanket-fort', egg: 'rim-room2-blanket-fort', x: fz.x, y: fz.y, w: fz.w, h: fz.h,
+        texts: ['A blanket fort, built to a high standard. A sign on the flap: "KNOCK FIRST (ON THE BLANKET). PASSWORD REQUIRED." You knock. A very small voice says: "Password?"', 'You say "cosy". The small voice considers this and answers: "Close. Try again." The fort has been refusing guests since the first frost. It lets the kettle in.'] });
+      art.eggs['rim-room2-blanket-fort'] = { sx: fp[0] + 2, sy: fp[1] - 36 };
+      shadowOn(g, 4.6, 4.2, 18, 8, 0.26); isoBoxOn(g, 4.0, 3.7, 5.2, 4.7, 0, 12, '#a8433f', '#8a3a36', '#6a2a2a'); isoBoxOn(g, 4.0, 3.7, 4.35, 4.7, 12, 26, '#c8605a', '#8a3a36', '#6a2a2a');
+      [[3.0, 5.0, '#e8b050'], [3.5, 5.3, '#5a86aa']].forEach(function (c) { var cp = P(c[0], c[1], 5); ell(g, cp[0], cp[1], 7, 4, OUT); ell(g, cp[0], cp[1] - 1, 6, 3, c[2]); });
+      sconce('R', 70, 74); sconce('L', 14, 70);
     }
   });
 
@@ -553,6 +740,10 @@
   });
 
   GW.Interior.EGGS.push(
+    { id: 'rim-room1-frost-pillow', room: 'rim-inn-room1', label: 'A warm dent in the Frost Garret\'s pillow, and a note: "Back in a minute. - The Draught."' },
+    { id: 'rim-room1-window-frost', room: 'rim-inn-room1', label: 'The Garret window\'s frost, trying for three winters to spell "HELLO", then rubbing itself out and starting again.' },
+    { id: 'rim-room2-blanket-fort', room: 'rim-inn-room2', label: 'A blanket fort in the Snug. Sign: "KNOCK FIRST (ON THE BLANKET). PASSWORD REQUIRED." A small voice: "Close. Try again."' },
+    { id: 'rim-room2-kettle-lullaby', room: 'rim-inn-room2', label: 'A kettle in the Snug that will not boil while anyone sleeps. It hums a lullaby, one note too flat.' },
     { id: 'rim-inn-frozen-toast', room: 'rim-inn', label: 'Three travellers at the Hollow Hearth Inn, frozen mid-toast. A card: "Cheers! (Mid-cheer. Please wait for the thaw.)"' },
     { id: 'rim-inn-mitten-colony', room: 'rim-inn', label: 'A whole village of lost mittens on the inn\'s mantel. Sign: "Mittenburrow. Pop. 41. Thumbs optional."' },
     { id: 'rim-obs-lens', room: 'rim-observatory', label: 'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.' },

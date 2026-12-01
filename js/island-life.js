@@ -629,6 +629,21 @@
     if (claimed(a, g.gx, g.gy)) g = freeNear(g.gx, g.gy, function (x, y) { return !claimed(a, x, y) && (!S.main || S.main[x + ',' + y]); });
     return { gx: g.gx, gy: g.gy, facing: s.facing };
   }
+  // v17 keep-clear: the cells in front of every door on the isle are for walking through, not for standing in (they hide the door tap)
+  var DOOR_CLEAR = 2.3;
+  function doorCells() { var out = [], w = S.world && S.world.spots, k; if (w) for (k in w) if (/door/.test(k) && w[k] && typeof w[k].gx === 'number') out.push(w[k]); return out; }
+  function nearDoor(x, y, ds) { for (var i = 0; i < ds.length; i++) if (Math.hypot(ds[i].gx - x, ds[i].gy - y) < DOOR_CLEAR) return true; return false; }
+  function clearOfDoors(a, g) {
+    var ds = doorCells(); if (!ds.length || !nearDoor(g.gx, g.gy, ds)) return g;
+    var best = null, bd = 1e9;
+    for (var r = 1; r < 8 && !best; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      var x = g.gx + dx, y = g.gy + dy;
+      if (isBlocked(x, y) || nearDoor(x, y, ds) || (S.main && !S.main[x + ',' + y]) || claimed(a, x, y)) continue;
+      var d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = { gx: x, gy: y, facing: g.facing }; }
+    }
+    return best || g;
+  }
   function teleport(a, c) { a.cx = c.gx; a.cy = c.gy; a.px = c.gx; a.py = c.gy; a.path = []; a.seg = null; }
   function resolveDur(d, dflt) { return (Array.isArray(d) ? rnd(d[0], d[1]) : num(d, dflt)) * 1000; }
 
@@ -638,7 +653,7 @@
     a.activity = T.hold ? 'Heading home for the night' : (T.activity || 'Strolling');
     if (T.k === 'in') target = standCell(a, T.door);
     else if (T.k === 'row') target = standCell(a, ['dock-end', 'ferry-landing']);
-    else target = standCell(a, T.s);
+    else target = clearOfDoors(a, standCell(a, T.s));      // v17: nobody idles in front of a door (they still walk through, and 'in' tasks go in)
     T.face = T.face || target.facing; T.target = target;
     a.path = findPath({ gx: a.cx, gy: a.cy }, target); a.seg = null;
     if (!a.path.length) arrive(a, T);

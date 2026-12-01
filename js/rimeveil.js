@@ -110,7 +110,8 @@
 
   var L = {
     gate: { gx: 3.55, gy: 9 },
-    inn: { x0: 7, y0: 6, nx: 4, ny: 3 },
+    inn: { x0: 5, y0: 5, nx: 6, ny: 3 },                                   // v17: the Hollow Hearth Inn at hall scale (two storeys)
+    wing: { x0: 8, y0: 8, nx: 3, ny: 1 },                                  // the guest-wing annex on the south side (its own door)
     obs: { x: 18.5, y: 7.5 },
     rime: { x: 7.5, y: 10.5 },
     arrival: { gx: 4, gy: 9 }
@@ -125,13 +126,14 @@
     function block(a, b) { a = Math.round(a); b = Math.round(b); if (inb(a, b)) blocked[key(a, b)] = true; }
     for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) { if (field(x, y) < -0.12) land[key(x, y)] = true; else block(x, y); }
     var I = L.inn; for (y = I.y0; y < I.y0 + I.ny; y++) for (x = I.x0; x < I.x0 + I.nx; x++) block(x, y);
+    var Wg = L.wing; for (y = Wg.y0; y < Wg.y0 + Wg.ny; y++) for (x = Wg.x0; x < Wg.x0 + Wg.nx; x++) block(x, y);
     block(18, 7); block(19, 7); block(18, 8); block(19, 8);                      // observatory tower
     block(7, 10); block(8, 10); block(7, 11); block(8, 11);                      // the Great Rime
     block(3, 8); block(3, 9); block(3, 10);                                      // the mirror gate (the middle cell is the glass itself)
     BRAZ.forEach(function (b) { block(b.gx, b.gy); });
     // decorations (seeded): crystals, rime trees; solid, sit off the paths
     var rg = rng(77), props = [], tries = 0, want = { crystal: 26, tree: 9, lump: 14 };
-    var reserve = [[4, 9], [4, 10], [4, 11], [5, 9], [11, 7], [11, 8], [12, 8], [19, 9], [18, 9], [20, 9], [4.5, 10.5]];
+    var reserve = [[4, 9], [4, 10], [4, 11], [5, 9], [11, 7], [11, 8], [12, 8], [19, 9], [18, 9], [20, 9], [4.5, 10.5], [11, 6], [12, 6], [12, 7], [9, 9], [10, 9], [8, 9], [7, 9], [6, 9], [12, 10], [5, 10], [19, 10]];
     function free(a, b) {
       if (!inb(a, b) || blocked[key(a, b)] || !land[key(a, b)]) return false;
       if (b === 9 && a >= 10 && a <= 17) return false;                           // the bridge lanes and their landings
@@ -163,7 +165,7 @@
   var FIXED = [
     { k: 'frostlamp', gx: 4, gy: 8, block: true }, { k: 'frostlamp', gx: 11, gy: 10, block: true }, { k: 'frostlamp', gx: 16, gy: 8, block: true },
     { k: 'frostlamp', gx: 6, gy: 13, block: true }, { k: 'frostlamp', gx: 20, gy: 12, block: true },
-    { k: 'sculpt', gx: 5.5, gy: 6.5, block: true }, { k: 'lickpole', gx: 10.8, gy: 11.8, block: true }, { k: 'mittens', gx: 5.2, gy: 13, block: true },
+    { k: 'sculpt', gx: 4, gy: 6, block: true }, { k: 'lickpole', gx: 10.8, gy: 11.8, block: true }, { k: 'mittens', gx: 5.2, gy: 13, block: true },
     { k: 'mailbox', gx: 16.6, gy: 7.6, block: false }, { k: 'bench', gx: 17, gy: 10.6, block: false }
   ];
   var SPOTS_FIXED = FIXED.map(function (p) { return [p.gx, p.gy]; }).concat([[7, 13], [7, 14], [14.5, 16], [21.5, 17], [19, 12]]);
@@ -357,16 +359,27 @@
     return IA.vox({ a0: -R - 0.5, a1: R + 0.5, b0: -R - 0.9, b1: R + 0.9, zmax: wallH + domeH + 8, solid: solid, color: color });
   }
 
-  function innDef() {
+  function innDef() {                                         // v17: the main hall, two storeys; the door on the +gx face (east), upper windows, a chimney at each gable end
     var Rm = IA.RAMP, I = L.inn, B0 = -0.47;
     function at(i) { return i - B0; }
-    return { nx: I.nx, ny: I.ny, wallH: 36, roofH: 30, ridge: 'a', seed: 9,
+    var w = [], i;
+    for (i = 0; i < 3; i++) { w.push({ face: 'R', at: at(i), z: 12, w: 0.5, h: 9 }); w.push({ face: 'R', at: at(i), z: 42, w: 0.46, h: 9 }); }
+    for (i = 0; i < 6; i++) { if (i < 3) w.push({ face: 'L', at: at(i), z: 12, w: 0.6, h: 9 }); w.push({ face: 'L', at: at(i), z: 42, w: 0.46, h: 9 }); }
+    w[0] = { face: 'R', at: at(0), z: 12, w: 0.5, h: 9 };
+    w = w.filter(function (q) { return !(q.face === 'R' && q.z === 12 && Math.abs(q.at - at(1)) < 0.01); });            // the door takes the middle ground-floor slot
+    return { nx: I.nx, ny: I.ny, wallH: 62, roofH: 30, ridge: 'a', seed: 9,
       wall: { ramp: RM.brick, style: 'stone', trim: Rm.wood, base: RM.slate, baseH: 9 }, roof: { ramp: Rm.white, style: 'shingle' },
-      door: { face: 'R', at: at(1), w: 0.8, h: 21, ramp: Rm.red },
-      wins: [{ face: 'R', at: at(0), z: 12, w: 0.5, h: 9 }, { face: 'R', at: at(2), z: 12, w: 0.5, h: 9 }, { face: 'R', at: at(0.5), z: 26, w: 0.44, h: 7 }, { face: 'R', at: at(1.5), z: 26, w: 0.44, h: 7 },
-        { face: 'L', at: at(0), z: 12, w: 0.6, h: 9 }, { face: 'L', at: at(1), z: 12, w: 0.6, h: 9 }, { face: 'L', at: at(2), z: 12, w: 0.6, h: 9 }, { face: 'L', at: at(3), z: 12, w: 0.6, h: 9 },
-        { face: 'L', at: at(1), z: 26, w: 0.46, h: 7 }, { face: 'L', at: at(2), z: 26, w: 0.46, h: 7 }],
-      chim: { a: 1.1, b: 0.55, h: 26 } };
+      door: { face: 'R', at: at(1), w: 0.8, h: 21, ramp: Rm.red }, wins: w,
+      chim: { a: 1.0, b: 0.5, h: 26 } };
+  }
+  function innWingDef() {                                     // the guest-wing annex: a low single-storey lean-to with its own door and chimney
+    var Rm = IA.RAMP, Wg = L.wing, B0 = -0.47;
+    function at(i) { return i - B0; }
+    return { nx: Wg.nx, ny: Wg.ny, wallH: 26, roofH: 9, ridge: 'a', seed: 4,
+      wall: { ramp: RM.brick, style: 'stone', trim: Rm.wood, base: RM.slate, baseH: 9 }, roof: { ramp: Rm.white, style: 'shingle' },
+      door: { face: 'L', at: at(1), w: 0.7, h: 19, ramp: Rm.red },
+      wins: [{ face: 'L', at: at(0), z: 10, w: 0.5, h: 8 }, { face: 'L', at: at(2), z: 10, w: 0.5, h: 8 }, { face: 'R', at: at(0), z: 10, w: 0.5, h: 8 }],
+      chim: { a: 2.05, b: 0, h: 20 } };
   }
 
   // ---------- the Great Rime: a block of ice around something warm ----------
@@ -980,7 +993,7 @@
   };
   var LINES = {
     gate: ['The mirror-gate hums. Your reflection is a little behind. It always is.', 'Brinehaven, backwards, one second late. The way home.'],
-    inn: ['The Cinder Inn. The windows are warm and the door is warmer.', 'Smoke curls from the chimney in a shape that looks suspiciously like a toast.'],
+    inn: ['The Hollow Hearth Inn. The windows are warm and the door is warmer.', 'Smoke curls from the chimney in a shape that looks suspiciously like a toast.'],
     obs: ['The Aurora Observatory. The dome is glass, and it is very proud of itself.', 'A spyglass pokes from the dome slit, looking at the sky. Politely.'],
     rime: ['The Great Rime. Something inside is the colour of a very old kettle.', 'The ice is cold. The thing inside seems warm. Rudely warm.', 'It creaks, as if it were thinking about thawing, and decided to wait for more fire.'],
     lamp: ['A frost-lantern. The flame is cold, the glow is friendly.', 'The flame is blue-white and burns without heat. It has never once been jealous of the braziers.'],
@@ -1005,7 +1018,7 @@
       night: [{ k: 'in', s: 'inn-front', d: [26, 40], a: 'Banking the inn fire for the night' }] }
   };
   var SPOTS = {
-    'arrival': [4, 9], 'gate-lamp': [5, 8], 'plaza': [9, 12], 'inn-front': [11, 7], 'inn-sweep': [11, 6], 'inn-side': [9, 9], 'inn-warm': [12, 7], 'bridge-ab': [13, 9], 'obs-door': [19, 9], 'bench': [17, 11],
+    'arrival': [4, 9], 'gate-lamp': [5, 10], 'plaza': [9, 12], 'inn-front': [12, 8], 'inn-sweep': [7, 9], 'inn-side': [12, 10], 'inn-warm': [11, 7], 'bridge-ab': [13, 9], 'obs-door': [19, 10], 'bench': [17, 11],
     'aurora-box': [16, 7], 'ridge': [21, 9], 'ac-mid': [7, 15], 'c-west': [5, 19], 'd-edge': [21, 16], 'd-mid': [20, 18], 'd-north': [20, 16]
   };
   Rim._spots = SPOTS;
@@ -1056,13 +1069,19 @@
     if (gt.glow) S.glows.push({ imgs: stripsOf('rim-gate-g', gt.glow, gt, G.gx, G.gy, gRect, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'cold', amp: 0.95 });
     shadow(G.gx + 0.2, G.gy, 230, 80);
     var gp = iso(G.gx, G.gy); S.gatePos = { x: gp.x, y: gp.y - 30 };
-    // the Cinder Inn
+    // the Hollow Hearth Inn
     var I = L.inn, def = innDef(), P = art('inn', function () { return IA.house(def); }), Rr = { x0: I.x0, y0: I.y0, x1: I.x0 + I.nx - 1, y1: I.y0 + I.ny - 1 };
     stripsOf('rim-inn', P.c, P, I.x0, I.y0, Rr, 1);
     if (P.glow) S.glows.push({ imgs: stripsOf('rim-inn-g', P.glow, P, I.x0, I.y0, Rr, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'win', amp: 0.95 });
-    shadow(I.x0 + (I.nx - 1) / 2 + 0.55, I.y0 + (I.ny - 1) / 2 + 0.55, (I.nx + I.ny) * 44, 90);
+    var Wg = L.wing, wdef = innWingDef(), WP = art('innwing', function () { return IA.house(wdef); }), WRr = { x0: Wg.x0, y0: Wg.y0, x1: Wg.x0 + Wg.nx - 1, y1: Wg.y0 + Wg.ny - 1 };
+    stripsOf('rim-inn-wing', WP.c, WP, Wg.x0, Wg.y0, WRr, 1);
+    if (WP.glow) S.glows.push({ imgs: stripsOf('rim-inn-wing-g', WP.glow, WP, Wg.x0, Wg.y0, WRr, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'win', amp: 0.95 });
+    shadow(I.x0 + (I.nx - 1) / 2 + 0.55, I.y0 + (I.ny - 1) / 2 + 0.75, (I.nx + I.ny + 2) * 44, 100);
+    shadow(Wg.x0 + 1.5, Wg.y0 + 0.75, 3 * 60, 60);
     var dp = iso(I.x0 + I.nx - 0.5, I.y0 + 1); S.innDoor = { x: dp.x, y: dp.y - 22 };
+    var sdp = iso(Wg.x0 + 1, Wg.y0 + Wg.ny - 0.5); S.innSideDoor = { x: sdp.x, y: sdp.y - 20 };
     var ch = iso(I.x0 + def.chim.a, I.y0 + def.chim.b); S.innChim = { x: ch.x, y: ch.y - (def.wallH + def.chim.h + 2) * 2 };
+    var ch2 = iso(Wg.x0 + wdef.chim.a, Wg.y0 + wdef.chim.b); S.innChim2 = { x: ch2.x, y: ch2.y - (wdef.wallH + wdef.chim.h + 2) * 2 };
     // the observatory
     var ob = L.obs, ot = art('obs', artObservatory), oRr = { x0: 18, y0: 7, x1: 19, y1: 8 };
     stripsOf('rim-obs', ot.c, ot, ob.x, ob.y, oRr, 1);
@@ -1143,10 +1162,12 @@
     var pk = radialTex('rim-bpool', 256, [[0, 'rgba(255,170,90,0.7)'], [0.45, 'rgba(255,130,60,0.26)'], [1, 'rgba(255,110,50,0)']]);
     // warm doorway light at the inn and the observatory
     S.glows.push({ imgs: [glowImg(wk, S.innDoor.x, S.innDoor.y, 50, 62, DEPTH.win, 0), glowImg(pk, S.innDoor.x + 12, S.innDoor.y + 36, 240, 130, DEPTH.pool, 0)], kind: 'win', amp: 0.85 });
+    S.glows.push({ imgs: [glowImg(wk, S.innSideDoor.x, S.innSideDoor.y, 40, 50, DEPTH.win, 0)], kind: 'win', amp: 0.8 });
     S.glows.push({ imgs: [glowImg(wk, S.obsDoor.x, S.obsDoor.y, 44, 56, DEPTH.win, 0)], kind: 'win', amp: 0.8 });
     // chimney smoke (warm, white) and steam from the thaw
     var sk = radialTex('rim-smoke', 32, [[0, 'rgba(240,246,255,0.9)'], [0.6, 'rgba(214,226,244,0.4)'], [1, 'rgba(200,214,236,0)']]);
     S.puffs = [];
+    for (i = 0; i < 4; i++) S.puffs.push({ img: reg(sc.add.image(S.innChim2.x, S.innChim2.y, sk).setDepth(DEPTH.drift).setAlpha(0)), x: S.innChim2.x, y: S.innChim2.y, off: i / 4 + 0.1, big: 0.9, kind: 'smoke' });
     for (i = 0; i < 5; i++) S.puffs.push({ img: reg(sc.add.image(S.innChim.x, S.innChim.y, sk).setDepth(DEPTH.drift).setAlpha(0)), x: S.innChim.x, y: S.innChim.y, off: i / 5, big: 1.15, kind: 'smoke' });
     for (i = 0; i < 6; i++) S.puffs.push({ img: reg(sc.add.image(S.rimePos.x, S.rimePos.y - 20, sk).setDepth(DEPTH.drift).setAlpha(0)), x: S.rimePos.x, y: S.rimePos.y - 24, off: i / 6, big: 0.9, kind: 'steam' });
     // sparkle glints on crystals and glass
@@ -1274,8 +1295,9 @@
   function buildZones() {
     var G = S.gatePos, z;
     z = zone('mirror-gate', G.x + 16, G.y + 6, 120, 150, { label: 'Mirror gate (back to Brinehaven)', pri: 4, act: function (zz) { say(G.x + 16, G.y - 90, LINES.gate[0]); safe('leave', function () { Rim.leave(); }); } });
-    zone('inn-door', S.innDoor.x, S.innDoor.y - 2, 62, 62, { label: 'The Cinder Inn', pri: 3, act: function () { enterRoom('rim-inn', S.innDoor.x, S.innDoor.y, 'The Cinder Inn door is frozen shut. A sign: "Back after the toast."'); } });
-    var ip = iso(L.inn.x0 + L.inn.nx / 2 - 0.5, L.inn.y0 + L.inn.ny / 2 - 0.5); zone('inn', ip.x, ip.y - 40, L.inn.nx * 56, 140, { label: 'The Cinder Inn', lines: LINES.inn, pri: 0 });
+    zone('inn-door', S.innDoor.x, S.innDoor.y - 2, 62, 62, { label: 'The Hollow Hearth Inn', pri: 3, act: function () { enterRoom('rim-inn', S.innDoor.x, S.innDoor.y, 'The Hollow Hearth Inn door is frozen shut. A sign: "Back after the toast."'); } });
+    zone('inn-side-door', S.innSideDoor.x, S.innSideDoor.y - 2, 54, 56, { label: 'The Hollow Hearth Inn (guest wing)', pri: 3, act: function () { enterRoom('rim-inn', S.innSideDoor.x, S.innSideDoor.y, 'The guest-wing door is frozen shut. A card: "Rooms by the hour, the night or the thaw."'); } });
+    var ip = iso(L.inn.x0 + L.inn.nx / 2 - 0.5, L.inn.y0 + L.inn.ny / 2 - 0.5); zone('inn', ip.x, ip.y - 60, L.inn.nx * 56, 190, { label: 'The Hollow Hearth Inn', lines: LINES.inn, pri: 0 });
     zone('obs-door', S.obsDoor.x, S.obsDoor.y, 50, 62, { label: 'Aurora Observatory', pri: 3, act: function () { enterRoom('rim-observatory', S.obsDoor.x, S.obsDoor.y, 'The observatory door is shut. A note: "Gone to look at something. It will take a while."'); } });
     var op = iso(L.obs.x, L.obs.y); zone('obs', op.x, op.y - 70, 120, 220, { label: 'Observatory', lines: LINES.obs, pri: 0 });
     S.rimeZone = zone('rime', S.rimePos.x, S.rimePos.y - 28, 100, 90, { label: 'The Great Rime', lines: LINES.rime, pri: 3 });
@@ -1523,7 +1545,7 @@
     S.active = true;
     safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
     safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
-    setVisibleAll(true);
+    setVisibleAll(true); if (GW.RimFox) safe("fox", GW.RimFox.show);
     moveGrade(true);
     if (cam) { safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); }); cam.setBounds(b.x, b.y, b.w, b.h); var cx = a.x + 120, cy = a.y + 10; safe('centroid', function () { var land = plan().land, n = 0, sx = 0, sy = 0, k, c, q; for (k in land) { if (!land[k]) continue; c = k.split(','); q = iso(+c[0], +c[1]); sx += q.x; sy += q.y; n++; } if (n) { cx = sx / n; cy = sy / n; } }); cam.centerOn(cx, cy); }
     var s = st();
@@ -1539,7 +1561,7 @@
     S.active = false;
     setHover(null); S.focus = null;
     if (S.tip) { try { S.tip.destroy(); } catch (e) { /* gone */ } S.tip = null; }
-    setVisibleAll(false);
+    setVisibleAll(false); if (GW.RimFox) safe("fox", GW.RimFox.hide);
     moveGrade(false);
     if (cam) { var vb = S.vb || (S.scene.world && S.scene.world.bounds) || { x: -1056, y: -480, w: 2432, h: 1680 }; cam.setBounds(vb.x, vb.y, vb.w, vb.h); }
     if (S.ambOn) { S.ambOn = false; safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(null); }); }
@@ -1632,7 +1654,7 @@
       }
       // folk, hart, whale
       for (i = 0; i < S.actors.length; i++) actorStep(S.actors[i], dt, time);
-      hartStep(dt, time); whaleStep(time);
+      hartStep(dt, time); whaleStep(time); if (GW.RimFox) GW.RimFox.update(time, dt);
       // mittens shuffle
       if (S.mitten && S.mitten.img) { var mf = Math.floor(time / 1300) % 3 === 0 || (S.mitT != null && time - S.mitT < 1600 && Math.floor(time / 180) % 2); S.mitten.img.setTexture(mf ? 'rim-mit1' : 'rim-mit0'); }
       // the mirror: a ripple on a click of the reflection egg is only in the glow; nothing else to do
