@@ -70,6 +70,24 @@
     'thornfox-burrow-door': { t: 'Mouse\'s Other Dormitory', r: ['A door the size of a button, round,', 'and a tenant who is never found.'] },
     'starmoth-star-chart': { t: 'The Chart with the Pin', r: ['Among the stars one pin stands true:', 'it says the dark spot is just you.'] },
     'starmoth-lamp-moth': { t: 'The Lamp Inspector', r: ['It circles the flame but is not lured;', 'it is checking the competition, assured.'] },
+    'rim-thawed-teapot': { t: 'The Warm Teapot', r: ['Five fires lit, the great ice sighs,', 'and out comes tea, to no one\'s surprise.'] },
+    'rim-ice-griffinwood': { t: 'Griffinwood in a Cube', r: ['A village small enough to hold,', 'with a fisher waving, brave and cold.'] },
+    'rim-do-not-lick': { t: 'The Lesson of the Pole', r: ['The sign was clear, the sign was plain.', 'Someone learned it all again.'] },
+    'rim-mitten-colony': { t: 'Fourteen Mittens', r: ['Lost singly, found in a heap,', 'they shuffle about and wish for a mate. (Keep.)'] },
+    'rim-hart-hoofprints': { t: 'Hoofprints of Thought', r: ['Round and round on the glassy floe,', 'a stag spells out what he does not know.'] },
+    'rim-aurora-box': { t: 'Aurora Complaints', r: ['A mailbox stands where the lights come down;', 'the note inside is green, and polite, and brown. (Almost.)'] },
+    'rim-gate-reflection': { t: 'The Late Reflection', r: ['Step through the glass and look behind:', 'your twin is late, and rather kind.'] },
+    'rim-inn-frozen-toast': { t: 'The Long Toast', r: ['Three friends raised mugs, and then, brrr:', 'the cheer froze solid where they were.'] },
+    'rim-inn-mitten-colony': { t: 'Mittenburrow', r: ['Lost one by one, they found a home,', 'above the fire, no more to roam.'] },
+    'rim-obs-lens': { t: 'The Great Lens', r: ['Look once: a bird of green.', 'Look twice: your nose, quite seen.'] },
+    'rim-obs-aurora-chart': { t: 'The Smug Forecast', r: ['Tonight is green, tomorrow too,', 'but tomorrow knows it, wouldn\'t you?'] },
+    'rim-obs-star-ice': { t: 'Jars of Starlight', r: ['A star in ice, a cork on top;', 'do not shake it, do not stop.'] },
+    'charms-floating-teacup': { t: 'The Stubborn Kettle', r: ['A teacup floats and will not pour,', 'on loan from a kettle sure it is more.'] },
+    'charms-lesson-board': { t: 'Float Now, Lower Later', r: ['Today the lesson is how to rise;', 'tomorrow, how to come down. (Surprise.)'] },
+    'charms-midnight-quill': { t: 'The Midnight Quill', r: ['When classes are out and the lamps burn low,', 'a quill writes notes to the staff. Go slow.'] },
+    'beasts-feed-chart': { t: 'The Feeding Chart', r: ['Lettuce at three for the one with a tail;', 'the wisps are not hungry, just sad. (Do not fail.)'] },
+    'beasts-welly-doorbell': { t: 'The Doorbell Boot', r: ['A boot in the straw has a bell and a door;', 'someone inside is finishing tea. (Wait. Do not pour.)'] },
+    'beasts-snore-chorus': { t: 'Snore Chorus', r: ['After dark, in the straw, two sleepers hum;', 'the school song, slightly flat, is the tune that they strum.'] },
     'ember-toast-warmer': { t: 'The Eternal Toast', r: ['An antler rack holds four slices, golden and bright,', 'not burnt, never cold. (Hint: Ember Hart, by the light.)'] },
     'ember-antler-socks': { t: 'The Fifth Pair', r: ['Five antler hooks, but four pairs hung to dry;', 'the fifth is on loan, and nobody asks why.'] },
     'tidewing-bottled-tide': { t: 'Bottled Tide', r: ['A little tide sloshes in glass on a shelf.', 'Do not shake it. (Lunch has broken itself.)'] },
@@ -107,11 +125,29 @@
     { id: 'vault-spare-key', room: 'dungeon-vault', label: 'A spare key on a nail in the vault, tagged SPARE. The note says it opens nothing. Sorry.' },
     { id: 'tower-bell-ding', room: 'royal-tower', label: 'A brass bell in the Royal Tower Lookout. A sign: "Ring once for fire. Twice for lunch. Three times for \'I have dropped the spyglass.\'"' },
     { id: 'tower-pigeon-sentry', room: 'royal-tower', label: 'Sergeant Crumb, a pigeon in a tiny brass cap, Chief Lookout of the Royal Tower. He salutes. The sky is present.' },
-    { id: 'gate-portal-swirl', room: 'ruin', label: 'A swirling portal where the sealed door was. A tiny sign: "Out of service. Please hold your destination."' },
+    { id: 'gate-portal-swirl', room: 'ruin', label: 'A swirling portal where the sealed door was. The little sign now reads: "Open. Mind the ice."' },
     { id: 'thornfox-puzzle-box', room: 'house-thornfox', label: 'A puzzle box on a Thornfox desk. Inside: a smaller puzzle box. Inside that: a note saying "The answer was the lid."' },
     { id: 'thornfox-burrow-door', room: 'house-thornfox', label: 'A tiny round door at the foot of the Thornfox wall, with a button-sized wreath and a note from a creature called Mouse.' },
     { id: 'starmoth-star-chart', room: 'house-starmoth', label: 'A star chart in the Starmoth dorm with a pin reading YOU ARE HERE stuck in the dark patch labelled "Not a star. Just the bed."' },
     { id: 'starmoth-lamp-moth', room: 'house-starmoth', label: 'A moth circling the Starmoth moth lamp, loudly inspecting the competition. It says: "Excuse me, that is MY lamp."' },
+    { id: 'rim-thawed-teapot', room: 'rimeveil', label: 'Thawed out of the Great Rime: a teapot, still warm. A note on the lid says "Back in five minutes." The ice has opinions about how long ago that was.' },
+    { id: 'rim-ice-griffinwood', room: 'rimeveil', label: 'An ice cube holding a perfect tiny Griffinwood: fountain, keep, even a speck on the pier fishing. The speck waves at you.' },
+    { id: 'rim-do-not-lick', room: 'rimeveil', label: 'A frozen pole with a sign: "DO NOT LICK." Beneath it, a small, very specific, tongue-shaped lesson.' },
+    { id: 'rim-mitten-colony', room: 'rimeveil', label: 'A heap of lost mittens, slowly rearranging itself. The tag reads: "Population: 14. We prefer pairs."' },
+    { id: 'rim-hart-hoofprints', room: 'rimeveil', label: 'Frozen hoofprints that walk in a perfect circle, stop, and spell "THINKING" in the frost. Whoever made them is still at it.' },
+    { id: 'rim-aurora-box', room: 'rimeveil', label: 'A mailbox: "AURORA COMPLAINTS. Closed, it is the aurora\'s night off." Inside, one very polite green note.' },
+    { id: 'rim-gate-reflection', room: 'rimeveil', label: 'In the mirror-gate, your reflection steps through one second late, waves, and apologises to nobody in particular.' },
+    { id: 'rim-inn-frozen-toast', room: 'rim-inn', label: 'Three travellers at the Hollow Hearth Inn, frozen mid-toast. A card: \'Cheers! (Mid-cheer. Please wait for the thaw.)\'' },
+    { id: 'rim-inn-mitten-colony', room: 'rim-inn', label: 'A whole village of lost mittens on the inn\'s mantel. Sign: \'Mittenburrow. Pop. 41. Thumbs optional.\'' },
+    { id: 'rim-obs-lens', room: 'rim-observatory', label: 'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.' },
+    { id: 'rim-obs-aurora-chart', room: 'rim-observatory', label: 'The aurora forecast, scratched in ice: \'TOMORROW: green, but smug.\'' },
+    { id: 'rim-obs-star-ice', room: 'rim-observatory', label: 'A shelf of jars, each holding ice with a trapped star in it. \'Do not shake. Do not lick. Do not tell the moths.\'' },
+    { id: 'charms-floating-teacup', room: 'class-charms', label: 'A teacup hovering at eye level, patiently. It will not be poured, spilled or caught. A tag on its handle reads: "ON LOAN FROM A VERY STUBBORN KETTLE."' },
+    { id: 'charms-lesson-board', room: 'class-charms', label: 'The board says "FLOAT" in big chalk, and underneath, smaller: "LOWER LATER". Today\'s lesson is Making Things Float. Tomorrow\'s lesson is Getting Them Down. Nobody has ever reached tomorrow.' },
+    { id: 'charms-midnight-quill', room: 'class-charms', label: 'A quill writes by itself in the dark, in neat looping letters: "Dear Professor, the glimmers have again been told to go to bed. They have again declined." It dots the i, signs its name with a flourish, and tidies itself into the inkwell.' },
+    { id: 'beasts-feed-chart', room: 'class-beasts', label: 'The feeding chart: "MOSS-WYRM: damp lettuce, three o\'clock. OWLET-CAT: mice, but ask first. SNOW-WISPS: do not feed. They are not hungry. They are just sad."' },
+    { id: 'beasts-welly-doorbell', room: 'class-beasts', label: 'A green wellington boot, full of moss, with a very small door in the side and a bell pull. A label: "BELL IS FOR GUESTS. PLEASE WAIT. SOMEONE IS FINISHING THEIR TEA."' },
+    { id: 'beasts-snore-chorus', room: 'class-beasts', label: 'The moss-wyrm snores low and long. The owlet-cat answers from the perch with a small, whistling snore. Together they almost have a tune. It is, unmistakably, the school song, slightly flat.' },
     { id: 'ember-toast-warmer', room: 'house-ember', label: 'An antler toasting rack, with four slices in it. Every slice is perfectly golden. Always. Nobody has seen one burn, or cool, or be eaten. The house calls this "house style".' },
     { id: 'ember-antler-socks', room: 'house-ember', label: 'Five antler hooks, four pairs of socks, and a note: "THE FIFTH PAIR IS ON LOAN TO THE MOON-STAG. DO NOT ASK." Nobody has ever counted five. It is always one short, and everybody agrees on that.' },
     { id: 'tidewing-bottled-tide', room: 'house-tidewing', label: 'A bottle with a tiny tide in it, sloshing in and out. The label: "DO NOT SHAKE. LUNCH BREAKS." Underneath, someone has added: "(it has. twice.)"' },
@@ -119,7 +155,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -147,6 +183,11 @@
     { id: 'tide-crab', r: 'Common \u00b7 shoreline', g: 'isle', n: 'Tide Crab', l: 'A hermit crab in a borrowed shell and an even more borrowed hat. It tips the brim to every gull, and the gulls have long since stopped finding it funny.', h: 'Scuttles along the shingle on the far side of the water.' },
     { id: 'selkie-seal', r: 'Uncommon \u00b7 sunny rocks', g: 'isle', n: 'Selkie Seal', l: 'A sleek grey seal who sunbathes on the rocks and slips into the surf at the first footstep. Old folk say she is not always a seal. Old folk say a lot.', h: 'Look for a sunning shape on the rocks at the water\u2019s edge, and step softly.' },
     { id: 'ruin-wisp', r: 'Rare \u00b7 dusk & night', g: 'isle', n: 'Ruin Wisp', l: 'A little blue-green flame with no wick and no fear, drifting around the old stones. It hums when it thinks nobody is listening.', h: 'Rare, and only after dusk: watch the circle of old stones at the edge of the far shore.' });
+  CREATURES.push(
+    { id: 'rime-hart', r: 'Uncommon \u00b7 glass floes', g: 'rimeveil', n: 'Rime Hart', l: 'A frost-pale stag who grazes on the glass floes and leaves frozen hoofprints that, if you read them, seem to be thinking about something.', h: 'Look for it on the glassy floes of the Rimeveil, and for the prints it leaves.' },
+    { id: 'glacier-whale', r: 'Rare \u00b7 frozen', g: 'rimeveil', n: 'Glacier Whale', l: 'A whale caught mid-leap in the ice. Click it and it wakes for a moment, blinks, and sinks back to its long sleep with a polite, glacial sigh.', h: 'Rare: the frozen whale in the Rimeveil waters. Give it a poke.' },
+    { id: 'ice-moth', r: 'Common \u00b7 near lamps', g: 'rimeveil', n: 'Ice Moth', l: 'A moth with wings of thin frost that circles every lamp in the Rimeveil. It has never once caught a cold.', h: 'Look around the frost lamps in the Rimeveil.' },
+    { id: 'snow-wisp', r: 'Uncommon \u00b7 follows you', g: 'rimeveil', n: 'Snow-wisp', l: 'A shy puff of drifting snow that follows the traveller who is not looking at it. The Beast-keeping wardens note: it is not hungry, just sad.', h: 'Wander the Rimeveil; it follows your cursor from a polite distance.' });
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
   // ------------------------------------------------------------------ pixel icons (16x16, original)
@@ -384,6 +425,54 @@
   ICONS['ember-antler-socks'] = ['................', '.NNNNNNNNNNNNNN.', '.nnnnnnnnnnnnnn.', '..E..E..E..E..E.', 'kyyyrrrRRRwwwkE.', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'krrrwwwyyyOOOk..', 'kryywrryRROwwwk.', '.krrrwwwyyyOOOk.', '..kkkkkkkkkkkk..', '................', '................'];
   ICONS['tidewing-bottled-tide'] = ['................', '......knnk......', '......knnk......', '.....kEEEEk.....', '.....kkkkkk.....', '...kwwcccccck...', '...kwwccccuck...', '...kwwccccuck...', '...kwwcccccck...', '...kwwwwwwwwk...', '...kbcccbbbbk...', '...kbwbbbccbk...', '...kbbbbbbbbk...', '...kBBBBBBBBk...', '...kkkkkkkkkk...', '................'];
   ICONS['tidewing-gull-sentry'] = ['................', '................', '.........kkkkk..', '.........kwwwk..', '.........kwkwOOk', '..kkkkkkkkwwwk..', '..kwwwwwwkaaak..', '..ggggwwckk.....', '.GGgggwwcck.....', '.GGgggwwkbk.....', '..kkkkkkkkk.....', '.......yk.......', '.......yk.......', '.......yk.......', '......kykk......', '......kkkk......'];
+  ICONS['rime-hart'] = paint16(function (a) {
+    a.line(5, 6, 3, 2, 'c'); a.line(3, 2, 2, 0, 'w'); a.line(4, 4, 1, 3, 'c'); a.line(11, 6, 13, 2, 'c'); a.line(13, 2, 14, 0, 'w'); a.line(12, 4, 15, 3, 'c');
+    a.blob(8, 10, 3.6, 3.8, 'c'); a.rect(7, 13, 3, 2, 'c'); a.px(8, 14, 'k'); a.px(5, 9, 'k'); a.px(11, 9, 'k'); a.px(8, 7, 'w'); a.px(7, 8, 'w'); a.px(4, 8, 'w'); a.px(12, 8, 'w'); a.px(2, 14, 'w'); a.px(14, 14, 'w');
+  });
+  ICONS['glacier-whale'] = paint16(function (a) {
+    a.blob(7, 9, 5.2, 3.4, 'a'); a.rect(3, 9, 9, 2, 'w'); a.line(12, 6, 14, 3, 'a'); a.line(14, 3, 15, 5, 'a'); a.px(4, 7, 'k'); a.px(3, 8, 'k');
+    a.px(5, 2, 'c'); a.px(6, 1, 'w'); a.px(6, 3, 'c'); a.rect(1, 13, 14, 2, 'c'); a.px(3, 13, 'w'); a.px(9, 14, 'w');
+  });
+  ICONS['ice-moth'] = paint16(function (a) {
+    a.blob(4, 7, 3.2, 3.4, 'c'); a.blob(12, 7, 3.2, 3.4, 'c'); a.rect(7, 5, 2, 7, 'k'); a.rect(7, 6, 2, 5, 'w');
+    a.px(7, 4, 'k'); a.px(8, 3, 'k'); a.px(10, 3, 'k'); a.px(9, 4, 'k'); a.px(3, 6, 'w'); a.px(13, 6, 'w'); a.px(4, 8, 'b'); a.px(12, 8, 'b'); a.px(2, 13, 'w'); a.px(13, 13, 'w');
+  });
+  ICONS['snow-wisp'] = paint16(function (a) {
+    a.blob(8, 8, 4.6, 4.4, 'w'); a.blob(6, 11, 2.6, 2, 'c'); a.blob(11, 6, 2.4, 2, 'c'); a.px(6, 7, 'k'); a.px(10, 7, 'k'); a.px(8, 10, 'b'); a.px(2, 3, 'w'); a.px(14, 12, 'w'); a.px(13, 2, 'c'); a.px(3, 13, 'c');
+  });
+  ICONS['rim-thawed-teapot'] = paint16(function (a) {
+    a.rect(4, 7, 8, 6, 'c'); a.rect(5, 6, 6, 1, 'k'); a.rect(7, 4, 2, 2, 'k'); a.rect(12, 8, 2, 3, 'k'); a.rect(2, 8, 2, 2, 'k'); a.rect(4, 13, 8, 1, 'k'); a.rect(5, 8, 2, 2, 'w'); a.px(8, 2, 'w'); a.px(9, 1, 'c'); a.px(7, 1, 'c');
+  });
+  ICONS['rim-ice-griffinwood'] = paint16(function (a) {
+    a.rect(2, 2, 12, 12, 'k'); a.rect(3, 3, 10, 10, 'c'); a.rect(5, 6, 6, 5, 's'); a.rect(7, 4, 2, 3, 'S'); a.px(8, 3, 'y'); a.px(4, 11, 't'); a.px(11, 11, 't'); a.px(4, 4, 'w'); a.px(5, 4, 'w'); a.px(9, 8, 'r');
+  });
+  ICONS['rim-do-not-lick'] = paint16(function (a) {
+    a.rect(7, 4, 2, 11, 'g'); a.rect(7, 4, 1, 11, 'w'); a.rect(3, 1, 10, 4, 'k'); a.rect(4, 2, 8, 2, 'y'); a.px(5, 3, 'r'); a.px(8, 3, 'r'); a.px(11, 3, 'r'); a.rect(6, 6, 4, 1, 'c');
+  });
+  ICONS['rim-mitten-colony'] = paint16(function (a) {
+    a.blob(4, 10, 2.4, 3, 'r'); a.rect(3, 5, 2, 3, 'r'); a.blob(11, 9, 2.4, 3, 'b'); a.rect(10, 4, 2, 3, 'b'); a.blob(8, 13, 2.4, 2, 'y'); a.rect(7, 10, 2, 2, 'y'); a.px(3, 9, 'w'); a.px(11, 8, 'w');
+  });
+  ICONS['rim-hart-hoofprints'] = paint16(function (a) {
+    a.px(3, 4, 'c'); a.px(4, 4, 'c'); a.px(3, 5, 'c'); a.px(4, 5, 'c'); a.px(9, 2, 'c'); a.px(10, 2, 'c'); a.px(9, 3, 'c'); a.px(10, 3, 'c'); a.px(12, 7, 'c'); a.px(13, 7, 'c'); a.px(12, 8, 'c'); a.px(13, 8, 'c');
+    a.px(9, 11, 'c'); a.px(10, 11, 'c'); a.px(9, 12, 'c'); a.px(10, 12, 'c'); a.px(3, 10, 'c'); a.px(4, 10, 'c'); a.px(3, 11, 'c'); a.px(4, 11, 'c'); a.px(6, 13, 'w'); a.px(7, 7, 'w');
+  });
+  ICONS['rim-aurora-box'] = paint16(function (a) {
+    a.rect(2, 3, 12, 8, 'k'); a.rect(3, 4, 10, 6, 'a'); a.rect(5, 5, 6, 1, 'k'); a.rect(7, 11, 2, 4, 'k'); a.rect(12, 1, 2, 3, 'u'); a.px(4, 8, 'h'); a.px(5, 8, 'h'); a.px(8, 8, 'u');
+  });
+  ICONS['rim-gate-reflection'] = paint16(function (a) {
+    a.rect(3, 1, 10, 14, 'k'); a.rect(4, 2, 8, 12, 'c'); a.rect(7, 2, 1, 12, 'w'); a.rect(5, 5, 2, 5, 'a'); a.rect(9, 6, 2, 5, 'a'); a.px(5, 4, 'k'); a.px(9, 5, 'k');
+  });
+  ICONS['rim-inn-frozen-toast'] = ['................', '..kk......kk....', '.kyyk....kyyk...', '.kyyk....kyyk...', '.kwwk....kwwk...', '.kccck..kccck...', '.kcccckkcccck...', '..kcccccccck....', '...kcccccck.....', '....kkkkkk......', '................', '................', '................', '................', '................', '................'];
+  ICONS['rim-inn-mitten-colony'] = ['................', '................', '.....kk.........', '....kPPk........', '....kPPkk.......', '....kPPPPk......', '....kPPPPk......', '.....kPPk.......', '.....kkkk.......', '.kk.............', 'kyyk............', 'kyyyk...........', '.kyyk...........', '..kk............', '................', '................'];
+  ICONS['rim-obs-lens'] = ['................', '....kkkkkkkk....', '...kyyyyyyyyk...', '..kycccccccyk...', '.kycwwcccccgyk..', '.kycwcccccccyk..', '.kyccccccccgyk..', '.kyccccccccgyk..', '.kyccccccgggyk..', '..kyccccgggyk...', '...kyyyyyyyk....', '....kkkkkkk.....', '.....k..k.......', '....k....k......', '...k......k.....', '................'];
+  ICONS['rim-obs-aurora-chart'] = ['................', 'kkkkkkkkkkkkkkk.', 'kwwwwwwwwwwwwwk.', 'kwggggggggggwwk.', 'kwwgggggggwwwwk.', 'kwwwwwwwwwwwwwk.', 'kwcccccccccccwk.', 'kwwcccccccwwwwk.', 'kwwwwwwwwwwwwwk.', 'kwpppppppppppwk.', 'kwwppppppwwwwwk.', 'kwwwwwwwwwwwwwk.', 'kkkkkkkkkkkkkkk.', '................', '................', '................'];
+  ICONS['rim-obs-star-ice'] = ['................', '....kkkkkk......', '....kyyyyk......', '...kkkkkkkk.....', '..kcccwwcccck...', '..kccwwwwccck...', '..kcwwwwwwcck...', '..kccwwwwccck...', '..kcccwwcccck...', '..kcccccccccck..', '..kcccccccccck..', '...kkkkkkkkkk...', '................', '................', '................', '................'];
+  ICONS['charms-floating-teacup'] = ['................', '.......c........', '......c.c.......', '.....c.c........', '.......y........', '......yyy.......', '................', '..kkkkkkkkk.....', '.kwwwwwwwwwk....', '.kwwBBBBBwwkkk..', '.kwwwwwwwwwkwwk.', '.kwwwwwwwwwkwwk.', '..kwwwwwwwkkkk..', '...kkwwwwkk.....', '....kkkkkk......', '................'];
+  ICONS['charms-lesson-board'] = ['................', '.nnnnnnnnnnnnnn.', '.nTTTTTTTTTTTTn.', '.nTwwwwTwTTTTTn.', '.nTwTTTTwTTTTTn.', '.nTwwwTTwTTTTTn.', '.nTwTTTTwTTTTTn.', '.nTwTTTTwTwwwTn.', '.nTTTTTTTTwTTTn.', '.nTcccccTTwTTTn.', '.nTTTTTTTTTTTTn.', '.nnnnnnnnnnnnnn.', '.nNwwNeeNNNNNNn.', '.nnnnnnnnnnnnnn.', '................', '................'];
+  ICONS['charms-midnight-quill'] = ['................', '..............uu', '............uuuw', '..........uuwwww', '........uuwwwww.', '.......uwwwwww..', '......uwwwwww...', '.....NwwwwwB....', '....NNwwBBB.....', '...NN..BB.......', '..NN............', '.kN...kkkkk.....', '.kk..kPPPPPk....', '....kPBBBBBPk...', '....kPPPPPPPk...', '.....kkkkkkk....'];
+  ICONS['beasts-feed-chart'] = ['..kkkkkkkkkkkk..', '..kEEEEEEEEEEk..', '..kEkkkkkkkkEk..', '..kEEEEEEEEEEk..', '..kEtkEkkkkkEk..', '..kEtkEEEEEEEk..', '..kEEEEEEEEEEk..', '..kEnkEkkkkkEk..', '..kEnkEEEEEEEk..', '..kEEEEEEEEEEk..', '..kEckEkkkkkEk..', '..kEckEEEEEEEk..', '..kEEEEEEEEEEk..', '..kEEEEEEEEEEk..', '..kkkkkkkkkkkk..', '................'];
+  ICONS['beasts-welly-doorbell'] = ['................', '....hhhhhh......', '....hththh......', '....kTTTTk......', '....kttttk......', '....kttttk......', '....kttnnk......', '....kttnNk......', '....kttnnk......', '....kttttkk.....', '....kttttttkk...', '...kttttttttttk.', '...kttttttttttk.', '...kTTTTTTTTTTk.', '...kkkkkkkkkkkk.', '................'];
+  ICONS['beasts-snore-chorus'] = ['................', '.........c.c....', '........cc.cc...', '.......c........', '..hh............', '.htthh..........', 'httkttTTTTt.....', '.TttttttTTTtt...', '.TTttttTTtttt...', '.TTTTTTTTTTTT.nn', '..TTTTTTTTTTTnno', '..ssssssssssss..', '...kkkkkkkkkk...', '................', '................', '................'];
   ICONS['tide-crab'] = paint16(function (a) {
     a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
     a.rect(4, 3, 8, 1, 'k');

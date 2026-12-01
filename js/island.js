@@ -799,7 +799,7 @@
     // the ruin: gate wall, standing stones, pillars, drums, altar
     var G0 = L.gate, gt = art('gate', IA.gate), gp = iso(G0.gx, G0.gy);
     var gRect = { x0: G0.gx - 0.6, y0: G0.gy - 2.6, x1: G0.gx, y1: G0.gy + 2.6 };
-    stripsOf('isl-gate', gt.c, gt, G0.gx, G0.gy, gRect, 1);
+    S.gateStrips = stripsOf('isl-gate', gt.c, gt, G0.gx, G0.gy, gRect, 1);
     if (gt.glow) { S.gateGlow = { imgs: stripsOf('isl-gate-g', gt.glow, gt, G0.gx, G0.gy, gRect, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'rune', amp: 1 }; S.glows.push(S.gateGlow); }
     shadow(G0.gx + 0.2, G0.gy, 340, 120);
     S.gateDoor = { x: gp.x, y: gp.y - 22 * 2 + 4 };
@@ -1046,7 +1046,7 @@
       o.g.putImageData(id, 0, 0);
       frames.push(o.c);
     }
-    return { frames: frames, yMin: yMin, yMax: yMax, W: W, H: H };
+    return { frames: frames, yMin: yMin, yMax: yMax, W: W, H: H, map: map };
   }
   function buildGatePortal(gt, G0, gp, gRect) {
     var sc = S.scene, fr = paintPortalFrames(gt), i, x, SW = 8;
@@ -1056,13 +1056,22 @@
       for (x = 0; x < fr.W; x += SW) { var fn = 's' + x; if (!T.has(fn)) T.add(fn, 0, x, 0, Math.min(SW, fr.W - x), fr.H); }
       keys.push(key);
     }
+    var openC = IA.cnv(fr.W, fr.H), slabC = IA.cnv(fr.W, fr.H);       // v16: the gate art without the door slab (arch cleared) and the slab alone, so the slab can melt away under the opening portal
+    safe('gate-slab', function () {
+      var src = gt.c.getContext('2d').getImageData(0, 0, fr.W, fr.H), a = openC.g.createImageData(fr.W, fr.H), b = slabC.g.createImageData(fr.W, fr.H), k, q;
+      for (k = 0; k < fr.W * fr.H; k++) for (q = 0; q < 4; q++) { if (fr.map[k]) b.data[k * 4 + q] = src.data[k * 4 + q]; else a.data[k * 4 + q] = src.data[k * 4 + q]; }
+      openC.g.putImageData(a, 0, 0); slabC.g.putImageData(b, 0, 0);
+      S.gateOpenStrips = stripsOf('isl-gate-open', openC.c, gt, G0.gx, G0.gy, gRect, 1);
+      S.gateSlabStrips = stripsOf('isl-gate-slab', slabC.c, gt, G0.gx, G0.gy, gRect, 1.5);
+      S.gateOpenStrips.concat(S.gateSlabStrips).forEach(function (im) { im.setVisible(false); });
+    });
     var c = { x: gp.x + 2 * (PORTAL_A * 16), y: gp.y + 2 * (PORTAL_A * 8 - 22) };           // the heart of the arch on screen
     var hk = radialTex('isl-gate-halo', 128, [[0, 'rgba(190,255,244,0.95)'], [0.35, 'rgba(90,205,200,0.55)'], [0.7, 'rgba(138,106,208,0.22)'], [1, 'rgba(138,106,208,0)']]);
     var halo = reg(sc.add.image(c.x, c.y, hk).setBlendMode(BM('ADD')).setDepth(DEPTH.win + 3).setDisplaySize(190, 230).setAlpha(0));
     var mk = (function () { var k2 = 'isl-gate-mote'; if (!sc.textures.exists(k2)) { var o = IA.cnv(3, 3); IA.R(o.g, 0, 0, 3, 3, 0x9fefe0); IA.R(o.g, 1, 1, 1, 1, 0xffffff); tex(k2, o.c); } return k2; })();
     var motes = [];
     for (i = 0; i < 12; i++) motes.push({ img: reg(sc.add.image(c.x, c.y, mk).setScale(2).setBlendMode(BM('ADD')).setDepth(DEPTH.win + 4).setAlpha(0)), ph: i * 0.52, sp: 0.0011 + (i % 4) * 0.0003, rx: 18 + (i % 3) * 9, off: i * 19 });
-    S.gate = { imgs: imgs, keys: keys, frames: fr.frames.length, W: fr.W, SW: SW, yMin: fr.yMin, yMax: fr.yMax, c: c, halo: halo, motes: motes, p: S.gateOpen ? 1 : 0, t0: null, fi: -1, anim: false, cropped: false };
+    S.gate = { imgs: imgs, keys: keys, frames: fr.frames.length, W: fr.W, H: fr.H, SW: SW, yMin: fr.yMin, yMax: fr.yMax, c: c, halo: halo, motes: motes, p: S.gateOpen ? 1 : 0, t0: null, fi: -1, anim: false, cropped: false };
     imgs.forEach(function (im) { im.setVisible(false); });
   }
   function gateVisual(open) {                                      // called by GW.Gate.open()/clear() once the isle is built
@@ -1077,6 +1086,7 @@
     if (open && g.p < 1) { if (g.t0 == null) g.t0 = time; g.p = g.anim ? clamp((time - g.t0) / 1900, 0, 1) : 1; }
     if (!open) { g.p = 0; g.t0 = null; }
     e = g.p * g.p * (3 - 2 * g.p);
+    var rimSeen = !!(GW.Rim && GW.Rim.visited && GW.Rim.visited());
     var vis = open && g.p > 0, crop = g.p < 1, fi = Math.floor(time / 115) % g.frames, rows = Math.round(g.yMin + (g.yMax - g.yMin + 2) * e);
     for (i = 0; i < g.imgs.length; i++) {
       im = g.imgs[i];
@@ -1084,10 +1094,18 @@
       if (!vis) continue;
       if (fi !== g.fi) im.setTexture(g.keys[fi], 's' + (i * g.SW));
       if (crop) im.setCrop(0, 0, g.SW, rows); else if (g.cropped) im.setCrop();
+      if (rimSeen) im.setTint(0x9fd8ff); else im.clearTint();          // v16: icy blue once the Rimeveil has been visited
     }
     if (vis) { g.fi = fi; g.cropped = crop; }
+    if (S.active && S.gateStrips && S.gateOpenStrips) {            // v16: closed gate until the portal starts, then the gate-without-slab, with the slab only below the opening edge
+      var swapped = open && g.p > 0, sl = swapped && g.p < 1;
+      S.gateStrips.forEach(function (im) { im.setVisible(!swapped); });
+      S.gateOpenStrips.forEach(function (im) { im.setVisible(swapped); });
+      S.gateSlabStrips.forEach(function (im) { im.setVisible(sl); if (sl) im.setCrop(0, rows, g.SW, Math.max(1, g.H - rows)); });
+    }
     var hv = open ? e : 0;
     g.halo.setVisible(hv > 0);
+    if (rimSeen) g.halo.setTint(0x9fd8ff); else g.halo.clearTint();
     if (hv > 0) g.halo.setAlpha(hv * (0.4 + 0.1 * Math.sin(time * 0.003)) * (0.55 + 0.45 * n));
     for (i = 0; i < g.motes.length; i++) {
       var m = g.motes[i];
@@ -1113,7 +1131,8 @@
   }
   function portalClick() {
     var c = S.gate && S.gate.c; if (!c || !S.gateOpen) return;
-    if (!eggIsFound('gate-portal-swirl')) { clickEgg('gate-portal-swirl'); return; }
+    if (!eggIsFound('gate-portal-swirl')) { clickEgg('gate-portal-swirl'); say(c.x, c.y - 90, 'The little sign flips over: "Open. Mind the ice."'); return; }
+    if (GW.Rim && GW.Rim.ready && GW.Rim.ready() && GW.Rim.enter) { GW.Rim.enter(); return; }     // v16: the way through to the Rimeveil
     S.portalN = (S.portalN || 0) + 1;
     say(c.x, c.y - 70, PORTAL_LINES[(S.portalN - 1) % PORTAL_LINES.length]);
   }

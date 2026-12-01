@@ -653,6 +653,24 @@
     if (gx <= b0) return low;
     return lerp(low, base, smooth(b0, b1, gx));
   }
+  // v16: the turtle now steers around boats instead of just slowing: a smooth lateral offset away from any boat within TURTLE_CLEAR cells
+  // of its lane (looking TURTLE_LOOK cells ahead/behind in gx). Never north into the pier box: inside the pier's gx span it can only go south.
+  var TURTLE_CLEAR = 2.6, TURTLE_LOOK = 5, TURTLE_OFF_N = -1.8, TURTLE_OFF_S = 3.2;
+  function turtleSteer(gx, laneGy) {
+    var L = GW.Harbor && GW.Harbor.list ? safe('boats', function () { return GW.Harbor.list(); }) || [] : [], A = TURTLE_AVOID, off = 0;
+    var pier = laneGy > POS.turtleGy + 0.01 || (gx > A.x0 - 1.0 && gx < A.x1 + 1.0);   // anywhere on the pier detour (ramps included): south only
+    L.forEach(function (b) {
+      if (b.gx == null || b.gy == null || Math.abs(b.gx - gx) > TURTLE_LOOK || Math.abs(b.gy - laneGy) >= TURTLE_CLEAR) return;
+      var south = b.gy + TURTLE_CLEAR - laneGy, north = b.gy - TURTLE_CLEAR - laneGy;
+      var o = (pier || b.gy < laneGy) ? south : north;
+      if (Math.abs(o) > Math.abs(off)) off = o;
+    });
+    return Math.max(TURTLE_OFF_N, Math.min(TURTLE_OFF_S, off));
+  }
+  turtleSteer.clamp = function (gx, gy) {                     // on the pier detour (ramps included) the turtle is never allowed north of its detour lane
+    var A = TURTLE_AVOID, lane = turtleGy(gx); if (lane > POS.turtleGy + 0.01 || (gx > A.x0 - 1.0 && gx < A.x1 + 1.0)) return Math.max(gy, lane, (gx > A.x0 - 1.0 && gx < A.x1 + 1.0) ? A.y1 + TURTLE_PAD : 0);
+    return gy;
+  };
   function at(gx, gy, z) { var p = GW.iso(gx, gy); return { x: p.x, y: p.y - (z || 0) }; }
   function tex(key) { return 'cr-' + key; }
   function makeTextures(scene) {
@@ -900,11 +918,13 @@
     r.lights = [own(r, glow('cr-glow', 26)), own(r, glow('cr-glow', 20)), own(r, glow('cr-glow', 18)), own(r, glow('cr-glow', 40))];
     r.act = function () { return S.nightK > 0.6 ? 'Drifting by, its little tree full of fireflies' : 'Drifting past with a tiny island on its back'; };
     r.bounds = function () { return boxOf(r.im); };
+    r.off = 0;
     r.update = function (dt) {
-      r.gy = turtleGy(r.gx);
-      r.gx += r.dir * (boatsNear(r.gx, r.gy, 1.9) ? 0.18 : 0.7) * dt / 1000;       // v14: eases off while a boat passes close by
+      r.gy = turtleGy(r.gx) + (r.off || 0);
+      r.gx += r.dir * (boatsNear(r.gx, r.gy, 1.2) ? 0.3 : 0.7) * dt / 1000;       // v16: only eases off if a boat still gets very close; it steers around first (turtleSteer)
       if ((r.end - r.gx) * r.dir <= 0) { kill(r); return; }
-      r.gy = turtleGy(r.gx);
+      r.off += (turtleSteer(r.gx, turtleGy(r.gx)) - r.off) * Math.min(1, dt / 700);
+      r.gy = turtleSteer.clamp(r.gx, turtleGy(r.gx) + r.off);
       var p = at(r.gx, r.gy), bob = Math.round(Math.sin(S.time * 0.0012)) * 2, prog = Math.abs(r.gx - (r.dir > 0 ? -9 : 45)), a = clamp(Math.min(prog, Math.abs(r.end - r.gx)) / 3, 0, 1);
       frame(r.im, 'turtle', [0, 1, 2, 1][Math.floor(S.time / 520) % 4]);
       r.im.setPosition(p.x, p.y + WY + 6 + bob).setDepth(GW.depth(r.gx, r.gy) + 3).setAlpha(a); r.vis = a;
@@ -1558,5 +1578,5 @@
   C.POS = POS;
   function owleryPublic() { return S ? owlery() : (GW.Buildings && GW.Buildings.OWLERY) || POS.owlery; }
   C.paint = paint;
-  C._test = { turtleGy: turtleGy, TURTLE_AVOID: TURTLE_AVOID, TURTLE_PAD: TURTLE_PAD, ledges: PEBBLE_LEDGES, planDay: planDay, viewFrac: viewFrac, nightOf: nightOf, SIGHT_MS: SIGHT_MS, SIGHT_FRAC: SIGHT_FRAC, state: function () { return S; } };
+  C._test = { turtleGy: turtleGy, turtleSteer: turtleSteer, TURTLE_AVOID: TURTLE_AVOID, TURTLE_PAD: TURTLE_PAD, ledges: PEBBLE_LEDGES, planDay: planDay, viewFrac: viewFrac, nightOf: nightOf, SIGHT_MS: SIGHT_MS, SIGHT_FRAC: SIGHT_FRAC, state: function () { return S; } };
 })();

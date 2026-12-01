@@ -407,7 +407,7 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1 };
+  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
@@ -423,11 +423,13 @@
       else if (name === 'lighthouse') roomWash(g, nx.rdrip);
       else if (name === 'boatwright') roomWash(g, nx.rdrip);
       else if (name === 'cottage') { var o2 = panner(g.ctx, g.amb, -0.4); noiseHit(g, o2, nx.rdrip, 'highpass', 4200, 1, 0.01, 0.2, 1.1); }
-      else if (name === 'staircase') { if (Math.random() < 0.5) roomChime(g, nx.rdrip); else roomWash(g, nx.rdrip); }   // v14: airy stone-hall hush and a faint chime
+      else if (name === 'staircase') { if (Math.random() < 0.5) roomChime(g, nx.rdrip); else roomWash(g, nx.rdrip); }
+      else if (name === 'rimeveil') { if (Math.random() < 0.6) roomChime(g, nx.rdrip); else roomWash(g, nx.rdrip); }   // v16: thin wind and glassy chimes   // v14: airy stone-hall hush and a faint chime
       nx.rdrip += name === 'pantry' ? 1.8 + Math.random() * 3.5 : name === 'lighthouse' || name === 'boatwright' ? 3 + Math.random() * 2.5 : 5 + Math.random() * 4;
     }
     if (nx.snore < horizon) {
-      if (name === 'lighthouse' || name === 'boatwright' || name === 'pantry' || name === 'staircase') roomCreak(g, nx.snore);   // staircase: the stairs shuffling
+      if (name === 'lighthouse' || name === 'boatwright' || name === 'pantry' || name === 'staircase' || name === 'rimeveil') roomCreak(g, nx.snore);   // rimeveil: ice creaks
+      //   // staircase: the stairs shuffling
       nx.snore += 5 + Math.random() * 7;
     }
   }

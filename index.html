@@ -59,6 +59,7 @@
 <script src="js/world.js"></script>
 <script src="js/island-art.js"></script>
 <script src="js/island.js"></script>
+<script src="js/rimeveil.js"></script>
 <script src="js/buildings.js"></script>
 <script src="js/harbor.js"></script>
 <script src="js/visitors.js"></script>
@@ -79,6 +80,8 @@
 <script src="js/interior-tavern.js"></script>
 <script src="js/interior-bedroom.js"></script>
 <script src="js/interior-tower.js"></script>
+<script src="js/interior-rimeveil.js"></script>
+<script src="js/interior-classrooms.js"></script>
 <script src="js/interior-houses-1.js"></script>
 <script src="js/interior-houses-2.js"></script>
 <script src="js/interior-pantry.js"></script>
@@ -124,7 +127,7 @@ const EGGS = [
   {id:'dangerous-turnip', room:'dungeon', label:'A hooded old statue by a dungeon torch, holding out a sword, a turnip at his feet. Plaque: "It\'s dangerous to go alone! Take this."'},
   {id:'watchful-lamp', isle:true, label:'A great fiery eye glows at the top of the lighthouse. It is only the lamp. It is also, somehow, looking at you.'},
   {id:'speak-friend-door', isle:true, label:'Carved above the sealed arch: "Speak, friend, and enter." You said "melon." Nothing happened.'},
-  {id:'gate-portal-swirl', isle:true, label:'A swirling portal where the sealed door was. A tiny sign: "Out of service. Please hold your destination."'},
+  {id:'gate-portal-swirl', isle:true, label:'A swirling portal where the sealed door was. The little sign now reads: "Open. Mind the ice."'},
   {id:'splashy-carp', isle:true, label:'A bucket on the dock holds one very flappy fish. It flops with great enthusiasm and accomplishes absolutely nothing. Mighty on the inside.'},
   {id:'ruin-hum-stone', isle:true, label:'A stone in the ruin circle hums a tune you almost remember. The moss seems to nod along.'},
   {id:'bottomless-pantry-jar', room:'pantry', label:'A jar labelled "Do not open: jam, probably." rattles on a pantry shelf. Its lid pops off, and a tiny voice asks, "Is it Tuesday?"'},
@@ -147,15 +150,34 @@ const EGGS = [
   {id:'ember-antler-socks', room:'house-ember', label:'Five antler hooks, four pairs of socks, and a note: "THE FIFTH PAIR IS ON LOAN TO THE MOON-STAG. DO NOT ASK." Nobody has ever counted five. It is always one short, and everybody agrees on that.'},
   {id:'tidewing-bottled-tide', room:'house-tidewing', label:'A bottle with a tiny tide in it, sloshing in and out. The label: "DO NOT SHAKE. LUNCH BREAKS." Underneath, someone has added: "(it has. twice.)"'},
   {id:'tidewing-gull-sentry', room:'house-tidewing', label:'A stuffed gull on a brass perch, wearing a prefect badge. It outranks you. The badge says so, and the gull says so with its eyes. You find yourself standing up straighter.'},
+  {id:'rim-thawed-teapot', room:'rimeveil', label:'Thawed out of the Great Rime: a teapot, still warm. A note on the lid says "Back in five minutes." The ice has opinions about how long ago that was.'},
+  {id:'rim-ice-griffinwood', room:'rimeveil', label:'An ice cube holding a perfect tiny Griffinwood: fountain, keep, even a speck on the pier fishing. The speck waves at you.'},
+  {id:'rim-do-not-lick', room:'rimeveil', label:'A frozen pole with a sign: "DO NOT LICK." Beneath it, a small, very specific, tongue-shaped lesson.'},
+  {id:'rim-mitten-colony', room:'rimeveil', label:'A heap of lost mittens, slowly rearranging itself. The tag reads: "Population: 14. We prefer pairs."'},
+  {id:'rim-hart-hoofprints', room:'rimeveil', label:'Frozen hoofprints that walk in a perfect circle, stop, and spell "THINKING" in the frost. Whoever made them is still at it.'},
+  {id:'rim-aurora-box', room:'rimeveil', label:'A mailbox: "AURORA COMPLAINTS. Closed, it is the aurora\'s night off." Inside, one very polite green note.'},
+  {id:'rim-gate-reflection', room:'rimeveil', label:'In the mirror-gate, your reflection steps through one second late, waves, and apologises to nobody in particular.'},
+  {id:'rim-inn-frozen-toast', room:'rim-inn', label:'Three travellers at the Hollow Hearth Inn, frozen mid-toast. A card: \'Cheers! (Mid-cheer. Please wait for the thaw.)\''},
+  {id:'rim-inn-mitten-colony', room:'rim-inn', label:'A whole village of lost mittens on the inn\'s mantel. Sign: \'Mittenburrow. Pop. 41. Thumbs optional.\''},
+  {id:'rim-obs-lens', room:'rim-observatory', label:'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.'},
+  {id:'rim-obs-aurora-chart', room:'rim-observatory', label:'The aurora forecast, scratched in ice: \'TOMORROW: green, but smug.\''},
+  {id:'rim-obs-star-ice', room:'rim-observatory', label:'A shelf of jars, each holding ice with a trapped star in it. \'Do not shake. Do not lick. Do not tell the moths.\''},
+  {id:'charms-floating-teacup', room:'class-charms', label:'A teacup hovering at eye level, patiently. It will not be poured, spilled or caught. A tag on its handle reads: "ON LOAN FROM A VERY STUBBORN KETTLE."'},
+  {id:'charms-lesson-board', room:'class-charms', label:'The board says "FLOAT" in big chalk, and underneath, smaller: "LOWER LATER". Today\'s lesson is Making Things Float. Tomorrow\'s lesson is Getting Them Down. Nobody has ever reached tomorrow.'},
+  {id:'charms-midnight-quill', room:'class-charms', label:'A quill writes by itself in the dark, in neat looping letters: "Dear Professor, the glimmers have again been told to go to bed. They have again declined." It dots the i, signs its name with a flourish, and tidies itself into the inkwell.'},
+  {id:'beasts-feed-chart', room:'class-beasts', label:'The feeding chart: "MOSS-WYRM: damp lettuce, three o\'clock. OWLET-CAT: mice, but ask first. SNOW-WISPS: do not feed. They are not hungry. They are just sad."'},
+  {id:'beasts-welly-doorbell', room:'class-beasts', label:'A green wellington boot, full of moss, with a very small door in the side and a bell pull. A label: "BELL IS FOR GUESTS. PLEASE WAIT. SOMEONE IS FINISHING THEIR TEA."'},
+  {id:'beasts-snore-chorus', room:'class-beasts', label:'The moss-wyrm snores low and long. The owlet-cat answers from the perch with a small, whistling snore. Together they almost have a tune. It is, unmistakably, the school song, slightly flat.'},
   {id:'suspicious-cake', room:'royal', label:'A perfect layered cake on the feast table, one candle lit, a tiny flag reading "Totally real." It is probably fine.'},
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
+const RIM_EGGS = EGGS.filter(e => e.room === 'rimeveil');
 
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
 if (GW.Journal) try { GW.Journal.install({ eggs: EGGS, isFound: id => found.has(id),
-  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
+  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
   onResetBestiary: () => { setTimeout(() => location.reload(), 250); } }); } catch (e) { console.warn('journal', e); }
 
 let infoTimer = null;
@@ -274,6 +296,7 @@ class Village extends Phaser.Scene {
 
     if (GW.Island) try { GW.Island.install(this, { getTime: () => this.timeOfDay, eggs: ISLE_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island', e); }
     if (GW.Island && GW.Island.life) try { GW.Island.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island life', e); }
+    if (GW.Rim) try { GW.Rim.install(this, { getTime: () => this.timeOfDay, eggs: RIM_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('rimeveil', e); }
     if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
     // Music, ambience and sound effects (audio module)
     if (GW.Audio) { try { GW.Audio.install({ getTime: () => this.timeOfDay }); } catch (e) { console.warn('audio', e); } }
@@ -352,11 +375,13 @@ class Village extends Phaser.Scene {
   refreshPeople(){
     if (!GW.Activities.list) return;
     const ul = document.getElementById('peopleList');
-    const onIsle = GW.Island && GW.Island.active && GW.Island.active();
-    const rows = onIsle ? [] : GW.Activities.list().filter(p => !p.hidden);
+    const onRim = GW.Rim && GW.Rim.active && GW.Rim.active();
+    const onIsle = !onRim && GW.Island && GW.Island.active && GW.Island.active();
+    const rows = (onIsle || onRim) ? [] : GW.Activities.list().filter(p => !p.hidden);
+    if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
     if (GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
-    ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
+    ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
   }
 
   update(time, delta){
@@ -366,6 +391,7 @@ class Village extends Phaser.Scene {
     if (GW.Festival) { try { GW.Festival.update(time, delta); } catch (e) {} }
     if (GW.Island) { try { GW.Island.update(time, delta); } catch (e) {} }
     if (GW.Island && GW.Island.life) { try { GW.Island.life.update(time, delta); } catch (e) {} }
+    if (GW.Rim) { try { GW.Rim.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
     this.clockEl.textContent = clockLabel(this.timeOfDay);
     GW.World.setDaylight(this, this.timeOfDay);
@@ -381,6 +407,7 @@ class Village extends Phaser.Scene {
 
 document.getElementById('peopleList').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li || !GW.Activities.focus) return;
+  if (li.dataset.rim && GW.Rim) { try { const me = GW.Rim.focus(li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }
   if (li.dataset.isle && GW.Island && GW.Island.life) { try { GW.Island.life.focus(li.dataset.id); const me = GW.Island.life.list().find(p => p.id === li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }
   const info = GW.Activities.focus(li.dataset.id);
   if (info && !showCard(info)) showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}<br><small>Drag the map to stop following.</small>`, 6000);

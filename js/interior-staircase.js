@@ -232,8 +232,10 @@
     });
     // sealed classroom arches
     [14, 104].forEach(function (u, k) {
-      var r = wallRect('R', u, u + 26, 0, 52);
-      add({ id: 'classroom-' + k, x: r.x, y: r.y, w: r.w, h: r.h, text: ['The classroom doors are chained. A note says: "Opening when the stairs agree on a floor plan."', 'Sealed classroom. Faint chalk-scratching from within: someone is already late for a lesson that does not exist yet.'][k] });
+      var r = wallRect('R', u, u + 26, 0, 52), room = ['class-charms', 'class-beasts'][k];
+      add({ id: 'classroom-' + k, x: r.x, y: r.y, w: r.w, h: r.h, stop: true, fn: function (sc) {      // v16: opens the classroom when it is registered (text fallback if a room is missing)
+        var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf(room) >= 0; } catch (e) { ok = false; }
+        if (ok) GW.Interior.go(room); else if (sc && sc.say) sc.say(['The classroom doors are chained. A note says: "Opening when the stairs agree on a floor plan."', 'Sealed classroom. Faint chalk-scratching from within: someone is already late for a lesson that does not exist yet.'][k]); } });
     });
     var nb = wallRect('R', 54, 90, 14, 46);
     add({ id: 'notice', x: nb.x, y: nb.y, w: nb.w, h: nb.h, texts: ['NOTICE: The staircase timetable is available on request, but it moves.', 'NOTICE: Please do not feed the third step. It bites.', 'NOTICE: Lost: one left shoe. Found: the left shoe, going up. It is not lost; it is climbing.', 'NOTICE: Moving stairs yield to moving students. Moving students yield to moving pudding.'] });

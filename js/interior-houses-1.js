@@ -95,7 +95,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   }
   function sleeperCanvas(b, who, zTop, bodyZ, after) {         // a sleeper under the quilt on the bed (drawn over the made bed)
     var Ly = layer(), q = Ly.g, m = mapper(b), W = BWID / 2;
-    pf(q, b, 0.62, BLEN - (after ? 0.3 : 0.1), W - 0.34, W + 0.34, bodyZ, after ? 6 : 5, who.quilt, 0.3);
+    pf(q, b, 0.62, BLEN - (after ? 0.3 : 0.1), W - 0.34, W + 0.34, bodyZ, after ? 6 : 5, mix(who.quilt, '#2a1830', 0.12), 0.3);   // v16: quilt tone matched to the shaded bed
     var e2 = bp(b, 0.7, W + 0.2, bodyZ + 5), e3 = bp(b, BLEN - (after ? 0.4 : 0.2), W + 0.2, bodyZ + 5); line(q, e2[0], e2[1], e3[0], e3[1], who.trim);
     var hp = bp(b, 0.36, W, zTop + 4);                              // the head on the pillow
     disc(q, hp[0] - 1, hp[1] - 1, 6, 5, OUT); disc(q, hp[0] - 1, hp[1] - 1, 5, 4, who.hair);
@@ -420,7 +420,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     art.sleep = []; art.sleepWho = [];
     cfg.students.forEach(function (st, n) {
       var b = byId[n === 0 ? 'L1' : 'L2'], who = { hair: st.hair, skin: st.skin, quilt: cfg.quilt, trim: ember ? GOLD : '#a8e0e0', cap: st.cap };
-      art.sleep.push(sleeperCanvas(b, who, ember ? 14 : 20, ember ? 14 : 15, ember ? null : true));
+      art.sleep.push(sleeperCanvas(b, who, ember ? 14 : 17, ember ? 14 : 12, ember ? null : true));   // v16: Tidewing sleepers lowered 3px into the hammock
       art.sleepWho.push({ center: bp(b, 1.2, BWID / 2, 24), head: bp(b, 0.36, BWID / 2, ember ? 18 : 24), bed: b });
     });
     art.fire = ember ? fireTex() : null;

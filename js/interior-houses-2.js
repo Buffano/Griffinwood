@@ -397,8 +397,8 @@
 
   // a sleeper under the quilt (drawn over the made bed), sized for a left-wall bed centred on iy = c
   function sleeperCanvas(c, hair, skin, quilt, trim) {
-    var Ly = layer(), q = Ly.g, p, n;
-    for (n = 0; n < 5; n++) { p = P(1.15 + n * 0.34, c, 17 + (n === 1 ? 4 : n === 2 ? 3 : 1)); disc(q, p[0], p[1] - 2, 9, 5, OUT); disc(q, p[0], p[1] - 2, 8, 4, quilt); R(q, p[0] - 6, p[1] - 5, 11, 1, mix(quilt, '#ffffff', 0.25)); }
+    var Ly = layer(), q = Ly.g, p, n, qd = mix(quilt, '#2a1830', 0.12);   // v16: sleeper quilt tone matched to the shaded bed
+    for (n = 0; n < 5; n++) { p = P(1.15 + n * 0.34, c, 17 + (n === 1 ? 4 : n === 2 ? 3 : 1)); disc(q, p[0], p[1] - 2, 9, 5, OUT); disc(q, p[0], p[1] - 2, 8, 4, qd); R(q, p[0] - 6, p[1] - 5, 11, 1, mix(quilt, '#ffffff', 0.12)); }
     var e0 = P(1.1, c + 0.5, 20), e1 = P(2.7, c + 0.5, 17); line(q, e0[0], e0[1], e1[0], e1[1], trim);
     var hp = P(0.62, c, 24);
     disc(q, hp[0] - 1, hp[1] - 1, 6, 5, OUT); disc(q, hp[0] - 1, hp[1] - 1, 5, 4, hair);
