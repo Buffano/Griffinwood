@@ -1,4 +1,4 @@
-/* Griffinwood Village - js/island.js  (v12)  Brinehaven Isle
+/* Griffinwood Village - js/island.js  (v12; v15 adds the Hollow Ring gate)  Brinehaven Isle
  * A second small map, drawn far off to the side of the village in the same Phaser scene (world x offset +6000).
  * Plain browser script; attaches GW.Island. Needs js/world-art.js (GW.WorldArt) and js/island-art.js (GW.IslandArt) loaded first;
  * uses GW.World (daylight grade, egg glints) and GW.Interior ('tavern'), GW.Ferry (sailBack), GW.Audio when they exist. Fails soft.
@@ -18,6 +18,9 @@
  *   GW.Island.eggSprites             { id: star sprite }
  *   GW.Island.nightK()               current 0..1 night factor (the isle reads getTime() itself for its lamps, windows, runes and beam)
  *   GW.Island.say(gx, gy, text)      floating line at a cell (used by the isle for details; life may reuse it)
+ *   v15: the Hollow Ring gate. By night (runes awake) the sealed door takes a spoken word (multiple-choice picker); the right word opens it
+ *     onto a placeholder portal. GW.Gate.has() / open() / clear() / lit(); state in localStorage 'griffinwood-gate-v1'. The lead's
+ *     "Reset Easter eggs" must call GW.Gate.clear(). New egg: gate-portal-swirl (isle egg, only findable once the portal is open).
  * Spots (walkable unless noted): ferry-landing, dock-end, lighthouse-door, tavern-door, tavern-sign, net-rack, fish-rack, bench-1, bench-2,
  *   lamp-1..3, ruin-gate (BLOCKED, the sealed door), ruin-gate-front, ruin-circle, ruin-altar, shore-1..3, rock-seal (BLOCKED water cell with a rock),
  *   firefly-ruin, cottage-1..3-door, boat-shed-door, ruin-sign, dock-bucket, arrival.
@@ -232,6 +235,34 @@
   Island.nightK = function () { return S.night; };
   Island._plan = plan;
   Island._state = function () { return S; };
+
+  // =====================================================================================================
+  // v15: the ruin gate (state). The sealed door in the Hollow Ring wall (cell 3,10) takes a spoken word at night.
+  // =====================================================================================================
+  var GATE_KEY = 'griffinwood-gate-v1', GATE_CELL = '3,10', GATE_WORD = 'gloaming', GATE_NIGHT = 0.5;
+  var GATE_WORDS = [
+    ['gloaming', ''],
+    ['melon', 'You said "melon." The door considers it politely. Nothing happens.'],
+    ['please', 'Very polite. The door appreciates manners, but not enough to move.'],
+    ['sesame', 'A classic. The door has heard it before. It rolls its runes at you.'],
+    ['moonlight', 'The runes flicker, as if you were close. You were not that close.']
+  ];
+  function gateRead() { try { var v = root.localStorage && root.localStorage.getItem(GATE_KEY); return !!(v && JSON.parse(v).open); } catch (e) { return false; } }
+  function gateWrite(on) {
+    try { if (!root.localStorage) return; if (on) root.localStorage.setItem(GATE_KEY, JSON.stringify({ open: true })); else root.localStorage.removeItem(GATE_KEY); } catch (e) { /* storage is optional */ }
+  }
+  function gateCell(open) {                                       // the doorway cell is blocked (a wall) until the door is open
+    var P = plan();
+    if (open) { delete P.blocked[GATE_CELL]; world.blocked.delete(GATE_CELL); } else { P.blocked[GATE_CELL] = true; world.blocked.add(GATE_CELL); }
+  }
+  var Gate = (GW.Gate = GW.Gate || {});
+  Gate.has = function () { return gateRead(); };
+  Gate.open = function () { if (gateRead()) return false; gateWrite(true); gateCell(true); S.gateOpen = true; if (S.ready) gateVisual(true); return true; };
+  Gate.clear = function () { var was = gateRead() || !!S.gateOpen; gateWrite(false); gateCell(false); S.gateOpen = false; if (S.ready) gateVisual(false); return was; };
+  Gate.lit = function () { dayState(); return S.night >= GATE_NIGHT; };
+  Gate._pick = function (word) { return gatePick(word); };
+  Gate._words = function () { return GATE_WORDS.map(function (w) { return w[0]; }); };
+  if (gateRead()) { gateCell(true); S.gateOpen = true; }          // already open from an earlier visit: the doorway is walkable from the start
 
   // =====================================================================================================
   // part 2: art, lights, interaction, camera
@@ -569,6 +600,7 @@
     var best = null;
     for (var i = 0; i < S.zones.length; i++) {
       var z = S.zones[i];
+      if (z.off) continue;
       if (wx < z.x0 || wx > z.x1 || wy < z.y0 || wy > z.y1) continue;
       if (!best || z.pri > best.pri || (z.pri === best.pri && z.area < best.area)) best = z;
     }
@@ -620,7 +652,7 @@
 
   // ---------- lines of lore (words only; nods stay in the words) ----------
   var LINES = {
-    ruinDoor: ['The door is sealed. The runes are warm to the touch.', 'Something hums behind the stone. It stops when you listen.', 'No handle, no keyhole, no manners. Very closed.', 'The moss has had centuries to try this door. Even the moss gave up.'],
+    ruinDoor: ['The door is sealed. The runes are warm to the touch.', 'Something hums behind the stone. It stops when you listen.', 'No handle, no keyhole, no manners. Very closed.', 'The moss has had centuries to try this door. Even the moss gave up.', 'Faint letters under the runes: "Speak the word when the runes are awake." They are asleep right now.'],
     altar: ['A dry basin. Whatever filled it left long ago. The moss remembers.', 'A stone bowl with a rim worn smooth by patient hands.', 'Dry leaves, a pebble, and a single coin from a country that no longer exists.'],
     stones: ['The stones lean in, as if gossiping.', 'Nine stones and one gap. The gap is the loudest part.', 'Old stones, new moss. They have been standing so long they forgot why.'],
     pillar: ['A broken pillar. It used to hold up something important.', 'A pillar that outlived its roof.'],
@@ -768,9 +800,10 @@
     var G0 = L.gate, gt = art('gate', IA.gate), gp = iso(G0.gx, G0.gy);
     var gRect = { x0: G0.gx - 0.6, y0: G0.gy - 2.6, x1: G0.gx, y1: G0.gy + 2.6 };
     stripsOf('isl-gate', gt.c, gt, G0.gx, G0.gy, gRect, 1);
-    if (gt.glow) S.glows.push({ imgs: stripsOf('isl-gate-g', gt.glow, gt, G0.gx, G0.gy, gRect, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'rune', amp: 1 });
+    if (gt.glow) { S.gateGlow = { imgs: stripsOf('isl-gate-g', gt.glow, gt, G0.gx, G0.gy, gRect, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'rune', amp: 1 }; S.glows.push(S.gateGlow); }
     shadow(G0.gx + 0.2, G0.gy, 340, 120);
     S.gateDoor = { x: gp.x, y: gp.y - 22 * 2 + 4 };
+    safe('gate-portal', function () { buildGatePortal(gt, G0, gp, gRect); });
     plan().stones.forEach(function (st) {
       var Pp = IA.stone({ h: st.h, seed: st.i + 2, lean: st.lean, broken: st.broken, rune: st.hum ? 'spiral' : (st.i % 3 === 0 ? 'glyph' : 0), glyph: st.i * 2 });
       var im = put('stone' + st.i, Pp, st.x, st.y, 1);
@@ -971,12 +1004,197 @@
     }
   }
 
+  // =====================================================================================================
+  // v15: the gate portal (painted into the door slab plane) and the word picker
+  // =====================================================================================================
+  var PORTAL_FRAMES = 8, PORTAL_A = -0.3;                          // the door slab sits at a = -0.3 in the gate's own voxel space (IA.gate)
+  var PORTAL_COLS = [0x0b2231, 0x12485c, 0x1f8a92, 0x4ccdc4, 0x9fefe0, 0xe6fff8];
+  var PORTAL_LINES = ['The portal swirls. It is not ready to take visitors. Come back soon.', 'A tiny sign beside the swirl: "Out of service. Please hold your destination."', 'The light inside leans toward you, then thinks better of it.', 'Somewhere far off, a very faint voice says, "Mind the step." There is no step.'];
+  function paintPortalFrames(gt) {
+    var W = gt.w, H = gt.h, ax = gt.ax, ay = gt.ay, aw = 0.95, ah = 44, A = PORTAL_A, x, y, f, k;
+    function inside(b, z, inset) {
+      var w = aw - inset;
+      if (Math.abs(b) >= w || z < 1.5 + inset * 5) return false;
+      if (z < ah - aw * 20) return true;
+      var dz = (z - (ah - aw * 20)) / 20; return b * b + dz * dz < w * w;
+    }
+    var map = new Uint8Array(W * H), bz = new Float32Array(W * H * 2), yMin = H, yMax = 0;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {          // inverse of the voxel projection: x=(a-b)*16, y=(a+b)*8-z (half-res px)
+      var dx = x + 0.5 - ax, dy = y + 0.5 - ay, b = A - dx / 16, z = (A + b) * 8 - dy;
+      k = y * W + x; bz[k * 2] = b; bz[k * 2 + 1] = z;
+      if (inside(b, z, 0.05)) map[k] = 2; else if (inside(b, z, 0)) map[k] = 1;
+      if (map[k]) { if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+    }
+    var frames = [];
+    for (f = 0; f < PORTAL_FRAMES; f++) {
+      var o = IA.cnv(W, H), id = o.g.createImageData(W, H), d = id.data, t = f / PORTAL_FRAMES * Math.PI * 2;
+      for (k = 0; k < W * H; k++) {
+        if (!map[k]) continue;
+        var col;
+        if (map[k] === 1) col = 0x0a1624;
+        else {
+          var u = bz[k * 2] / aw, v = (bz[k * 2 + 1] - 22) / 22, r = Math.hypot(u, v * 0.85), th = Math.atan2(v, u);
+          var lobe = Math.sin(th * 3 + r * 7.5 - t) * 0.5 + 0.5;
+          var val = 0.22 + 0.55 * lobe + 0.42 * (1 - Math.min(1, r)) - 0.7 * Math.max(0, r - 0.8);   // brighter toward the heart, dark at the rim
+          var idx = Math.max(0, Math.min(5, Math.floor(val * 4.6)));
+          col = PORTAL_COLS[idx];
+          if (lobe > 0.72 && r > 0.4 && r < 0.92) col = idx > 2 ? 0x8a6ad0 : 0x4a3a8e;                // violet arms
+          if (r < 0.1) col = (f % 2) ? 0xe6fff8 : 0xbaf6ec;                                            // the bright eye
+        }
+        d[k * 4] = col >> 16 & 255; d[k * 4 + 1] = col >> 8 & 255; d[k * 4 + 2] = col & 255; d[k * 4 + 3] = 255;
+      }
+      o.g.putImageData(id, 0, 0);
+      frames.push(o.c);
+    }
+    return { frames: frames, yMin: yMin, yMax: yMax, W: W, H: H };
+  }
+  function buildGatePortal(gt, G0, gp, gRect) {
+    var sc = S.scene, fr = paintPortalFrames(gt), i, x, SW = 8;
+    var imgs = stripsOf('isl-gate-p0', fr.frames[0], gt, G0.gx, G0.gy, gRect, 2), keys = ['isl-gate-p0'];
+    for (i = 1; i < fr.frames.length; i++) {
+      var key = tex('isl-gate-p' + i, fr.frames[i]), T = sc.textures.get(key);
+      for (x = 0; x < fr.W; x += SW) { var fn = 's' + x; if (!T.has(fn)) T.add(fn, 0, x, 0, Math.min(SW, fr.W - x), fr.H); }
+      keys.push(key);
+    }
+    var c = { x: gp.x + 2 * (PORTAL_A * 16), y: gp.y + 2 * (PORTAL_A * 8 - 22) };           // the heart of the arch on screen
+    var hk = radialTex('isl-gate-halo', 128, [[0, 'rgba(190,255,244,0.95)'], [0.35, 'rgba(90,205,200,0.55)'], [0.7, 'rgba(138,106,208,0.22)'], [1, 'rgba(138,106,208,0)']]);
+    var halo = reg(sc.add.image(c.x, c.y, hk).setBlendMode(BM('ADD')).setDepth(DEPTH.win + 3).setDisplaySize(190, 230).setAlpha(0));
+    var mk = (function () { var k2 = 'isl-gate-mote'; if (!sc.textures.exists(k2)) { var o = IA.cnv(3, 3); IA.R(o.g, 0, 0, 3, 3, 0x9fefe0); IA.R(o.g, 1, 1, 1, 1, 0xffffff); tex(k2, o.c); } return k2; })();
+    var motes = [];
+    for (i = 0; i < 12; i++) motes.push({ img: reg(sc.add.image(c.x, c.y, mk).setScale(2).setBlendMode(BM('ADD')).setDepth(DEPTH.win + 4).setAlpha(0)), ph: i * 0.52, sp: 0.0011 + (i % 4) * 0.0003, rx: 18 + (i % 3) * 9, off: i * 19 });
+    S.gate = { imgs: imgs, keys: keys, frames: fr.frames.length, W: fr.W, SW: SW, yMin: fr.yMin, yMax: fr.yMax, c: c, halo: halo, motes: motes, p: S.gateOpen ? 1 : 0, t0: null, fi: -1, anim: false, cropped: false };
+    imgs.forEach(function (im) { im.setVisible(false); });
+  }
+  function gateVisual(open) {                                      // called by GW.Gate.open()/clear() once the isle is built
+    var g = S.gate; if (!g) return;
+    if (open) { g.anim = true; g.t0 = null; g.p = 0; } else { g.anim = false; g.t0 = null; g.p = 0; }
+    gateSync(S.scene && S.scene.time && S.scene.time.now || 0);
+  }
+  function gateSync(time) {                                        // per frame (and on enter): the portal, halo, motes, zones and the egg glint follow S.gateOpen
+    var g = S.gate; if (!g) return;
+    var open = !!S.gateOpen, i, im, e, n = clamp(S.night || 0, 0, 1);
+    if (S.gateGlow) S.gateGlow.amp = open ? 0.4 : 1;
+    if (open && g.p < 1) { if (g.t0 == null) g.t0 = time; g.p = g.anim ? clamp((time - g.t0) / 1900, 0, 1) : 1; }
+    if (!open) { g.p = 0; g.t0 = null; }
+    e = g.p * g.p * (3 - 2 * g.p);
+    var vis = open && g.p > 0, crop = g.p < 1, fi = Math.floor(time / 115) % g.frames, rows = Math.round(g.yMin + (g.yMax - g.yMin + 2) * e);
+    for (i = 0; i < g.imgs.length; i++) {
+      im = g.imgs[i];
+      im.setVisible(vis);
+      if (!vis) continue;
+      if (fi !== g.fi) im.setTexture(g.keys[fi], 's' + (i * g.SW));
+      if (crop) im.setCrop(0, 0, g.SW, rows); else if (g.cropped) im.setCrop();
+    }
+    if (vis) { g.fi = fi; g.cropped = crop; }
+    var hv = open ? e : 0;
+    g.halo.setVisible(hv > 0);
+    if (hv > 0) g.halo.setAlpha(hv * (0.4 + 0.1 * Math.sin(time * 0.003)) * (0.55 + 0.45 * n));
+    for (i = 0; i < g.motes.length; i++) {
+      var m = g.motes[i];
+      m.img.setVisible(hv > 0);
+      if (hv > 0) {
+        var rise = ((time * 0.022 + m.off * 3) % 96);
+        m.img.setPosition(g.c.x + Math.sin(time * m.sp + m.ph * 5) * m.rx, g.c.y + 44 - rise);
+        m.img.setAlpha(hv * (0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(time * 0.004 + m.ph * 7), 2)) * (0.4 + 0.6 * n) * Math.sin(Math.PI * rise / 96));
+      }
+    }
+    if (S.gateDoorZone) { S.gateDoorZone.off = open; S.gateDoorZone.label = (!open && S.night >= GATE_NIGHT) ? 'Speak to the door' : 'Sealed door'; }
+    if (S.gatePortalZone) S.gatePortalZone.off = !open;
+    if (S.gateEgg) {
+      S.gateEgg.zone.off = !open;
+      [S.gateEgg.st, S.gateEgg.st && S.gateEgg.st.gwGlow, S.gateEgg.st && S.gateEgg.st.gwRing].forEach(function (o) { if (o && o.setVisible) o.setVisible(open && !!S.active); });
+    }
+  }
+  function gateDoorClick(z) {
+    if (S.gateOpen) return;
+    var wx = (z.x0 + z.x1) / 2, wy = z.y0;
+    dayState();
+    if (S.night >= GATE_NIGHT) { say(wx, wy, 'The runes glow teal. The door is listening.'); openPicker(); } else say(wx, wy, lineOf0(z));
+  }
+  function portalClick() {
+    var c = S.gate && S.gate.c; if (!c || !S.gateOpen) return;
+    if (!eggIsFound('gate-portal-swirl')) { clickEgg('gate-portal-swirl'); return; }
+    S.portalN = (S.portalN || 0) + 1;
+    say(c.x, c.y - 70, PORTAL_LINES[(S.portalN - 1) % PORTAL_LINES.length]);
+  }
+  function gatePick(word) {                                        // the picker (and the tests) answer through here
+    var w = String(word || '').toLowerCase(), i, line = '';
+    for (i = 0; i < GATE_WORDS.length; i++) if (GATE_WORDS[i][0] === w) line = GATE_WORDS[i][1];
+    if (S.gateOpen) return { ok: true, line: 'The door is already open.' };
+    if (!Gate.lit()) return { ok: false, line: 'The runes are asleep. The door does not hear you.' };
+    if (w === GATE_WORD) {
+      closePicker(); Gate.open();
+      var d = S.gateDoor || { x: 0, y: 0 };
+      say(d.x, d.y - 30, 'The runes flare. The door sinks into the floor and a swirl of light takes its place.');
+      safe('gate-hum', hum); safe('gate-shake', function () { S.scene.cameras.main.shake(520, 0.0025); });
+      return { ok: true, line: '' };
+    }
+    return { ok: false, line: line || 'The door ignores you.' };
+  }
+  var PICK = { el: null, kd: null };
+  function closePicker() {
+    var el = PICK.el; PICK.el = null;
+    if (el && el.parentNode) { try { el.parentNode.removeChild(el); } catch (e) { /* gone */ } }
+    if (PICK.kd && root.document) { try { root.document.removeEventListener('keydown', PICK.kd, true); } catch (e2) { /* ignore */ } }
+    PICK.kd = null;
+  }
+  Gate._closePicker = closePicker;
+  Gate._picker = function () { return PICK.el; };
+  function pickerCss(doc) {
+    if (doc.getElementById('gw-gate-css')) return;
+    var st = doc.createElement('style'); st.id = 'gw-gate-css';
+    st.textContent = [
+      '#gw-gate-picker{position:fixed;inset:0;z-index:1900;display:flex;align-items:center;justify-content:center;background:rgba(18,10,32,.58);font-family:Georgia,serif}',
+      '#gw-gate-picker .gwg-card{position:relative;box-sizing:border-box;width:min(340px,calc(100vw - 32px));padding:18px 18px 14px;background:#2b2140;color:#f7f1e3;border:3px solid #e8b84a;border-radius:12px;box-shadow:0 10px 36px rgba(0,0,0,.55),inset 0 0 0 2px #3d2a63;text-align:center}',
+      '#gw-gate-picker h3{margin:0 0 6px;font-size:19px;color:#e8b84a;letter-spacing:.3px}',
+      '#gw-gate-picker p{margin:0 0 12px;font-size:14px;line-height:1.4}',
+      '#gw-gate-picker .gwg-opts{display:flex;flex-direction:column;gap:8px}',
+      '#gw-gate-picker button.gwg-opt{min-height:44px;font:inherit;font-size:16px;color:#2b2140;background:#f2e6c9;border:2px solid #e8b84a;border-radius:8px;cursor:pointer;text-transform:capitalize}',
+      '#gw-gate-picker button.gwg-opt:hover:not(:disabled),#gw-gate-picker button.gwg-opt:focus-visible{background:#f7d98a;outline:none}',
+      '#gw-gate-picker button.gwg-opt:disabled{opacity:.45;cursor:default;text-decoration:line-through}',
+      '#gw-gate-picker .gwg-msg{min-height:38px;margin:12px 0 0;font-size:13.5px;font-style:italic;color:#f0c860}',
+      '#gw-gate-picker button.gwg-x{position:absolute;top:-14px;right:-14px;width:34px;height:34px;border-radius:50%;background:#2b2140;color:#e8b84a;border:3px solid #e8b84a;font-size:15px;line-height:1;cursor:pointer}'
+    ].join('\n');
+    (doc.head || doc.body).appendChild(st);
+  }
+  function openPicker() {
+    var doc = root.document; if (!doc || !doc.body || PICK.el) return false;
+    pickerCss(doc);
+    var ov = doc.createElement('div'); ov.id = 'gw-gate-picker'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Speak to the door');
+    var card = doc.createElement('div'); card.className = 'gwg-card';
+    var x = doc.createElement('button'); x.type = 'button'; x.className = 'gwg-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕';
+    var h = doc.createElement('h3'); h.textContent = 'The runes are awake';
+    var p = doc.createElement('p'); p.textContent = 'Carved beneath the arch: “Speak, friend, and enter.” What do you say?';
+    var opts = doc.createElement('div'); opts.className = 'gwg-opts';
+    var msg = doc.createElement('p'); msg.className = 'gwg-msg'; msg.setAttribute('aria-live', 'polite');
+    var words = GATE_WORDS.map(function (w) { return w[0]; }), j, t;
+    for (j = words.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); t = words[j]; words[j] = words[r]; words[r] = t; }
+    words.forEach(function (w) {
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'gwg-opt'; b.textContent = w;
+      b.addEventListener('click', function () {
+        var res = gatePick(w);
+        if (res.ok) return;                                        // the right word closes the picker itself
+        b.disabled = true; msg.textContent = res.line;
+      });
+      opts.appendChild(b);
+    });
+    x.addEventListener('click', closePicker);
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) closePicker(); });
+    PICK.kd = function (ev) { if (ev.key === 'Escape' || ev.key === 'Esc') { ev.stopPropagation(); ev.preventDefault(); closePicker(); } };
+    doc.addEventListener('keydown', PICK.kd, true);
+    card.appendChild(x); card.appendChild(h); card.appendChild(p); card.appendChild(opts); card.appendChild(msg); ov.appendChild(card);
+    doc.body.appendChild(ov); PICK.el = ov;
+    try { opts.firstChild.focus(); } catch (e) { /* focus is a nicety */ }
+    return true;
+  }
+
   // ---------- eggs and zones ----------
   var EGG_DEFS = {
     'watchful-lamp': { label: 'A great fiery eye glows at the top of the tower. It is only the lamp. It is also, somehow, looking at you.' },
     'speak-friend-door': { label: 'Carved above the arch: "Speak, friend, and enter." You said "melon." Nothing happened.' },
     'splashy-carp': { label: 'A fish that flops with great enthusiasm and accomplishes absolutely nothing. Mighty on the inside.' },
-    'ruin-hum-stone': { label: 'It hums a tune you almost remember. The moss seems to nod along.' }
+    'ruin-hum-stone': { label: 'It hums a tune you almost remember. The moss seems to nod along.' },
+    'gate-portal-swirl': { label: 'A swirling portal where the sealed door was. A tiny sign: "Out of service. Please hold your destination."' }
   };
   function eggLabel(id) {
     var es = S.opts.eggs || [];
@@ -996,6 +1214,7 @@
       'splashy-carp': { x: S.bucket.x + 8, y: S.bucket.y - 22 },
       'ruin-hum-stone': { x: S.humStone.x, y: S.humStone.y + 14 }
     };
+    if (S.gate && S.gate.c) pos['gate-portal-swirl'] = { x: S.gate.c.x + 30, y: S.gate.c.y + 44 };      // v15: a glint at the foot of the portal (hidden until the door is open)
     var list = Object.keys(pos).map(function (id) { return { id: id, gx: 0, gy: 0, dx: pos[id].x, dy: pos[id].y + 10, found: eggIsFound(id) }; });
     var stars = null;
     if (GW.World && GW.World.placeEggs) stars = safe('placeEggs', function () { return GW.World.placeEggs(sc, list); });
@@ -1012,7 +1231,8 @@
       Island.eggSprites[id] = st; reg(st);
       if (st.gwGlow) reg(st.gwGlow);
       if (st.gwRing) reg(st.gwRing);
-      zone('egg-' + id, pos[id].x, pos[id].y, 46, 46, { egg: id, pri: 10, label: '' });
+      var ez = zone('egg-' + id, pos[id].x, pos[id].y, 46, 46, { egg: id, pri: 10, label: '' });
+      if (id === 'gate-portal-swirl') { S.gateEgg = { st: st, zone: ez }; ez.off = !S.gateOpen; }
     });
   }
   Island.markFound = function (id) {
@@ -1055,7 +1275,9 @@
     zone('cottage-2-door', DR.cottage2.x, DR.cottage2.y, 46, 62, { label: 'Boat-builder\'s cottage', pri: 3, act: function () { enterRoom('cottage-boat', DR.cottage2.x, DR.cottage2.y, 'The boat-builder\'s door sticks. Something smells of pine shavings and tar.'); } });
     var sp = iso(L.shed.x0 + 1, L.shed.y0 + 0.5); zone('shed', sp.x, sp.y - 26, 170, 90, { label: 'Boat shed', lines: LINES.shed, pri: 0 });
     var gp = iso(L.gate.gx, L.gate.gy);
-    zone('ruin-door', S.gateDoor.x, S.gateDoor.y + 10, 68, 112, { label: 'Sealed door', lines: LINES.ruinDoor, pri: 3 });
+    S.gateDoorZone = zone('ruin-door', S.gateDoor.x, S.gateDoor.y + 10, 68, 112, { label: 'Sealed door', lines: LINES.ruinDoor, pri: 3, act: function (z) { gateDoorClick(z); } });
+    if (S.gate && S.gate.c) { S.gatePortalZone = zone('ruin-portal', S.gate.c.x, S.gate.c.y + 4, 74, 104, { label: 'Portal', pri: 4, act: function () { portalClick(); } }); S.gatePortalZone.off = !S.gateOpen; }
+    S.gateDoorZone.off = !!S.gateOpen;
     zone('ruin-wall', gp.x, gp.y - 46, 280, 130, { label: 'The Hollow Ring', lines: LINES.ruinDoor, pri: 0 });
     var ap = iso(L.altar.x, L.altar.y); zone('altar', ap.x, ap.y - 24, 90, 66, { label: 'Dry altar', lines: LINES.altar, pri: 3 });
     plan().stones.forEach(function (st) { if (st.hum) return; var p = iso(st.x, st.y); zone('stone' + st.i, p.x, p.y - st.h, 44, st.h * 2 + 20, { label: 'Standing stone', lines: LINES.stones, pri: 2 }); });
@@ -1160,6 +1382,7 @@
     });
     safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
     setVisibleAll(true);
+    safe('gateSync', function () { gateSync(S.scene && S.scene.time && S.scene.time.now || 0); });
     moveGrade(true);
     if (cam) {
       safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); });
@@ -1175,6 +1398,7 @@
     S.active = false;
     setHover(null);
     if (S.tip) { try { S.tip.destroy(); } catch (e) { /* gone */ } S.tip = null; }
+    closePicker();
     setVisibleAll(false);
     moveGrade(false);
     if (cam) {
@@ -1268,6 +1492,7 @@
         s.img.setAlpha(fa2 * clamp(0.25 + 0.9 * Math.pow(0.5 + 0.5 * Math.sin(time * 0.0031 + s.ph * 3), 2), 0, 1));
       }
       for (i = 0; i < S.motes.length; i++) { s = S.motes[i]; s.img.x = s.bx + Math.sin(time * 0.0007 + s.ph) * s.amp; s.img.y = 20 + (((s.by - 20) + time * s.sp) % 700); }
+      gateSync(time);
     });
   };
 

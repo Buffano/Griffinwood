@@ -50,7 +50,7 @@
     'retired-adventurer': { t: 'The Retired Adventurer', r: ['Down the stairs, one cell stands bare:', 'a sign says \u201cgone fishing,\u201d a brace hangs there.'] },
     'dangerous-turnip': { t: 'The Dangerous Offer', r: ['A hooded old soul by a flickering flame', 'offers a blade, for danger\u2019s his game.'] },
     'watchful-lamp': { t: 'The Watchful Lamp', r: ['Over the water a tower keeps one eye awake:', 'it is only a lamp. (Its stare is no mistake.)'] },
-    'speak-friend-door': { t: 'The Friendly Password', r: ['A word is carved above a sealed stone door;', 'you tried a melon. It stayed shut as before.'] },
+    'speak-friend-door': { t: 'The Friendly Password', r: ['Not quite day and not yet night,', 'when the runes wake up in teal-green light,', 'say the name of the hour between,', 'and the stubborn door will lean.'] },
     'splashy-carp': { t: 'The Mighty Flopper', r: ['A bucket on the planks, a fish gone wild:', 'all that flapping, and nothing gained. Mighty, but mild.'] },
     'bottomless-pantry-jar': { t: 'The Jar of Maybe-Jam', r: ['Through a door too small for the room beyond,', 'a rattling jar asks the day. (Which one? Bond?)'] },
     'royal-pillow-fort': { t: 'The Royal Pillow Fort', r: ['Where the crowned lay down their heads at night,', 'a fort of cushions demands a word. (Hint: cake. Quite.)'] },
@@ -62,7 +62,18 @@
     'portrait-snore': { t: 'The Sleepy Portrait', r: ['In the staircase hall, a frame hangs high,', 'its wizard snores while the stairs go by.'] },
     'stair-shuffle': { t: 'The Loose Step', r: ['One stair came off and learned to roam,', 'it trots the floor and calls it home.'] },
     'vault-moon-lock': { t: 'The Moon Lock', r: ['A crescent keyhole, a dent for a horn,', 'it waits for a stag that is born of the morn.'] },
-    'vault-spare-key': { t: 'The Spare Key', r: ['A key on a nail, with a tag that says SPARE,', 'it opens nothing. (The note is quite fair.)'] }
+    'vault-spare-key': { t: 'The Spare Key', r: ['A key on a nail, with a tag that says SPARE,', 'it opens nothing. (The note is quite fair.)'] },
+    'tower-bell-ding': { t: 'The Lunch Bell', r: ['Once for fire, and twice for tea,', 'thrice means the spyglass fell. (Not me!)'] },
+    'tower-pigeon-sentry': { t: 'Sergeant Crumb', r: ['High in the tower a guard stands tall,', 'in a tiny brass cap, and he salutes it all.'] },
+    'gate-portal-swirl': { t: 'The Out-of-Service Portal', r: ['Where the sealed door slept, the light now spins,', 'with a sign that politely says where it begins.'] },
+    'thornfox-puzzle-box': { t: 'The Box Inside the Box', r: ['A box says SOLVE me, so you do;', 'inside, a smaller one says boo.'] },
+    'thornfox-burrow-door': { t: 'Mouse\'s Other Dormitory', r: ['A door the size of a button, round,', 'and a tenant who is never found.'] },
+    'starmoth-star-chart': { t: 'The Chart with the Pin', r: ['Among the stars one pin stands true:', 'it says the dark spot is just you.'] },
+    'starmoth-lamp-moth': { t: 'The Lamp Inspector', r: ['It circles the flame but is not lured;', 'it is checking the competition, assured.'] },
+    'ember-toast-warmer': { t: 'The Eternal Toast', r: ['An antler rack holds four slices, golden and bright,', 'not burnt, never cold. (Hint: Ember Hart, by the light.)'] },
+    'ember-antler-socks': { t: 'The Fifth Pair', r: ['Five antler hooks, but four pairs hung to dry;', 'the fifth is on loan, and nobody asks why.'] },
+    'tidewing-bottled-tide': { t: 'Bottled Tide', r: ['A little tide sloshes in glass on a shelf.', 'Do not shake it. (Lunch has broken itself.)'] },
+    'tidewing-gull-sentry': { t: 'The Prefect Gull', r: ['On a brass perch stands a gull with a badge;', 'it outranks you. Stand straight. Do not nudge.'] }
   };
   // Fallbacks so the journal always lists all 38 even if index.html has not added every egg yet.
   var FALLBACK = [
@@ -93,7 +104,18 @@
     { id: 'portrait-snore', room: 'staircase', label: 'A wizard portrait above the gallery, snoring in his frame. Little Zzz drift out and bump into the ceiling.' },
     { id: 'stair-shuffle', room: 'staircase', label: 'A small loose stair that wanders the floor on its own. Poke it and it hops, looking guilty.' },
     { id: 'vault-moon-lock', room: 'dungeon-vault', label: 'A crescent-moon lock on the vault chest, with a small stag-shaped dent beside it. It was plainly waiting for something antlered.' },
-    { id: 'vault-spare-key', room: 'dungeon-vault', label: 'A spare key on a nail in the vault, tagged SPARE. The note says it opens nothing. Sorry.' }
+    { id: 'vault-spare-key', room: 'dungeon-vault', label: 'A spare key on a nail in the vault, tagged SPARE. The note says it opens nothing. Sorry.' },
+    { id: 'tower-bell-ding', room: 'royal-tower', label: 'A brass bell in the Royal Tower Lookout. A sign: "Ring once for fire. Twice for lunch. Three times for \'I have dropped the spyglass.\'"' },
+    { id: 'tower-pigeon-sentry', room: 'royal-tower', label: 'Sergeant Crumb, a pigeon in a tiny brass cap, Chief Lookout of the Royal Tower. He salutes. The sky is present.' },
+    { id: 'gate-portal-swirl', room: 'ruin', label: 'A swirling portal where the sealed door was. A tiny sign: "Out of service. Please hold your destination."' },
+    { id: 'thornfox-puzzle-box', room: 'house-thornfox', label: 'A puzzle box on a Thornfox desk. Inside: a smaller puzzle box. Inside that: a note saying "The answer was the lid."' },
+    { id: 'thornfox-burrow-door', room: 'house-thornfox', label: 'A tiny round door at the foot of the Thornfox wall, with a button-sized wreath and a note from a creature called Mouse.' },
+    { id: 'starmoth-star-chart', room: 'house-starmoth', label: 'A star chart in the Starmoth dorm with a pin reading YOU ARE HERE stuck in the dark patch labelled "Not a star. Just the bed."' },
+    { id: 'starmoth-lamp-moth', room: 'house-starmoth', label: 'A moth circling the Starmoth moth lamp, loudly inspecting the competition. It says: "Excuse me, that is MY lamp."' },
+    { id: 'ember-toast-warmer', room: 'house-ember', label: 'An antler toasting rack, with four slices in it. Every slice is perfectly golden. Always. Nobody has seen one burn, or cool, or be eaten. The house calls this "house style".' },
+    { id: 'ember-antler-socks', room: 'house-ember', label: 'Five antler hooks, four pairs of socks, and a note: "THE FIFTH PAIR IS ON LOAN TO THE MOON-STAG. DO NOT ASK." Nobody has ever counted five. It is always one short, and everybody agrees on that.' },
+    { id: 'tidewing-bottled-tide', room: 'house-tidewing', label: 'A bottle with a tiny tide in it, sloshing in and out. The label: "DO NOT SHAKE. LUNCH BREAKS." Underneath, someone has added: "(it has. twice.)"' },
+    { id: 'tidewing-gull-sentry', room: 'house-tidewing', label: 'A stuffed gull on a brass perch, wearing a prefect badge. It outranks you. The badge says so, and the gull says so with its eyes. You find yourself standing up straighter.' }
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
@@ -351,6 +373,17 @@
     a.rect(7, 7, 2, 7, 'k'); a.rect(7, 7, 1, 6, 'y'); a.rect(9, 10, 2, 2, 'k'); a.px(9, 10, 'y'); a.rect(9, 13, 2, 1, 'k');   // shaft and teeth
     a.rect(2, 9, 4, 5, 'k'); a.rect(3, 10, 2, 3, 'w'); a.px(3, 11, 'r'); a.px(4, 11, 'r'); a.line(5, 9, 7, 8, 'k');              // the SPARE tag
   });
+  ICONS['tower-bell-ding'] = ['................', '.......kk.......', '......kyyk......', '.....kyyyyk.....', '....kyyyyyyk....', '....kyyyyyyk....', '...kyyyyyyyyk...', '...kyywyyyyyk...', '...kywyyyyyyk...', '..kyyyyyyyyyyk..', '..kyyyyyyyyyyk..', '..kkkkkkkkkkkk..', '.....kyyyyk.....', '......kkkk......', '................', '................'];
+  ICONS['tower-pigeon-sentry'] = ['.......ck.......', '......kPPk......', '.....kkkkkk.....', '....kwwwwwwk....', '...kwwkwwwwk....', '..okwwwwwwwwk...', '...kwwwwwwwwk...', '..kwwcccwwwwk...', '..kwwccccwwwk...', '...kwwwwwwwk....', '....kkwwwkk.....', '......k..k......', '.....oo..oo.....', '................', '................', '................'];
+  ICONS['gate-portal-swirl'] = ['................', '.....kkkkkk.....', '...kkPPPPPpkk...', '..kkppppppPpkk..', '..kpjjjjjppPpk..', '.kpjxxxxxjpPppk.', '.kjjxjjjjjppPpk.', '.kjxjppwwjpPPpk.', '.kpjxjpwwjpPpjk.', '.kpjxjpPppPPpjk.', '.kpjxjjpPPppjjk.', '..kjjxjjpppjjk..', '..kkjjxxjjjxkk..', '...kkjjxxxxkk...', '.....kkkkkk.....', '................'];
+  ICONS['thornfox-puzzle-box'] = ['................', '................', '................', '..kkkkkkkkkkkk..', '..kytyyyyyyyyk..', '..kyyyyyyyyyyk..', '..kyykkkkkkyyk..', '..kyyknnnnkyyk..', '..kyyknYYnkyyk..', '..kyyknnnnkyyk..', '..kyykkkkkkyyk..', '..kyyyyyyyyyyk..', '..kyyyyyyyyryk..', '..kkkkkkkkkkkk..', '................', '................'];
+  ICONS['thornfox-burrow-door'] = ['........r.......', '......tttt......', '................', '.....kkkkkk.....', '....kknnnnkk....', '....knnnnnnk....', '...knnnnnnnnk...', '...knnnnnnnnk...', '...knnnnnnnnk...', '...knnnnnyynk...', '...knnnnnnnnk...', '...knnnnnnnnk...', '...knnnnnnnnk...', '...knnnnnnnnk...', '...kkkkkkkkkk...', '................'];
+  ICONS['starmoth-star-chart'] = ['................', '................', '.yyyyyyyyyyyyyy.', '.yPPPPPPPPPPPPy.', '.yPPPPPPPwPrPPy.', '.yPPwPPPPPPrPPy.', '.yPPPPPPPPwPPPy.', '.yPPPPPPPPPPPPy.', '.yPPPPPwPPPPPPy.', '.yPPPPPPPPPPPPy.', '.yPPPwPPPPPPwPy.', '.yPPPPPPPPPPPPy.', '.yPPPPPPPPPPPPy.', '.yyyyyyyyyyyyyy.', '................', '................'];
+  ICONS['starmoth-lamp-moth'] = ['................', '................', '.....k....k.....', '......k..k......', '..vmvmv..mvmvm..', '..mvmvmkkvmvmv..', '..vmvmvkkmvmvm..', '..mvmvmkkvmvmv..', '..vmvmvkkmvmvm..', '..mvmvmkkvmvmv..', '................', '.......ee.......', '.......yy.......', '................', '................', '................'];
+  ICONS['ember-toast-warmer'] = ['................', '................', 'E..............E', '.EEEEEEEEEEEEEE.', '.EkoOkkoOkkoOkE.', '.EkyYkkyYkkyYkE.', '.EkyykkyykkyykE.', '.EkyykkyykkyykE.', '.EkyykkyykkyykE.', '.EkyykkyykkyykE.', '.EkyykkyykkyykE.', '.EkookkookkookE.', '.kNNNNNNNNNNNNk.', '.kkkkkkkkkkkkkk.', '................', '................'];
+  ICONS['ember-antler-socks'] = ['................', '.NNNNNNNNNNNNNN.', '.nnnnnnnnnnnnnn.', '..E..E..E..E..E.', 'kyyyrrrRRRwwwkE.', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'krrrwwwyyyOOOk..', 'kryywrryRROwwwk.', '.krrrwwwyyyOOOk.', '..kkkkkkkkkkkk..', '................', '................'];
+  ICONS['tidewing-bottled-tide'] = ['................', '......knnk......', '......knnk......', '.....kEEEEk.....', '.....kkkkkk.....', '...kwwcccccck...', '...kwwccccuck...', '...kwwccccuck...', '...kwwcccccck...', '...kwwwwwwwwk...', '...kbcccbbbbk...', '...kbwbbbccbk...', '...kbbbbbbbbk...', '...kBBBBBBBBk...', '...kkkkkkkkkk...', '................'];
+  ICONS['tidewing-gull-sentry'] = ['................', '................', '.........kkkkk..', '.........kwwwk..', '.........kwkwOOk', '..kkkkkkkkwwwk..', '..kwwwwwwkaaak..', '..ggggwwckk.....', '.GGgggwwcck.....', '.GGgggwwkbk.....', '..kkkkkkkkk.....', '.......yk.......', '.......yk.......', '.......yk.......', '......kykk......', '......kkkk......'];
   ICONS['tide-crab'] = paint16(function (a) {
     a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
     a.rect(4, 3, 8, 1, 'k');

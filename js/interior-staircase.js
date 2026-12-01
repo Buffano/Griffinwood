@@ -223,10 +223,12 @@
     art.statics.unshift({ id: 'hall-door', x: hd.x, y: hd.y, w: hd.w, h: hd.h, stop: true, fn: function (sc) {
       var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf('hall') >= 0; } catch (e) { ok = false; }
       if (ok) GW.Interior.go('hall'); else if (sc && sc.say) sc.say('The door back to the Wizard Hall.'); } });
-    // the four house doors: text only in v14
+    // the four house doors: open the bedrooms in v15 (text fallback if a room is missing)
     [['R', 9, 0], ['R', 107, 1], ['L', 11, 2], ['L', 65, 3]].forEach(function (d) {
       var r = wallRect(d[0], d[1] - 2, d[1] + 26, GZ, GZ + 54), h = HOUSES[d[2]];
-      add({ id: 'door-' + h.key, x: r.x, y: r.y, w: r.w, h: r.h, text: h.text });
+      add({ id: 'door-' + h.key, x: r.x, y: r.y, w: r.w, h: r.h, stop: true, fn: function (sc) {      // v15: opens the house bedroom when it is registered
+        var room = 'house-' + h.key, ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf(room) >= 0; } catch (e) { ok = false; }
+        if (ok) GW.Interior.go(room); else if (sc && sc.say) sc.say(h.text); } });
     });
     // sealed classroom arches
     [14, 104].forEach(function (u, k) {
