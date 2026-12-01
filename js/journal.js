@@ -1,0 +1,856 @@
+/* Griffinwood Village - js/journal.js (v5)
+ * The Curiosity Journal: a leather-bound book of every Easter egg in the village, plus a Bestiary.
+ *   GW.Journal.install({ eggs, isFound(id), onOpen, onClose, onResetEggs, onResetBestiary })  adds the book button to the HUD
+ *     v12: 32 eggs (4 on Brinehaven Isle: watchful-lamp, speak-friend-door, splashy-carp, ruin-hum-stone), 22 creatures in 7 groups (new group
+ *     "Brinehaven": tide-crab, selkie-seal, ruin-wisp). v11: 28 eggs, 19 creatures in 6 groups. Two separate buttons with an inline "Are you sure?" step: "Reset Easter eggs" (clears
+ *     griffinwood-eggs-v1, then calls opts.onResetEggs() so the lead can reload its found set) and "Reset Bestiary" (clears
+ *     griffinwood-bestiary-v1, then opts.onResetBestiary() if given). Neither ever touches griffinwood-keeper-v1: the gold Keeper page
+ *     (GW.Festival.certificateHTML() + "Watch the festival again") stays while that key says {earned:true}.
+ *   GW.Journal.reset('eggs'|'beasts')  same as the buttons without the confirm step; GW.Journal.isKeeper()
+ *   GW.Journal.refresh()            re-read found state (call after an egg is collected)
+ *   GW.Journal.sighted(id)          record a Bestiary creature as seen (persisted; shows the new! badge)
+ *   GW.Journal.open(page?) / close() / toggle() / isOpen()
+ * Found eggs show their title, a pixel icon and the full label from `eggs`; missing ones show "???"
+ * and an original two-line riddle (no positions, no area names). Plain DOM + CSS, no Phaser.
+ * All icons are original 16x16 pixel maps rendered as inline SVG.
+ */
+(function () {
+  'use strict';
+  var GW = window.GW = window.GW || {};
+  var KEEPER_KEY = 'griffinwood-keeper-v1', EGG_KEY = 'griffinwood-eggs-v1', SEEN_KEY = 'griffinwood-journal-seen-v1', SIGHT_KEY = 'griffinwood-bestiary-v1', PER_PAGE = 4;
+
+  // ------------------------------------------------------------------ journal data (titles + riddles)
+  var DATA = {
+    'triforce-stone': { t: 'The Golden Triangle', r: ['Courage, wisdom, power: three made one,', 'a golden shape set into the stone.'] },
+    'pokeball-garden': { t: 'The Garden Ball', r: ['Red on the top and white below,', 'it naps where the flowers grow.'] },
+    'hogwarts-sign': { t: 'The Odd Platform Sign', r: ['Not nine, not ten, but in between:', 'a faded sign for a train unseen.'] },
+    'ring-inscription': { t: 'The Runed Gate', r: ['On iron bars the elves once wrote', 'one little ring’s enormous boast.'] },
+    'koi-secret': { t: 'The Friendly Koi', r: ['Stare at the fish until one, at last,', 'waves a fin back as you walk past.'] },
+    'slime-hop': { t: 'The Hopping Slime', r: ['A wobbly drop of jelly-goo', 'goes boing in circles. Boing at you?'] },
+    'sword-in-stone': { t: 'The Sunken Sword', r: ['This sword chose water over stone:', 'a soggy throne for kings unknown.'] },
+    'owl-post': { t: 'The Owl Post', r: ['A feathered postman, letter in beak,', 'perches where lamplight glows. Take a peek.'] },
+    'bard-tune': { t: 'The Harp Rune', r: ['A rune drawn in the shape of a harp:', 'touch it, and four notes ring out sharp.'] },
+    'ghost-lantern': { t: 'The Ghost Lantern', r: ['A lantern with no hand to hold it', 'drifts about. Who could control it?'] },
+    'chocobo-spot': { t: 'The Giant Footprints', r: ['Three-toed tracks, too big for a hen,', 'march into the leaves. Kweh! Again?'] },
+    'dragon-scale': { t: 'The Dragon Scale', r: ['A dragon passed and shed a scale:', 'by moonlight bright, by daylight pale.'] },
+    'red-potion': { t: 'The Red Potion', r: ['One sip mends a single heart, no more.', 'It waits up high, past a brewer’s door.'] },
+    'everyflavour-beans': { t: 'Every-Flavour Beans', r: ['Sweet or sprout or earwax: who can tell?', 'A box waits indoors where tinctures sell.'] },
+    'blue-ocarina': { t: 'The Blue Ocarina', r: ['Egg-shaped, blue, with holes to play,', 'it rests above a family’s hearth today.'] },
+    'talking-hat': { t: 'The Mumbling Hat', r: ['Patched and pointed, it slumps on a stool;', 'poke it, and it mumbles about school.'] },
+    'winged-golden-ball': { t: 'The Winged Golden Ball', r: ['Amber and tiny, on soft moth wings,', 'it darts round the rafters. Catch the thing!'] },
+    'cursed-tome': { t: 'The Snapping Tome', r: ['Past the great hall, where the old books keep,', 'one wears a chain, and it bites if you peep.'] },
+    'glowing-shard': { t: 'The Glowing Shard', r: ['Deeper inside, past the hall\u2019s far door,', 'a violet spark floats under glass. Want more?'] },
+    'another-castle-note': { t: 'A Note for the Hero', r: ['Through the tallest doors, where crowns hold court,', 'a sealed note says your quest falls short.'] },
+    'suspicious-cake': { t: 'The Suspicious Cake', r: ['Past the grandest gate, a feast is laid;', 'one cake swears it\u2019s real. Be afraid.'] },
+    'mushroom-stew': { t: 'The Warning Pot', r: ['Where bubbling suppers are stirred all day,', 'a pot comes with a note. Heed it? (Nay.)'] },
+    'bottled-message': { t: 'The Bottled Message', r: ['Where the southern planks meet lapping tide,', 'a stoppered glass has words inside.'] },
+    'acceptance-letters': { t: 'The Unanswered Letters', r: ['High where the feathered couriers sleep,', 'one name fills the rack in a wax-sealed heap.'] },
+    'angry-hen': { t: 'The Hen Among Owls', r: ['Among the hooters broods one cross hen.', 'A sign says do not. (You will. Again.)'] },
+    'big-sleepy-plush': { t: 'The Big Sleepy Moon-Owl', r: ['So round, so huge, it blocks the way;', 'it naps in a child’s room all day.'] },
+    'retired-adventurer': { t: 'The Retired Adventurer', r: ['Down the stairs, one cell stands bare:', 'a sign says \u201cgone fishing,\u201d a brace hangs there.'] },
+    'dangerous-turnip': { t: 'The Dangerous Offer', r: ['A hooded old soul by a flickering flame', 'offers a blade, for danger\u2019s his game.'] },
+    'watchful-lamp': { t: 'The Watchful Lamp', r: ['Over the water a tower keeps one eye awake:', 'it is only a lamp. (Its stare is no mistake.)'] },
+    'speak-friend-door': { t: 'The Friendly Password', r: ['A word is carved above a sealed stone door;', 'you tried a melon. It stayed shut as before.'] },
+    'splashy-carp': { t: 'The Mighty Flopper', r: ['A bucket on the planks, a fish gone wild:', 'all that flapping, and nothing gained. Mighty, but mild.'] },
+    'bottomless-pantry-jar': { t: 'The Jar of Maybe-Jam', r: ['Through a door too small for the room beyond,', 'a rattling jar asks the day. (Which one? Bond?)'] },
+    'royal-pillow-fort': { t: 'The Royal Pillow Fort', r: ['Where the crowned lay down their heads at night,', 'a fort of cushions demands a word. (Hint: cake. Quite.)'] },
+    'guest-welcome-mint': { t: 'The Crowned Mint', r: ['On a guest-room pillow, so small and so sweet,', 'a mint wears a crown. Do not eat. (Do not eat!)'] },
+    'nan-lucky-knot': { t: 'The Lucky Knot', r: ['By a net-mender\u2019s hearth on a driftwood board,', 'three rope rings hold the isle. Tie it true, tie it toward.'] },
+    'half-built-boat': { t: 'The Growing Ship', r: ['A bottle on a bench holds a three-masted prize;', 'it is bigger than the bottle. Don\u2019t ask. (Wise.)'] },
+    'lens-wink': { t: 'The Winking Lens', r: ['Up in the lamp room, where the great glass turns,', 'it winks, at night. A fire that learns.'] },
+    'ruin-hum-stone': { t: 'The Humming Stone', r: ['Mossy stones stand round in a silent ring,', 'but one hums four notes when touched. Sing!'] },
+    'portrait-snore': { t: 'The Sleepy Portrait', r: ['In the staircase hall, a frame hangs high,', 'its wizard snores while the stairs go by.'] },
+    'stair-shuffle': { t: 'The Loose Step', r: ['One stair came off and learned to roam,', 'it trots the floor and calls it home.'] },
+    'vault-moon-lock': { t: 'The Moon Lock', r: ['A crescent keyhole, a dent for a horn,', 'it waits for a stag that is born of the morn.'] },
+    'vault-spare-key': { t: 'The Spare Key', r: ['A key on a nail, with a tag that says SPARE,', 'it opens nothing. (The note is quite fair.)'] }
+  };
+  // Fallbacks so the journal always lists all 38 even if index.html has not added every egg yet.
+  var FALLBACK = [
+    { id: 'blue-ocarina', room: 'cottage', label: 'A small blue clay ocarina on the mantel. It still remembers a lullaby or two.' },
+    { id: 'big-sleepy-plush', room: 'cottage', label: 'A huge, round, sleepy plush blocking the bedroom corner. It will not move. It never moves.' },
+    { id: 'talking-hat', room: 'hall', label: 'A dusty plum felt hat with a darned star patch, slumped on a stool. It mumbles house names when poked.' },
+    { id: 'winged-golden-ball', room: 'hall', label: 'A tiny amber orb on moth-soft wings, zipping under the rafters. Caught it! Fifty points to you, probably.' },
+    { id: 'cursed-tome', room: 'library', label: 'A moss-green book bound in chains, with brass teeth on its clasp. It rattles, snaps, and would very much like a stroke down the spine.' },
+    { id: 'glowing-shard', room: 'library', label: 'A sliver of violet crystal floating under a glass dome. Collect a few more and something big might happen. Probably.' },
+    { id: 'another-castle-note', room: 'royal', label: 'A folded note pinned to the chair beside the throne: "Sorry! The princess is visiting another castle this week."' },
+    { id: 'suspicious-cake', room: 'royal', label: 'A perfect layered cake on the feast table, one candle lit, a tiny flag reading "Totally real." It is probably fine.' },
+    { id: 'mushroom-stew', room: 'kitchen', label: 'A bubbling pot in the castle kitchen with a note: "Do not eat the glowing mushroom." (You will.)' },
+    { id: 'bottled-message', label: 'A stoppered bottle bobbing at the foot of the south pier, with a note inside: "Hey! Listen... for the next boat."' },
+    { id: 'acceptance-letters', room: 'owlery', label: 'A heap of identical sealed letters spilling out of the Owlery\u2019s letter rack, every one addressed to the same person: "You have been accepted. (Again. Please answer.)"' },
+    { id: 'angry-hen', room: 'owlery', label: 'One very cross hen roosting among the owls, beside a sign: "Do NOT poke the hen." You poked the hen. She will remember this.' }
+    ,{ id: 'retired-adventurer', room: 'dungeon', label: 'A tidy empty cell with a bedroll and a sign: "Gone fishing. Back never." A knee brace hangs on the wall with an arrow through it: "I used to be an adventurer like you... then I took an arrow to the knee."' },
+    { id: 'dangerous-turnip', room: 'dungeon', label: 'A hooded old statue by a dungeon torch, holding out a sword, a turnip at his feet. Plaque: "It\u2019s dangerous to go alone! Take this."' },
+    { id: 'watchful-lamp', label: 'A great fiery eye glows at the top of the tower. It is only the lamp. It is also, somehow, looking at you.' },
+    { id: 'speak-friend-door', label: 'Carved above the arch: "Speak, friend, and enter." You said "melon." Nothing happened.' },
+    { id: 'splashy-carp', label: 'A fish that flops with great enthusiasm and accomplishes absolutely nothing. Mighty on the inside.' },
+    { id: 'ruin-hum-stone', label: 'It hums a tune you almost remember. The moss seems to nod along.' },
+    { id: 'bottomless-pantry-jar', room: 'pantry', label: 'A jar labelled "Do not open: jam, probably." rattles. Its lid pops off, and a tiny voice asks, "Is it Tuesday?"' },
+    { id: 'royal-pillow-fort', room: 'bedroom', label: 'A pillow fort on the royal bed. A sign: "Password required. The password is cake."' },
+    { id: 'guest-welcome-mint', room: 'guestroom', label: 'A pillow mint wearing a tiny crown. Its card reads: "Royal guests only."' },
+    { id: 'nan-lucky-knot', room: 'cottage-nan', label: 'A knot of rope on a driftwood plaque: "The knot that holds the whole isle together."' },
+    { id: 'half-built-boat', room: 'cottage-boat', label: 'A three-masted ship in a bottle. It went in small. It has not stopped growing since.' },
+    { id: 'lens-wink', room: 'lighthouse', label: 'The great lens in the lamp room. At night it winks once. An eye that sees all. Mostly boats.' },
+    { id: 'portrait-snore', room: 'staircase', label: 'A wizard portrait above the gallery, snoring in his frame. Little Zzz drift out and bump into the ceiling.' },
+    { id: 'stair-shuffle', room: 'staircase', label: 'A small loose stair that wanders the floor on its own. Poke it and it hops, looking guilty.' },
+    { id: 'vault-moon-lock', room: 'dungeon-vault', label: 'A crescent-moon lock on the vault chest, with a small stag-shaped dent beside it. It was plainly waiting for something antlered.' },
+    { id: 'vault-spare-key', room: 'dungeon-vault', label: 'A spare key on a nail in the vault, tagged SPARE. The note says it opens nothing. Sorry.' }
+  ];
+
+  // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven']];
+  var CREATURES = [
+    { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
+    { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
+    { id: 'moth-fairies', r: 'Common \u00b7 dusk & night', g: 'village', n: 'Moth-Fairies', l: 'Dusty-winged fairies that waltz around lamplight and gossip in tiny hums.', h: 'Look to the lamps after dusk and through the night.' },
+    { id: 'baby-dragon', r: 'Common', g: 'village', n: 'Rooftop Dragonling', l: 'A kettle-sized dragon who naps on warm roof tiles and is very proud of its smoke rings.', h: 'Look up at the rooftops; it naps there most of the day.' },
+    { id: 'water-sprites', r: 'Common', g: 'lake', n: 'Water Sprites', l: 'Skipping-stone spirits that bounce across the waves and giggle in ripples.', h: 'Common on the open water beyond the walls.' },
+    { id: 'island-turtle', r: 'Rare', g: 'lake', n: 'Island Turtle', l: 'An ancient turtle with a little tree-island on its shell. The birds there pay no rent.', h: 'Rare: it drifts past on the lake only a few times a day.' },
+    { id: 'lake-serpent', r: 'Rare', g: 'lake', n: 'Shy Lake Serpent', l: 'Only its coils ever show; the rest of it is far too bashful for company.', h: 'Rare: watch the open water for coils and a big splash.' },
+    { id: 'owl-courier', r: 'Uncommon', g: 'skies', n: 'Owl Courier', l: 'A tufted grey owl with a tiny satchel, delivering letters to doorsteps, mostly on time.', h: 'Flies in a few times a day to drop letters at a door.' },
+    { id: 'griffin', r: 'Rare', g: 'skies', n: 'Griffin', l: 'The village\u2019s namesake drops by now and then to sit proudly on its own statue.', h: 'Rare: it circles the sky, then lands on the griffin statue.' },
+    { id: 'phoenix', r: 'Rare \u00b7 sunset only', g: 'skies', n: 'Sunset Phoenix', l: 'A firebird that crosses the sky only while the sun goes down, shedding embers that never land.', h: 'Rare, and only at sunset: look up around dusk.' },
+    { id: 'elf-traveller', r: 'Visitor by boat', g: 'visitors', n: 'Elf Traveller', l: 'A quiet wayfarer in a leaf-green hood who comes to admire the old stonework.', h: 'Sometimes steps off a boat that ties up at the dock.' },
+    { id: 'dwarf-merchant', r: 'Visitor by boat', g: 'visitors', n: 'Dwarf Merchant', l: 'Stout, braided and never without a pack of shiny wares. Haggles purely for fun.', h: 'Arrives on a docked boat and heads for the market.' },
+    { id: 'wandering-wizard', r: 'Visitor by boat', g: 'visitors', n: 'Wandering Wizard', l: 'A roaming spell-scholar with a lantern-staff, forever \u201cjust passing through\u201d the Wizard Hall.', h: 'Arrives by boat now and then and makes for the castle.' }
+  ];
+  CREATURES.splice(4, 0,
+    { id: 'mother-moss', r: 'Uncommon \u00b7 daytime', g: 'garden', n: 'Mother Moss', l: 'A grandmotherly moss-green dragon in a lilac shawl and tiny spectacles. She tends the gardens and grows delighted when greeted.', h: 'Uncommon: stroll the village gardens by day. She is easily made to grow with joy.' },
+    { id: 'gargoyle-pebble', r: 'Common \u00b7 dusk to dawn', g: 'garden', n: 'Pebble the Gargoyle', l: 'Stone by day, a round-eyed sentry by night. He hops between castle ledges and waves at anyone who looks up.', h: 'Look up at the castle parapets, and again once dusk falls.' },
+    { id: 'dewdrop-foal', r: 'Rare \u00b7 dawn only', g: 'garden', n: 'Dewdrop the Foal', l: 'A tiny shy unicorn foal with a dew-bead mane. She trots off at the first loud footstep.', h: 'Rare, and only at dawn: look among the flowerbeds, and tread softly.' },
+    { id: 'moon-stag', r: 'Rare \u00b7 night only', g: 'garden', n: 'The Moon Stag', l: 'A pale stag whose antlers glow like lanterns. It keeps to the quiet lawns at the village edge, and never stays long.', h: 'Rare, and only at night: watch the dark lawns near the walls.' });
+  CREATURES.push(
+    { id: 'fluffikins', r: 'Dungeon \u00b7 boss', g: 'below', n: 'Fluffikins', l: 'A vast, round, three-headed hound who snores on a heap of gold and chew toys. Good boy. Do not wake him. Do not touch the harp.', h: 'Deep below the barracks, past the cells and across the bridge.' },
+    { id: 'cellar-mimic', r: 'Dungeon \u00b7 sneaky', g: 'below', n: 'Cellar Mimic', l: 'A treasure chest with opinions, a tongue and a prankster\u2019s sense of timing. It only bites playfully. Mostly.', h: 'Not every chest in the dungeon is quite what it seems.' });
+  CREATURES.push(
+    { id: 'tide-crab', r: 'Common \u00b7 shoreline', g: 'isle', n: 'Tide Crab', l: 'A hermit crab in a borrowed shell and an even more borrowed hat. It tips the brim to every gull, and the gulls have long since stopped finding it funny.', h: 'Scuttles along the shingle on the far side of the water.' },
+    { id: 'selkie-seal', r: 'Uncommon \u00b7 sunny rocks', g: 'isle', n: 'Selkie Seal', l: 'A sleek grey seal who sunbathes on the rocks and slips into the surf at the first footstep. Old folk say she is not always a seal. Old folk say a lot.', h: 'Look for a sunning shape on the rocks at the water\u2019s edge, and step softly.' },
+    { id: 'ruin-wisp', r: 'Rare \u00b7 dusk & night', g: 'isle', n: 'Ruin Wisp', l: 'A little blue-green flame with no wick and no fear, drifting around the old stones. It hums when it thinks nobody is listening.', h: 'Rare, and only after dusk: watch the circle of old stones at the edge of the far shore.' });
+  var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
+
+  // ------------------------------------------------------------------ pixel icons (16x16, original)
+  var PAL = {
+    k: '#2b2140', y: '#e8b84a', Y: '#fff0b0', o: '#b07a2a', r: '#d6453d', R: '#8e2430', w: '#f7f1e3',
+    g: '#a8a2b4', G: '#6a6478', s: '#c9bfae', S: '#8f8576', b: '#4f86d0', B: '#2f5aa0', c: '#a8dcf4',
+    t: '#4fa06a', T: '#2f6b4f', n: '#9a6838', N: '#5e3c22', p: '#8a6ad0', P: '#4a3a6e', O: '#f08a3c',
+    e: '#fff3c4', m: '#c9f3e2', a: '#7f9fb8', A: '#55738e', l: '#b5543a', L: '#7a3226',
+    h: '#a6dc78', u: '#6cc4bc', d: '#3e6f86', v: '#7c64d8', E: '#e6d6b4', i: '#ff9a5a', q: '#f2a0bf', Q: '#d06a92'
+  };
+  function blank() { var g = [], y; for (y = 0; y < 16; y++) g.push('................'.split('')); return g; }
+  function triforce() {
+    var g = blank(), W = [2, 2, 4, 4, 6, 6, 8], y;
+    function tri(x0, top) {            // 8 wide, 7 tall stepped triangle, columns x0..x0+7
+      for (var i = 0; i < 7; i++) {
+        var a = x0 + (8 - W[i]) / 2, b = a + W[i] - 1;
+        for (var x = a; x <= b; x++) g[top + i][x] = (i === 6 || x === a || x === b) ? 'o' : (x === a + 1 ? 'Y' : 'y');
+      }
+    }
+    tri(4, 5);                         // one small golden triangle set in the stonework
+    for (var sy = 3; sy < 14; sy++) for (var sx = 1; sx < 15; sx++) if (g[sy][sx] === '.' && ((sx + sy) % 5 === 0 || sy === 3 || sy === 13 || sx === 1 || sx === 14)) g[sy][sx] = (sy % 4 === 0 ? 'S' : 's');
+    g[14] = '.ksssSsssssSssk.'.split(''); g[15] = '..kkkkkkkkkkkk..'.split('');
+    return g.map(function (r) { return r.join(''); });
+  }
+  function prints() {
+    var g = blank(), P = ['o..o..o', '.o.o.o.', '..ooo..', '...o...', '...o...'];
+    function put(x0, y0) { for (var j = 0; j < 5; j++) for (var i = 0; i < 7; i++) if (P[j][i] === 'o' && g[y0 + j] && x0 + i < 16) g[y0 + j][x0 + i] = (j < 2 ? 'o' : 'y'); }
+    put(8, 0); put(1, 5); put(8, 10);
+    return g.map(function (r) { return r.join(''); });
+  }
+  function letters() {                 // a spilling heap of identical sealed envelopes (red wax)
+    var g = blank(), ENV = ['kkkkkkkk', 'kEwwwwEk', 'kwEwwEwk', 'kwwrRwwk', 'kkkkkkkk'];
+    [[4, 0], [0, 4], [8, 4], [3, 7], [9, 9], [0, 10], [5, 11]].forEach(function (p) {
+      for (var j = 0; j < 5; j++) for (var i = 0; i < 8; i++) { var y = p[1] + j, x = p[0] + i; if (y < 16 && x < 16) g[y][x] = ENV[j].charAt(i); }
+    });
+    return g.map(function (r) { return r.join(''); });
+  }
+  var ICONS = {
+    'acceptance-letters': letters(),
+    'angry-hen': ['..rr.......kkkkk', '.rrrk......kwrwk', '.kwwwk.....kwrwk', 'kwkkwk.....kwrwk', 'Owkwwwk....kwwwk', 'OOwwwwk....kwrwk', '.rkwwwkkk..kkkkk', '..kwwwwwwkk..n..', '..kwwwwwEwwk.n..', '..kwwEwwEEwwkn..', '..kwwEEEEwwwkn..', '...kwwwwwwwk.n..', '....kkkkkkk..n..', '.....y..y....n..', '....yy.yy...NnN.', 'tttttttttttttttt'],
+    'triforce-stone': triforce(),
+    'pokeball-garden': ['................', '................', '................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrYwrrrrrrk..', '..krYwrrrrrrRk..', '.krrrrrrrrrrRRk.', '.krrrrrrrrrRRRk.', '.kNNNNnnNNNNnnk.', 'NNnnNNNNnnNNNNNN', 'nNNtNnNNNNtNnNNn', '.tTtTt.NN.tTtTt.', 'tTtpTtT..tTtyTtT', '.tTtTt....tTtTt.', '................'],
+    'hogwarts-sign': ['................', '.kkkkkkkkkkkkkk.', '.kNnnnnnnnnnnNk.', '.knyyynnyynnnnk.', '.knynynnnynnynk.', '.knyyynnyynnynk.', '.knnnynnnynynnk.', '.knyyynnyynynnk.', '.kNnnnnnnnynnNk.', '.kkkkkkkkkkkkkk.', '......kNnk......', '......kNnk......', '......kNnk......', '......kNnk......', '....ttkNnktt....', '...tTtkkkktTt...'],
+    'ring-inscription': ['................', '................', '......kkkk......', '....kkyYYykk....', '...kyykkkkyyk...', '..kyyk....kyyk..', '..kyk..r...kyk..', '.kyYk.r.r..kyok.', '.kyyk..r...kyok.', '..kyk......kok..', '..kyyk....kook..', '...kyykkkkook...', '....kkyoookk....', '......kkkk......', '................', '................'],
+    'koi-secret': ['................', '................', '................', '.......kk.......', '......kOOk......', '...kkkkOkkkk....', '..kwwOOOOwwOk.kk', '.kwkwOOwwOOOOkOk', '.kwwwOOwwOOOOOOk', '..kwwwwOOOOOkkOk', '...kkkkkkkkk..kk', '................', '..c..ccc..c...cc', '.bcbbbccbbcbbbcb', 'bbBbbbbBbbbbBbbb', '................'],
+    'slime-hop': ['................', '................', '................', '................', '.......kk.......', '......kcck......', '.....kcbbbk.....', '....kcbbbbbk....', '...kcbbbbbbbk...', '..kcbkbbbbkbbk..', '..kbbkbbbbkbbk..', '..kbbbbbbbbbbk..', '..kbbbbkkbbbBk..', '...kBBBBBBBBk...', '....kkkkkkkk....', '................'],
+    'sword-in-stone': ['......kkkk......', '......kyyk......', '......kNNk......', '......kNNk......', '...kkkkkkkkkk...', '...kyyyyyyyok...', '...kkkkkkkkkk...', '......kwgk......', '......kwgk......', '......kwgk......', '..cbbbkwgkbbbc..', '.bcbbckwgkbbcbb.', 'kssssssssssssssk', 'ksSsssssSssssSsk', '.kkkkkkkkkkkkkk.', '................'],
+    'owl-post': ['................', '...kk......kk...', '...knkkkkkknk...', '...knnnnnnnnk...', '..knwwnnnnwwnk..', '..knwkwnnwkwnk..', '..knwwnyynwwnk..', '..knnnnyynnnnk..', '..knkkkkkkkknk..', '..knkwwwwwwknk..', '..knkwwrwwwknk..', '..knkkkkkkkknk..', '...knnnnnnnnk...', '....kkyykyykk...', '.NNNNNNNNNNNNNN.', '................'],
+    'bard-tune': ['................', '..k.........kk..', '..kykk......kp..', '..kyyykkk...kp..', '..kykw.yykk.pp..', '..kykw.w..yyk...', '..kykw.w.w.yyk..', '..kykw.w.wyyk...', '..kykw.w.yyk....', '..kykw.wyyk.....', '..kykwyyk.......', '..kykyyk........', '..kyyyk.........', '.kyyyyyk........', '.kkkkkkk........', '................'],
+    'ghost-lantern': ['......kk........', '.....k..k.......', '.....kkkk.......', '....kGGGGk......', '...kGkkkkGk.....', '...kkmeemkk.....', '...kmeYYemk.....', '...kmeYYemk.....', '...kkmeemkk.....', '...kGkkkkGk.....', '....kGGGGk......', '.....kkkk.......', '..m.......m.....', '.m.m..m..m.m.m..', 'm...mm.mm...m...', '................'],
+    'chocobo-spot': prints(),
+    'dragon-scale': ['................', '....kkkkkkkk....', '...kttttttttk...', '..ktmmtttttTTk..', '..ktmtttttttTk..', '..kttttttttTTk..', '..kttttttttTTk..', '...kttttttTTk...', '...ktttttTTTk...', '....kttttTTk....', '....ktttTTTk....', '.....kttTTk.....', '......ktTk......', '.......kk.......', '..Y..........Y..', '................'],
+    'red-potion': ['................', '......kkkk......', '......kNNk......', '......kkkk......', '......kwwk......', '......kwwk......', '.....kkwwkk.....', '....krwrrrrk....', '...krwrrrrrrk...', '...krwrrrrrrk...', '...krrrrrrrRk...', '...krrrrrrRRk...', '....kRRRRRRk....', '.....kkkkkk.....', '................', '................'],
+    'everyflavour-beans': ['................', '................', '................', '..r.....t.......', '...rr.tt..bb.O..', '..kkkkkkkkkkkk..', '..kpppppppppPk..', '..kwwwwwwwwwPk..', '..kpppppppppPk..', '..kwwyywwwwwPk..', '..kppyyppppPPk..', '..kwwwwwwwwwPk..', '..kpppppppppPk..', '..kkkkkkkkkkkk..', '................', '................'],
+    'blue-ocarina': ['................', '................', '................', '......kkkkk.....', '....kkccbbbkk...', '...kcbbkbbbbbk..', '..kcbbbbbbkbbBkk', '..kbbkbbbbbbbBBk', '..kbbbbbkbbbBBkk', '...kbbbbbbbBBk..', '....kkBBBBBkk...', '......kkkkk.....', '................', '..y.........y...', '.yYy.......yYy..', '..y.........y...'],
+    'mushroom-stew': ['.m..m......m..m.', '......kkkk......', '....kkmmmmkk....', '...kmmemmeemk...', '..kmmmmmmmmmmk..', '..kmeemmmmemmk..', '..kkkkkeekkkkk..', '..kGGGkeekGGGk..', '.kGOOOOeeOOOOGk.', '.kGOiOOOOOOiOGk.', 'kkGggggggggggGkk', 'kGGggggggggggGGk', '.kGGggggggggGGk.', '..kkGGGGGGGGkk..', '...kk......kk...', '................'],
+    'bottled-message': ['................', '.......kk.......', '......kNnk......', '......kNnk......', '......kcck......', '......kcwk......', '.....kcwwck.....', '....kcwEEwck....', '....kcwEeEck....', '....kcwEEEck....', '....kccwwcck....', '.....kccccck....', '......kkkkk.....', 'bbcbbbbcbbbbcbbb', 'bBbbbBbbbbBbbbBb', '................'],
+    'big-sleepy-plush': ['..k..........k..', '.kpk........kpk.', '.kppk......kppk.', '..kppkkkkkkppk..', '..kpppppppppppk.', '.kppkkppppkkppk.', '.kpppppppppppppk', 'kPpppppOOpppppPk', 'kPppeeeeeeeeppPk', 'kPpeeekeeekeepPk', 'kPpeeeeeeeeeepPk', '.kPpeekeeekeepk.', '.kPPpeeeeeeppPk.', '..kkPPPPPPPPkk..', '...kOOk..kOOk...', '................'],
+    'talking-hat': ['............kk..', '..........kkpk..', '.........kppk...', '........kpppk...', '.......kpppPk...', '......kppyppk...', '.....kpwyyyPk...', '.....kppyypPPk..', '....kppkpkpPPk..', '....kpkkkkpPPk..', '..kkppppppppPPkk', '.kPpppppppppppPk', '..kkkkkkkkkkkkk.', '....kNnnnnnnNk..', '....kN......Nk..', '....kk......kk..'],
+    'cursed-tome': ['....G......G....', '...G.G....G.G...', '...kGkkkkkkGk...', '..kTtttttttttk..', '..kTthhhhhhttkG.', '..kTtttttttttkG.', 'GGkTttkkkkkttkGG', '..kTkyYyyyyktk..', '..kTkykykykktk..', '..kTkkkkkkkktkG.', '..kTtttttttttkG.', '..kTthhhhhhttk..', '..kTttttttttwk..', '..kkwwwwwwwwwk..', '...kkkkkkkkkk...', '................'],
+    'glowing-shard': ['.....kkkkkk.....', '....kcwwcc.k....', '...kc......ck...', '..kc...v....ck..', '..kc..vev...ck..', '..k..vpevv...k..', '..k..vpeev...k..', '..k...vpv....k..', '..k....v.....k..', '..k..........k..', '..k...e.e....k..', '.kkkkkkkkkkkkkk.', '.kyoyyyyyyyyyok.', '..kNnnnnnnnnNk..', '..kNnnnnnnnnNk..', '..kkkkkkkkkkkk..'],
+    'another-castle-note': ['................', '..kkkkkkkkkkkk..', '..kwwwwwwwwwwk..', '..kwGGGGGGwwwk..', '..kwwwwwwwwwwk..', '..kwGGGGwGGGwk..', '..kwwwwwwwwwwk..', '..kwGGGwwkkwwk..', '..kwwwwwwkrrkk..', '..kEEEEEkrRrrk..', '..kwwwwwkrrrrk..', '..kwGGGwwkrRk...', '..kwwwwwwwkkk...', '..kEEEEEEEEEk...', '..kkkkkkkkkkk...', '................'],
+    'suspicious-cake': ['.......k..kkk...', '......kYk.kwrk..', '......kek.kwrk..', '......kwk.kkkk..', '...kkkkwkkkkk...', '..keweeeweeewk..', '..kwqwqwqwqwqk..', '..kqqqqqqqqqQk..', '..kqqqqqqqqqQk..', '..kNNNNNNNNNNk..', '..kqqqqqqqqqQk..', '..kNnNNNnNNNNk..', '.kgggggggggggggk', '..kkkkkkkkkkkk..', '................', '................'],
+    'winged-golden-ball': ['................', '.kkk........kkk.', 'kEEEkk....kkEEEk', 'kEeiEEk..kEEieEk', 'kEiiiEEkkEEiiiEk', 'kEEiEEkyykEEiEEk', '.kEEEkyYyykEEEk.', '..kkkoyYyyokkk..', '...kEkoyyokEk...', '...kEEkookEEk...', '....kkk..kkk....', '................', '.....Y....Y.....', '...Y...Y.....Y..', '................', '................'],
+    'garden-sprite': ['.......kk.......', '......khhk......', '.....khhthk...Y.', '....khhhtthk.YeY', '...kkhhhhhhkk.Y.', '....kkkkkkkk....', '....keeeeeek....', '....kekeekek....', '....keeeeeek....', '.....kkttkk.....', '....kttttttk....', '...kthttttTTk...', '....kttttTTk....', '.....kkkkkk.....', '.....kk..kk.....', '..Y.........Y...'],
+    'imp': ['................', '..kk......kk....', '..klk....klk....', '...klkkkklk.....', '...kllllllk.....', '..kllykkyllk....', '..kllllllllk....', '..klwkwkwllk....', '...kllllllk..T..', '..kLlllllLk.kTk.', '.kLkllllkLkkOOOk', '.kk.kLLk..kOOiOk', '....kLLk..kOOOOk', '...kL..Lk..kkkk.', '...kk..kk.......', '................'],
+    'moth-fairies': ['................', '.k.k............', 'kekek.......k.k.', 'kepek......kekek', '.kek.......kepek', '............kek.', '......eee.......', '.....eYYYe......', '....eYYeYYe.....', '.....eYYYe......', '......eee..k.k..', '..........kekek.', '..k.k.....kepek.', '.kekek.....kek..', '.kepek..........', '..kek...........'],
+    'baby-dragon': ['..........SSS...', '.........S...S..', '..........SSS...', '....kk..........', '...khtk...kk....', '..khttkk.kvk....', '.kttkttk.kvvk...', '.kttttttkkvvk...', '..kkttttttttkk..', '...kteeettttTk..', '..kteeeeetttTTk.', '..kteeeeettTTTk.', '...kkeeetttTTk.k', '....kkkktttTTkTk', '........kkkkkTk.', '.............k..'],
+    'water-sprites': ['................', '.........c......', '........kck.....', '.......kccck....', '.......kkckk....', '.......kccck....', '..c.....kkk.....', '.kck............', 'kccck......c....', 'kkckk.....kck...', '.kkk.....kccck..', '.........kkckk..', '..cc..c...kkk.c.', '.bcbbbcbbbccbbcb', 'bbbBbbbbbBbbbbbb', '................'],
+    'island-turtle': ['.......kk.......', '......khhk......', '.....khhthk.....', '....khhhhhtk....', '......khhk......', '.......kn.......', '....kkkknkkk....', '...knTtTtTtnk...', '..knTtTtTtTtnk..', '.knnnnnnnnnnnnk.', '.kkNNNNNNNNNNkuuk', '..kuuk...kuuk.kk', '..kkk....kkk....', '.bcbbbccbbbbbcbb', 'bbbBbbbbbBbbbbbB', '................'],
+    'lake-serpent': ['................', '................', '..kk............', '.kuuk...........', 'kuYukk......v...', 'kuuuuk....kvvk..', '.kkduk...kuuuuk.', '...kuk..kuudduuk', '...kuuk.kuk..kuk', '..ccuuc.cuc..cuc', '.bcbbbbbbbbbbbbb', 'bbbBbbbbbBbbbbbB', '................', '..b....b.....b..', '................', '................'],
+    'owl-courier': ['................', '..kk.......kk...', '..kGk.....kGk...', '..kGGkkkkkGGk...', '.kGgggggggggGk..', '.kgyykgggyykgk..', '.kgyykOOOyykgk..', '.kggggkOkggggk..', '.kGgLggggggggGk.', '.kGggLgggggGGk..', '.kGgggLgnnnnGk..', '..kGgggknnnnk...', '...kGGGknnnnk...', '....kykkkkyk....', '.NNNNNNNNNNNNNN.', '................'],
+    'griffin': ['................', '.........kkk....', '........kyyok...', '...kk..kyyyok...', '..kwwk.kyyook...', '.kwkwwkkyyok....', 'kOkwwwwkyok.....', '.kkwwwwnnnnkk...', '...knnnnnnnnnk..', '...knnnnnnnnnnk.', '....knnkkknnkNNk', '....knk...knk.kN', '....kyk...kyk...', '...kkk...kkk....', '................', '................'],
+    'phoenix': ['................', '...kk...........', '..kiik...kkk....', '.kykikkkkiiik...', 'kykiiiikkiiyik..', '.k.kiiiiiiiyk...', '....kOiiiiik....', '.....kOrOiik....', '......kOrrOk....', '.......kvprOk...', '........kvvprk..', '.........kvv.vk.', '.......Y..kv..v.', '.....Y...Y......', '...Y.......Y....', '................'],
+    'elf-traveller': ['................', '......kkkk......', '....kkttttkk....', '...kttttttttk...', '..kttyyyyyyttk..', '..ktyeeeeeeytk..', 'kk.kyekeekeyk.kk', 'keekeeeeeeeekeek', '.kkkyeeoeeyk.kk.', '...kyyeeeeyyk...', '..kttykkkkyttk..', '.ktttthTTtttttk.', '.kttthTTTTttttk.', '.ktttTTTTTTtttk.', '.kkkkkkkkkkkkkk.', '................'],
+    'dwarf-merchant': ['................', '.....kkkkkk.....', '....kGggggGk....', '...kGgggggggk...', '...kkkkkkkkkk...', '...keekeekeek...', '...keeeOOeeek...', '..kOOOOOOOOOOk..', '..kOOOOOOOOOOk..', '..kOOlOOOOlOOk..', '...kOOOOOOOOk...', '..knkOOOOOOknk..', '.knnnkOOOOknnnk.', '.knnnnkkkknnnnk.', '.kkkkkkkkkkkkkk.', '................'],
+    'wandering-wizard': ['.......kk.......', '......kdk.......', '.....kddk.......', '.....kdddk......', '....kdddddk..kk.', '..kkkdvvvdkkkYYk', '.kdddddddddddkYk', '..kkkeeeeekkk.k.', '....kekeeek...k.', '....knnnnnk...k.', '...kunnnnnuk..k.', '..kuuunnnuuuk.k.', '..kuuuunuuuuukk.', '..kuuuuuuuuuuk..', '..kkkkkkkkkkkk..', '................'],
+    paw: ['................', '..kk......kk....', '.kook....kook...', '.kook....kook...', '..kk.kk..kk.....', '....kook........', '....kook..kk....', '.....kk..kook...', '...kkkkk.kook...', '..kooooook.kk...', '.kooYooooook....', '.koooooooook....', '..koooooook.....', '...kkkkkkk......', '................', '................'],
+    book: ['................', '..kkkkkkkkkkkk..', '.kLllllllllllk..', '.kLlyyyyyylllk..', '.kLlyllllylllk..', '.kLlyllllylllyk.', '.kLlyyyyyyllyyk.', '.kLlllllllllyyk.', '.kLlllllllllllk.', '.kLlllllllllllk.', '.kLwwwwwwwwwwwk.', '.kLgwwwwwwwwwgk.', '..kkkkkkkkkkkk..', '................', '................', '................'],
+    star: ['.......kk.......', '......kyyk......', '......kyyk......', '.....kyYyyk.....', 'kkkkkkyYyykkkkkk', 'kyyyyyYyyyyyyyok', '.kyyyyyyyyyyyok.', '..kyyyyyyyyyok..', '...kyyyyyyyok...', '...kyyyyyyyyk...', '..kyyyykkyyyok..', '..kyyykk.kkyok..', '.kyyok.....kook.', '.kkkk.......kkk.', '................', '................']
+  };
+  // v11 icons (all original), drawn from simple shapes
+  function paint16(fn) {
+    var g = blank();
+    var api = {
+      px: function (x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < 16 && y < 16) g[y][x] = c; },
+      rect: function (x, y, w, h, c) { for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) api.px(x + i, y + j, c); },
+      blob: function (cx, cy, rx, ry, c, o) {   // filled ellipse with a dark outline
+        for (var y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) for (var x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+          var d = Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2), d2 = Math.pow((x - cx) / (rx + 1), 2) + Math.pow((y - cy) / (ry + 1), 2);
+          if (d <= 1) api.px(x, y, c); else if (o !== false && d2 <= 1 && g[y] && g[y][x] === '.') api.px(x, y, 'k');
+        }
+      },
+      line: function (x0, y0, x1, y1, c) { var n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (var i = 0; i <= n; i++) api.px(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c); }
+    };
+    fn(api);
+    return g.map(function (r) { return r.join(''); });
+  }
+  PAL.z = '#e8f0ff'; PAL.x = '#9fe0ff'; PAL.f = '#d8d4e2'; PAL.j = '#c890f0'; PAL.H = '#8fd35a';
+  ICONS['retired-adventurer'] = paint16(function (a) {
+    a.rect(3, 2, 9, 12, 'k'); a.rect(4, 3, 7, 10, 'w'); a.rect(4, 3, 7, 2, 'N'); a.rect(4, 7, 7, 1, 'N'); a.rect(4, 11, 7, 1, 'N');
+    a.px(5, 5, 'k'); a.px(9, 5, 'k'); a.px(5, 9, 'k'); a.px(9, 9, 'k'); a.rect(2, 6, 1, 3, 'k'); a.rect(12, 6, 1, 3, 'k');
+    a.line(0, 8, 14, 5, 'o'); a.line(0, 9, 14, 6, 'O'); a.px(14, 5, 'y'); a.px(15, 4, 'y'); a.px(15, 6, 'y'); a.px(0, 7, 'r'); a.px(0, 10, 'r');
+  });
+  ICONS['dangerous-turnip'] = paint16(function (a) {
+    a.line(8, 6, 3, 1, 'T'); a.line(8, 6, 8, 0, 't'); a.line(8, 6, 13, 1, 'T'); a.line(7, 6, 5, 2, 't'); a.line(9, 6, 11, 2, 't');
+    a.blob(8, 10, 5, 4.4, 'w'); for (var y = 6; y <= 9; y++) for (var x = 3; x <= 13; x++) if (Math.pow((x - 8) / 5, 2) + Math.pow((y - 10) / 4.4, 2) <= 1) a.px(x, y, y === 9 ? 'q' : 'j');
+    a.px(6, 8, 'e'); a.px(5, 9, 'e'); a.px(7, 12, 'g'); a.rect(8, 14, 1, 1, 'E'); a.px(9, 15, 'E');
+    a.px(1, 12, 'y'); a.px(2, 11, 'Y'); a.px(1, 11, 'O'); a.px(14, 12, 'y'); a.px(14, 11, 'O');
+    a.line(14, 1, 14, 9, 'f'); a.line(15, 1, 15, 9, 'z'); a.px(14, 0, 'f'); a.rect(12, 10, 5, 1, 'y'); a.rect(14, 11, 2, 2, 'O');
+  });
+  ICONS['mother-moss'] = paint16(function (a) {
+    a.line(4, 4, 2, 1, 'e'); a.line(5, 3, 5, 0, 'e'); a.px(8, 2, 'H'); a.px(9, 2, 'h'); a.px(10, 1, 'q');
+    a.blob(8, 7, 5, 4.2, 't'); a.blob(12, 9, 3, 2, 'h'); a.px(14, 8, 'k'); a.px(12, 6, 'k'); a.px(8, 6, 'k');
+    a.line(9, 4, 11, 4, 'y'); a.rect(7, 5, 5, 4, '.'); a.px(7, 5, 'y'); a.px(8, 5, 'y'); a.px(9, 5, 'y'); a.px(10, 5, 'y'); a.px(10, 6, 'y'); a.px(10, 7, 'y'); a.px(9, 8, 'y'); a.px(8, 8, 'y'); a.px(7, 7, 'y'); a.px(7, 6, 'y');
+    a.px(8, 6, 'w'); a.px(9, 6, 'm'); a.px(8, 7, 'm'); a.px(9, 7, 'k'); a.px(9, 6, 'k'); a.px(13, 11, 'r'); a.px(11, 10, 'q');
+    a.rect(2, 12, 12, 3, 'k'); a.rect(3, 12, 10, 2, 'v'); a.px(5, 12, 'j'); a.px(8, 13, 'j'); a.px(11, 12, 'j'); a.rect(3, 14, 10, 1, 'P');
+  });
+  ICONS['gargoyle-pebble'] = paint16(function (a) {
+    a.line(3, 5, 2, 0, 'G'); a.line(4, 5, 3, 1, 's'); a.line(12, 5, 13, 0, 'G'); a.line(11, 5, 12, 1, 's');
+    a.blob(8, 8, 5.5, 4.6, 's'); a.blob(8, 11, 3, 2, 'g'); a.rect(5, 6, 2, 2, 'y'); a.rect(9, 6, 2, 2, 'y'); a.px(6, 7, 'k'); a.px(10, 7, 'k'); a.px(5, 6, 'Y'); a.px(9, 6, 'Y');
+    a.px(8, 9, 'S'); a.px(6, 11, 'w'); a.px(10, 11, 'w'); a.line(6, 10, 10, 10, 'k'); a.px(2, 9, 'q'); a.px(14, 9, 'q');
+    a.rect(2, 13, 12, 2, 'k'); a.rect(3, 13, 10, 1, 'S'); a.px(5, 13, 't'); a.px(6, 13, 't');
+  });
+  ICONS['moon-stag'] = paint16(function (a) {
+    a.line(5, 7, 3, 3, 'x'); a.line(3, 3, 2, 0, 'c'); a.line(4, 5, 1, 4, 'c'); a.line(3, 3, 5, 1, 'c'); a.line(11, 7, 13, 3, 'x'); a.line(13, 3, 14, 0, 'c'); a.line(12, 5, 15, 4, 'c'); a.line(13, 3, 11, 1, 'c');
+    a.px(2, 0, 'w'); a.px(14, 0, 'w'); a.px(1, 4, 'w'); a.px(15, 4, 'w'); a.px(5, 1, 'w'); a.px(11, 1, 'w');
+    a.blob(8, 10, 3.6, 3.8, 'z'); a.rect(7, 13, 3, 2, 'z'); a.rect(7, 14, 3, 1, 'f'); a.px(8, 14, 'k'); a.px(5, 9, 'k'); a.px(11, 9, 'k'); a.px(8, 6, 'x'); a.px(7, 7, 'x'); a.px(8, 7, 'c');
+    a.px(4, 7, 'f'); a.px(12, 7, 'f'); a.px(5, 8, 'q'); a.px(11, 8, 'q');
+  });
+  ICONS['dewdrop-foal'] = paint16(function (a) {
+    a.line(8, 5, 9, 0, 'y'); a.px(8, 3, 'Y'); a.px(9, 1, 'Y');
+    a.blob(4, 9, 3, 5, 'q'); a.px(4, 6, 'x'); a.px(3, 9, 'x'); a.px(4, 12, 'j');
+    a.blob(9, 9, 4.6, 4.2, 'w'); a.px(6, 5, 'q'); a.px(7, 4, 'x'); a.rect(10, 12, 4, 2, 'e'); a.px(13, 12, 'q'); a.px(11, 7, 'k'); a.px(11, 8, 'k'); a.px(10, 7, 'Y'); a.px(8, 10, 'q');
+    a.px(12, 4, 'f'); a.px(13, 5, 'f'); a.px(1, 14, 'x'); a.px(14, 1, 'x'); a.px(2, 2, 'c');
+  });
+  ICONS['fluffikins'] = paint16(function (a) {
+    a.blob(8, 9, 7, 5.4, 'E'); a.blob(8, 5, 3, 3, 'o'); a.blob(3, 7, 2.6, 2.6, 'E'); a.blob(13, 7, 2.6, 2.6, 'E');
+    a.px(7, 4, 'k'); a.px(9, 4, 'k'); a.px(8, 6, 'k'); a.px(3, 6, 'k'); a.px(4, 6, 'k'); a.px(2, 8, 'c'); a.px(2, 9, 'c'); a.px(12, 6, 'k'); a.px(14, 6, 'k');
+    a.rect(1, 2, 5, 2, 'p'); a.px(5, 1, 'e'); a.px(4, 1, 'p'); a.px(11, 5, 'r'); a.px(13, 5, 'r'); a.px(12, 4, 'R');
+    a.rect(6, 7, 4, 1, 'k'); a.px(7, 8, 'w'); a.px(9, 8, 'w'); a.rect(4, 11, 8, 2, 'y'); a.px(6, 11, 'Y'); a.px(10, 13, 'O');
+  });
+  ICONS['cellar-mimic'] = paint16(function (a) {
+    a.rect(1, 6, 14, 8, 'k'); a.rect(2, 7, 12, 6, 'n'); a.rect(2, 7, 12, 2, 'o'); a.rect(1, 3, 14, 4, 'k'); a.rect(2, 4, 12, 3, 'n'); a.rect(2, 4, 12, 1, 'o');
+    a.rect(7, 6, 2, 3, 'y'); a.px(7, 7, 'Y'); for (var i = 2; i <= 12; i += 2) { a.px(i, 7, 'w'); a.px(i + 1, 6, 'w'); }
+    a.rect(4, 3, 2, 2, 'y'); a.rect(10, 3, 2, 2, 'y'); a.px(5, 4, 'k'); a.px(11, 4, 'k');
+    a.rect(6, 9, 4, 3, 'r'); a.rect(7, 12, 2, 2, 'r'); a.px(8, 10, 'R'); a.rect(1, 13, 14, 1, 'N'); a.px(1, 14, 'k'); a.px(14, 14, 'k');
+  });
+
+  // v12 icons (Brinehaven Isle; all original)
+  ICONS['watchful-lamp'] = paint16(function (a) {
+    a.rect(6, 0, 4, 1, 'k'); a.rect(5, 1, 6, 1, 'r'); a.rect(5, 1, 1, 1, 'R'); a.px(7, 0, 'r');                      // cap
+    a.rect(3, 2, 10, 6, 'k'); a.rect(4, 3, 8, 4, 'y'); a.rect(4, 3, 8, 1, 'Y');                                       // lamp room, glowing
+    a.rect(5, 4, 6, 2, 'w'); a.rect(7, 4, 2, 2, 'k'); a.px(7, 4, 'O'); a.px(6, 3, 'Y'); a.px(9, 3, 'Y');             // the eye and its pupil
+    a.px(2, 4, 'Y'); a.px(1, 4, 'y'); a.px(13, 4, 'Y'); a.px(14, 4, 'y'); a.px(2, 2, 'y'); a.px(13, 2, 'y');          // rays
+    a.rect(4, 8, 8, 7, 'k'); a.rect(5, 8, 6, 7, 'w'); a.rect(5, 10, 6, 2, 'r'); a.rect(5, 13, 6, 2, 'r');           // striped tower
+    a.rect(10, 8, 1, 7, 'g'); a.rect(7, 11, 2, 2, 'k'); a.rect(3, 15, 10, 1, 'S');
+  });
+  ICONS['speak-friend-door'] = paint16(function (a) {
+    a.rect(2, 3, 12, 13, 'k'); a.rect(3, 4, 10, 12, 's'); a.rect(5, 4, 6, 1, 'k'); a.rect(4, 5, 8, 1, 'k');           // the stone arch
+    a.rect(4, 6, 8, 10, 'k'); a.rect(5, 6, 6, 10, 'G'); a.rect(5, 6, 6, 1, 'S'); a.rect(7, 7, 1, 9, 'k');            // sealed leaves
+    a.px(3, 3, 'm'); a.px(5, 3, 'm'); a.px(8, 3, 'm'); a.px(10, 3, 'm'); a.px(12, 3, 'm'); a.rect(6, 1, 4, 1, 'm');     // glowing runes above
+    a.px(6, 2, 'm'); a.px(9, 2, 'm'); a.px(8, 0, 'e'); a.px(4, 1, 'e');
+    a.rect(5, 9, 1, 1, 'y'); a.rect(10, 9, 1, 1, 'y'); a.px(3, 14, 't'); a.px(2, 15, 'T'); a.px(13, 13, 't');
+    a.blob(13, 14, 2, 1.6, 'h'); a.px(12, 14, 'T'); a.px(14, 13, 'Y');                                                // a melon, politely refused
+  });
+  ICONS['splashy-carp'] = paint16(function (a) {
+    a.rect(3, 10, 10, 5, 'k'); a.rect(4, 10, 8, 5, 'n'); a.rect(4, 10, 8, 1, 'N'); a.rect(5, 12, 1, 3, 'N'); a.rect(10, 12, 1, 3, 'o');
+    a.rect(2, 9, 12, 1, 'k'); a.rect(3, 9, 10, 1, 'g'); a.rect(4, 15, 8, 1, 'k');                                      // pail and rim
+    a.blob(9, 4, 3.8, 2.2, 'O'); a.rect(7, 5, 5, 1, 'w'); a.rect(6, 3, 5, 1, 'Y'); a.px(11, 3, 'k'); a.px(12, 4, 'R'); a.px(8, 4, 'i'); // leaping fish
+    a.rect(3, 2, 2, 5, 'O'); a.px(2, 1, 'i'); a.px(2, 7, 'i'); a.px(4, 4, 'Y');                                         // flapping tail
+    a.px(0, 3, 'c'); a.px(1, 0, 'c'); a.px(14, 1, 'c'); a.px(15, 4, 'c'); a.px(12, 0, 'b'); a.px(6, 0, 'b'); a.px(14, 8, 'b'); a.px(1, 9, 'b'); // splashes
+  });
+  ICONS['ruin-hum-stone'] = paint16(function (a) {
+    a.rect(4, 3, 8, 12, 'k'); a.rect(5, 2, 6, 1, 'k'); a.rect(5, 3, 6, 12, 's'); a.rect(6, 2, 4, 1, 's'); a.rect(5, 3, 2, 12, 'g'); a.rect(10, 4, 1, 11, 'S');
+    a.rect(5, 12, 6, 3, 'T'); a.rect(5, 12, 4, 1, 't'); a.px(6, 11, 't'); a.px(9, 11, 'T'); a.px(7, 8, 'm'); a.px(8, 7, 'm'); a.px(8, 9, 'm'); a.px(7, 9, 'k');    // moss and one faint rune
+    a.rect(3, 15, 10, 1, 'T');
+    a.px(13, 1, 'v'); a.px(14, 1, 'v'); a.line(14, 1, 14, 5, 'v'); a.rect(12, 5, 3, 1, 'v'); a.px(12, 6, 'P');                // a hummed note
+    a.px(1, 3, 'p'); a.px(2, 3, 'p'); a.line(2, 3, 2, 6, 'p'); a.px(1, 6, 'P'); a.px(0, 7, 'v');
+  });
+
+  // v13 icons (original)
+  ICONS['bottomless-pantry-jar'] = paint16(function (a) {
+    a.rect(5, 1, 6, 2, 'k'); a.rect(6, 1, 4, 1, 'n'); a.rect(4, 3, 8, 1, 'k'); a.rect(3, 4, 10, 11, 'k'); a.rect(4, 4, 8, 10, 'c'); a.rect(4, 4, 2, 10, 'w');
+    a.rect(4, 7, 8, 5, 'q'); a.rect(4, 7, 8, 1, 'Q'); a.rect(5, 8, 6, 3, 'w'); a.px(6, 9, 'k'); a.px(7, 9, 'k'); a.px(8, 9, 'k'); a.px(8, 10, 'k'); a.px(7, 11, 'k'); a.px(7, 12, 'k');
+    a.rect(3, 15, 10, 1, 'S'); a.px(1, 6, 'y'); a.px(14, 8, 'y'); a.px(2, 9, 'Y');
+  });
+  ICONS['royal-pillow-fort'] = paint16(function (a) {
+    a.rect(1, 12, 14, 3, 'k'); a.rect(2, 12, 12, 2, 'r'); a.rect(2, 12, 12, 1, 'R');
+    a.rect(3, 4, 10, 8, 'k'); a.rect(4, 5, 8, 7, 'w'); a.rect(4, 5, 4, 7, 'E'); a.rect(5, 8, 3, 4, 'k'); a.rect(6, 9, 1, 3, 'N');
+    a.rect(3, 3, 3, 3, 'p'); a.rect(10, 3, 3, 3, 'q'); a.rect(6, 2, 4, 3, 'b'); a.px(8, 0, 'y'); a.rect(7, 1, 3, 1, 'y'); a.px(9, 1, 'Y');
+    a.px(1, 10, 'z'); a.px(14, 10, 'z');
+  });
+  ICONS['guest-welcome-mint'] = paint16(function (a) {
+    a.rect(1, 9, 14, 6, 'k'); a.rect(2, 9, 12, 5, 'w'); a.rect(2, 9, 12, 1, 'E'); a.rect(2, 13, 12, 1, 'g');
+    a.rect(4, 6, 8, 4, 'k'); a.rect(5, 6, 6, 3, 'm'); a.rect(5, 6, 2, 3, 'w'); a.rect(10, 7, 1, 2, 'u'); a.px(6, 7, 'k'); a.px(9, 7, 'k'); a.px(7, 8, 'k'); a.px(8, 8, 'k');
+    a.rect(5, 3, 6, 3, 'k'); a.rect(6, 4, 4, 2, 'y'); a.px(5, 2, 'y'); a.px(8, 2, 'Y'); a.px(10, 2, 'y'); a.px(7, 3, 'Y');
+  });
+  ICONS['nan-lucky-knot'] = paint16(function (a) {
+    a.rect(0, 1, 16, 14, 'k'); a.rect(1, 2, 14, 12, 'n'); a.rect(1, 2, 14, 1, 'o'); a.rect(1, 13, 14, 1, 'N');
+    a.blob(5, 8, 3, 3, 'E'); a.blob(5, 8, 1.6, 1.6, 'n'); a.blob(11, 8, 3, 3, 'E'); a.blob(11, 8, 1.6, 1.6, 'n'); a.blob(8, 6, 3, 3, 'E'); a.blob(8, 6, 1.4, 1.4, 'n');
+    a.rect(6, 12, 4, 2, 'y'); a.px(7, 12, 'Y'); a.px(2, 3, 'g'); a.px(13, 3, 'g');
+  });
+  ICONS['half-built-boat'] = paint16(function (a) {
+    a.rect(4, 4, 9, 11, 'k'); a.rect(5, 5, 7, 9, 't'); a.rect(5, 5, 2, 9, 'h'); a.rect(6, 1, 5, 4, 'k'); a.rect(7, 2, 3, 2, 'T'); a.rect(7, 0, 3, 1, 'n');
+    a.rect(8, 3, 1, 8, 'N'); a.rect(6, 5, 1, 5, 'N'); a.rect(10, 5, 1, 5, 'N'); a.rect(6, 5, 3, 2, 'w'); a.rect(9, 6, 2, 2, 'w'); a.rect(5, 11, 7, 2, 'n'); a.rect(5, 11, 7, 1, 'o');
+    a.rect(3, 14, 11, 2, 'N'); a.px(1, 6, 'c'); a.px(14, 3, 'c');
+  });
+  ICONS['lens-wink'] = paint16(function (a) {
+    a.rect(4, 12, 8, 3, 'k'); a.rect(5, 12, 6, 2, 'o'); a.blob(8, 7, 5.5, 5.5, 'k'); a.blob(8, 7, 4.5, 4.5, 'y'); a.blob(8, 7, 3, 3, 'Y');
+    a.rect(4, 7, 8, 1, 'O'); a.rect(6, 4, 1, 7, 'e'); a.rect(9, 4, 1, 7, 'e'); a.px(2, 7, 'Y'); a.px(13, 7, 'Y'); a.px(8, 0, 'Y'); a.px(3, 2, 'y'); a.px(12, 2, 'y');
+    a.rect(7, 8, 2, 1, 'k');
+  });
+  ICONS['portrait-snore'] = ['...........ccc..', '.kkkkkkkkkkkkkk.', '.kyyyyyyyyyyyyk.', '.kyPPPPppPPPPyk.', '.kyPPPpppppPPyk.', '.kyPPpppppppPyk.', '.kyPkkkkkkkkPyk.', '.kyPPEEEEEEPPyk.', '.kyPPEkEEkEPPyk.', '.kyPPEEEoEEPPyk.', '.kyPwwwwwwwwPyk.', '.kyPwwwwwwwwPyk.', '.kyPPwwwwwwPPyk.', '.kyPPPwwwwPPPyk.', '.kyyyyyyyyyyyyk.', '.kkkkkkkkkkkkkk.'];
+  ICONS['stair-shuffle'] = ['................', '................', '................', '...........kkkk.', '...........kwwk.', '.......kkkkkgwk.', '.......kwwwwggk.', '...kkkkkkgggggk.', '...kwwwwwggggGk.', '...kwkwwwwkwgGk.', '...kwwwwwwwwgGk.', '...kkkkkkkkkkkk.', '....pp......pp..', '....kk......kk..', '................', '................'];
+  ICONS['vault-moon-lock'] = paint16(function (a) {
+    a.rect(2, 2, 12, 12, 'k'); a.rect(3, 3, 10, 10, 'y'); a.rect(3, 3, 10, 1, 'Y'); a.rect(3, 12, 10, 1, 'o'); a.px(3, 3, 'k'); a.px(12, 3, 'k'); a.px(3, 12, 'k'); a.px(12, 12, 'k');
+    a.blob(7.5, 7, 3.4, 3.4, 'w'); a.blob(9.2, 6.4, 2.8, 2.8, 'y', false);      // the crescent
+    a.px(7, 11, 'k'); a.px(8, 11, 'k'); a.px(7, 12, 'k'); a.px(8, 12, 'k');      // keyhole
+  });
+  ICONS['vault-spare-key'] = paint16(function (a) {
+    a.rect(7, 0, 2, 3, 'k'); a.px(7, 0, 'a'); a.px(8, 1, 'A');                      // the nail
+    a.blob(8, 4.5, 2.6, 2.4, 'y'); a.px(8, 4, 'k'); a.px(8, 5, 'k');                // ring and hole
+    a.rect(7, 7, 2, 7, 'k'); a.rect(7, 7, 1, 6, 'y'); a.rect(9, 10, 2, 2, 'k'); a.px(9, 10, 'y'); a.rect(9, 13, 2, 1, 'k');   // shaft and teeth
+    a.rect(2, 9, 4, 5, 'k'); a.rect(3, 10, 2, 3, 'w'); a.px(3, 11, 'r'); a.px(4, 11, 'r'); a.line(5, 9, 7, 8, 'k');              // the SPARE tag
+  });
+  ICONS['tide-crab'] = paint16(function (a) {
+    a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
+    a.rect(4, 3, 8, 1, 'k');
+    a.blob(8, 8, 5, 3.2, 'O'); a.rect(4, 7, 8, 1, 'i'); a.rect(5, 10, 6, 1, 'l');
+    a.px(6, 5, 'k'); a.px(10, 5, 'k'); a.px(6, 4, 'w'); a.px(10, 4, 'w'); a.px(6, 6, 'O'); a.px(10, 6, 'O');            // eye stalks
+    a.px(7, 8, 'k'); a.px(9, 8, 'k'); a.rect(7, 9, 3, 1, 'R');                                                       // face
+    a.rect(0, 5, 3, 3, 'k'); a.rect(1, 5, 2, 2, 'r'); a.px(1, 7, 'k'); a.rect(13, 5, 3, 3, 'k'); a.rect(13, 5, 2, 2, 'r'); a.px(14, 7, 'k'); // claws
+    a.line(2, 8, 4, 8, 'O'); a.line(14, 8, 12, 8, 'O'); a.line(3, 11, 5, 13, 'l'); a.line(13, 11, 11, 13, 'l'); a.line(5, 11, 6, 14, 'l'); a.line(11, 11, 10, 14, 'l');
+    a.rect(0, 15, 16, 1, 'c'); a.px(3, 15, 'b'); a.px(8, 15, 'b'); a.px(12, 15, 'b');
+  });
+  ICONS['selkie-seal'] = paint16(function (a) {
+    a.rect(0, 12, 16, 4, 'k'); a.rect(0, 13, 16, 3, 'S'); a.rect(0, 13, 16, 1, 's'); a.rect(2, 14, 4, 2, 'G'); a.px(12, 15, 'T');           // rock
+    a.blob(8, 9, 6, 3.4, 'a'); a.rect(4, 8, 8, 1, 'c'); a.rect(5, 11, 8, 1, 'A');                                    // sleek body
+    a.blob(11, 6, 2.8, 2.6, 'a'); a.rect(9, 4, 3, 1, 'c'); a.px(11, 5, 'k'); a.px(10, 5, 'k'); a.px(13, 7, 'k'); a.px(14, 6, 'k'); // head, eye, nose
+    a.px(10, 8, 'w'); a.px(11, 8, 'w'); a.px(9, 7, 'w'); a.px(13, 8, 'w');                                            // whiskers
+    a.rect(1, 9, 3, 1, 'k'); a.rect(0, 10, 3, 1, 'A'); a.px(0, 11, 'k'); a.px(2, 8, 'A');                           // tail flukes
+    a.px(2, 3, 'c'); a.px(3, 2, 'c'); a.px(1, 5, 'b'); a.px(14, 2, 'y'); a.px(15, 1, 'Y');                           // spray and a sun spark
+  });
+  ICONS['ruin-wisp'] = paint16(function (a) {
+    a.blob(8, 9, 4, 4.6, 'u'); a.line(8, 1, 8, 4, 'u'); a.px(7, 3, 'u'); a.px(9, 2, 'm'); a.px(8, 0, 'm'); a.px(7, 5, 'u'); a.px(9, 4, 'u');        // flame tongue
+    a.blob(8, 10, 2.6, 3, 'm'); a.rect(7, 9, 1, 2, 'k'); a.rect(10, 9, 1, 2, 'k'); a.px(7, 9, 'k'); a.px(9, 12, 'k'); a.px(8, 12, 'k');         // eyes and a hum
+    a.px(7, 8, 'e'); a.px(10, 8, 'e'); a.px(6, 11, 'h');
+    a.px(2, 4, 'm'); a.px(13, 3, 'm'); a.px(1, 11, 'u'); a.px(14, 12, 'm'); a.px(3, 14, 'h'); a.px(12, 15, 'u'); a.px(14, 7, 'h');             // drifting motes
+    a.rect(4, 15, 8, 1, 'T');
+  });
+
+  function svgSil(id) {   // single-colour silhouette for unseen creatures
+    var g = ICONS[id] || ICONS.star, out = [], y, x;
+    for (y = 0; y < g.length; y++) { var row = g[y] || ''; for (x = 0; x < 16;) { if (!PAL[row.charAt(x)]) { x++; continue; } var x0 = x; while (x < 16 && PAL[row.charAt(x)]) x++; out.push('<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1"/>'); } }
+    return '<svg class="gwj-ico gwj-sil" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" fill="#cdb788">' + out.join('') + '</svg>';
+  }
+  function svgIcon(id, cls) {
+    var g = ICONS[id] || ICONS.star, out = [], y, x;
+    for (y = 0; y < g.length; y++) {
+      var row = g[y] || '';
+      for (x = 0; x < 16;) {
+        var ch = row.charAt(x), c = PAL[ch];
+        if (!c) { x++; continue; }
+        var x0 = x; while (x < 16 && row.charAt(x) === ch) x++;
+        out.push('<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1" fill="' + c + '"/>');
+      }
+    }
+    return '<svg class="' + (cls || 'gwj-ico') + '" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' + out.join('') + '</svg>';
+  }
+
+  // ------------------------------------------------------------------ styles
+  var CSS = [
+    '.gwj-eggcard{display:flex;align-items:center;gap:8px;white-space:nowrap}',
+    '#gwj-btn{pointer-events:auto;position:relative;width:34px;height:34px;padding:3px;margin:-2px 0;background:#2b2140;border:2px solid #e8b84a;border-radius:6px;cursor:pointer;box-shadow:0 2px 0 #1a1228,inset 0 0 0 1px #4a3a6e;display:inline-flex;align-items:center;justify-content:center;flex:none;touch-action:manipulation}',
+    '#gwj-btn:hover{background:#3a2c60} #gwj-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #1a1228}',
+    '#gwj-btn:focus-visible{outline:2px solid #f7f1e3;outline-offset:2px}',
+    '#gwj-btn .gwj-ico{width:26px;height:26px;image-rendering:pixelated}',
+    '#gwj-btn .gwj-badge{position:absolute;top:-11px;right:-20px;background:#d6453d;color:#f7f1e3;font:bold 10px/1 Georgia,serif;padding:3px 4px 2px;border:2px solid #2b2140;border-radius:3px;box-shadow:0 0 0 1px #e8b84a;letter-spacing:.5px;display:none;animation:gwj-bob 1.4s ease-in-out infinite}',
+    '#gwj-btn.gwj-has-new .gwj-badge{display:block}',
+    '@keyframes gwj-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}',
+    '#gwj-overlay{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(43,33,64,.55),rgba(20,14,34,.85));touch-action:none;-webkit-tap-highlight-color:transparent}',
+    '#gwj-overlay.gwj-open{display:flex;animation:gwj-fade .18s ease-out}',
+    '@keyframes gwj-fade{from{opacity:0}to{opacity:1}}',
+    '.gwj-book{position:relative;box-sizing:border-box;width:min(980px,95vw);height:min(660px,90vh);padding:18px 18px 46px;background:#3a2a58;',
+    '  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 6px);',
+    '  border:3px solid #1a1228;border-radius:6px;box-shadow:inset 0 0 0 3px #4a3a6e,inset 0 0 0 5px #e8b84a,inset 0 0 0 7px #2b2140,0 6px 0 #140e22,0 18px 40px rgba(0,0,0,.55);',
+    '  font-family:Georgia,"Times New Roman",serif;color:#3b2a4a;animation:gwj-pop .22s ease-out;touch-action:pan-y}',
+    '@keyframes gwj-pop{from{transform:translateY(10px) scale(.97)}to{transform:none}}',
+    '.gwj-corner{position:absolute;width:14px;height:14px;background:#e8b84a;box-shadow:inset -3px -3px 0 #b07a2a,0 0 0 2px #1a1228}',
+    '.gwj-corner.tl{top:-4px;left:-4px}.gwj-corner.tr{top:-4px;right:-4px}.gwj-corner.bl{bottom:-4px;left:-4px}.gwj-corner.br{bottom:-4px;right:-4px}',
+    '.gwj-ribbon{position:absolute;top:-6px;right:22%;width:14px;height:calc(100% + 26px);background:linear-gradient(90deg,#7a3e8e,#a05cb4 45%,#6a2e7e);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);z-index:0;pointer-events:none}',
+    '.gwj-spread{position:relative;z-index:1;display:flex;height:100%;filter:drop-shadow(0 3px 0 #1a1228)}',
+    '.gwj-page{position:relative;flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;padding:22px 26px 14px;background:#f7f1e3;',
+    '  background-image:radial-gradient(ellipse at 50% 45%,rgba(247,241,227,0) 55%,rgba(196,168,116,.35) 100%),repeating-linear-gradient(0deg,rgba(120,90,50,.035) 0 1px,transparent 1px 3px);',
+    '  box-shadow:inset 0 0 0 2px #e4d4b0,inset 0 0 0 4px #f7f1e3,inset 0 0 0 5px #cdb788}',
+    '.gwj-page.left{border-radius:4px 0 0 4px;background-color:#f4ecda}',
+    '.gwj-page.left::after,.gwj-page.right::after{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none}',
+    '.gwj-page.left::after{right:0;background:linear-gradient(90deg,rgba(90,60,40,0),rgba(90,60,40,.28))}',
+    '.gwj-page.right{border-radius:0 4px 4px 0}',
+    '.gwj-page.right::after{left:0;background:linear-gradient(90deg,rgba(90,60,40,.3),rgba(90,60,40,0))}',
+    '.gwj-single .gwj-page{border-radius:4px}.gwj-single .gwj-page::after{display:none}',
+    '.gwj-h{margin:0 0 4px;font-family:"Pixelify Sans","Silkscreen","Press Start 2P",Georgia,serif;font-size:19px;letter-spacing:1px;color:#4a3a6e;text-align:center;font-weight:bold}',
+    '.gwj-rule{height:6px;margin:2px auto 10px;width:70%;background:linear-gradient(90deg,transparent,#b07a2a 20%,#e8b84a 50%,#b07a2a 80%,transparent);clip-path:polygon(0 50%,8% 0,92% 0,100% 50%,92% 100%,8% 100%);opacity:.9}',
+    '.gwj-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdb788 transparent;padding-right:2px}',
+    '.gwj-foot{text-align:center;font-size:11px;color:#8b7356;padding-top:6px;letter-spacing:2px}',
+    '.gwj-entry{position:relative;display:flex;gap:12px;align-items:flex-start;padding:9px 6px 10px;border-bottom:2px dotted #d8c49c}',
+    '.gwj-entry:last-child{border-bottom:0}',
+    '.gwj-entry .gwj-frame{flex:none;width:48px;height:48px;box-sizing:border-box;padding:4px;background:#efe3c6;border:2px solid #b8a072;box-shadow:inset 0 0 0 2px #f7f1e3,2px 2px 0 #d8c49c}',
+    '.gwj-entry .gwj-ico{width:36px;height:36px;display:block;image-rendering:pixelated}',
+    '.gwj-entry.missing .gwj-frame{background:transparent;border:2px dashed #b8a072;box-shadow:none;display:flex;align-items:center;justify-content:center;color:#a88a5a;font:bold 24px Georgia,serif}',
+    '.gwj-num{font-size:10px;color:#a08660;letter-spacing:1px}',
+    '.gwj-title{font-weight:bold;font-size:15px;color:#6a2f2a;margin:1px 0 3px}',
+    '.gwj-entry.missing .gwj-title{color:#8b7356;letter-spacing:3px}',
+    '.gwj-text{font-size:13.5px;line-height:1.45;margin:0}',
+    '.gwj-riddle{font-style:italic;color:#4a3a6e}',
+    '.gwj-new{display:inline-block;margin-left:6px;vertical-align:2px;background:#d6453d;color:#f7f1e3;font:bold 9px/1 Georgia,serif;padding:3px 4px 2px;border-radius:2px;letter-spacing:.5px;font-style:normal}',
+    '.gwj-intro{text-align:center}',
+    '.gwj-sub{font-style:italic;font-size:13px;color:#7a6650;margin:0 0 12px}',
+    '.gwj-prog{font-size:16px;color:#3b2a4a;margin:6px 0 6px} .gwj-prog b{color:#6a2f2a;font-size:20px}',
+    '.gwj-bar{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:86%;margin:0 auto 14px;padding:3px;background:#2b2140;border:2px solid #b07a2a}',
+    '.gwj-bar i{height:10px;background:#4a3a6e}.gwj-bar i.on{background:#e8b84a;box-shadow:inset 0 -3px 0 #b07a2a,inset 0 2px 0 #fff0b0}',
+    '.gwj-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100%,340px);margin:0 auto 10px}',
+    '.gwj-grid.gwj-egrid{grid-template-columns:repeat(7,1fr);width:min(100%,360px);gap:5px;margin-bottom:6px}',
+    '.gwj-bgrid{grid-template-columns:repeat(5,1fr);width:min(100%,290px)}',
+    '.gwj-slot .gwj-sil{opacity:.75}',
+    '.gwj-entry.beast .gwj-frame{position:relative;border-style:dashed}.gwj-entry.beast .gwj-sil{opacity:.6}',
+    '.gwj-q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7a5f3c;font:bold 22px Georgia,serif;text-shadow:0 0 3px #f7f1e3,0 0 2px #f7f1e3}',
+    '.gwj-hint{font-style:italic;color:#6b5844}',
+    '.gwj-bline{margin:0 0 8px}.gwj-link{background:none;border:0;padding:2px 6px;font:inherit;font-size:13.5px;color:#4a3a6e;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border-bottom:2px dotted #b8a072}.gwj-link:hover{color:#6a2f2a}.gwj-link b{color:#6a2f2a}.gwj-link .gwj-ico{width:20px;height:20px}',
+    '.gwj-laurel{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 8px;padding:5px 12px;width:max-content;background:#2b2140;color:#e8b84a;border:2px solid #e8b84a;box-shadow:0 0 0 2px #2b2140,0 0 14px rgba(232,184,74,.7);font:bold 14px Georgia,serif;letter-spacing:1px;animation:gwj-glow 2s ease-in-out infinite}.gwj-laurel .gwj-ico{width:22px;height:22px}',
+    '@keyframes gwj-glow{0%,100%{box-shadow:0 0 0 2px #2b2140,0 0 8px rgba(232,184,74,.5)}50%{box-shadow:0 0 0 2px #2b2140,0 0 18px rgba(232,184,74,.95)}}',
+    '.gwj-bdone .gwj-bar{border-color:#e8b84a}.gwj-ribbon2{margin:12px auto 0;color:#b07a2a;font-weight:bold;letter-spacing:1px}',
+    '.gwj-slot{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid #b8a072;background:#efe3c6;cursor:pointer;padding:0;font:bold 18px Georgia,serif;color:#b8a072;box-shadow:inset 0 0 0 2px #f7f1e3}',
+    '.gwj-slot.missing{border-style:dashed;background:transparent;box-shadow:none}',
+    '.gwj-slot:hover{border-color:#6a2f2a}.gwj-slot .gwj-ico{width:70%;height:70%;image-rendering:pixelated}',
+    '.gwj-note{font-size:12.5px;line-height:1.5;color:#6b5844;margin:0 8px}',
+    '.gwj-seal{width:84px;height:84px;margin:18px auto 10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#c94a4a,#8e2430 70%);box-shadow:0 0 0 4px #6e1c26,3px 4px 0 4px rgba(90,40,30,.3);display:flex;align-items:center;justify-content:center;color:#f2c6b8;font:bold 30px Georgia,serif}',
+    '.gwj-center{min-height:100%;display:flex;flex-direction:column;justify-content:center}',
+    '.gwj-done .gwj-ico{width:88px;height:88px;margin:12px auto 4px;display:block;image-rendering:pixelated;animation:gwj-bob 1.6s ease-in-out infinite}',
+    '.gwj-mini{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto 0;max-width:360px}.gwj-mini .gwj-ico{width:32px;height:32px;animation:none;margin:0}',
+    '.gwj-nav{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:2;color:#e8b84a;font-size:13px;letter-spacing:1px}',
+    '.gwj-nav button,.gwj-x{pointer-events:auto;font-family:Georgia,serif;cursor:pointer;touch-action:manipulation}',
+    '.gwj-nav button{min-width:40px;height:30px;background:#2b2140;color:#e8b84a;border:2px solid #e8b84a;border-radius:5px;font-size:15px;box-shadow:0 2px 0 #140e22}',
+    '.gwj-nav button:disabled{opacity:.35;cursor:default}',
+    '.gwj-x{position:absolute;z-index:3;top:-16px;right:-16px;width:38px;height:38px;border-radius:50%;background:#2b2140;color:#e8b84a;border:3px solid #e8b84a;font-size:18px;line-height:1;box-shadow:0 3px 0 #140e22;display:flex;align-items:center;justify-content:center;padding:0}',
+    '.gwj-x:hover,.gwj-nav button:not(:disabled):hover{background:#4a3a6e}',
+    '.gwj-x:focus-visible,.gwj-nav button:focus-visible,.gwj-slot:focus-visible{outline:2px solid #f7f1e3;outline-offset:2px}',
+    '.gwj-turn-n{animation:gwj-tn .22s ease-out}.gwj-turn-p{animation:gwj-tp .22s ease-out}',
+    '@keyframes gwj-tn{from{opacity:.2;transform:translateX(14px)}to{opacity:1;transform:none}}',
+    '@keyframes gwj-tp{from{opacity:.2;transform:translateX(-14px)}to{opacity:1;transform:none}}',
+    '.gwj-single .gwj-book,.gwj-book.gwj-single{width:min(440px,94vw);height:min(780px,88vh);height:min(780px,88dvh);padding:12px 12px 46px}',
+    '.gwj-book.gwj-single .gwj-ribbon{right:auto;left:30px}',
+    '.gwj-book.gwj-single .gwj-x{top:-12px;right:-8px}',
+    '.gwj-book.gwj-single .gwj-page{padding:18px 16px 10px}',
+    '@media (min-width:720px) and (min-height:600px){.gwj-entry{padding:12px 8px 13px;gap:14px}.gwj-entry .gwj-frame{width:58px;height:58px;padding:5px}.gwj-entry .gwj-ico{width:44px;height:44px}',
+    '  .gwj-entry.missing .gwj-frame{font-size:28px}.gwj-title{font-size:16.5px}.gwj-text{font-size:15px}.gwj-h{font-size:21px}}',
+    '@media (max-height:520px){.gwj-book{height:94vh;padding-bottom:40px}.gwj-page{padding:12px 16px 6px}.gwj-h{font-size:15px}.gwj-rule{margin-bottom:4px}',
+    '  .gwj-entry{padding:5px 4px 6px;gap:8px}.gwj-entry .gwj-frame{width:38px;height:38px;padding:3px}.gwj-entry .gwj-ico{width:28px;height:28px}',
+    '  .gwj-text{font-size:12px}.gwj-title{font-size:13px}.gwj-grid{gap:4px;width:min(100%,190px)}.gwj-seal{width:56px;height:56px;margin:8px auto}',
+    '  .gwj-x{top:-6px;right:-6px;width:32px;height:32px}.gwj-nav{bottom:5px}}',
+    '@media (prefers-reduced-motion:reduce){#gwj-btn .gwj-badge,.gwj-done .gwj-ico,.gwj-laurel,.gwj-book,#gwj-overlay.gwj-open,.gwj-turn-n,.gwj-turn-p{animation:none}}',
+    '@media (max-width:420px){.gwj-eglabel{display:none}}',
+    '@media (max-width:600px){#gwj-btn{width:30px;height:30px;padding:2px}#gwj-btn .gwj-ico{width:22px;height:22px}.gwj-eggcard{gap:6px}}',
+    '.gwj-page.gwj-dense .gwj-entry{padding:6px 6px 7px}.gwj-page.gwj-dense .gwj-text{font-size:13.5px;line-height:1.38}.gwj-page.gwj-dense .gwj-title{font-size:15px;margin-bottom:1px}',
+    '.gwj-page.gwj-dense .gwj-entry .gwj-frame{width:48px;height:48px;padding:4px}.gwj-page.gwj-dense .gwj-entry .gwj-ico{width:36px;height:36px}',
+    '.gwj-reset{margin:10px auto 2px;text-align:center}.gwj-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}',
+    '.gwj-btn{font:inherit;font-size:13px;padding:5px 10px;background:#efe3c6;color:#4a3a6e;border:2px solid #b8a072;border-radius:4px;cursor:pointer;box-shadow:0 2px 0 #d8c49c;touch-action:manipulation}',
+    '.gwj-btn.small{font-size:12px;padding:3px 8px;opacity:.85}.gwj-btn:hover{border-color:#6a2f2a;color:#6a2f2a}',
+    '.gwj-btn.danger{background:#8e2430;color:#f7f1e3;border-color:#6e1c26;box-shadow:0 2px 0 #4a1219}.gwj-btn.danger:hover{background:#a8303c;color:#fff}',
+    '.gwj-btn.gold{background:#2b2140;color:#e8b84a;border-color:#e8b84a;box-shadow:0 2px 0 #140e22}.gwj-btn.gold:hover{background:#4a3a6e;color:#fff0b0}',
+    '.gwj-btn:focus-visible{outline:2px solid #4a3a6e;outline-offset:2px}',
+    '.gwj-asking{border:2px dashed #b07a2a;padding:8px 10px;background:rgba(232,184,74,.12);border-radius:4px}.gwj-askq{margin:0 0 2px;font-weight:bold;color:#6a2f2a;font-size:15px}',
+    '.gwj-keeper .gwj-ico{width:64px;height:64px;margin:6px auto;display:block;image-rendering:pixelated;animation:gwj-bob 1.8s ease-in-out infinite}.gwj-goldh{color:#b07a2a;text-shadow:0 0 8px rgba(232,184,74,.7)}',
+    '.gwj-gold{color:#b07a2a!important;font-weight:bold}.gwj-cert{margin:8px 6px;padding:12px 10px;border:3px double #b07a2a;background:linear-gradient(#fbf3d6,#f2e4b0);box-shadow:0 0 14px rgba(232,184,74,.55)}',
+    '.gwj-cert-t{font:bold 15px Georgia,serif;color:#6a2f2a;letter-spacing:1px;margin-bottom:6px}.gwj-cert-line{height:2px;width:60%;margin:14px auto 2px;background:#8b7356}',
+    'body.gw-journal-open #info{display:none!important}'
+  ].join('\n');
+
+  // ------------------------------------------------------------------ state
+  var S = { installed: false, eggs: [], opts: {}, found: {}, seen: {}, fresh: {}, sighted: {}, page: 0, confirm: null, open: false, btn: null, ov: null, book: null, lastFocus: null };
+
+  function safe(fn) { try { return fn(); } catch (e) { if (window.console) console.warn('[GW.Journal]', e); return null; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function loadSet(key) { try { var a = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } }
+  function saveSighted() { try { localStorage.setItem(SIGHT_KEY, JSON.stringify(Object.keys(S.sighted))); } catch (e) {} }
+  function loadSighted() { var a = loadSet(SIGHT_KEY) || []; S.sighted = {}; a.forEach(function (id) { if (CBYID[id]) S.sighted[id] = true; }); }
+  function saveSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(S.seen))); } catch (e) {} }
+  function sfx(n) { try { if (GW.Audio && typeof GW.Audio.sfx === 'function') GW.Audio.sfx(n); } catch (e) {} }
+  function isSingle() { return (window.innerWidth || 1024) < 720; }
+
+  function mergeEggs(list) {
+    var out = [], have = {};
+    (list || []).forEach(function (e) { if (e && e.id && !have[e.id]) { have[e.id] = 1; out.push(e); } });
+    FALLBACK.forEach(function (e) { if (!have[e.id]) { have[e.id] = 1; out.push(e); } });
+    var outdoor = out.filter(function (e) { return !e.room; }), indoor = out.filter(function (e) { return !!e.room; });
+    return outdoor.concat(indoor);
+  }
+  function readFound() {
+    var f = {}, isF = S.opts.isFound, stored = null;
+    if (typeof isF !== 'function') stored = loadSet(EGG_KEY) || [];
+    S.eggs.forEach(function (e) {
+      var v = false;
+      if (typeof isF === 'function') { try { v = !!isF(e.id); } catch (err) { v = false; } } else v = stored.indexOf(e.id) >= 0;
+      if (v) f[e.id] = true;
+    });
+    S.found = f;
+  }
+  // Keeper of Griffinwood: earned once (festival.js writes the key); no reset here ever clears or hides it.
+  function keeper() { try { var v = JSON.parse(localStorage.getItem(KEEPER_KEY) || 'null'); return !!(v && v.earned); } catch (e) { return false; } }
+  function resetHTML(kind) {
+    var eggs = kind === 'eggs', label = eggs ? 'Reset Easter eggs' : 'Reset Bestiary', keep = '<b>Your Keeper of Griffinwood title is kept.</b>';
+    if (S.confirm === kind) {
+      return '<div class="gwj-reset gwj-asking" role="alertdialog" aria-label="Confirm ' + esc(label) + '"><p class="gwj-askq">Are you sure?</p>' +
+        '<p class="gwj-note">' + (eggs ? 'Every Easter egg you found is forgotten and the sparkles return to the map.' : 'Every creature goes back to a silhouette.') + ' ' + keep + '</p>' +
+        '<div class="gwj-row"><button type="button" class="gwj-btn danger" data-do="' + (eggs ? 'reset-eggs' : 'reset-beasts') + '">Yes, ' + (eggs ? 'reset eggs' : 'reset Bestiary') + '</button>' +
+        '<button type="button" class="gwj-btn" data-do="cancel">Keep them</button></div></div>';
+    }
+    return '<div class="gwj-reset"><button type="button" class="gwj-btn small" data-do="ask-' + kind + '">' + label + '</button></div>';
+  }
+  function doReset(kind) {
+    if (kind === 'eggs') {
+      try { localStorage.removeItem(EGG_KEY); } catch (e) {}
+      S.eggs.forEach(function (e) { delete S.seen[e.id]; delete S.fresh[e.id]; }); saveSeen();
+      if (typeof S.opts.onResetEggs === 'function') safe(function () { S.opts.onResetEggs(); });
+      readFound();
+    } else {
+      try { localStorage.removeItem(SIGHT_KEY); } catch (e) {}
+      CREATURES.forEach(function (c) { delete S.seen[c.id]; delete S.fresh[c.id]; }); S.sighted = {}; saveSeen();
+      if (typeof S.opts.onResetBestiary === 'function') safe(function () { S.opts.onResetBestiary(); });
+    }
+    S.confirm = null; updateBadge(); sfx('close'); render(0);
+  }
+  function count() { var n = 0; for (var k in S.found) if (S.found[k]) n++; return n; }
+  function ccount() { var n = 0; for (var k in S.sighted) if (S.sighted[k]) n++; return n; }
+  function newCount() { var n = 0, k; for (k in S.found) if (S.found[k] && !S.seen[k]) n++; for (k in S.sighted) if (S.sighted[k] && !S.seen[k]) n++; return n; }
+
+  // Pages: intro, entry pages (outdoor then indoor, 4 per page), finale
+  function buildPages() {
+    var pages = [{ kind: 'intro' }], outdoor = [], indoor = [], i, n = 1;
+    S.eggs.forEach(function (e, idx) { (e.room ? indoor : outdoor).push(idx); });
+    var roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    for (i = 0; i < outdoor.length; i += PER_PAGE) pages.push({ kind: 'entries', title: 'Curiosities · ' + roman[(n++ - 1) % 8], idx: outdoor.slice(i, i + PER_PAGE) });
+    var IP = indoor.length > 8 ? 5 : PER_PAGE;   // up to 10 room eggs on two pages keeps spreads aligned
+    for (i = 0, n = 1; i < indoor.length; i += IP) pages.push({ kind: 'entries', title: 'Behind Closed Doors' + (indoor.length > IP ? ' \u00b7 ' + roman[(n++ - 1) % 8] : ''), idx: indoor.slice(i, i + IP) });
+    pages.push({ kind: 'finale' });
+    if (keeper()) pages.push({ kind: 'keeper' });
+    pages.push({ kind: 'bcover' });
+    GROUPS.forEach(function (gr) { pages.push({ kind: 'beasts', title: gr[1], ids: CREATURES.filter(function (c) { return c.g === gr[0]; }).map(function (c) { return c.id; }) }); });
+    return pages;
+  }
+  function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
+  function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
+  function pageOfKind(k) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].kind === k) return i; return 0; }
+
+  // ------------------------------------------------------------------ page renderers
+  function entryHTML(idx) {
+    var e = S.eggs[idx], d = DATA[e.id] || {}, found = !!S.found[e.id], num = 'No. ' + (idx + 1);
+    if (found) {
+      return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon(ICONS[e.id] ? e.id : 'star') + '</div><div>' +
+        '<div class="gwj-num">' + num + '</div><div class="gwj-title">' + esc(d.t || e.title || e.id) +
+        (S.fresh[e.id] ? '<span class="gwj-new">new!</span>' : '') + '</div><p class="gwj-text">' + esc(e.label || '') + '</p></div></div>';
+    }
+    var r = d.r || ['A secret no one has rhymed yet.', 'Keep your eyes open and click what seems odd.'];
+    return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-num">' + num + '</div>' +
+      '<div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(r[0]) + '<br>' + esc(r[1] || '') + '</p></div></div>';
+  }
+  function introHTML() {
+    var n = count(), N = S.eggs.length, bar = '', grid = '';
+    for (var i = 0; i < N; i++) bar += '<i' + (i < n ? ' class="on"' : '') + '></i>';
+    S.eggs.forEach(function (e, idx) {
+      var f = !!S.found[e.id], d = DATA[e.id] || {};
+      grid += '<button class="gwj-slot' + (f ? '' : ' missing') + '" data-goto="' + idx + '" title="' + esc(f ? (d.t || e.id) : 'Not yet found') + '" aria-label="' +
+        esc((f ? (d.t || e.id) : 'Unknown curiosity') + ', entry ' + (idx + 1)) + '">' + (f ? svgIcon(ICONS[e.id] ? e.id : 'star') : '?') + '</button>';
+    });
+    return '<div class="gwj-intro"><h2 class="gwj-h">The Curiosity Journal</h2><div class="gwj-rule"></div>' +
+      '<p class="gwj-sub">Odd things noticed in Griffinwood,<br>kept by a curious traveller</p>' +
+      '<div class="gwj-prog"><b>' + n + '</b> of ' + N + ' found</div><div class="gwj-bar" style="--n:' + N + '">' + bar + '</div>' +
+      '<div class="gwj-grid gwj-egrid">' + grid + '</div>' +
+      '<p class="gwj-bline"><button type="button" class="gwj-link" data-page="bcover">' + svgIcon('paw') + ' Bestiary: <b>' + ccount() + '</b> of ' + CREATURES.length + ' creatures</button></p>' +
+      (keeper() ? '<p class="gwj-bline"><button type="button" class="gwj-link gwj-gold" data-page="keeper">' + svgIcon('star') + ' Keeper of Griffinwood</button></p>' : '') + resetHTML('eggs') +
+      '<p class="gwj-note" style="margin-top:10px">Each blank line holds a riddle. Some secrets hide in plain sight, some wait for the right hour, and a few sit behind closed doors. Click anything that looks odd.</p></div>';
+  }
+  function finaleHTML() {
+    var n = count(), N = S.eggs.length;
+    if (n >= N && N > 0) {
+      var mini = S.eggs.map(function (e) { return svgIcon(ICONS[e.id] ? e.id : 'star'); }).join('');
+      return '<div class="gwj-intro gwj-done gwj-center"><h2 class="gwj-h">Every Secret Found!</h2><div class="gwj-rule"></div>' + svgIcon('star') +
+        '<p class="gwj-text" style="margin:8px 6px">All ' + N + ' curiosities of Griffinwood are written in this book. The villagers whisper that a traveller with such sharp eyes is always welcome here.</p>' +
+        '<p class="gwj-text gwj-riddle" style="margin:8px 6px">The journal is full, the riddles are done:<br>thank you for playing, curious one.</p><div class="gwj-mini">' + mini + '</div>' +
+        (ccount() >= CREATURES.length ? '<p class="gwj-ribbon2">\u2726 and every creature, too \u2726</p>' : '') + '</div>';
+    }
+    return '<div class="gwj-intro gwj-center"><h2 class="gwj-h">The Sealed Page</h2><div class="gwj-rule"></div><div class="gwj-seal">G</div>' +
+      '<p class="gwj-text gwj-riddle" style="margin:6px 8px">This last page is sealed with wax.<br>It opens when every curiosity is written in.</p>' +
+      '<p class="gwj-note" style="margin-top:12px">' + (N - n) + ' still to find.</p>' + (keeper() ? '<p class="gwj-note">Your Keeper of Griffinwood page is kept on the next leaf.</p>' : '') + '</div>';
+  }
+  function keeperHTML() {
+    var cert = '';
+    if (GW.Festival && typeof GW.Festival.certificateHTML === 'function') cert = safe(function () { return GW.Festival.certificateHTML(); }) || '';
+    if (!cert) cert = '<div class="gwj-cert"><div class="gwj-cert-t">Certificate of Curiosity</div><p class="gwj-text">This certifies that the bearer found every secret in Griffinwood, and was a very good sport about the hen.</p><div class="gwj-cert-line"></div></div>';
+    var can = GW.Festival && typeof GW.Festival.start === 'function';
+    return '<div class="gwj-intro gwj-keeper"><h2 class="gwj-h gwj-goldh">Keeper of Griffinwood</h2><div class="gwj-rule"></div>' + svgIcon('star') + cert +
+      '<p class="gwj-note">A title earned once is kept for good. Resetting the eggs or the Bestiary never takes it away.</p>' +
+      (can ? '<p class="gwj-bline"><button type="button" class="gwj-btn gold" data-do="festival">Watch the festival again</button></p>' : '') + '</div>';
+  }
+  function beastHTML(id) {
+    var c = CBYID[id], seen = !!S.sighted[id];
+    if (seen) {
+      return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon(id) + '</div><div><div class="gwj-num">' + esc(c.r || groupName(c.g)) + '</div>' +
+        '<div class="gwj-title">' + esc(c.n) + (S.fresh[id] ? '<span class="gwj-new">new!</span>' : '') + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
+    }
+    return '<div class="gwj-entry missing beast"><div class="gwj-frame">' + svgSil(id) + '<span class="gwj-q">?</span></div><div><div class="gwj-num">' + esc(c.r || groupName(c.g)) + '</div>' +
+      '<div class="gwj-title">???</div><p class="gwj-text gwj-hint">' + esc(c.h) + '</p></div></div>';
+  }
+  function groupName(g) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][0] === g) return GROUPS[i][1]; return ''; }
+  function bcoverHTML() {
+    var n = ccount(), N = CREATURES.length, bar = '', grid = '', done = n >= N;
+    for (var i = 0; i < N; i++) bar += '<i' + (i < n ? ' class="on"' : '') + '></i>';
+    CREATURES.forEach(function (c) {
+      var f = !!S.sighted[c.id];
+      grid += '<button class="gwj-slot' + (f ? '' : ' missing') + '" data-beast="' + c.id + '" title="' + esc(f ? c.n : 'Not yet seen') + '" aria-label="' + esc(f ? c.n : 'Unknown creature') + '">' +
+        (f ? svgIcon(c.id) : svgSil(c.id)) + '</button>';
+    });
+    return '<div class="gwj-intro' + (done ? ' gwj-bdone' : '') + '"><h2 class="gwj-h">The Bestiary</h2><div class="gwj-rule"></div>' +
+      '<p class="gwj-sub">Creatures great and small,<br>noted the first time they were spotted</p>' +
+      (done ? '<div class="gwj-laurel">' + svgIcon('paw') + '<span>Bestiary complete!</span>' + svgIcon('paw') + '</div>' : '') +
+      '<div class="gwj-prog"><b>' + n + '</b> of ' + N + ' creatures</div><div class="gwj-bar" style="--n:' + N + '">' + bar + '</div>' +
+      '<div class="gwj-grid gwj-bgrid">' + grid + '</div>' +
+      '<p class="gwj-note">' + (done ? 'Every creature of Griffinwood has been seen and sketched. The griffin itself would nod in approval.' :
+        'A creature is written in once you have had a good look at it. Some are always about; others visit only at certain hours.') + '</p>' + resetHTML('beasts') + '</div>';
+  }
+  function pageHTML(p, i, side) {
+    var inner = p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
+      p.kind === 'beasts' ? '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.ids.map(beastHTML).join('') :
+      '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.idx.map(entryHTML).join('');
+    return '<section class="gwj-page ' + side + (p.idx && p.idx.length > 4 ? ' gwj-dense' : '') + '"><div class="gwj-body">' + inner + '</div><div class="gwj-foot">— ' + (i + 1) + ' —</div></section>';
+  }
+
+  function render(dir) {
+    if (!S.book) return;
+    var pages = buildPages(), single = isSingle(), step = single ? 1 : 2, last = pages.length - 1, html;
+    S.page = Math.max(0, Math.min(S.page, last));
+    if (!single) S.page -= S.page % 2;
+    S.book.classList.toggle('gwj-single', single);
+    if (single) html = pageHTML(pages[S.page], S.page, 'only');
+    else html = pageHTML(pages[S.page], S.page, 'left') + (pages[S.page + 1] ? pageHTML(pages[S.page + 1], S.page + 1, 'right') : '<section class="gwj-page right"></section>');
+    var spread = S.book.querySelector('.gwj-spread');
+    spread.innerHTML = html;
+    spread.className = 'gwj-spread' + (dir > 0 ? ' gwj-turn-n' : dir < 0 ? ' gwj-turn-p' : '');
+    var prev = S.book.querySelector('.gwj-prev'), next = S.book.querySelector('.gwj-next');
+    prev.disabled = S.page <= 0; next.disabled = S.page + step > last;
+    S.book.querySelector('.gwj-pn').textContent = single ? ('Page ' + (S.page + 1) + ' of ' + pages.length) :
+      ('Pages ' + (S.page + 1) + (pages[S.page + 1] ? '–' + (S.page + 2) : '') + ' of ' + pages.length);
+  }
+  function turn(d) {
+    var pages = buildPages(), step = isSingle() ? 1 : 2, np = S.page + d * step;
+    if (np < 0 || np > pages.length - 1) return;
+    S.page = np; S.confirm = null; sfx('page'); render(d);
+  }
+  function gotoPage(p) { var was = S.page; S.confirm = null; S.page = p; if (!isSingle()) S.page -= S.page % 2; if (S.page !== was) { sfx('page'); render(S.page > was ? 1 : -1); } }
+  function goto(idx) { var p = pageOfEgg(idx), was = S.page; S.page = p; if (!isSingle()) S.page -= S.page % 2; if (S.page !== was) { sfx('page'); render(S.page > was ? 1 : -1); } }
+
+  // ------------------------------------------------------------------ DOM build
+  function stop(e) { e.stopPropagation(); }
+  function guard(el) {   // keep pointer, touch and wheel events away from the Phaser canvas / window listeners
+    ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchend', 'touchmove', 'wheel', 'click', 'dblclick', 'contextmenu'].forEach(function (t) {
+      el.addEventListener(t, stop, { passive: true });
+    });
+  }
+  function buildButton() {
+    var b = document.createElement('button');
+    b.id = 'gwj-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Open the Curiosity Journal'); b.title = 'Curiosity Journal';
+    b.innerHTML = svgIcon('book') + '<span class="gwj-badge">new!</span>';
+    guard(b);
+    b.addEventListener('click', function () { api.toggle(); });
+    var foundEl = document.getElementById('found'), card = foundEl && foundEl.closest ? foundEl.closest('.card') : null;
+    if (card) {
+      card.classList.add('gwj-eggcard');
+      // wrap the card's leading text ("Easter eggs:") so narrow phones can drop it; the book icon labels the count
+      var tn = card.firstChild;
+      if (tn && tn.nodeType === 3 && /\S/.test(tn.nodeValue)) { var sp = document.createElement('span'); sp.className = 'gwj-eglabel'; tn.parentNode.insertBefore(sp, tn); sp.appendChild(tn); }
+      var wrap = document.createElement('span'); wrap.className = 'gwj-count';
+      while (card.firstChild) wrap.appendChild(card.firstChild);
+      card.appendChild(b); card.appendChild(wrap);
+    }
+    else {
+      var hud = document.getElementById('hud');
+      if (hud) hud.appendChild(b);
+      else { b.style.position = 'fixed'; b.style.top = '10px'; b.style.right = '10px'; b.style.zIndex = '1500'; document.body.appendChild(b); }
+    }
+    return b;
+  }
+  function buildOverlay() {
+    var ov = document.createElement('div');
+    ov.id = 'gwj-overlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Curiosity Journal');
+    ov.innerHTML = '<div class="gwj-book"><div class="gwj-ribbon"></div><span class="gwj-corner tl"></span><span class="gwj-corner tr"></span><span class="gwj-corner bl"></span><span class="gwj-corner br"></span>' +
+      '<div class="gwj-spread"></div><div class="gwj-nav"><button type="button" class="gwj-prev" aria-label="Previous page">◀</button><span class="gwj-pn"></span>' +
+      '<button type="button" class="gwj-next" aria-label="Next page">▶</button></div><button type="button" class="gwj-x" aria-label="Close journal">✕</button></div>';
+    guard(ov);
+    var book = ov.querySelector('.gwj-book');
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) { api.close(); return; }
+      var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+      if (t.classList.contains('gwj-x')) api.close();
+      else if (t.classList.contains('gwj-prev')) turn(-1);
+      else if (t.classList.contains('gwj-next')) turn(1);
+      else if (t.hasAttribute('data-do')) {
+        var dd = t.getAttribute('data-do');
+        if (dd === 'ask-eggs') { S.confirm = 'eggs'; sfx('click'); render(0); }
+        else if (dd === 'ask-beasts') { S.confirm = 'beasts'; sfx('click'); render(0); }
+        else if (dd === 'cancel') { S.confirm = null; sfx('click'); render(0); }
+        else if (dd === 'reset-eggs') doReset('eggs');
+        else if (dd === 'reset-beasts') doReset('beasts');
+        else if (dd === 'festival') { api.close(); if (GW.Festival && GW.Festival.start) safe(function () { GW.Festival.start(); }); }
+      }
+      else if (t.hasAttribute('data-goto')) goto(+t.getAttribute('data-goto'));
+      else if (t.hasAttribute('data-beast')) gotoPage(pageOfBeast(t.getAttribute('data-beast')));
+      else if (t.hasAttribute('data-page')) gotoPage(pageOfKind(t.getAttribute('data-page')));
+    });
+    var sx = null, sy = 0;   // swipe to turn pages on touch screens
+    book.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length === 1) { sx = t.clientX; sy = t.clientY; } }, { passive: true });
+    book.addEventListener('touchend', function (e) {
+      if (sx == null) return; var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dy) < 45) turn(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    document.body.appendChild(ov);
+    S.ov = ov; S.book = book;
+  }
+  function onKey(e) {
+    if (!S.open) return;
+    var k = e.key;
+    if (k === 'Escape' || k === 'Esc') { api.close(); }
+    else if (k === 'ArrowRight' || k === 'PageDown') turn(1);
+    else if (k === 'ArrowLeft' || k === 'PageUp') turn(-1);
+    else if (k === 'Tab') {   // keep focus inside the book
+      var f = S.ov.querySelectorAll('button:not([disabled])'); if (!f.length) return;
+      var a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (a === first || !S.ov.contains(a))) { last.focus(); e.preventDefault(); }
+      else if (!e.shiftKey && (a === last || !S.ov.contains(a))) { first.focus(); e.preventDefault(); }
+      e.stopPropagation(); return;
+    } else return e.stopPropagation();
+    e.preventDefault(); e.stopPropagation();
+  }
+  function updateBadge() {
+    if (!S.btn) return;
+    var nn = newCount(), n = count();
+    S.btn.classList.toggle('gwj-has-new', nn > 0);
+    S.btn.title = 'Curiosity Journal (' + n + ' of ' + S.eggs.length + ' eggs, ' + ccount() + ' of ' + CREATURES.length + ' creatures' + (nn ? ', ' + nn + ' new' : '') + ')';
+  }
+
+  // ------------------------------------------------------------------ public API
+  var api = {
+    install: function (opts) {
+      return safe(function () {
+        S.opts = opts || {};
+        S.eggs = mergeEggs(S.opts.eggs);
+        readFound();
+        loadSighted();
+        var seen = loadSet(SEEN_KEY); S.seen = {};
+        if (seen) seen.forEach(function (id) { S.seen[id] = true; });
+        else { for (var k in S.found) S.seen[k] = true; for (k in S.sighted) S.seen[k] = true; saveSeen(); }   // first run: nothing is "new"
+        if (!S.installed) {
+          var st = document.createElement('style'); st.id = 'gwj-style'; st.textContent = CSS; document.head.appendChild(st);
+          S.btn = buildButton(); buildOverlay();
+          window.addEventListener('keydown', onKey, true);
+          window.addEventListener('resize', function () { if (S.open) render(0); });
+          S.installed = true;
+        }
+        updateBadge();
+        return api;
+      });
+    },
+    refresh: function () {
+      safe(function () { if (!S.installed) return; readFound(); loadSighted(); updateBadge(); if (S.open) render(0); });
+    },
+    open: function (page) {
+      safe(function () {
+        if (!S.installed) return;
+        readFound();
+        if (typeof page === 'number') S.page = page;
+        else {
+          var nw = S.eggs.map(function (e, i) { return S.found[e.id] && !S.seen[e.id] ? i : -1; }).filter(function (i) { return i >= 0; });
+          var nb = CREATURES.filter(function (c) { return S.sighted[c.id] && !S.seen[c.id]; });
+          S.page = nw.length ? (count() >= S.eggs.length ? pageOfKind('finale') : pageOfEgg(nw[0])) :
+            nb.length ? (ccount() >= CREATURES.length ? pageOfKind('bcover') : pageOfBeast(nb[0].id)) : (S.open ? S.page : 0);
+        }
+        S.fresh = {}; for (var f in S.found) if (!S.seen[f]) S.fresh[f] = true;
+        for (f in S.sighted) if (!S.seen[f]) S.fresh[f] = true;   // tagged "new!" while this visit lasts
+        S.open = true; S.lastFocus = document.activeElement;
+        S.ov.classList.add('gwj-open'); document.body.classList.add('gw-journal-open');
+        render(0);
+        for (var k in S.found) S.seen[k] = true;
+        for (k in S.sighted) S.seen[k] = true;
+        saveSeen(); updateBadge(); sfx('page');
+        var x = S.ov.querySelector('.gwj-x'); if (x) try { x.focus({ preventScroll: true }); } catch (e) {}
+        if (typeof S.opts.onOpen === 'function') safe(function () { S.opts.onOpen(); });
+      });
+    },
+    close: function () {
+      safe(function () {
+        if (!S.open) return;
+        S.open = false; S.confirm = null; S.ov.classList.remove('gwj-open'); document.body.classList.remove('gw-journal-open');
+        sfx('close');
+        if (S.lastFocus && S.lastFocus.focus) try { S.lastFocus.focus({ preventScroll: true }); } catch (e) {}
+        if (typeof S.opts.onClose === 'function') safe(function () { S.opts.onClose(); });
+      });
+    },
+    sighted: function (id) {   // record a Bestiary creature; returns true the first time
+      return !!safe(function () {
+        if (!CBYID[id]) return false;
+        if (!S.installed) loadSighted();
+        if (S.sighted[id]) return false;
+        S.sighted[id] = true; saveSighted();
+        if (S.installed) { updateBadge(); if (S.open) render(0); }
+        return true;
+      });
+    },
+    reset: function (kind) { safe(function () { if (S.installed && (kind === 'eggs' || kind === 'beasts')) doReset(kind); }); },
+    isKeeper: function () { return keeper(); },
+    isSighted: function (id) { if (!S.installed) loadSighted(); return !!S.sighted[id]; },
+    bestiary: function () { if (!S.installed) loadSighted(); return CREATURES.map(function (c) { return { id: c.id, group: c.g, name: c.n, lore: c.l, hint: c.h, seen: !!S.sighted[c.id] }; }); },
+    toggle: function () { if (S.open) api.close(); else api.open(); },
+    isOpen: function () { return S.open; },
+    // for tests / the lead: riddle and title data (read-only copies)
+    icon: function (id) { return svgIcon(ICONS[id] ? id : 'star'); },   // inline SVG pixel icon for an egg or creature id
+    entries: function () { return S.eggs.map(function (e) { var d = DATA[e.id] || {}; return { id: e.id, title: d.t || e.id, riddle: (d.r || []).slice(), found: !!S.found[e.id], room: e.room || null }; }); }
+  };
+  GW.Journal = api;
+})();

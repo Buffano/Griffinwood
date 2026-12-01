@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Griffinwood Village</title>
+<style>
+  html,body{margin:0;height:100%;background:#1d1630;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#f7f1e3}
+  #game{position:fixed;inset:0}
+  #hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+  .card{background:rgba(30,20,55,.85);border:2px solid #4a3a6e;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5}
+  #title{color:#e8b84a;font-size:18px;letter-spacing:1px}
+  #info{position:fixed;bottom:10px;left:10px;right:10px;max-width:460px;display:none}
+  #info b{color:#e8b84a}
+  #people{position:fixed;top:64px;right:10px;width:220px;max-height:55vh;overflow:auto;pointer-events:auto;font-size:13px}
+  #people.hidden ul{display:none}
+  #people h3{margin:0;font-size:14px;color:#e8b84a;cursor:pointer}
+  #people ul{list-style:none;margin:6px 0 0;padding:0}
+  #people li{padding:4px 2px;border-top:1px solid #4a3a6e;cursor:pointer}
+  #people li:hover{background:#3a2c60}
+  #people li b{color:#f7f1e3}
+  #people li span{display:block;opacity:.75;font-size:12px}
+  @media (max-width:600px){
+    #title{font-size:14px} .card{font-size:12px;padding:6px 9px}
+    #people{top:auto;bottom:58px;right:10px;width:170px;font-size:12px;max-height:45vh}
+    #people:not(.open) ul{display:none}
+    #info{right:190px;bottom:58px;max-width:none;font-size:12px}
+    #hint{display:none}
+  }
+  #skip{pointer-events:auto;margin-top:6px;background:#e8b84a;color:#2b2140;border:0;border-radius:5px;padding:4px 8px;font-family:inherit;font-weight:bold;cursor:pointer}
+  body.gw-in-shop #people, body.gw-in-shop #hint{display:none}
+  #hint{position:fixed;bottom:10px;right:10px;font-size:12px;opacity:.8;pointer-events:none}
+  body.gw-in-room #vcard{display:none!important}
+  #vcard{position:fixed;left:10px;bottom:10px;width:min(300px,calc(100vw - 20px));display:none;pointer-events:auto}
+  #vcard .row{display:flex;gap:10px;align-items:center}
+  #vcard canvas{width:78px;height:108px;image-rendering:pixelated;background:#3a2c60;border:2px solid #4a3a6e;border-radius:6px;flex:none}
+  #vcard h4{margin:0;color:#e8b84a;font-size:16px}
+  #vcard .role{opacity:.8;font-size:12px}
+  #vcard .now{margin-top:6px;font-size:13px}
+  #vcard button{margin-top:8px;margin-right:6px;background:#e8b84a;color:#2b2140;border:0;border-radius:5px;padding:4px 10px;font-family:inherit;font-weight:bold;cursor:pointer}
+  #vcard button.x{background:#4a3a6e;color:#f7f1e3}
+  @media (max-width:600px){ #vcard{bottom:58px;width:min(250px,calc(100vw - 200px));font-size:12px} #vcard canvas{width:52px;height:72px} }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="card"><div id="title">GRIFFINWOOD VILLAGE</div><div id="clock">Morning</div><button id="skip" title="Jump ahead in time">Skip ahead ⏩</button></div>
+  <div class="card">Easter eggs: <b id="found">0</b> / <span id="total">0</span></div>
+</div>
+<div id="people" class="card"><h3 id="peopleToggle">Villagers ▾</h3><ul id="peopleList"></ul></div>
+<div id="vcard" class="card"></div>
+<div id="info" class="card"></div>
+<div id="hint">Click villagers, doors or the Owlery window · Book = egg journal · Scroll or pinch to zoom · Drag to pan</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script>window.GW = window.GW || {};</script>
+<script src="js/world-art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/island-art.js"></script>
+<script src="js/island.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/harbor.js"></script>
+<script src="js/visitors.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/island-life.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/interior.js"></script>
+<script src="js/interior-cottage.js"></script>
+<script src="js/interior-hall.js"></script>
+<script src="js/interior-library.js"></script>
+<script src="js/interior-staircase.js"></script>
+<script src="js/interior-royal.js"></script>
+<script src="js/interior-kitchen.js"></script>
+<script src="js/interior-owlery.js"></script>
+<script src="js/interior-barracks.js"></script>
+<script src="js/interior-dungeon.js"></script>
+<script src="js/interior-tavern.js"></script>
+<script src="js/interior-bedroom.js"></script>
+<script src="js/interior-pantry.js"></script>
+<script src="js/interior-isle.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/festival.js"></script>
+<script src="js/ferry.js"></script>
+<script src="js/weather.js"></script>
+<script>
+// ---------- settings ----------
+const DAY_LENGTH = 120000; // ms for a full day/night cycle
+const EGG_KEY = 'griffinwood-eggs-v1';
+
+// ---------- Easter eggs (hidden sparkles; the names are the nods) ----------
+const EGGS = [
+  {id:'triforce-stone', gx:12, gy:7, label:'A tiny golden triangle hidden in the stonework.'},
+  {id:'pokeball-garden', gx:33, gy:24, label:'A red-and-white ball half-buried in the flowers.'},
+  {id:'hogwarts-sign', gx:19, gy:4, label:'A faded wooden sign reading "Platform Nine & Three-Quarters".'},
+  {id:'ring-inscription', gx:36, gy:9, label:'Tiny runes on a gate: "One ring to rule them all" (Elvish, of course).'},
+  {id:'koi-secret', gx:27, gy:26, label:'A koi fish that waves back when you look at it.'},
+  {id:'slime-hop', gx:11, gy:27, label:'A slime that bounces in a little circle.'},
+  {id:'sword-in-stone', gx:20, gy:14, label:'A sword resting in the fountain basin, half-sunk.'},
+  {id:'owl-post', gx:37.5, gy:18.5, label:'A barn owl waiting on the lamp post with a letter.'},
+  {id:'bard-tune', gx:5, gy:13, label:'A harp-shaped rune that plays a 4-note tune when clicked.'},
+  {id:'ghost-lantern', gx:30, gy:5, label:'A ghostly lantern that drifts in the night.'},
+  {id:'chocobo-spot', gx:16, gy:24, label:'A large yellow bird footprint trail leading into the bushes.'},
+  {id:'dragon-scale', gx:24, gy:8, label:'A dragon scale shining in the moonlight.'},
+  {id:'red-potion', room:'shop', label:'A red potion on the top shelf. It restores exactly one heart.'},
+  {id:'everyflavour-beans', room:'shop', label:'A box of every-flavour beans on the counter. You got earwax. Of course you did.'},
+  {id:'blue-ocarina', room:'cottage', label:'A small blue clay ocarina resting on the mantel. Someone hums an old lullaby nearby.'},
+  {id:'big-sleepy-plush', room:'cottage', label:'A huge, round, sleepy moon-owl plush wedged into the bedroom corner. It is not moving. It will never move.'},
+  {id:'talking-hat', room:'hall', label:'A dusty plum felt hat with a darned star patch, slumped on a stool. It mumbles house names when poked.'},
+  {id:'winged-golden-ball', room:'hall', label:'A tiny amber orb on moth-soft wings, zipping under the rafters. Caught it! Fifty points to you, probably.'},
+  {id:'cursed-tome', room:'library', label:'A moss-green book bound in chains, with brass teeth on its clasp. It rattles, snaps, and would very much like a stroke down the spine.'},
+  {id:'glowing-shard', room:'library', label:'A sliver of violet crystal floating under a glass dome. Collect a few more and something big might happen. Probably.'},
+  {id:'another-castle-note', room:'royal', label:'A folded note pinned to the chair beside the throne: "Sorry! The princess is visiting another castle this week."'},
+  {id:'mushroom-stew', room:'kitchen', label:'A bubbling pot in the castle kitchen with a note: "Do not eat the glowing mushroom." (You will.)'},
+  {id:'bottled-message', gx:34, gy:30, label:'A stoppered bottle at the foot of the south pier, with a note inside: "Hey! Listen... for the next boat."'},
+  {id:'acceptance-letters', room:'owlery', label:'A heap of identical sealed letters spilling out of the Owlery letter rack, every one addressed to the same person: "You have been accepted. (Again. Please answer.)"'},
+  {id:'angry-hen', room:'owlery', label:'One very cross hen roosting among the owls, beside a sign: "Do NOT poke the hen." You poked the hen. She will remember this.'},
+  {id:'retired-adventurer', room:'dungeon', label:'A tidy empty cell with a bedroll and a sign: "Gone fishing. Back never." A knee brace hangs on the wall with an arrow through it: "I used to be an adventurer like you... then I took an arrow to the knee."'},
+  {id:'dangerous-turnip', room:'dungeon', label:'A hooded old statue by a dungeon torch, holding out a sword, a turnip at his feet. Plaque: "It\'s dangerous to go alone! Take this."'},
+  {id:'watchful-lamp', isle:true, label:'A great fiery eye glows at the top of the lighthouse. It is only the lamp. It is also, somehow, looking at you.'},
+  {id:'speak-friend-door', isle:true, label:'Carved above the sealed arch: "Speak, friend, and enter." You said "melon." Nothing happened.'},
+  {id:'splashy-carp', isle:true, label:'A bucket on the dock holds one very flappy fish. It flops with great enthusiasm and accomplishes absolutely nothing. Mighty on the inside.'},
+  {id:'ruin-hum-stone', isle:true, label:'A stone in the ruin circle hums a tune you almost remember. The moss seems to nod along.'},
+  {id:'bottomless-pantry-jar', room:'pantry', label:'A jar labelled "Do not open: jam, probably." rattles on a pantry shelf. Its lid pops off, and a tiny voice asks, "Is it Tuesday?"'},
+  {id:'royal-pillow-fort', room:'bedroom', label:'A pillow fort on the royal bed. A sign: "Password required. The password is cake."'},
+  {id:'guest-welcome-mint', room:'guestroom', label:'A pillow mint wearing a tiny crown. Its card reads: "Royal guests only."'},
+  {id:'nan-lucky-knot', room:'cottage-nan', label:'A knot of rope on a driftwood plaque: "The knot that holds the whole isle together."'},
+  {id:'half-built-boat', room:'cottage-boat', label:'A three-masted ship in a bottle that is larger than the bottle. It went in small. It has not stopped growing since.'},
+  {id:'lens-wink', room:'lighthouse', label:'The great lens in the lamp room winks once at night. An eye that sees all. Mostly boats.'},
+  {id:'portrait-snore', room:'staircase', label:'An old wizard in a gilded frame, snoring so hard the frame rattles. A small bird has nested in his beard. The bird is snoring too.'},
+  {id:'stair-shuffle', room:'staircase', label:'A single loose stair trotting about the floor like a lost puppy. Whenever you look straight at it, it pretends to be furniture.'},
+  {id:'vault-moon-lock', room:'dungeon-vault', label:'The vault chest has a crescent-moon lock with a small stag-shaped dent beside it. It was plainly waiting for something antlered.'},
+  {id:'vault-spare-key', room:'dungeon-vault', label:'A spare key hangs on a nail in the vault, tagged SPARE. A note: "The real key lives with the stag. This one opens nothing. Sorry."'},
+  {id:'suspicious-cake', room:'royal', label:'A perfect layered cake on the feast table, one candle lit, a tiny flag reading "Totally real." It is probably fine.'},
+];
+const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
+const ISLE_EGGS = EGGS.filter(e => e.isle);
+
+let found = new Set();
+try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
+if (GW.Journal) try { GW.Journal.install({ eggs: EGGS, isFound: id => found.has(id),
+  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
+  onResetBestiary: () => { setTimeout(() => location.reload(), 250); } }); } catch (e) { console.warn('journal', e); }
+
+let infoTimer = null;
+function showInfo(html, ms){
+  const el = document.getElementById('info');
+  el.innerHTML = html; el.style.display = 'block';
+  clearTimeout(infoTimer);
+  infoTimer = setTimeout(()=>{ el.style.display = 'none'; }, ms || 6000);
+}
+
+// ---------- villager cards ----------
+let cardId = null, cardInfo = null;
+function portraitInto(cv, id){
+  try {
+    const sc = window.__gwScene, tex = sc.textures.get('gw-char-' + id), fr = tex.get(0) || tex.get();
+    const img = tex.getSourceImage(), g = cv.getContext('2d');
+    cv.width = fr.cutWidth; cv.height = fr.cutHeight; g.imageSmoothingEnabled = false;
+    g.drawImage(img, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight);
+  } catch (e) { cv.style.display = 'none'; }
+}
+function showCard(info){
+  const el = document.getElementById('vcard');
+  if (!info || !info.id) return false;
+  cardId = info.id; cardInfo = info;
+  el.innerHTML = `<div class="row"><canvas></canvas><div><h4>${info.name}</h4><div class="role">${info.role}</div><div class="now">Now: <span id="vnow">${info.activity}</span></div></div></div><button id="vfollow">Follow</button><button class="x" id="vclose">Close</button>`;
+  portraitInto(el.querySelector('canvas'), info.id);
+  el.style.display = 'block';
+  document.getElementById('info').style.display = 'none';
+  document.getElementById('vclose').onclick = () => { el.style.display = 'none'; cardId = null; };
+  document.getElementById('vfollow').onclick = () => { if (GW.Activities.focus) GW.Activities.focus(cardId); };
+  return true;
+}
+function refreshCard(){
+  if (!cardId) return;
+  const me = GW.Activities.list().find(p => p.id === cardId); if (!me) return;
+  const n = document.getElementById('vnow'); if (n) n.textContent = me.hidden ? (me.activity + ' (indoors)') : me.activity;
+}
+
+function clockLabel(t){
+  if(t<0.2) return 'Before dawn';
+  if(t<0.42) return 'Morning';
+  if(t<0.58) return 'Midday';
+  if(t<0.70) return 'Afternoon';
+  if(t<0.82) return 'Dusk';
+  return 'Night';
+}
+
+class Village extends Phaser.Scene {
+  constructor(){ super('village'); }
+
+  create(){
+    this.timeOfDay = 0.25; // 0..1 (0.25 = morning)
+    window.__gwScene = this;
+    this.clockEl = document.getElementById('clock');
+    this.foundEl = document.getElementById('found');
+    document.getElementById('total').textContent = EGGS.length;
+    this.foundEl.textContent = found.size;
+
+    // Sprite textures and animations (sprites module)
+    GW.Sprites.generate(this);
+
+    // Background, lighting, eggs (world module)
+    const world = GW.World.build(this);
+    let bld = { blocked: [] };
+    try { bld = GW.Buildings.build(this, { onInfo: (i) => showInfo('<b>' + i.name + '</b> · ' + i.role + '<br>' + i.activity, 6000) }) || bld; } catch (e) { console.warn('buildings', e); }
+    const eggSprites = GW.World.placeEggs(this, MAP_EGGS.map(e => ({...e, found: found.has(e.id)})));
+    this.world = world;
+    this.eggSprites = eggSprites;
+    // Keep the egg glints above trees, lamps and props so they can be spotted (still under the day/night grade)
+    Object.values(eggSprites || {}).forEach((s, i) => {
+      try {
+        s.setDepth(800000 + i * 2 + 1);
+        if (s.gwGlow) s.gwGlow.setDepth(800000 + i * 2);
+      } catch (e) {}
+    });
+
+    // Camera: zoom and center from the world bounds
+    const cam = this.cameras.main;
+    cam.setBounds(world.bounds.x, world.bounds.y, world.bounds.w, world.bounds.h);
+    cam.setZoom(window.innerWidth < 600 ? 0.95 : 1.5);
+    cam.centerOn(world.center.x, world.center.y);
+
+    // Dock and passing boats (harbor module)
+    if (GW.Harbor) try {
+      GW.Harbor.build(this, {
+        getTime: () => this.timeOfDay,
+        onInfo: (info) => showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}`, 6000),
+      });
+    } catch (e) { console.warn('harbor', e); }
+
+    // Visitors who arrive by boat (visitors module)
+    if (GW.Visitors) try {
+      GW.Visitors.install(this, {
+        world: world,
+        extraBlocked: bld.blocked || [],
+        getTime: () => this.timeOfDay,
+        onInfo: (info) => showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}`, 6000),
+        onSight: (id) => { if (GW.Journal && GW.Journal.sighted) GW.Journal.sighted(id); },
+      });
+    } catch (e) { console.warn('visitors', e); }
+
+    // Villagers, routines and egg clicks (activities module)
+    GW.Activities.start(this, {
+      world: world,
+      extraBlocked: bld.blocked || [],
+      eggs: MAP_EGGS,
+      getTime: () => this.timeOfDay,
+      onEgg: (id) => this.collectEgg(id),
+      onInfo: (info) => {
+        if (info && info.catch && GW.Audio) { try { GW.Audio.sfx('splash'); } catch (e) {} }
+        if (!showCard(info)) showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}<br><small>Drag the map to stop following.</small>`, 6000);
+      },
+    });
+
+    if (GW.Festival) try { GW.Festival.install(this, { getTime: () => this.timeOfDay, isComplete: () => found.size >= EGGS.length, total: EGGS.length }); } catch (e) { console.warn('festival', e); }
+
+    if (GW.Island) try { GW.Island.install(this, { getTime: () => this.timeOfDay, eggs: ISLE_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island', e); }
+    if (GW.Island && GW.Island.life) try { GW.Island.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island life', e); }
+    if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
+    // Music, ambience and sound effects (audio module)
+    if (GW.Audio) { try { GW.Audio.install({ getTime: () => this.timeOfDay }); } catch (e) { console.warn('audio', e); } }
+    if (GW.Weather) try { GW.Weather.install(this, { getTime: () => this.timeOfDay, onChange: (k) => { if (k === 'rain') showInfo('It is starting to rain.', 4000); } }); } catch (e) { console.warn('weather', e); }
+
+    // Magical creatures (creatures module)
+    if (GW.Creatures) try {
+      GW.Creatures.install(this, {
+        world: world,
+        getTime: () => this.timeOfDay,
+        onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} },
+        onInfo: (info) => showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}`, 6000),
+      });
+    } catch (e) { console.warn('creatures', e); }
+
+    // Building interiors: potion shop, cottage and Wizard Hall (interior modules)
+    if (GW.Interior) {
+      try {
+        GW.Interior.install(this, {
+          getTime: () => this.timeOfDay,
+          eggs: EGGS.filter(e => e.room),
+          onEgg: (id) => this.collectEgg(id),
+          onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} },
+          onInfo: (info) => showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}`, 6000),
+        });
+      } catch (e) { console.warn('interior', e); }
+    }
+
+    // Zoom and drag-to-pan
+    this.input.on('wheel', (p, o, dx, dy) => {
+      cam.setZoom(Phaser.Math.Clamp(cam.zoom - dy * 0.0015, 0.7, 3.5));
+    });
+    this.input.addPointer(1); // second finger for pinch
+    let drag = null, pinch = null;
+    const pinchDist = () => Phaser.Math.Distance.Between(this.input.pointer1.x, this.input.pointer1.y, this.input.pointer2.x, this.input.pointer2.y);
+    this.input.on('pointerdown', p => {
+      if (this.input.pointer1.isDown && this.input.pointer2.isDown) {
+        pinch = { d: pinchDist(), z: cam.zoom }; drag = null;
+      } else {
+        drag = {x:p.x, y:p.y, cx:cam.scrollX, cy:cam.scrollY};
+      }
+    });
+    this.input.on('pointermove', p => {
+      if (pinch && this.input.pointer1.isDown && this.input.pointer2.isDown) {
+        const d = pinchDist();
+        if (pinch.d > 10) cam.setZoom(Phaser.Math.Clamp(pinch.z * d / pinch.d, 0.7, 3.5));
+        return;
+      }
+      if (drag && p.isDown) {
+        cam.scrollX = drag.cx - (p.x - drag.x) / cam.zoom;
+        cam.scrollY = drag.cy - (p.y - drag.y) / cam.zoom;
+      }
+    });
+    this.input.on('pointerup', () => {
+      if (pinch && !(this.input.pointer1.isDown && this.input.pointer2.isDown)) pinch = null;
+      if (!this.input.activePointer.isDown) drag = null;
+    });
+  }
+
+  collectEgg(id){
+    const egg = EGGS.find(e => e.id === id);
+    if (!egg) return;
+    if (!found.has(id)) {
+      found.add(id);
+      try { localStorage.setItem(EGG_KEY, JSON.stringify([...found])); } catch(e) {}
+      this.foundEl.textContent = found.size;
+      if (GW.Journal) GW.Journal.refresh();
+      if (GW.Festival) { try { GW.Festival.check(); } catch (e) {} }
+      if (GW.Audio && !egg.room) { try { GW.Audio.sfx('egg'); } catch (e) {} }  // room eggs chime from the interior module
+    }
+    const sprite = this.eggSprites && this.eggSprites[id];
+    if (sprite) GW.World.setEggFound(sprite, true);
+    showInfo(`<b>Easter egg:</b> ${egg.label}`, 6000);
+  }
+
+  refreshPeople(){
+    if (!GW.Activities.list) return;
+    const ul = document.getElementById('peopleList');
+    const onIsle = GW.Island && GW.Island.active && GW.Island.active();
+    const rows = onIsle ? [] : GW.Activities.list().filter(p => !p.hidden);
+    if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
+    if (GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
+    ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
+  }
+
+  update(time, delta){
+    this.peopleTimer = (this.peopleTimer || 0) - delta;
+    if (this.peopleTimer <= 0) { this.peopleTimer = 1000; try { this.refreshPeople(); } catch(e) {} }
+    this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1;
+    if (GW.Festival) { try { GW.Festival.update(time, delta); } catch (e) {} }
+    if (GW.Island) { try { GW.Island.update(time, delta); } catch (e) {} }
+    if (GW.Island && GW.Island.life) { try { GW.Island.life.update(time, delta); } catch (e) {} }
+    if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
+    this.clockEl.textContent = clockLabel(this.timeOfDay);
+    GW.World.setDaylight(this, this.timeOfDay);
+    if (GW.Weather) { try { GW.Weather.update(time, delta); } catch (e) {} }
+    if (GW.Harbor) { try { GW.Harbor.update(time, delta); } catch (e) {} }
+    if (GW.Visitors) { try { GW.Visitors.update(time, delta); } catch (e) {} }
+    if (GW.Creatures) { try { GW.Creatures.update(time, delta); } catch (e) {} }
+    GW.Activities.update(time, delta);
+    this.mmTimer = (this.mmTimer || 0) - delta;
+    if (this.mmTimer <= 0) { this.mmTimer = 200; try { refreshCard(); } catch (e) {} }
+  }
+}
+
+document.getElementById('peopleList').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li || !GW.Activities.focus) return;
+  if (li.dataset.isle && GW.Island && GW.Island.life) { try { GW.Island.life.focus(li.dataset.id); const me = GW.Island.life.list().find(p => p.id === li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }
+  const info = GW.Activities.focus(li.dataset.id);
+  if (info && !showCard(info)) showInfo(`<b>${info.name}</b> · ${info.role}<br>Now: ${info.activity}<br><small>Drag the map to stop following.</small>`, 6000);
+});
+document.getElementById('skip').addEventListener('click', () => {
+  const sc = window.__gwScene; if (!sc) return;
+  const stops = [0.3, 0.5, 0.64, 0.76, 0.9];
+  const t = sc.timeOfDay;
+  sc.timeOfDay = stops.find(s => s > t + 0.02) ?? stops[0];
+  if (GW.Activities.setTime) GW.Activities.setTime(sc.timeOfDay);
+});
+document.getElementById('peopleToggle').addEventListener('click', () => {
+  document.getElementById('people').classList.toggle('open');
+});
+
+new Phaser.Game({
+  type: Phaser.AUTO,
+  parent: 'game',
+  backgroundColor: '#1d1630',
+  pixelArt: true,
+  scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scene: [Village],
+  input: { mouse: { preventDefaultWheel: true } },
+});
+</script>
+</body>
+</html>
