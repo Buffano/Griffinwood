@@ -1002,12 +1002,13 @@
     var wr = st.wRain || 0, wf = st.wFog || 0, oc = Math.min(1, wr + 0.55 * wf);   // v10 weather (World.setWeather)
     st.lastT = t;
     var gc = mixc(mixc(DAY_GRADE, DUSK_GRADE, dusk), NIGHT_GRADE, night);
-    var sg = SEASON_GRADE[st.season || 'spring'] || 0xffffff;
+    var inRim = false; try { inRim = !!(GW.Rim && GW.Rim.active && GW.Rim.active()); } catch (e) {}
+    var sg = inRim ? 0xffffff : (SEASON_GRADE[st.season || 'spring'] || 0xffffff);              // v18.1: the Rimeveil keeps its own look in every season
     if (sg !== 0xffffff) gc = mixc(gc, mulc(gc, sg), 1 - 0.55 * night);                   // v18 seasonal tint (softer at night)
     if (wr > 0.001) gc = mixc(gc, mulc(gc, RAIN_GRADE), wr);
     if (wf > 0.001) gc = mixc(gc, mulc(gc, FOG_GRADE), wf);
     st.grade.setFillStyle(gc, 1);
-    st.bloom.setFillStyle(mixc(mixc(0xffb070, 0xff8a50, dusk), 0x4a3a9a, night), (0.05 * (SEASON_BLOOM[st.season || 'spring'] || 1) + 0.09 * dusk + 0.07 * night) * (1 - 0.6 * oc));
+    st.bloom.setFillStyle(mixc(mixc(0xffb070, 0xff8a50, dusk), 0x4a3a9a, night), (0.05 * (inRim ? 1 : (SEASON_BLOOM[st.season || 'spring'] || 1)) + 0.09 * dusk + 0.07 * night) * (1 - 0.6 * oc));
     st.vign.setAlpha(0.6 + 0.4 * night);
     st.glintK = 1 - 0.55 * night;
     st.shaftK = (1 - night) * (0.13 + 0.16 * dusk) * (1 - oc);

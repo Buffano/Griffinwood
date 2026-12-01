@@ -1,5 +1,5 @@
 /* Griffinwood Village - js/interior-houses-common.js (v18)
- * Four house common rooms, one per house, each reached by a new door in that house's dormitory (house-ember / -tidewing / -thornfox / -starmoth
+ * Four house common rooms, one per house, each reached from the Great Staircase (v18.1) and leading up to that house's dormitory (house-ember / -tidewing / -thornfox / -starmoth
  * call GW.Interior.go('common-ember') etc.) and each with a DORM door back to the matching bedroom. All are noZone rooms (GW.Interior.addRoom), 11 x 9 cells.
  *  - 'common-ember'    Ember Hart: a stone hearth with a roaring fire, red pouffes, a big study table, a Snap table. Eggs: 'common-ember-toast-plate', 'common-ember-toast-clock'.
  *  - 'common-tidewing' Tidewing: a blue-green hearth, wave cushions, tide charts, knots-and-crosses. Eggs: 'common-tidewing-conch', 'common-tidewing-tide-chart'.
@@ -15,7 +15,7 @@
   if (!GW.Interior || !GW.Interior._lib) return;
   var L = GW.Interior._lib, C = L.C, P = L.P, mk = L.mk, R = L.R, mix = L.mix, poly = L.poly, line = L.line, halo = L.halo;
   var OUT = C.OUT, WOOD = C.WOOD, WOODH = C.WOODH, WOODD = C.WOODD, WOODX = C.WOODX, GOLD = C.GOLD, GOLDD = C.GOLDD, GOLDH = C.GOLDH, IRON = C.IRON;
-  var GEOM = { nx: 11, ny: 9, wh: 112 }, DOOR = { u: 104, w: 24 };
+  var GEOM = { nx: 11, ny: 9, wh: 112 }, DOOR = { u: 104, w: 24 }, DDOOR = { u: 5, w: 20 };   // v18.1: DOOR = the way out to the Great Staircase (left wall); DDOOR = the door up to the dormitory (right wall)
   var CREAM = '#f6ecd8', CREAMD = '#d8ccb0';
 
   // ------------------------------------------------------------------ small helpers (same shapes as interior-bedroom.js, kept local so this file stands alone)
@@ -484,6 +484,13 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     [u0, u0 + ow / 2].forEach(function (lu) { var lw = ow / 2 - 1; WL.F(lu, 3, lw, 29, WL.D('#7a5a3a')); WL.F(lu, 3, lw, 1, WL.D('#4a2c1c')); for (var pq = 3; pq < lw; pq += 4) WL.F(lu + pq, 4, 1, 27, WL.D('#5a3e28')); WL.F(lu + 1, 4, 1, 27, WL.D('#c8955f')); WL.F(lu, 30, lw, 2, WL.D(IRON[1])); });
     WL.F(u0 + ow / 2 - 3, 13, 6, 8, GOLDD); WL.F(u0 + ow / 2 - 2, 14, 4, 6, GOLD); WL.F(u0 + ow / 2 - 2, 19, 4, 1, GOLDH);
     WL.F(u0 - 3, 46, ow + 6, 9, WL.D(WOODD)); WL.F(u0 - 3, 54, ow + 6, 1, WL.D(GOLDD)); WL.F(u0 - 3, 46, ow + 6, 1, WL.D(GOLD));
+    // v18.1: the way up to the dormitory: a second door on the right wall, near the back corner
+    var du0 = DDOOR.u, dw0 = DDOOR.w, F3 = WR.F, D3 = WR.D;
+    F3(du0 - 3, 0, dw0 + 6, 56, D3('#8e7464')); F3(du0 - 3, 0, 3, 56, D3('#a8987c')); F3(du0 + dw0, 0, 3, 56, D3('#6e5a48'));
+    F3(du0, 0, dw0, 46, D3('#2a1a14')); F3(du0 + 1, 32, dw0 - 2, 13, D3(h.d));
+    [du0, du0 + dw0 / 2].forEach(function (lu) { var lw = dw0 / 2 - 1; F3(lu, 3, lw, 29, D3('#7a5a3a')); F3(lu, 3, lw, 1, D3('#4a2c1c')); for (var pq = 3; pq < lw; pq += 4) F3(lu + pq, 4, 1, 27, D3('#5a3e28')); F3(lu + 1, 4, 1, 27, D3('#c8955f')); F3(lu, 30, lw, 2, D3(IRON[1])); });
+    F3(du0 + dw0 / 2 - 3, 13, 6, 8, GOLDD); F3(du0 + dw0 / 2 - 2, 14, 4, 6, GOLD); F3(du0 + dw0 / 2 - 2, 19, 4, 1, GOLDH);
+    F3(du0 - 3, 46, dw0 + 6, 9, D3(WOODD)); F3(du0 - 3, 54, dw0 + 6, 1, D3(GOLDD)); F3(du0 - 3, 46, dw0 + 6, 1, D3(GOLD));
     banner(WL.F, WL.D, 76, h);
     // the egg on the left wall (u 75..97 is covered by the banner above v 72; the piece itself hangs below it at v 36..68)
     var F = WL.F, D = WL.D;
@@ -590,8 +597,11 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var wq = wallRect('R', 38, 76, 32, 80);
     add({ x: wq.x, y: wq.y, w: wq.w, h: wq.h, stop: true, fn: function (sc) { sc.say(h.windowLine(sc.curT || 0.4), wq.x + wq.w / 2, wq.y, 'parch'); } });
     var dA = P(0.05, (DOOR.u + DOOR.w) / 16, 0), dB = P(0.05, DOOR.u / 16, 0), dT = P(0.05, DOOR.u / 16, 55);
-    var pl2 = plaqueCanvas(['DORM'], GOLDH), pc = P(0.05, (DOOR.u + DOOR.w / 2) / 16, 62); g.drawImage(pl2, Math.round(pc[0] - pl2.width / 2), Math.round(pc[1] - pl2.height / 2));
-    art.statics.unshift({ id: 'dorm-door', x: dA[0] - 3, y: dT[1] - 3, w: dB[0] - dA[0] + 6, h: dA[1] - dT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, h.home, 'The door back to the dormitory.', (dA[0] + dB[0]) / 2, dT[1]); } });
+    var pl2 = plaqueCanvas(['STAIRS'], GOLDH), pc = P(0.05, (DOOR.u + DOOR.w / 2) / 16, 62); g.drawImage(pl2, Math.round(pc[0] - pl2.width / 2), Math.round(pc[1] - pl2.height / 2));
+    art.statics.unshift({ id: 'stair-door', x: dA[0] - 3, y: dT[1] - 3, w: dB[0] - dA[0] + 6, h: dA[1] - dT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, 'staircase', 'The door back to the Great Staircase.', (dA[0] + dB[0]) / 2, dT[1]); } });
+    var eA = P(DDOOR.u / 16, 0.05, 0), eB = P((DDOOR.u + DDOOR.w) / 16, 0.05, 0), eT = P(DDOOR.u / 16, 0.05, 55);
+    var pl3 = plaqueCanvas(['DORM'], GOLDH), pc3 = P((DDOOR.u + DDOOR.w / 2) / 16, 0.05, 62); g.drawImage(pl3, Math.round(pc3[0] - pl3.width / 2), Math.round(pc3[1] - pl3.height / 2));
+    art.statics.unshift({ id: 'dorm-door', x: eA[0] - 3, y: eT[1] - 3, w: eB[0] - eA[0] + 6, h: eB[1] - eT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, h.home, 'The door up to the dormitory.', (eA[0] + eB[0]) / 2, eT[1]); } });
     L.finishKit(K); h.art = art; return art;
   }
   var HEARTHTXT = {

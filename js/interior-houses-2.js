@@ -19,7 +19,7 @@
   var OUT = C.OUT, WOOD = C.WOOD, WOODH = C.WOODH, WOODD = C.WOODD, WOODX = C.WOODX, GOLD = C.GOLD, GOLDD = C.GOLDD, GOLDH = C.GOLDH, IRON = C.IRON;
   var GEOM = { nx: 10, ny: 8, wh: 104 };
   var CREAM = '#f6ecd8', CREAMD = '#d8ccb0';
-  var DOORU = 96, DOORW = 24, CDOORU = 10, CDOORW = 24;   // v18: CDOOR = the right-wall door to the common room                        // the door on the left wall (wall-space u; iy 6.0 .. 7.5)
+  var DOORU = 96, DOORW = 24;                        // the door on the left wall (wall-space u; iy 6.0 .. 7.5)
   var BEDS = [{ axis: 'x', w0: 0.6 }, { axis: 'x', w0: 3.0 }, { axis: 'y', w0: 6.0 }, { axis: 'y', w0: 8.3 }];   // axis x: head on the left wall; y: head on the right wall
 
   // ------------------------------------------------------------------ small helpers
@@ -150,14 +150,6 @@
       },
       decor: function (WR, WL) {
         var r = rng(TF ? 77 : 88), n, u;
-        (function () {       // v18: a door on the right wall (near the corner) to this house's common room
-          var F2 = WR.F, D2 = WR.D, cu0 = CDOORU, cw0 = CDOORW;
-          F2(cu0 - 3, 0, cw0 + 6, 56, D2('#8e7464')); F2(cu0 - 3, 0, 3, 56, D2('#a8987c')); F2(cu0 + cw0, 0, 3, 56, D2('#6e5a48'));
-          F2(cu0, 0, cw0, 46, D2('#2a1a14')); F2(cu0 + 1, 32, cw0 - 2, 13, D2(H.d));
-          [cu0, cu0 + cw0 / 2].forEach(function (lu) { var lw = cw0 / 2 - 1; F2(lu, 3, lw, 29, D2('#7a5a3a')); F2(lu, 3, lw, 1, D2('#4a2c1c')); for (var pq = 3; pq < lw; pq += 4) F2(lu + pq, 4, 1, 27, D2('#5a3e28')); F2(lu + 1, 4, 1, 27, D2('#c8955f')); F2(lu, 30, lw, 2, D2(IRON[1])); });
-          F2(cu0 + cw0 / 2 - 3, 13, 6, 8, GOLDD); F2(cu0 + cw0 / 2 - 2, 14, 4, 6, GOLD); F2(cu0 + cw0 / 2 - 2, 19, 4, 1, GOLDH);
-          F2(cu0 - 3, 46, cw0 + 6, 9, D2(WOODD)); F2(cu0 - 3, 54, cw0 + 6, 1, D2(GOLDD)); F2(cu0 - 3, 46, cw0 + 6, 1, D2(GOLD));
-        })();
         if (TF) {       // hanging vines on both walls
           [[WR, 160, 'R'], [WL, 128, 'L']].forEach(function (pr) {
             var W = pr[0], len = pr[1];
@@ -301,15 +293,11 @@
     }
 
     // ---- candles on the right wall and the left wall, and a sconce by the door
-    [[3.1, 0.05, 54], [9.4, 0.05, 54], [0.05, 5.65, 54], [0.05, 0.25, 54]].forEach(function (s2) { var p = P(s2[0], s2[1], s2[2]); R(g, p[0] - 1, p[1] - 3, 3, 6, GOLDD); K.candle(p[0], p[1] + 1, 5, false); });
+    [[2.4, 0.05, 54], [9.4, 0.05, 54], [0.05, 5.65, 54], [0.05, 0.25, 54]].forEach(function (s2) { var p = P(s2[0], s2[1], s2[2]); R(g, p[0] - 1, p[1] - 3, 3, 6, GOLDD); K.candle(p[0], p[1] + 1, 5, false); });
 
     // ---- the door back to the staircase (left wall): a click goes through
     var hdA = P(0.05, (DOORU + DOORW) / 16, 0), hdB = P(0.05, DOORU / 16, 0), hdT = P(0.05, DOORU / 16, 55);
-    var ccA = P(CDOORU / 16, 0.05, 0), ccB = P((CDOORU + CDOORW) / 16, 0.05, 0), ccT = P(CDOORU / 16, 0.05, 55), cpl = cvs(26, 9), cq = cpl.g;
-    R(cq, 0, 0, 26, 9, GOLDD); R(cq, 1, 1, 24, 7, H.d); for (var cn = 0; cn < 7; cn++) { R(cq, 3 + cn * 3, 2, 2, 5, cn % 2 ? H.t : H.ac); R(cq, 3 + cn * 3, 4, 2, 1, H.d); }
-    var ccP = P((CDOORU + CDOORW / 2) / 16, 0.05, 62); g.drawImage(cpl.c, Math.round(ccP[0] - 13), Math.round(ccP[1] - 4));
-    art.statics.unshift({ id: 'common-door', x: ccA[0] - 3, y: ccT[1] - 3, w: ccB[0] - ccA[0] + 6, h: ccB[1] - ccT[1] + 3, stop: true, fn: function (sc) { var k = 'common-' + id; if (GW.Interior.go && GW.Interior.rooms().indexOf(k) >= 0) GW.Interior.go(k); else sc.say('The door to the ' + H.name + ' common room.', (ccA[0] + ccB[0]) / 2, ccT[1], 'parch'); } });
-    art.statics.unshift({ id: 'stair-door', x: hdA[0] - 3, y: hdT[1] - 3, w: hdB[0] - hdA[0] + 6, h: hdA[1] - hdT[1] + 3, stop: true, fn: function (sc) { goStairs(sc, (hdA[0] + hdB[0]) / 2, hdT[1]); } });
+    art.statics.unshift({ id: 'stair-door', x: hdA[0] - 3, y: hdT[1] - 3, w: hdB[0] - hdA[0] + 6, h: hdA[1] - hdT[1] + 3, stop: true, fn: function (sc) { var k = 'common-' + id; if (GW.Interior.go && GW.Interior.rooms().indexOf(k) >= 0) GW.Interior.go(k); else sc.say('The door down to the ' + H.name + ' common room.', (hdA[0] + hdB[0]) / 2, hdT[1], 'parch'); } });
     var plq = cvs(30, 9), pq = plq.g; R(pq, 0, 0, 30, 9, GOLDD); R(pq, 1, 1, 28, 7, H.d);
     (TF ? 'THORNFOX' : 'STARMOTH').split('').forEach(function (ch, n) { /* the name is spelt by small tick marks (a legend of the house) */ R(pq, 2 + n * 3, 2, 2, 5, n % 2 ? H.t : H.ac); R(pq, 2 + n * 3, 4, 2, 1, H.d); });
     var pb2 = wallBlit(g, 'L', 5.55, 0.03, 66, plq.c); void pb2;

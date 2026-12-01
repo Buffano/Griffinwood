@@ -16,7 +16,7 @@
   if (!GW.Interior || !GW.Interior._lib) return;
   var L = GW.Interior._lib, C = L.C, P = L.P, mk = L.mk, R = L.R, mix = L.mix, poly = L.poly, line = L.line, halo = L.halo;
   var OUT = C.OUT, WOOD = C.WOOD, WOODH = C.WOODH, WOODD = C.WOODD, WOODX = C.WOODX, GOLD = C.GOLD, GOLDD = C.GOLDD, GOLDH = C.GOLDH, IRON = C.IRON;
-  var GEOM = { nx: 10, ny: 9, wh: 112 }, DOOR = { u: 104, w: 24 }, CDOOR = { u: 10, w: 24 };   // v18: CDOOR = the door to the common room (right wall)
+  var GEOM = { nx: 10, ny: 9, wh: 112 }, DOOR = { u: 104, w: 24 };
   var CREAM = '#f6ecd8', CREAMD = '#d8ccb0';
 
   // ------------------------------------------------------------------ small helpers (same shapes as interior-bedroom.js, kept local so this file stands alone)
@@ -196,13 +196,6 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     [u0, u0 + ow / 2].forEach(function (lu) { var lw = ow / 2 - 1; WL.F(lu, 3, lw, 29, WL.D('#7a5a3a')); WL.F(lu, 3, lw, 1, WL.D('#4a2c1c')); for (var pq = 3; pq < lw; pq += 4) WL.F(lu + pq, 4, 1, 27, WL.D('#5a3e28')); WL.F(lu + 1, 4, 1, 27, WL.D('#c8955f')); WL.F(lu, 30, lw, 2, WL.D(IRON[1])); });
     WL.F(u0 + ow / 2 - 3, 13, 6, 8, GOLDD); WL.F(u0 + ow / 2 - 2, 14, 4, 6, GOLD); WL.F(u0 + ow / 2 - 2, 19, 4, 1, GOLDH);
     WL.F(u0 - 3, 46, ow + 6, 9, WL.D(WOODD)); WL.F(u0 - 3, 54, ow + 6, 1, WL.D(GOLDD)); WL.F(u0 - 3, 46, ow + 6, 1, WL.D(GOLDD));
-    // v18: a second door, on the right wall near the corner, to this house's common room
-    var cu0 = CDOOR.u, cw0 = CDOOR.w, F2 = WR.F, D2 = WR.D;
-    F2(cu0 - 3, 0, cw0 + 6, 56, D2('#8e7464')); F2(cu0 - 3, 0, 3, 56, D2('#a8987c')); F2(cu0 + cw0, 0, 3, 56, D2('#6e5a48'));
-    F2(cu0, 0, cw0, 46, D2('#2a1a14')); F2(cu0 + 1, 32, cw0 - 2, 13, D2(H.d));
-    [cu0, cu0 + cw0 / 2].forEach(function (lu) { var lw = cw0 / 2 - 1; F2(lu, 3, lw, 29, D2('#7a5a3a')); F2(lu, 3, lw, 1, D2('#4a2c1c')); for (var pq = 3; pq < lw; pq += 4) F2(lu + pq, 4, 1, 27, D2('#5a3e28')); F2(lu + 1, 4, 1, 27, D2('#c8955f')); F2(lu, 30, lw, 2, D2(IRON[1])); });
-    F2(cu0 + cw0 / 2 - 3, 13, 6, 8, GOLDD); F2(cu0 + cw0 / 2 - 2, 14, 4, 6, GOLD); F2(cu0 + cw0 / 2 - 2, 19, 4, 1, GOLDH);
-    F2(cu0 - 3, 46, cw0 + 6, 9, D2(WOODD)); F2(cu0 - 3, 54, cw0 + 6, 1, D2(GOLDD)); F2(cu0 - 3, 46, cw0 + 6, 1, D2(GOLDD));
     bannerW(WL.F, WL.D, 43, H); bannerW(WR.F, WR.D, 116, H);
     T.walls(cfg, WR, WL, arch);
   }
@@ -363,14 +356,14 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
       var rcs = P(9.0, 0.9, 6); R(g, rcs[0] + 10, rcs[1] - 3, 7, 1, '#c8a868'); R(g, rcs[0] + 16, rcs[1] - 2, 1, 4, '#a88848');
       add({ x: P(8.4, 1.35, 0)[0] - 5, y: P(8.4, 0.4, 14)[1], w: 46, h: 34, texts: ['A coil of rope. Rule of the house: nobody coils it the same way twice. It is coiled, it is knotted, it is a small mystery.', 'A rope. It is slightly damp. Everything here is slightly damp. The Tidewings call it "atmosphere".'] });
       // shell lamps on the wall brackets: glowing aqua scallops
-      [[3.0, 0.05, 56], [0.05, 2.9, 62], [6.45, 0.05, 54]].forEach(function (s, n) {
+      [[2.0, 0.05, 56], [0.05, 2.9, 62], [6.45, 0.05, 54]].forEach(function (s, n) {
         var p = P(s[0], s[1], s[2]); R(g, p[0] - 1, p[1] + 1, 3, 3, OUT); R(g, p[0] - 1, p[1] + 1, 2, 2, '#c89a3c');
         disc(g, p[0], p[1] - 3, 5, 4, OUT); disc(g, p[0], p[1] - 3, 4, 3, '#f6f0e0'); R(g, p[0] - 3, p[1] - 3, 7, 1, '#a8e0e0'); R(g, p[0] - 1, p[1] - 6, 3, 1, '#f6f0e0'); R(g, p[0], p[1] - 4, 1, 4, '#c8d8d0'); R(g, p[0] - 2, p[1] - 4, 1, 3, '#c8d8d0'); R(g, p[0] + 2, p[1] - 4, 1, 3, '#c8d8d0');
         halo(gg, p[0], p[1] - 4, 24, '#7ae8e0', 0.5); disc(mg, p[0], p[1] - 3, 3, 2, 'rgba(120,240,230,0.5)');
       });
     }
     // ---- candles (Ember): bracket sconces on the walls
-    if (ember) [[3.0, 0.05, 56], [0.05, 2.9, 62]].forEach(function (s) { var p = P(s[0], s[1], s[2]); R(g, p[0] - 1, p[1] + 1, 3, 4, GOLDD); K.candle(p[0], p[1] + 1, 5, true); });
+    if (ember) [[2.1, 0.05, 56], [0.05, 2.9, 62]].forEach(function (s) { var p = P(s[0], s[1], s[2]); R(g, p[0] - 1, p[1] + 1, 3, 4, GOLDD); K.candle(p[0], p[1] + 1, 5, true); });
     // ---- the reading table with the table candle (Ember) / a chart and shell (Tidewing)
     var tb = { x0: 5.2, y0: 2.9, x1: 6.6, y1: 4.1 };
     shadowOn(g, 5.9, 3.5, 30, 10);
@@ -416,11 +409,8 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     // ---- the shell/snail dish on the Tidewing shelf and a few books on the Ember trunk shelf are drawn in the wall space; here a small framed notice
     //      the plaque over the door (flat, readable) and the door itself
     var dA = P(0.05, (DOOR.u + DOOR.w) / 16, 0), dB = P(0.05, DOOR.u / 16, 0), dT = P(0.05, DOOR.u / 16, 55);
-    var pl = plaqueCanvas(['STAIRS'], GOLDH), pc = P(0.05, (DOOR.u + DOOR.w / 2) / 16, 62); g.drawImage(pl, Math.round(pc[0] - pl.width / 2), Math.round(pc[1] - pl.height / 2));
-    var cA = P(CDOOR.u / 16, 0.05, 0), cB = P((CDOOR.u + CDOOR.w) / 16, 0.05, 0), cT = P(CDOOR.u / 16, 0.05, 55), cpl = plaqueCanvas(['COMMON'], GOLDH), cpc = P((CDOOR.u + CDOOR.w / 2) / 16, 0.05, 62);
-    g.drawImage(cpl, Math.round(cpc[0] - cpl.width / 2), Math.round(cpc[1] - cpl.height / 2));
-    art.statics.unshift({ id: 'common-door', x: cA[0] - 3, y: cT[1] - 3, w: cB[0] - cA[0] + 6, h: cB[1] - cT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, 'common-' + cfg.short, 'The door to the ' + cfg.name + ' common room.', (cA[0] + cB[0]) / 2, cT[1]); } });
-    art.statics.unshift({ id: 'stair-door', x: dA[0] - 3, y: dT[1] - 3, w: dB[0] - dA[0] + 6, h: dA[1] - dT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, 'staircase', 'The door back to the Great Staircase.', (dA[0] + dB[0]) / 2, dT[1]); } });
+    var pl = plaqueCanvas(['COMMON'], GOLDH), pc = P(0.05, (DOOR.u + DOOR.w / 2) / 16, 62); g.drawImage(pl, Math.round(pc[0] - pl.width / 2), Math.round(pc[1] - pl.height / 2));
+    art.statics.unshift({ id: 'stair-door', x: dA[0] - 3, y: dT[1] - 3, w: dB[0] - dA[0] + 6, h: dA[1] - dT[1] + 3, stop: true, fn: function (sc) { goRoom(sc, 'common-' + cfg.short, 'The door down to the ' + cfg.name + ' common room.', (dA[0] + dB[0]) / 2, dT[1]); } });
     // ---- the banners, window and plaque clicks
     var bl = wallRect('L', 42, 52, 72, 107), br = wallRect('R', 115, 125, 72, 107);
     add({ x: bl.x - 2, y: bl.y, w: bl.w + 4, h: bl.h, texts: [cfg.name + '. The banner shows the house crest. Every house is certain its banner is the straightest.', 'A hanging banner. A moth has been put on notice.'] });

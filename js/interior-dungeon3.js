@@ -526,7 +526,7 @@
       ck.pend = A(sc.add.image(art.pivot[0], art.pivot[1] - 1, T0 + 'pend').setOrigin(0.5, 0.03).setDepth(15)); ck.pendT = 0;
       // Tickwick
       var ts = tickSheet(), tt = cr(sc, T0 + 'tick', ts.c); for (i = 0; i < ts.n; i++) if (!tt.has('t' + i)) tt.add('t' + i, 0, i * 24, 0, 24, 40);
-      var STOPS = [[9.3, 2.7], [10.1, 6.8], [7.2, 7.9], [5.2, 3.5], [3.6, 2.0], [8.6, 5.4]];
+      var STOPS = [[9.3, 2.7], [10.1, 6.8], [7.2, 7.9], [5.2, 3.5], [3.6, 2.0], [9.2, 7.4]];
       var tk = ck.tick = { x: 9.3, y: 2.7, mode: 'dust', t: 3000, stop: 0, path: [], active: 0, f: 0, ft: 0, lineT: 9000, downT: 0, key: 0, fed: false };
       tk.im = A(sc.add.image(0, 0, T0 + 'tick', 't4').setOrigin(0.5, 1).setDepth(150));
       tk.sh = A(sc.add.image(0, 0, T0 + 'tick', 't0').setVisible(false));
@@ -618,7 +618,7 @@
     } else if (tk.mode === 'walk') {
       var to = STOPS[tk.stop], dx = to[0] - tk.x, dy = to[1] - tk.y, d = Math.hypot(dx, dy), stp = 0.8 * dt / 1000;
       if (d <= stp) { tk.x = to[0]; tk.y = to[1]; tk.mode = 'dust'; tk.t = 4500 + Math.random() * 3500; }
-      else { tk.x += dx / d * stp; tk.y += dy / d * stp; }
+      else { tk.x += dx / d * stp; tk.y += dy / d * stp; var cx = tk.x - CLK[0], cy = tk.y - CLK[1], cr = Math.hypot(cx, cy), KR = DR + 0.45; if (cr < KR && cr > 0.001) { tk.x = CLK[0] + cx / cr * KR; tk.y = CLK[1] + cy / cr * KR; } }   // v18.1: walk round the floor dial, never over its hands
       im.setFrame('t' + (2 + (tk.f & 1)));
       tk.active += dt;
     } else {
@@ -637,8 +637,8 @@
     // the beetle: short scuttles between random floor spots
     be.t -= dt; be.ft += dt;
     if (Math.hypot(be.tx - be.x, be.ty - be.y) > 0.06) {
-      var bd = Math.hypot(be.tx - be.x, be.ty - be.y), bs = 1.15 * dt / 1000; be.x += (be.tx - be.x) / bd * bs; be.y += (be.ty - be.y) / bd * bs; if (be.ft > 90) { be.ft = 0; be.f ^= 1; } be.flip = (be.tx - be.x) - (be.ty - be.y) < 0;
-    } else if (be.t <= 0) { be.t = 1800 + Math.random() * 3600; be.tx = 4.4 + Math.random() * 6.4; be.ty = 2.4 + Math.random() * 6; }
+      var bd = Math.hypot(be.tx - be.x, be.ty - be.y), bs = 1.15 * dt / 1000; be.x += (be.tx - be.x) / bd * bs; be.y += (be.ty - be.y) / bd * bs; var bcx = be.x - CLK[0], bcy = be.y - CLK[1], bcr = Math.hypot(bcx, bcy); if (bcr < DR + 0.4 && bcr > 0.001) { be.x = CLK[0] + bcx / bcr * (DR + 0.4); be.y = CLK[1] + bcy / bcr * (DR + 0.4); } if (be.ft > 90) { be.ft = 0; be.f ^= 1; } be.flip = (be.tx - be.x) - (be.ty - be.y) < 0;
+    } else if (be.t <= 0) { be.t = 1800 + Math.random() * 3600; be.tx = 4.4 + Math.random() * 6.4; be.ty = 2.4 + Math.random() * 6; if (Math.hypot(be.tx - CLK[0], be.ty - CLK[1]) < DR + 0.5) { be.tx = 10.2; be.ty = 7.6; } }
     p = P(be.x, be.y, 0); be.im.setFrame('b' + be.f).setPosition(Math.round(p[0]), Math.round(p[1] + 1)).setDepth(100 + (be.x + be.y) * 10).setFlipX(be.flip);
     // the snail: very slowly along the lip of the pit; tucks into its shell when tapped
     sn.t -= dt;
