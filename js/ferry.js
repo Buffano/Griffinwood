@@ -1,4 +1,4 @@
-/* Griffinwood Village - js/ferry.js (v12)
+/* Griffinwood Village - js/ferry.js (v12; v19 adds a second destination, Saltfang Key, and a "Where to?" picker)
  * The ferry landing at the south pier: a signpost with a bell and lantern, a small ferry boat (the "Brinehaven Belle", with her
  * captain asleep at the tiller) moored on the west side of the boardwalk, and the crossing to and from Brinehaven Isle.
  * Plain browser script, attaches GW.Ferry. Load after js/world.js and js/harbor.js; js/island.js (GW.Island) may load before or after.
@@ -14,6 +14,13 @@
  * sails across with a line from Captain Barnaby Brun, the world swaps behind the fade (GW.Island.enter() / leave() and the village
  * camera restored to the pier), fade back in. About 4.5 s; a watchdog finishes it after 9 s whatever happens.
  * If GW.Island is missing or not ready the sign just says "Ferry resting."  All art is original.
+ *
+ * v19: two destinations. Tapping the sign or the boat in the village opens a small parchment picker "Where to?" (Brinehaven Isle /
+ * Saltfang Key; tap outside or Cancel to close). With only one destination ready it sails straight there, as before.
+ *   GW.Ferry.sail(dest)   dest 'brinehaven' | 'saltfang' (no argument = Brinehaven, backwards compatible)
+ *   GW.Ferry.sailBack()   from whichever isle the boat is at (GW.Island.leave() or GW.Pirate.leave())
+ *   GW.Ferry.where()      null | 'brinehaven' | 'saltfang'   (GW.Ferry.away() stays true while the boat is at either isle)
+ *   GW.Ferry.pick()       opens the picker (as a tap on the sign does); GW.Ferry.closePicker()
  */
 (function () {
   'use strict';
@@ -72,8 +79,18 @@
   function timeNow() { var f = S.opts && S.opts.getTime, v = typeof f === 'function' ? safe(f) : null; return typeof v === 'number' && isFinite(v) ? ((v % 1) + 1) % 1 : 0.4; }
   function sfx(n) { try { if (GW.Audio && typeof GW.Audio.sfx === 'function') GW.Audio.sfx(n); } catch (e) { /* audio is optional */ } }
   function roomOpen() { return !!(GW.Interior && typeof GW.Interior.isOpen === 'function' && GW.Interior.isOpen()); }
-  function islandReady() { var I = GW.Island; return !!(I && typeof I.enter === 'function' && typeof I.leave === 'function' && (typeof I.ready !== 'function' || I.ready())); }
-  function onIsland() { var I = GW.Island; return !!(I && typeof I.active === 'function' && I.active()); }
+  // v19: the destinations. mod() is the map module (enter/leave/active/ready).
+  var DESTS = {
+    brinehaven: { mod: function () { return GW.Island; }, name: 'Brinehaven Isle', role: 'A fishing village across the water', shore: 'isle',
+      arrive: 'Welcome ashore. Tap the ferry landing to sail home.' },
+    saltfang: { mod: function () { return GW.Pirate; }, name: 'Saltfang Key', role: 'A pirate isle', shore: 'pirate',
+      arrive: 'Welcome ashore, matey. Tap the ferry landing to sail home.' }
+  };
+  function destReady(k) { var d = DESTS[k], I = d && d.mod(); return !!(I && typeof I.enter === 'function' && typeof I.leave === 'function' && (typeof I.ready !== 'function' || I.ready())); }
+  function readyDests() { return Object.keys(DESTS).filter(destReady); }
+  function islandReady() { return readyDests().length > 0; }
+  function onIsland() { return Object.keys(DESTS).some(function (k) { var I = DESTS[k].mod(); return !!(I && typeof I.active === 'function' && I.active()); }); }
+  function activeDest() { var ks = Object.keys(DESTS); for (var i = 0; i < ks.length; i++) { var I = DESTS[ks[i]].mod(); if (I && typeof I.active === 'function' && I.active()) return ks[i]; } return null; }
 
   // ------------------------------------------------------------------ the moored ferry (isometric, hull along +gy)
   // Plan coordinates (ix = gx direction, iy = gy direction) in grid units; P maps (ix, iy, z) to the canvas (art pixels).
@@ -246,12 +263,12 @@
     else if (sc.time && sc.time.delayedCall) sc.time.delayedCall((ms || 2600) + 600, function () { safe(function () { t.destroy(); }); });
   }
   var LINES_BOAT = ['*snore*  ...hm? Ferry? Ring the bell, ring the bell.', 'Brinehaven Belle. Not much to look at. Never sunk, though. Mostly.', 'Three minutes across. Four if the gulls are chatty.'];
-  var LINES_SIGN = ['The Brinehaven ferry. Click to cross. Ring the bell if the captain is napping. He is always napping.', 'FERRY to Brinehaven Isle. Fares paid in fish, gossip, or a decent biscuit.'];
+  var LINES_SIGN = ['The ferry. Click to cross. Ring the bell if the captain is napping. He is always napping.', 'FERRY to Brinehaven Isle and Saltfang Key. Fares paid in fish, gossip, or a decent biscuit.'];
   var linePick = 0;
   function say(kind) {
     var z = kind === 'boat' ? S.zoneBoat : S.zoneSign, pool = kind === 'boat' ? LINES_BOAT : LINES_SIGN, txt = pool[linePick++ % pool.length];
     tip(txt, z.cx, z.top, 2800, 'tipLine');
-    if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: 'ferry', name: 'The Brinehaven Ferry', role: 'Boat to Brinehaven Isle', activity: S.busy ? 'Out on the water' : 'Waiting at the south pier' }); });
+    if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: 'ferry', name: 'The Brinehaven Ferry', role: 'Boat to Brinehaven Isle and Saltfang Key', activity: S.busy ? 'Out on the water' : 'Waiting at the south pier' }); });
   }
   function rest() {
     var z = S.zoneSign || { cx: 0, top: 0 };
@@ -265,7 +282,7 @@
     if (S.hover) { safe(function () { S.hover.destroy(); }); S.hover = null; }
     if (!kind || !sc.add || !sc.add.text) return;
     var z = kind === 'boat' ? S.zoneBoat : S.zoneSign;
-    S.hover = sc.add.text(z.cx, z.top - 2, islandReady() ? 'Ferry to Brinehaven Isle' : 'Ferry', { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f0c860', backgroundColor: '#3d2a63', padding: { x: 7, y: 4 } }).setOrigin(0.5, 1).setDepth(950015);
+    S.hover = sc.add.text(z.cx, z.top - 2, readyDests().length > 1 ? 'Ferry: Brinehaven or Saltfang' : destReady('brinehaven') ? 'Ferry to Brinehaven Isle' : destReady('saltfang') ? 'Ferry to Saltfang Key' : 'Ferry', { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f0c860', backgroundColor: '#3d2a63', padding: { x: 7, y: 4 } }).setOrigin(0.5, 1).setDepth(950015);
   }
   function installInput(scene) {
     if (!scene.input || typeof scene.input.on !== 'function') return;
@@ -274,19 +291,53 @@
     scene.input.on('pointerdown', function (p) { S.down = pinch() ? null : { x: p.x, y: p.y }; });
     scene.input.on('pointerup', function (p, over) {
       var d = S.down; S.down = null;
-      if (!d || S.busy || roomOpen() || onIsland() || pinch() || Math.hypot(p.x - d.x, p.y - d.y) > 10) return;
+      if (!d || S.busy || roomOpen() || onIsland() || PICK.el || pinch() || Math.hypot(p.x - d.x, p.y - d.y) > 10) return;
       if (over && over.length) return;                          // an egg or a villager in front of the zone got the tap
       var w = world(p), z = w && zoneAt(w.x, w.y);
       if (!z) return;
       setHover(null);
       if (!islandReady()) { rest(); return; }
       if (z === 'sign' && !S.cross) sfx('click');
-      F.sail();
+      var rd = readyDests();
+      if (rd.length > 1) openPicker(); else F.sail(rd[0]);
     });
     scene.input.on('pointermove', function (p) {
-      if (p.isDown || S.busy || roomOpen() || onIsland()) { setHover(null); return; }
+      if (p.isDown || S.busy || roomOpen() || onIsland() || PICK.el) { setHover(null); return; }
       var w = world(p); setHover(w ? zoneAt(w.x, w.y) : null);
     });
+  }
+
+  // ------------------------------------------------------------------ v19: the "Where to?" picker (a small parchment card, DOM)
+  var PICK = { el: null, kd: null };
+  function closePicker() {
+    if (PICK.kd) { try { document.removeEventListener('keydown', PICK.kd); } catch (e) { /* gone */ } PICK.kd = null; }
+    if (PICK.el && PICK.el.parentNode) PICK.el.parentNode.removeChild(PICK.el);
+    PICK.el = null;
+  }
+  function openPicker() {
+    closePicker();
+    var ov = document.createElement('div'); ov.id = 'gw-ferry-pick';
+    ov.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:1450;background:rgba(20,12,34,0.35);display:flex;align-items:center;justify-content:center;touch-action:none';
+    var card = document.createElement('div');
+    card.style.cssText = 'min-width:240px;max-width:min(340px,86vw);padding:14px 16px 12px;background:#f6e7c4;color:#3a2412;border:3px solid #8a5a3a;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.35);font:15px Georgia,serif;text-align:center';
+    card.innerHTML = '<div style="font:bold 18px Georgia,serif;color:#8a3a1a;letter-spacing:1px;margin-bottom:4px">Where to?</div>' +
+      '<div style="font-style:italic;font-size:13px;margin-bottom:10px">Captain Barnaby squints at you over his pipe.</div>';
+    function btn(label, sub, fn, plain) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.style.cssText = 'display:block;width:100%;margin:6px 0;padding:9px 10px;border-radius:5px;cursor:pointer;font:15px Georgia,serif;' +
+        (plain ? 'background:transparent;border:1px dashed #a07a52;color:#6a4a2a' : 'background:#3d2a63;border:2px solid #f0c860;color:#f7f1e3');
+      b.innerHTML = label + (sub ? '<br><span style="font-size:12px;opacity:.85">' + sub + '</span>' : '');
+      b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+      card.appendChild(b); return b;
+    }
+    btn('Brinehaven Isle', 'Fishing village, lighthouse, chowder', function () { closePicker(); F.sail('brinehaven'); });
+    btn('Saltfang Key', 'Pirates. "Keep your eyes off that lighthouse."', function () { closePicker(); F.sail('saltfang'); });
+    btn('Cancel', '', function () { closePicker(); }, true);
+    card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    ov.addEventListener('pointerdown', function (e) { if (e.target === ov) { e.preventDefault(); closePicker(); } });
+    ov.appendChild(card); document.body.appendChild(ov); PICK.el = ov;
+    PICK.kd = function (e) { if (e.key === 'Escape') closePicker(); }; document.addEventListener('keydown', PICK.kd);
+    return true;
   }
 
   // ------------------------------------------------------------------ the crossing overlay (DOM canvas, low-res, NEAREST)
@@ -295,8 +346,12 @@
   var LINES_BACK = ['Back to the big village, then. Mind the step. The step minds you.', 'Lovely lot, the village folk. Loud. Lots of cake. Off you go.', 'Tell them Barnaby sent you. They will not know who that is, but say it anyway.',
     'Mind the gap. The gap is mostly water.', 'Home again, home again, jiggity-jig. Do not tell the gulls I sing.'];
   var LINES_NIGHT = ['Lantern is lit and I am half awake. Hold on to something.', 'Dark as a cellar out here. The Belle knows the way. I think.'];
-  function pickLine(dir) {
-    var n = nightOf(timeNow()) > 0.5, pool = n ? LINES_NIGHT.concat(dir === 'out' ? LINES_OUT.slice(0, 2) : LINES_BACK.slice(0, 2)) : (dir === 'out' ? LINES_OUT : LINES_BACK);
+  var LINES_SALT_OUT = ['Saltfang Key. Keep your eyes off that lighthouse. It lies.', 'Pirates. Lovely folk. Terrible at paying. Hold on to your biscuits.', 'If you see a lion in a scarf, that is the captain. Do not mention the purring.',
+    'Steer clear of the reef. Everything that sank, sank right about there.'];
+  var LINES_SALT_BACK = ['Off we go, before the bosun recounts her barrels.', 'Still got your biscuits? Good. The parrot counts them.', 'Do not look back at the lighthouse. It waves. It should not wave.'];
+  function pickLine(dir, dest) {
+    var salt = dest === 'saltfang', LO = salt ? LINES_SALT_OUT : LINES_OUT, LB = salt ? LINES_SALT_BACK : LINES_BACK;
+    var n = nightOf(timeNow()) > 0.5, pool = n ? LINES_NIGHT.concat(dir === 'out' ? LO.slice(0, 2) : LB.slice(0, 2)) : (dir === 'out' ? LO : LB);
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function sky(t) {                      // [top, horizon, sea top, sea bottom, star alpha]
@@ -331,6 +386,25 @@
       if (nightK > 0.3) { var by0 = ly - Math.round(2 * s), sweep = Math.sin(ms / 600); halo(g, lx + lw / 2, by0, Math.round(18 * s), '255,205,110', 0.9 * nightK, true); var bl = Math.round(70 * s * (0.4 + 0.6 * Math.abs(sweep))), kp = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; poly(g, [[lx + lw, by0], [lx + lw + bl, by0 - Math.round(5 * s)], [lx + lw + bl, by0 + Math.round(6 * s)]], 'rgba(255,225,150,' + (0.35 * nightK).toFixed(2) + ')'); g.globalCompositeOperation = kp; }
       g.fillStyle = mixH('#8a4a3a', hazeK); g.fillRect(Math.round(cx - 26 * s), hz - Math.round(10 * s), Math.round(11 * s), Math.round(5 * s)); g.fillRect(Math.round(cx - 42 * s), hz - Math.round(8 * s), Math.round(9 * s), Math.round(4 * s));
       g.fillStyle = mixH('#efe2c0', hazeK); g.fillRect(Math.round(cx - 25 * s), hz - Math.round(7 * s), Math.round(9 * s), Math.round(2 * s)); if (nightK > 0.3) { g.fillStyle = '#ffd890'; g.fillRect(Math.round(cx - 22 * s), hz - Math.round(7 * s), 2, 2); }
+    } else if (kind === 'pirate') {                                     // v19: Saltfang Key: sand, palms, a crooked tower and a red-sailed ship
+      var wp = Math.round(140 * s), xq, hq;
+      for (xq = -wp / 2; xq <= wp / 2; xq++) { hq = Math.round((4 + 6 * Math.cos(xq / wp * 3.1)) * s * (1 - Math.abs(xq) / wp * 0.8)); if (hq > 0) { g.fillStyle = mixH(Math.abs(xq) > wp * 0.36 ? '#e0c890' : '#c8a868', hazeK); g.fillRect(Math.round(cx + xq), hz - hq, 1, hq); } }
+      [[-30, 22], [-12, 26], [16, 20], [30, 24]].forEach(function (pq, j) {   // palms
+        var px0 = Math.round(cx + pq[0] * s), ph = Math.round(pq[1] * s), py0 = hz - Math.round(6 * s);
+        g.fillStyle = mixH('#7a5636', hazeK); g.fillRect(px0 + Math.round(j % 2 ? 1 : -1), py0 - ph, Math.max(1, Math.round(2 * s)), ph);
+        g.fillStyle = mixH('#2e7a34', hazeK); g.fillRect(px0 - Math.round(6 * s), py0 - ph - 1, Math.round(13 * s), Math.max(1, Math.round(2 * s))); g.fillRect(px0 - Math.round(3 * s), py0 - ph - Math.round(3 * s), Math.round(7 * s), Math.max(1, Math.round(2 * s)));
+      });
+      var tx0 = Math.round(cx - 52 * s), th0 = Math.round(30 * s);              // the crooked tower on its rock
+      g.fillStyle = mixH('#524a58', hazeK); g.fillRect(tx0 - Math.round(6 * s), hz - Math.round(5 * s), Math.round(16 * s), Math.round(5 * s));
+      g.fillStyle = mixH('#6a5444', hazeK); for (var ty = 0; ty < th0; ty++) g.fillRect(tx0 + Math.round(Math.sin(ty / 7) * 1.5 * s), hz - Math.round(5 * s) - ty, Math.max(3, Math.round(5 * s)), 1);
+      g.fillStyle = nightK > 0.3 ? '#fff0b0' : mixH('#f4ecc8', hazeK); g.fillRect(tx0, hz - Math.round(5 * s) - th0 - Math.round(4 * s), Math.max(3, Math.round(5 * s)), Math.round(4 * s));
+      g.fillStyle = mixH('#b94a3a', hazeK); g.fillRect(tx0 - 1, hz - Math.round(5 * s) - th0 - Math.round(7 * s), Math.max(4, Math.round(7 * s)), Math.round(3 * s));
+      var sx1 = Math.round(cx + 46 * s);                                         // the Purring Tempest at anchor
+      g.fillStyle = mixH('#5a2422', hazeK); g.fillRect(sx1 - Math.round(12 * s), hz - Math.round(4 * s), Math.round(24 * s), Math.round(4 * s));
+      g.fillStyle = mixH('#3a2a26', hazeK); g.fillRect(sx1 - 1, hz - Math.round(30 * s), Math.max(1, Math.round(1.5 * s)), Math.round(26 * s)); g.fillRect(sx1 + Math.round(8 * s), hz - Math.round(22 * s), Math.max(1, Math.round(1.5 * s)), Math.round(18 * s));
+      g.fillStyle = mixH('#c83c30', hazeK); g.fillRect(sx1 - Math.round(6 * s), hz - Math.round(27 * s), Math.round(12 * s), Math.round(9 * s)); g.fillRect(sx1 - Math.round(5 * s), hz - Math.round(16 * s), Math.round(10 * s), Math.round(8 * s)); g.fillRect(sx1 + Math.round(4 * s), hz - Math.round(19 * s), Math.round(9 * s), Math.round(10 * s));
+      g.fillStyle = mixH('#e8c050', hazeK); g.fillRect(sx1 - 1, hz - Math.round(24 * s), Math.max(2, Math.round(3 * s)), Math.max(2, Math.round(3 * s)));
+      if (nightK > 0.3) { halo(g, tx0 + Math.round(2 * s), hz - Math.round(5 * s) - th0 - Math.round(2 * s), Math.round(14 * s), '255,230,160', 0.8 * nightK, true); }
     } else {
       var w2 = Math.round(170 * s); g.fillStyle = mixH('#6a5a7a', hazeK); g.fillRect(Math.round(cx - w2 / 2), hz - Math.round(6 * s), w2, Math.round(6 * s));   // the quay
       var kx = Math.round(cx - 12 * s), kh = Math.round(24 * s);
@@ -356,7 +430,7 @@
       g.fillStyle = cc; g.fillRect(Math.round(cx0 - 10), cy0, 22, 2); g.fillRect(Math.round(cx0 - 6), cy0 - 2, 14, 2); g.fillRect(Math.round(cx0 - 2), cy0 - 3, 7, 1);
     }
     // the departure shore recedes behind the boat, the destination rises ahead
-    var fromK = out ? 'village' : 'isle', toK = out ? 'isle' : 'village';
+    var isleK = (DESTS[X.dest] && DESTS[X.dest].shore) || 'isle', fromK = out ? 'village' : isleK, toK = out ? isleK : 'village';
     var fromX = out ? W * (0.26 - 0.62 * ease) : W * (0.74 + 0.62 * ease), toX = out ? W * (1.12 - 0.42 * ease) : W * (-0.12 + 0.42 * ease);
     shoreArt(g, fromK, fromX, hz, sS * (0.9 - 0.45 * ease), K, ms, 0.35 + 0.4 * ease);
     shoreArt(g, toK, toX, hz, sS * (0.5 + 0.55 * ease), K, ms, 0.6 - 0.35 * ease);
@@ -385,8 +459,9 @@
     var vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(10,6,24,0)'); vg.addColorStop(1, 'rgba(10,6,24,0.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   }
   function setOpacity(o, v) { o.el.style.opacity = String(Math.max(0, Math.min(1, v))); }
-  function startCross(dir) {
-    var X = S.cross = { dir: dir, t0: now(), t: timeNow(), swapped: false, line: pickLine(dir), lineShown: false, done: false };
+  function startCross(dir, dest) {
+    dest = dest || 'brinehaven';
+    var X = S.cross = { dir: dir, dest: dest, t0: now(), t: timeNow(), swapped: false, line: pickLine(dir, dest), lineShown: false, done: false };
     S.busy = true; S.swapped = false;
     ensureOverlay(); setHover(null);
     safe(function () { S.opts.onInfo && null; });
@@ -403,11 +478,13 @@
     var sc = S.scene, cam = sc && sc.cameras && sc.cameras.main, ok = true;
     if (X.dir === 'out') {
       if (cam) { S.vz = cam.zoom; S.vsx = cam.scrollX; S.vsy = cam.scrollY; if (!S.vb && cam.getBounds) S.vb = safe(function () { var b = cam.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }); }
-      ok = !!safe(function () { GW.Island.enter(); return true; }, 'enter');
-      if (ok) { S.away = true; if (S.boat) S.boat.setVisible(false); if (S.foam) S.foam.setVisible(false); S.glowBoat && S.glowBoat.setAlpha(0); setHoverClear(); if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: 'brinehaven', name: 'Brinehaven Isle', role: 'A fishing village across the water', activity: 'Welcome ashore. Tap the ferry landing to sail home.' }); }); }
+      var DD = DESTS[X.dest] || DESTS.brinehaven;
+      ok = !!safe(function () { DD.mod().enter(); return true; }, 'enter');
+      if (ok) { S.away = true; S.where = X.dest; if (S.boat) S.boat.setVisible(false); if (S.foam) S.foam.setVisible(false); S.glowBoat && S.glowBoat.setAlpha(0); setHoverClear(); if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: X.dest, name: DD.name, role: DD.role, activity: DD.arrive }); }); }
     } else {
-      safe(function () { if (GW.Island && typeof GW.Island.leave === 'function') GW.Island.leave(); }, 'leave');
-      restoreVillageCamera(); S.away = false;
+      var BD = DESTS[X.dest] || DESTS.brinehaven;
+      safe(function () { var I = BD.mod(); if (I && typeof I.leave === 'function') I.leave(); }, 'leave');
+      restoreVillageCamera(); S.away = false; S.where = null;
       if (S.boat) { S.boat.setVisible(true); S.arrive = { t: 0 }; }
       if (S.foam) S.foam.setVisible(true);
       if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: 'ferry', name: 'Griffinwood Village', role: 'Back at the south pier', activity: 'The Brinehaven Belle is tied up beside you.' }); });
@@ -435,14 +512,14 @@
     if (showLine && !X.lineShown) { X.lineShown = true; o.line.innerHTML = '<b style="font-style:normal;color:#8a3a1a;letter-spacing:1px">Captain Barnaby Brun</b><br>' + X.line; sfx('bubble'); }
     o.line.style.opacity = showLine ? '1' : '0';
     var capOn = ms > T_FADE_IN + T_SAIL - 900 && ms < total - 80;
-    o.cap.textContent = X.dir === 'out' ? 'Brinehaven Isle' : 'Griffinwood Village'; o.cap.style.opacity = capOn ? String(Math.min(1, (ms - (T_FADE_IN + T_SAIL - 900)) / 350)) * (ms > T_FADE_IN + T_SAIL ? 1 - (ms - T_FADE_IN - T_SAIL) / T_FADE_OUT : 1) : '0';
+    o.cap.textContent = X.dir === 'out' ? ((DESTS[X.dest] || DESTS.brinehaven).name) : 'Griffinwood Village'; o.cap.style.opacity = capOn ? String(Math.min(1, (ms - (T_FADE_IN + T_SAIL - 900)) / 350)) * (ms > T_FADE_IN + T_SAIL ? 1 - (ms - T_FADE_IN - T_SAIL) / T_FADE_OUT : 1) : '0';
     if (ms >= total) finishCross();
   }
   function finishCross() {
     var X = S.cross; if (!X || X.done) return; X.done = true;
     if (S.timer) { clearInterval(S.timer); S.timer = null; }
     var failed = X.failed, dir = X.dir;
-    if (failed && dir === 'out') { S.away = false; if (S.boat) S.boat.setVisible(true); }
+    if (failed && dir === 'out') { S.away = false; S.where = null; if (S.boat) S.boat.setVisible(true); }
     removeOverlay(); S.cross = null; S.busy = false;
     var sc = S.scene; safe(function () { if (sc && sc.input) sc.input.enabled = true; });
     if (failed) rest();
@@ -450,25 +527,32 @@
   }
 
   // ------------------------------------------------------------------ public API
-  F.sail = function () {
+  F.sail = function (dest) {
     if (S.busy || roomOpen()) return false;
     if (S.away || onIsland()) return F.sailBack();
-    if (!islandReady()) { rest(); return false; }
-    return !!safe(function () { return startCross('out'); }, 'sail');
+    dest = DESTS[dest] ? dest : 'brinehaven';
+    if (!destReady(dest)) { rest(); return false; }
+    closePicker();
+    return !!safe(function () { return startCross('out', dest); }, 'sail');
   };
   F.sailBack = function () {
     if (S.busy || roomOpen()) return false;
-    if (!GW.Island || typeof GW.Island.leave !== 'function') { rest(); return false; }
-    return !!safe(function () { return startCross('back'); }, 'sailBack');
+    var dest = activeDest() || S.where || 'brinehaven', I = DESTS[dest].mod();
+    if (!I || typeof I.leave !== 'function') { rest(); return false; }
+    return !!safe(function () { return startCross('back', dest); }, 'sailBack');
   };
+  F.where = function () { return S.where || null; };
+  F.pick = function () { if (S.busy || roomOpen() || onIsland()) return false; return openPicker(); };
+  F.closePicker = closePicker;
+  F.dests = function () { return readyDests(); };
   F.busy = function () { return !!S.busy; };
   F.away = function () { return !!S.away; };
   F.zones = function () { return { sign: S.zoneSign || null, boat: S.zoneBoat || null }; };
   F.cancel = function () { var X = S.cross; if (X && !X.swapped && X.dir === 'out') { X.failed = false; } if (S.timer) { clearInterval(S.timer); S.timer = null; } removeOverlay(); S.cross = null; S.busy = false; if (S.boat && !S.away) S.boat.setVisible(true); };
   F._setClock = function (fn) { S.clock = fn; };
-  F._state = function () { return { busy: S.busy, away: S.away, cross: S.cross ? { dir: S.cross.dir, swapped: S.cross.swapped } : null, installed: S.installed }; };
+  F._state = function () { return { busy: S.busy, away: S.away, where: S.where || null, cross: S.cross ? { dir: S.cross.dir, dest: S.cross.dest, swapped: S.cross.swapped } : null, installed: S.installed }; };
   F._paint = function () { return { boat: paintBoat(), sign: paintSign().c, W: BW, H: BH }; };
-  F._drawSea = function (cvsEl, dir, ms, t) { var o = { cv: cvsEl, el: { clientWidth: cvsEl.width, clientHeight: cvsEl.height }, g: cvsEl.getContext('2d') }; if (!S.art) S.art = { boat: paintBoat() }; S.opts = S.opts || {}; var keep = S.opts.getTime; S.opts.getTime = function () { return t; }; drawSea(o, { dir: dir, t: t }, ms); S.opts.getTime = keep; };
+  F._drawSea = function (cvsEl, dir, ms, t, dest) { var o = { cv: cvsEl, el: { clientWidth: cvsEl.width, clientHeight: cvsEl.height }, g: cvsEl.getContext('2d') }; if (!S.art) S.art = { boat: paintBoat() }; S.opts = S.opts || {}; var keep = S.opts.getTime; S.opts.getTime = function () { return t; }; drawSea(o, { dir: dir, t: t, dest: dest || 'brinehaven' }, ms); S.opts.getTime = keep; };
   F.install = function (scene, opts) {
     if (!scene || !scene.add || !scene.textures) return false;
     S.scene = scene; S.opts = opts || {};

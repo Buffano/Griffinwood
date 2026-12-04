@@ -101,6 +101,27 @@
     'clock-cog-fern': { t: 'The Cog Fern', r: ['A plant with leaves of gears.', 'Oil it, never wind it.'] },
     'clock-guardian-key': { t: 'Be Kind, Wind Him', r: ['The warden runs down eventually.', 'Be kind and wind him up.'] },
     'clock-mainspring': { t: 'The Mainspring', r: ['Lettuce is due at three, says the wyrm,', 'and not a minute before a quarter past.'] },
+    'pir-wreck-bell': { t: 'The Bell That Is Wrong', r: ['Under the waves, something keeps the hour.', 'Badly. Listen near the broken ships.'] },
+    'pir-wreck-figurehead': { t: 'Your Other Left', r: ['A wooden lady, up to her chin in the sea,', 'gives directions nobody should follow.'] },
+    'pir-bottle-letter': { t: 'Not Until Thursday', r: ['Glass on the tide with paper inside.', 'Whoever wrote it is in no hurry.'] },
+    'pir-plank-sign': { t: 'Mind the Step', r: ['Pirates have a famous walk.', 'Read the small print by the jetty.'] },
+    'pir-x-marks-wrong': { t: 'Not Here', r: ['X marks the spot, they say.', 'Somebody got there first, and left a note.'] },
+    'pir-nest-gull': { t: 'Lookout, Off Duty', r: ['High on a mast that is mostly underwater,', 'a one-eyed bird keeps a useless watch.'] },
+    'pir-deck-tea-cannon': { t: 'The Morning Broadside', r: ['On a lion\'s ship, one gun fires breakfast.', 'Check what is in the barrels on deck.'] },
+    'pir-deck-knitted-flag': { t: 'A Very Soft Jolly Roger', r: ['The flag looks fearsome from a distance.', 'Up close, it purls.'] },
+    'pir-cabin-five-sleeves': { t: 'Five Sleeves', r: ['Five colours of yarn, one for each sleeve.', 'For walking between planes, mostly gangplanes.'] },
+    'pir-cabin-mane-brush': { t: 'Slightly Frizzy', r: ['The captain is fearsome and majestic.', 'His mirror knows the rest.'] },
+    'pir-tavern-octopus-wins': { t: 'Six Against One', r: ['In the rowdy tavern, a contest of arms.', 'One side has rather more of them.'] },
+    'pir-tavern-shanty-board': { t: 'THAT One Again', r: ['A board of songs the regulars want.', 'They cannot agree, and both are right.'] },
+    'pir-cave-echo': { t: 'A Sarcastic Echo', r: ['Call out in the dark under the headland.', 'Something answers, late, and rude.'] },
+    'pir-cave-treasure': { t: 'The Real Treasure', r: ['The captain\'s map has the order:', 'first the bell, then the bird, then the bony grin.'] },
+    'pir-lies-painted-moon': { t: 'A Pretty Good Moon', r: ['The crooked tower has no real light.', 'Look at what it shines through.'] },
+    'pir-lies-logbook': { t: 'Ships Apologised To', r: ['The keeper keeps a tally of his sins,', 'and of his sorries, underlined twice.'] },
+    'rim-lake-grocery-eights': { t: 'Figure-Eight Groceries', r: ['On the frozen lake, someone skates in loops.', 'Read the loops: they are a list.'] },
+    'rim-lake-waving-fish': { t: 'Wave First', r: ['Under the lake ice, a fish mid-wave.', 'It is only being polite. Go first.'] },
+    'rim-aurora-snag': { t: 'Snagged', r: ['By night the sky hangs ribbons over the lake.', 'One of them is caught on a tree.'] },
+    'rim-shrine-offering': { t: 'A Mitten on Loan', r: ['The fox has a shrine with a little bowl.', 'See what the frost folk leave there.'] },
+    'rim-shrine-five-candles': { t: 'Reserved', r: ['One candle for every tail.', 'Come back when the fox has five.'] },
     'rim-obs-lens': { t: 'The Great Lens', r: ['Look once: a bird of green.', 'Look twice: your nose, quite seen.'] },
     'rim-obs-aurora-chart': { t: 'The Smug Forecast', r: ['Tonight is green, tomorrow too,', 'but tomorrow knows it, wouldn\'t you?'] },
     'rim-obs-star-ice': { t: 'Jars of Starlight', r: ['A star in ice, a cork on top;', 'do not shake it, do not stop.'] },
@@ -183,6 +204,27 @@
     { id: 'clock-cog-fern', room: 'dungeon-clock', label: 'A potted fern with leaves of tiny gears. A tag: oil it, never wind it.' },
     { id: 'clock-guardian-key', room: 'dungeon-clock', label: 'Tickwick the clockwork warden winds down; tap him gently and a brass key turns up in his hand.' },
     { id: 'clock-mainspring', room: 'dungeon-clock', label: 'Behind the Mainspring Door: a golden coiled spring that has been waiting for exactly 3:15.' },
+    { id: 'pir-wreck-bell', room: 'pirate', label: 'A ship\'s bell on a sunken wreck, still ringing the hour. Every hour. It is always wrong, and always very sure.' },
+    { id: 'pir-wreck-figurehead', room: 'pirate', label: 'A wooden figurehead up to her neck in the sea, giving directions: "Left at the lighthouse. No, your OTHER left. No."' },
+    { id: 'pir-bottle-letter', room: 'pirate', label: 'A message in a bottle: "Stranded. Weather lovely. Coconuts plentiful. Please do not rescue until Thursday."' },
+    { id: 'pir-plank-sign', room: 'pirate', label: 'A sign by the jetty: "WALK THE PLANK". Underneath, smaller: "(optional, mind the step, towels provided)".' },
+    { id: 'pir-x-marks-wrong', room: 'pirate', label: 'An X on the sand, dug up already. At the bottom of the hole, a note: "Not here. Signed, Management".' },
+    { id: 'pir-nest-gull', room: 'pirate', label: 'In the crow\'s nest of a sunken wreck: a gull in an eyepatch, keeping watch. It has no idea what it is watching for.' },
+    { id: 'pir-deck-tea-cannon', room: 'pirate-deck', label: 'One of the Purring Tempest\'s cannons is packed with tea leaves. The captain calls it "the morning broadside".' },
+    { id: 'pir-deck-knitted-flag', room: 'pirate-deck', label: 'The ship\'s black flag, on closer look, is hand-knitted. The skull is a smiling cat. There is a pom-pom.' },
+    { id: 'pir-cabin-five-sleeves', room: 'pirate-cabin', label: 'A half-finished sweater with five sleeves, one in each of five colours of yarn. "For walking between planes," says the tag. "Mostly gangplanes."' },
+    { id: 'pir-cabin-mane-brush', room: 'pirate-cabin', label: 'A silver mane-brush by a small mirror, with a note in the captain\'s hand: "Fearsome. Majestic. Slightly frizzy."' },
+    { id: 'pir-tavern-octopus-wins', room: 'pirate-tavern', label: 'At the arm-wrestling table in the Crooked Cutlass, the octopus is winning. Against six pirates. At once.' },
+    { id: 'pir-tavern-shanty-board', room: 'pirate-tavern', label: 'The shanty request board. Top request: "Anything but THAT one again." Second: "THAT one again."' },
+    { id: 'pir-cave-echo', room: 'pirate-cave', label: 'Call into Saltfang Grotto and the echo answers back, a little late and rather sarcastic.' },
+    { id: 'pir-cave-treasure', room: 'pirate-cave', label: 'Bell, bird, bony grin: the chest opens. Inside, gold, and a note: "The real treasure was the sandwich we had on the way. It was a very good sandwich."' },
+    { id: 'pir-lies-painted-moon', room: 'pirate-lighthouse', label: 'The Lighthouse of Lies has no lamp at all, just a lantern behind a board with a moon painted on it. A pretty good moon, to be fair.' },
+    { id: 'pir-lies-logbook', room: 'pirate-lighthouse', label: 'The keeper\'s logbook: "Ships lured: 7. Ships apologised to: 7." Every apology is underlined twice.' },
+    { id: 'rim-lake-grocery-eights', room: 'rimeveil', label: 'On the frozen lake, Granny Floe skates figure eights. Look closely: the tracks spell out her grocery list. "Milk. Eggs. More ice."' },
+    { id: 'rim-lake-waving-fish', room: 'rimeveil', label: 'A fish frozen mid-wave under the lake ice. It waves back. It has been waiting all winter for somebody to wave first.' },
+    { id: 'rim-aurora-snag', room: 'rimeveil', label: 'One ribbon of the aurora has snagged on a pine above the lake and is very embarrassed about it.' },
+    { id: 'rim-shrine-offering', room: 'rimeveil', label: 'The fox shrine\'s offering bowl: one acorn, one mitten, and a note that says "for luck (and the mitten is a loan)".' },
+    { id: 'rim-shrine-five-candles', room: 'rimeveil', label: 'Five candles burn in the fox shrine, one for every tail. The sixth niche has a sign: "Reserved."' },
     { id: 'rim-obs-lens', room: 'rim-observatory', label: 'The Great Ice Lens in the Aurora Observatory. Look through it and the aurora becomes a tiny green bird. Then your own nose.' },
     { id: 'rim-obs-aurora-chart', room: 'rim-observatory', label: 'The aurora forecast, scratched in ice: \'TOMORROW: green, but smug.\'' },
     { id: 'rim-obs-star-ice', room: 'rim-observatory', label: 'A shelf of jars, each holding ice with a trapped star in it. \'Do not shake. Do not lick. Do not tell the moths.\'' },
@@ -199,7 +241,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -235,7 +277,12 @@
     { id: 'snow-kitsune', r: 'Rare \u00b7 shy', g: 'rimeveil', n: 'Frostbrush', l: 'A snow fox with a tail for every secret the Rimeveil has given up: three to begin with, and more as the realm opens up. It counts them when it thinks nobody is listening. It is wrong, very politely, every time.', h: 'Wander the Rimeveil and watch for a frost puff. It is shy: click it quickly, before it notices you noticing.' },
     { id: 'cog-beetle', r: 'Common \u00b7 Clockwork Vault', g: 'below', n: 'Cog Beetle', l: 'A beetle with a brass shell and a tiny mainspring. It winds itself by spinning in circles, which it considers a hobby.', h: 'Scuttling around the Clockwork Vault, level 3.' },
     { id: 'chime-wren', r: 'Uncommon \u00b7 Clockwork Vault', g: 'below', n: 'Chime Wren', l: 'A small bird with a bell in its chest that rings on roughly the hour. Roughly. It has been wrong since before the vault was shut.', h: 'Listen for a small bell in the Clockwork Vault.' },
-    { id: 'sprocket-snail', r: 'Rare \u00b7 Clockwork Vault', g: 'below', n: 'Sprocket Snail', l: 'The fastest thing in the vault. It has just not started.', h: 'Slowly crossing the floor of the Clockwork Vault.' }
+    { id: 'sprocket-snail', r: 'Rare \u00b7 Clockwork Vault', g: 'below', n: 'Sprocket Snail', l: 'The fastest thing in the vault. It has just not started.', h: 'Slowly crossing the floor of the Clockwork Vault.' },
+    { id: 'eyepatch-gull', r: 'Common \u00b7 Saltfang Key', g: 'saltfang', n: 'Eyepatch Gull', l: 'A gull that wears an eyepatch over a perfectly good eye, for the look. It perches on the wrecks and keeps watch, mostly for chips.', h: 'Perched on the shipwrecks around Saltfang Key.' },
+    { id: 'wreck-octopus', r: 'Uncommon \u00b7 Saltfang Key', g: 'saltfang', n: 'Wreck Octopus', l: 'Lives in a sunken stern and has redecorated twice. Undefeated at arm-wrestling, which it considers a social sport.', h: 'Peeking out of a wreck off Saltfang Key.' },
+    { id: 'lantern-crab', r: 'Rare \u00b7 Saltfang Key', g: 'saltfang', n: 'Lantern Crab', l: 'A crab that carries a tiny lantern along the rocks at night, trying to undo the lighthouse\'s lies one ship at a time.', h: 'On the lighthouse spit at Saltfang Key, after dark.' },
+    { id: 'parrot-quartermaster', r: 'Uncommon \u00b7 the Purring Tempest', g: 'saltfang', n: 'Squawkins', l: 'The quartermaster of the Purring Tempest. Does all the books, in a ledger only he can read. Every column adds up to "crackers".', h: 'In the captain\'s cabin by day.' },
+    { id: 'skate-hare', r: 'Uncommon \u00b7 Rimeveil lake', g: 'rimeveil', n: 'Skate Hare', l: 'A white hare that skates the frozen lake in long elegant curves and refuses to admit it ever falls over.', h: 'On the frozen lake in the Rimeveil.' }
   );
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
@@ -564,6 +611,32 @@
   ICONS['clock-cog-fern'] = paint16(function (a) { a.rect(5,10,6,4,'o'); a.blob(5,6,2.2,2.2,'y'); a.blob(11,6,2.2,2.2,'y'); a.blob(8,3,2.2,2.2,'y'); a.rect(8,5,1,5,'g'); });
   ICONS['clock-guardian-key'] = paint16(function (a) { a.blob(5,5,3,3,'y'); a.rect(5,5,2,2,'k'); a.rect(7,7,2,7,'y'); a.rect(9,11,3,1,'y'); a.rect(9,13,2,1,'y'); });
   ICONS['clock-mainspring'] = paint16(function (a) { a.blob(8,8,5.4,5.4,'y'); a.blob(8,8,3.8,3.8,'k'); a.blob(8,8,2.6,2.6,'y'); a.blob(8,8,1.2,1.2,'k'); a.px(8,8,'w'); });
+  ICONS['eyepatch-gull'] = paint16(function (a) { a.blob(8,9,4.4,3,'w'); a.blob(5,6,2.4,2,'w'); a.rect(10,8,4,2,'g'); a.px(2,6,'O'); a.px(3,6,'O'); a.rect(4,5,3,1,'k'); a.px(5,6,'k'); a.px(7,12,'O'); a.px(9,12,'O'); });
+  ICONS['wreck-octopus'] = paint16(function (a) { a.rect(1,12,14,3,'b'); a.blob(8,7,3.6,3.4,'q'); a.px(6,6,'k'); a.px(10,6,'k'); a.px(4,10,'q'); a.px(3,11,'q'); a.px(12,10,'q'); a.px(13,11,'q'); a.px(6,11,'Q'); a.px(10,11,'Q'); });
+  ICONS['lantern-crab'] = paint16(function (a) { a.blob(8,11,4,2.4,'r'); a.px(4,9,'r'); a.px(12,9,'r'); a.px(3,8,'R'); a.px(13,8,'R'); a.px(7,9,'k'); a.px(9,9,'k'); a.rect(7,2,2,1,'k'); a.rect(6,3,4,4,'y'); a.px(7,4,'Y'); a.rect(8,7,1,2,'k'); });
+  ICONS['parrot-quartermaster'] = paint16(function (a) { a.blob(8,8,3.4,4.4,'t'); a.blob(8,4,2.4,2.2,'r'); a.px(10,4,'k'); a.px(11,5,'y'); a.px(11,6,'y'); a.rect(5,9,2,4,'b'); a.rect(7,13,2,2,'y'); a.rect(10,10,4,4,'w'); a.rect(10,10,4,1,'n'); });
+  ICONS['skate-hare'] = paint16(function (a) { a.blob(8,9,3.6,3,'w'); a.blob(11,6,2,1.8,'w'); a.rect(10,1,1,4,'w'); a.rect(12,1,1,4,'w'); a.px(12,6,'k'); a.rect(3,13,10,1,'g'); a.px(5,12,'k'); a.px(10,12,'k'); });
+  ICONS['pir-wreck-bell'] = paint16(function (a) { a.rect(1,12,14,3,'b'); a.blob(8,8,3.6,3.4,'y'); a.rect(4,10,8,2,'y'); a.rect(7,3,2,2,'o'); a.px(8,12,'o'); a.px(13,4,'w'); a.px(2,5,'w'); });
+  ICONS['pir-wreck-figurehead'] = paint16(function (a) { a.rect(1,10,14,5,'b'); a.blob(8,7,3,3.2,'n'); a.rect(6,3,4,2,'N'); a.px(7,7,'k'); a.px(9,7,'k'); a.px(8,9,'R'); a.rect(1,10,14,1,'c'); });
+  ICONS['pir-bottle-letter'] = paint16(function (a) { a.rect(1,12,14,3,'b'); a.rect(4,6,8,5,'u'); a.rect(12,7,2,3,'u'); a.rect(14,7,1,3,'n'); a.rect(5,7,5,3,'E'); a.px(6,8,'k'); a.px(8,8,'k'); });
+  ICONS['pir-plank-sign'] = paint16(function (a) { a.rect(7,8,2,7,'n'); a.rect(2,3,12,6,'n'); a.rect(3,4,10,4,'E'); a.rect(4,5,8,1,'k'); a.rect(5,7,6,1,'g'); });
+  ICONS['pir-x-marks-wrong'] = paint16(function (a) { a.rect(1,1,14,14,'E'); a.blob(8,8,4.4,3,'N'); a.line(4,4,12,12,'r'); a.line(12,4,4,12,'r'); a.rect(7,7,3,2,'w'); });
+  ICONS['pir-nest-gull'] = paint16(function (a) { a.rect(1,13,14,2,'b'); a.rect(7,5,2,9,'n'); a.rect(4,6,8,2,'N'); a.blob(8,3,2.4,1.8,'w'); a.px(7,3,'k'); a.px(10,3,'O'); });
+  ICONS['pir-deck-tea-cannon'] = paint16(function (a) { a.rect(2,11,12,3,'n'); a.blob(5,12,2,2,'N'); a.blob(11,12,2,2,'N'); a.rect(3,7,11,4,'G'); a.blob(13,9,2,2,'k'); a.px(13,9,'t'); a.px(14,7,'h'); a.px(14,6,'g'); });
+  ICONS['pir-deck-knitted-flag'] = paint16(function (a) { a.rect(2,1,1,14,'n'); a.rect(3,2,11,8,'k'); a.blob(8,5,2.6,2.4,'w'); a.px(7,5,'k'); a.px(9,5,'k'); a.px(6,3,'w'); a.px(10,3,'w'); a.px(8,7,'q'); a.blob(14,10,1.4,1.4,'r'); });
+  ICONS['pir-cabin-five-sleeves'] = paint16(function (a) { a.rect(5,4,6,8,'r'); a.rect(1,4,4,2,'b'); a.rect(11,4,4,2,'t'); a.rect(1,8,4,2,'y'); a.rect(11,8,4,2,'p'); a.rect(6,12,4,3,'w'); a.rect(6,2,4,2,'r'); });
+  ICONS['pir-cabin-mane-brush'] = paint16(function (a) { a.blob(5,6,3.4,4,'c'); a.blob(5,6,2.6,3.2,'b'); a.rect(4,10,2,4,'g'); a.rect(9,4,5,3,'g'); a.rect(10,7,1,1,'O'); a.rect(12,7,1,1,'O'); a.rect(11,7,3,7,'n'); });
+  ICONS['pir-tavern-octopus-wins'] = paint16(function (a) { a.rect(1,11,14,2,'n'); a.blob(8,6,3,3,'q'); a.px(7,5,'k'); a.px(9,5,'k'); a.line(5,8,2,10,'q'); a.line(11,8,14,10,'q'); a.line(6,9,4,11,'q'); a.line(10,9,12,11,'q'); a.rect(2,10,2,1,'s'); a.rect(12,10,2,1,'s'); });
+  ICONS['pir-tavern-shanty-board'] = paint16(function (a) { a.rect(2,2,12,11,'n'); a.rect(3,3,10,9,'E'); a.rect(4,4,7,1,'k'); a.rect(4,6,8,1,'g'); a.rect(4,8,5,1,'g'); a.px(11,9,'r'); a.px(12,10,'r'); });
+  ICONS['pir-cave-echo'] = paint16(function (a) { a.rect(0,0,16,16,'P'); a.blob(8,9,5,5,'k'); a.px(8,6,'w'); a.px(10,7,'w'); a.px(12,8,'w'); a.px(11,10,'g'); a.px(9,12,'g'); });
+  ICONS['pir-cave-treasure'] = paint16(function (a) { a.rect(2,8,12,6,'n'); a.rect(2,6,12,3,'N'); a.rect(2,8,12,1,'y'); a.rect(7,8,2,3,'y'); a.px(5,5,'y'); a.px(8,4,'Y'); a.px(11,5,'y'); a.px(6,4,'y'); });
+  ICONS['pir-lies-painted-moon'] = paint16(function (a) { a.rect(2,1,12,13,'n'); a.rect(3,2,10,11,'P'); a.blob(8,7,3.4,3.4,'e'); a.blob(9,6,1,1,'E'); a.px(6,8,'E'); a.px(4,3,'w'); a.px(12,11,'w'); });
+  ICONS['pir-lies-logbook'] = paint16(function (a) { a.rect(2,2,12,12,'L'); a.rect(3,3,10,10,'E'); a.rect(4,5,3,1,'k'); a.rect(4,7,6,1,'k'); a.rect(4,9,6,1,'r'); a.rect(4,10,6,1,'r'); a.rect(8,4,1,7,'g'); });
+  ICONS['rim-lake-grocery-eights'] = paint16(function (a) { a.rect(0,0,16,16,'c'); a.blob(5,8,3,3,'m'); a.blob(11,8,3,3,'m'); a.blob(5,8,2,2,'c'); a.blob(11,8,2,2,'c'); a.px(8,8,'B'); a.px(4,4,'w'); a.px(12,12,'w'); });
+  ICONS['rim-lake-waving-fish'] = paint16(function (a) { a.rect(0,0,16,16,'c'); a.blob(8,9,4,2.4,'O'); a.px(12,7,'O'); a.px(13,6,'O'); a.px(12,11,'O'); a.px(6,8,'k'); a.px(9,6,'i'); a.px(10,5,'i'); a.rect(1,3,14,1,'w'); });
+  ICONS['rim-aurora-snag'] = paint16(function (a) { a.rect(0,0,16,16,'P'); a.line(0,4,15,2,'h'); a.line(0,5,9,4,'u'); a.line(9,4,10,9,'u'); a.rect(9,8,3,6,'T'); a.rect(10,6,1,3,'T'); a.px(3,9,'w'); a.px(13,11,'w'); });
+  ICONS['rim-shrine-offering'] = paint16(function (a) { a.rect(3,4,10,2,'R'); a.rect(4,6,1,8,'R'); a.rect(11,6,1,8,'R'); a.blob(8,12,3,1.6,'g'); a.px(7,11,'n'); a.rect(9,10,2,2,'r'); });
+  ICONS['rim-shrine-five-candles'] = paint16(function (a) { a.rect(2,6,12,8,'g'); a.rect(3,9,1,3,'w'); a.rect(5,9,1,3,'w'); a.rect(7,9,1,3,'w'); a.rect(9,9,1,3,'w'); a.rect(11,9,1,3,'w'); a.px(3,8,'O'); a.px(5,8,'O'); a.px(7,8,'O'); a.px(9,8,'O'); a.px(11,8,'O'); a.rect(13,9,1,3,'G'); });
   ICONS['tide-crab'] = paint16(function (a) {
     a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
     a.rect(4, 3, 8, 1, 'k');

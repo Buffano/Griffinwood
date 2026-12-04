@@ -820,6 +820,13 @@
     var i = Math.min(R.length - 2, Math.floor(t)), f = t - i, a = R[i], b = R[i + 1];
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   }
+  // v19: smooth (clumpy) noise for the winter repaint, so snow and frost lie in soft patches instead of single-pixel speckle
+  function sn(x, y, s, sc) {
+    var fx = x / sc, fy = y / sc, xi = Math.floor(fx), yi = Math.floor(fy), xf = fx - xi, yf = fy - yi;
+    xf = xf * xf * (3 - 2 * xf); yf = yf * yf * (3 - 2 * yf);
+    var a = hsh(xi, yi, s), b = hsh(xi + 1, yi, s), c = hsh(xi, yi + 1, s), d = hsh(xi + 1, yi + 1, s);
+    return a + (b - a) * xf + (c - a) * yf + (a - b - c + d) * xf * yf;
+  }
   function lt(l) { return (l - 0.18) / 0.62; }                       // lightness -> ramp position
   function put3(d, i, c) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }
 
@@ -855,7 +862,7 @@
       x = p % w; y = (p / w) | 0; r = d[i]; g = d[i + 1]; b = d[i + 2];
       if (k === 'building') {
         var e = PALS[(r << 16) | (g << 8) | b]; if (!e) continue;
-        if (e.f === 'roof') { if (season === 'winter' && hsh(x, y, seed) < SNOWP[e.i]) put3(d, i, SNOWROOF[e.i]); continue; }
+        if (e.f === 'roof') { if (season === 'winter' && sn(x, y, seed, 5) * 0.75 + sn(x, y, seed + 9, 2) * 0.25 < SNOWP[e.i]) put3(d, i, SNOWROOF[e.i]); continue; }
         hsl = hslOf(r, g, b); L = lt(hsl[2]);                                           // ivy
         if (season === 'autumn') put3(d, i, rampAt(RMP.ivyAut, L + (hsh(x, y, seed + 1) - 0.5) * 0.25));
         else if (season === 'winter') put3(d, i, rampAt(RMP.ivyWin, L));
@@ -869,7 +876,7 @@
       if (k === 'ground') {
         if (green && L > 0.24) {
           if (season === 'autumn') { var ga = rampAt(RMP.grassAut, lt(L) + (u - 0.5) * 0.2); if (u > 0.93) ga = rampAt(RMP.pinkAut, 0.2 + L * 0.3); put3(d, i, ga); }
-          else if (season === 'winter') put3(d, i, u < 0.045 ? [124, 150, 132] : rampAt(RMP.grassWin, lt(L) + (u - 0.5) * 0.12));
+          else if (season === 'winter') put3(d, i, rampAt(RMP.grassWin, lt(L) + (sn(x, y, seed + 3, 6) - 0.5) * 0.14));
           else if (season === 'summer') { put3(d, i, rgbFromHsl(H - 5, Math.min(1, S * 1.12), L + 0.025)); if (u > 0.9915) put3(d, i, rgbOf(FLOWERS[(u * 9973 | 0) % FLOWERS.length])); }
         } else if (pink && !green) {
           if (season === 'autumn') put3(d, i, rampAt(RMP.pinkAut, lt(L)));
@@ -879,9 +886,9 @@
           if (season === 'autumn') put3(d, i, u < 0.55 ? rampAt(RMP.grassAut, lt(L)) : rampAt(RMP.mumAut, u));
           else if (season === 'winter') put3(d, i, rampAt(RMP.grassWin, 0.6));
         } else if (water) {
-          if (season === 'winter') put3(d, i, u < 0.04 ? [234, 246, 252] : [r + (196 - r) * 0.3, g + (222 - g) * 0.3, b + (238 - b) * 0.3]);
+          if (season === 'winter') { var wi = 0.26 + 0.12 * sn(x, y, seed + 4, 7); put3(d, i, [r + (200 - r) * wi, g + (224 - g) * wi, b + (240 - b) * wi]); }
         } else if (season === 'winter' && S < 0.36 && L > 0.38 && H > 8 && H < 55) {      // paving: a patchy dusting
-          put3(d, i, u < 0.16 ? [242, 247, 252] : [r + (214 - r) * 0.42, g + (226 - g) * 0.42, b + (242 - b) * 0.42]);
+          var pv = sn(x, y, seed + 6, 6), pk = pv < 0.3 ? 0.78 : 0.34 + 0.12 * pv; put3(d, i, [r + (238 - r) * pk, g + (244 - g) * pk, b + (250 - b) * pk]);
         }
         continue;
       }
@@ -903,14 +910,14 @@
         if (k === 'canopy') {
           var dropP = v === 'willow' ? 0.3 : 0.47;
           if (green || pink || violet || (L < 0.2)) {
-            if (hsh(x >> 1, y >> 1, seed + 5) < dropP) { d[i + 3] = 0; continue; }
-            put3(d, i, rampAt(v === 'willow' ? RMP.willowWin : RMP.frostWin, lt(L) + (u - 0.5) * 0.18));
+            if (sn(x, y, seed + 5, 4) < dropP * 0.9) { d[i + 3] = 0; continue; }
+            put3(d, i, rampAt(v === 'willow' ? RMP.willowWin : RMP.frostWin, lt(L) + (sn(x, y, seed + 7, 3) - 0.5) * 0.2));
           }
         } else if (k === 'cone') { if (green) put3(d, i, rampAt(RMP.coneWin, lt(L) * 1.05 + (u - 0.5) * 0.16)); }
-        else if (k === 'bush' || k === 'hedge') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (u - 0.5) * 0.2)); else if (flower) put3(d, i, u < 0.7 ? [238, 244, 250] : [107, 90, 74]); }
-        else if (k === 'planter') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (u - 0.5) * 0.2)); else if (flower) put3(d, i, u < 0.75 ? [240, 246, 252] : [107, 90, 74]); }
+        else if (k === 'bush' || k === 'hedge') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (sn(x, y, seed + 8, 3) - 0.5) * 0.2)); else if (flower) put3(d, i, sn(x, y, seed + 2, 2) < 0.7 ? [238, 244, 250] : [107, 90, 74]); }
+        else if (k === 'planter') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (sn(x, y, seed + 8, 3) - 0.5) * 0.2)); else if (flower) put3(d, i, sn(x, y, seed + 2, 2) < 0.75 ? [240, 246, 252] : [107, 90, 74]); }
         else if (k === 'reeds') { if (green) put3(d, i, rampAt(RMP.reedWin, lt(L))); }
-        else if (k === 'lily') { if (u < 0.55) d[i + 3] = 0; else put3(d, i, [216, 235, 242]); }
+        else if (k === 'lily') { if (sn(x, y, seed, 3) < 0.55) d[i + 3] = 0; else put3(d, i, [216, 235, 242]); }
       } else if (season === 'summer') {
         if (green) put3(d, i, rgbFromHsl(H - 5, Math.min(1, S * 1.12), L + 0.025));
         else if (k === 'canopy' && v === 'blossom' && pink) { if (u < 0.07) { /* a few blossoms linger */ } else put3(d, i, rampAt(RMP.leafSum, lt(L) * 0.85 + (u - 0.5) * 0.15)); }

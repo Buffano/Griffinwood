@@ -20,8 +20,8 @@
   var GW = (root.GW = root.GW || {});
   var Rim = (GW.Rim = GW.Rim || {});
   var IA = null;
-  var COLS = 26, ROWS = 22, OX = 12000, OY = 0, KEY = 'griffinwood-rim-v1';
-  var IDS = ['rime-hart', 'glacier-whale', 'ice-moth', 'snow-wisp'];
+  var COLS = 34, ROWS = 22, PCOLS = 26, PROWS = 22, OX = 12000, OY = 0, KEY = 'griffinwood-rim-v1';
+  var IDS = ['rime-hart', 'glacier-whale', 'ice-moth', 'snow-wisp', 'skate-hare'];
   var BRAZ = [
     { id: 'gate', gx: 4, gy: 11, name: 'the gate brazier' },
     { id: 'inn', gx: 11, gy: 8, name: 'the inn brazier' },
@@ -89,16 +89,22 @@
   // =====================================================================================================
   // terrain: four floating ice shelves joined by three frozen bridges (cell coordinates; cell i covers i-0.5..i+0.5)
   // =====================================================================================================
-  var BLOBS = [[7.6, 9.4, 6.0, 5.2], [19.4, 8.6, 4.0, 3.9], [8.2, 18.8, 4.6, 2.7], [20.6, 17.6, 4.0, 3.0]];
-  var BRIDGES = [{ u0: 10.6, u1: 16.4, v0: 8.45, v1: 9.55 }, { u0: 6.45, u1: 7.55, v0: 13, v1: 17.2 }, { u0: 18.45, u1: 19.55, v0: 11.8, v1: 15.8 }];
-  function blobD(u, v) {                                          // negative inside, roughly in cells
-    var d = 99, i;
-    for (i = 0; i < BLOBS.length; i++) { var b = BLOBS[i]; d = Math.min(d, (Math.hypot((u - b[0]) / b[2], (v - b[1]) / b[3]) - 1) * (b[2] + b[3]) / 2); }
+  // v19: a fifth shelf (E) east of the ridge holds the frozen lake, joined to the ridge by a short fourth bridge
+  var BLOBS = [[7.6, 9.4, 6.0, 5.2], [19.4, 8.6, 4.0, 3.9], [8.2, 18.8, 4.6, 2.7], [20.6, 17.6, 4.0, 3.0], [28.6, 12.0, 4.8, 4.4]];
+  var BRIDGES = [{ u0: 10.6, u1: 16.4, v0: 8.45, v1: 9.55 }, { u0: 6.45, u1: 7.55, v0: 13, v1: 17.2 }, { u0: 18.45, u1: 19.55, v0: 11.8, v1: 15.8 }, { u0: 22.3, u1: 25.2, v0: 9.45, v1: 10.55 }];
+  var OLD_BLOBS = 4, OLD_BRIDGES = 3;
+  var LAKE = { cx: 29.2, cy: 12.6, rx: 2.9, ry: 2.2 };              // the frozen lake on shelf E (cell coordinates)
+  function lakeD(u, v) { return Math.hypot((u - LAKE.cx) / LAKE.rx, (v - LAKE.cy) / LAKE.ry) - 1 + (fbm(u * 1.1 + 61, v * 1.1 + 13) - 0.5) * 0.16; }
+  function lakeAt(u, v) { return lakeD(u, v) < 0; }
+  function bridgeOf(u, v) { for (var i = 0; i < BRIDGES.length; i++) { var r = BRIDGES[i]; if (Math.max(Math.max(r.u0 - u, u - r.u1), Math.max(r.v0 - v, v - r.v1)) < 0) return r; } return null; }
+  function blobD(u, v, nb) {                                      // negative inside, roughly in cells (nb: only the first nb shelves)
+    var d = 99, i, n = nb || BLOBS.length;
+    for (i = 0; i < n; i++) { var b = BLOBS[i]; d = Math.min(d, (Math.hypot((u - b[0]) / b[2], (v - b[1]) / b[3]) - 1) * (b[2] + b[3]) / 2); }
     return d + (fbm(u * 0.62 + 7, v * 0.62) - 0.5) * 0.9 + (fbm(u * 1.9, v * 1.9 + 3) - 0.5) * 0.28;
   }
-  function bridgeD(u, v) {
-    var d = 99, i;
-    for (i = 0; i < BRIDGES.length; i++) { var r = BRIDGES[i]; d = Math.min(d, Math.max(Math.max(r.u0 - u, u - r.u1), Math.max(r.v0 - v, v - r.v1))); }
+  function bridgeD(u, v, nb) {
+    var d = 99, i, n = nb || BRIDGES.length;
+    for (i = 0; i < n; i++) { var r = BRIDGES[i]; d = Math.min(d, Math.max(Math.max(r.u0 - u, u - r.u1), Math.max(r.v0 - v, v - r.v1))); }
     return d;
   }
   function field(u, v) { return Math.min(blobD(u, v), bridgeD(u, v)); }
@@ -106,7 +112,9 @@
     var b = BLOBS[3], dD = Math.hypot((u - b[0]) / b[2], (v - b[1]) / b[3]), p = BLOBS[1], dB = Math.hypot((u - (p[0] + 1.2)) / 1.5, (v - (p[1] + 1.8)) / 1.1);
     return dD < 0.86 || dB < 1;
   }
+  function oldLand(u, v) { return Math.min(blobD(u, v, OLD_BLOBS), bridgeD(u, v, OLD_BRIDGES)) < -0.12; }   // the v16-v18 land (keeps the seeded props where they were)
   Rim.field = field;
+  Rim.lakeAt = lakeAt;
 
   var L = {
     gate: { gx: 3.55, gy: 9 },
@@ -114,8 +122,10 @@
     wing: { x0: 8, y0: 8, nx: 3, ny: 1 },                                  // the guest-wing annex on the south side (its own door)
     obs: { x: 18.5, y: 7.5 },
     rime: { x: 7.5, y: 10.5 },
-    arrival: { gx: 4, gy: 9 }
+    arrival: { gx: 4, gy: 9 },
+    shrine: { gx: 28, gy: 9 }, fishHole: { gx: 31.35, gy: 13.45 }, snag: { gx: 32, gy: 10 }
   };
+  var SKATE = { gx: 29, gy: 13 };                                   // the figure-eight centre (Granny Floe's spot)
 
   var PLAN = null;
   function plan() {
@@ -135,7 +145,7 @@
     var rg = rng(77), props = [], tries = 0, want = { crystal: 26, tree: 9, lump: 14 };
     var reserve = [[4, 9], [4, 10], [4, 11], [5, 9], [11, 7], [11, 8], [12, 8], [19, 9], [18, 9], [20, 9], [4.5, 10.5], [11, 6], [12, 6], [12, 7], [9, 9], [10, 9], [8, 9], [7, 9], [6, 9], [12, 10], [5, 10], [19, 10]];
     function free(a, b) {
-      if (!inb(a, b) || blocked[key(a, b)] || !land[key(a, b)]) return false;
+      if (!inb(a, b) || blocked[key(a, b)] || !land[key(a, b)] || !oldLand(a, b)) return false;
       if (b === 9 && a >= 10 && a <= 17) return false;                           // the bridge lanes and their landings
       if (a === 7 && b >= 12 && b <= 17) return false;
       if (a === 19 && b >= 11 && b <= 16) return false;
@@ -149,7 +159,7 @@
       var n = 0; tries = 0;
       while (n < want[k] && tries < 900) {
         tries++;
-        var a = Math.floor(rg() * COLS), b = Math.floor(rg() * ROWS);
+        var a = Math.floor(rg() * PCOLS), b = Math.floor(rg() * PROWS);
         if (!free(a, b)) continue;
         var edge = field(a, b) > -1.4; if (k === 'crystal' && !edge && rg() < 0.7) continue; if (k === 'tree' && edge) continue;
         props.push({ k: k, gx: a, gy: b, block: k !== 'lump', seed: Math.floor(rg() * 99) }); n++;
@@ -166,7 +176,8 @@
     { k: 'frostlamp', gx: 4, gy: 8, block: true }, { k: 'frostlamp', gx: 11, gy: 10, block: true }, { k: 'frostlamp', gx: 16, gy: 8, block: true },
     { k: 'frostlamp', gx: 6, gy: 13, block: true }, { k: 'frostlamp', gx: 20, gy: 12, block: true },
     { k: 'sculpt', gx: 4, gy: 6, block: true }, { k: 'lickpole', gx: 10.8, gy: 11.8, block: true }, { k: 'mittens', gx: 5.2, gy: 13, block: true },
-    { k: 'mailbox', gx: 16.6, gy: 7.6, block: false }, { k: 'bench', gx: 17, gy: 10.6, block: false }
+    { k: 'mailbox', gx: 16.6, gy: 7.6, block: false }, { k: 'bench', gx: 17, gy: 10.6, block: false },
+    { k: 'frostlamp', gx: 25, gy: 12, block: true }, { k: 'frostlamp', gx: 31, gy: 15, block: true }, { k: 'shrine', gx: 28, gy: 9, block: true }, { k: 'snagtree', gx: 32, gy: 10, block: true }   // v19: shelf E
   ];
   var SPOTS_FIXED = FIXED.map(function (p) { return [p.gx, p.gy]; }).concat([[7, 13], [7, 14], [14.5, 16], [21.5, 17], [19, 12]]);
   Rim._plan = plan;
@@ -185,19 +196,27 @@
   var GLASS = [0x0c1c36, 0x143055, 0x1d4a78, 0x2a6a9a, 0x3c8cb8];
   var CLIFF = [0xe8f8ff, 0xb8dcee, 0x86b8d4, 0x5f8fb0, 0x3e6a92, 0x2a4a72, 0x1c3050];
   var WATER = [0x070b18, 0x0a1224, 0x0f1a30, 0x16264a];
+  var LAKEC = [0x3f7aa4, 0x5c98c0, 0x7fb6d6, 0x9fcde6, 0xbfe2f2, 0xdcf1fa];
   function paintGround() {
     var b = bounds(), W = (b.w / 2) | 0, H = (b.h / 2) | 0, x, y, k;
     var o = IA.cnv(W, H), id = o.g.createImageData(W, H), d = id.data;
     var gl = IA.cnv(W, H), gid = gl.g.createImageData(W, H), gd = gid.data;
-    var LM = new Uint8Array(W * H), FD = new Float32Array(W * H), GS = new Uint8Array(W * H), BR = new Uint8Array(W * H), UV = new Float32Array(W * H * 2);
+    var LK = new Uint8Array(W * H), LKD = new Float32Array(W * H), LM = new Uint8Array(W * H), FD = new Float32Array(W * H), GS = new Uint8Array(W * H), BR = new Uint8Array(W * H), UV = new Float32Array(W * H * 2);
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       k = y * W + x;
       var wx = b.x + 2 * x + 1, wy = b.y + 2 * y + 1, su = (wx - OX) / 32, sv = (wy - OY) / 16, u = (su + sv) / 2, v = (sv - su) / 2;
       UV[k * 2] = u; UV[k * 2 + 1] = v;
       var bd = blobD(u, v), rd = bridgeD(u, v), f = Math.min(bd, rd);
       FD[k] = f;
-      if (f < 0) { LM[k] = 1; if (rd < 0 && bd > 0.05) BR[k] = 1; else if (glassAt(u, v)) GS[k] = 1; }
+      if (f < 0) { LM[k] = 1; if (rd < 0 && bd > 0.05) BR[k] = 1; else if (glassAt(u, v)) GS[k] = 1; else if (u > 24) { var ld = lakeD(u, v); if (ld < 0) { LK[k] = 1; LKD[k] = ld; } } }
     }
+    // v19: skate tracks on the lake: a few figure eights (the skater's own path and some older, wobblier ones) + a scribbled list
+    var TR = [], q, th;
+    [[1.8, 1.4, 0, 0, 0], [1.95, 1.55, 0.06, -0.05, 0.08], [1.65, 1.25, -0.08, 0.06, -0.06], [0.8, 0.7, -1.2, -0.5, 0.3]].forEach(function (e) {
+      for (q = 0; q < 260; q++) { th = q / 260 * Math.PI * 2; var lu = Math.sin(th) * e[0], lv = Math.sin(th) * Math.cos(th) * e[1]; TR.push([SKATE.gx + e[2] + lu * Math.cos(e[4]) - lv * Math.sin(e[4]), SKATE.gy + e[3] + lu * Math.sin(e[4]) + lv * Math.cos(e[4])]); }
+    });
+    for (q = 0; q < 60; q++) { th = q / 60; TR.push([SKATE.gx - 0.2 + th * 1.4, SKATE.gy - 1.05 + Math.sin(th * 26) * 0.09]); }       // the grocery list, in loops
+    function trackNear(u, v) { for (var j = 0; j < TR.length; j++) { var du = TR[j][0] - u, dv = TR[j][1] - v; if (du * du + dv * dv < 0.0007) return true; } return false; }
     function put(k, c, a) { var i = k * 4; d[i] = c >> 16 & 255; d[i + 1] = c >> 8 & 255; d[i + 2] = c & 255; d[i + 3] = a == null ? 255 : a; }
     function gput(k, c, a) { var i = k * 4; gd[i] = c >> 16 & 255; gd[i + 1] = c >> 8 & 255; gd[i + 2] = c & 255; gd[i + 3] = a == null ? 255 : a; }
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
@@ -207,12 +226,21 @@
         var f2 = FD[k], col;
         var fu = Math.abs(((u2 + 0.5) % 1 + 1) % 1 - 0.5), fv = Math.abs(((v2 + 0.5) % 1 + 1) % 1 - 0.5), seam = fu > 0.475 || fv > 0.475;
         if (BR[k]) {                                                  // frozen bridge: frost planks across the span
-          var alongU = (u2 > 10.4 && u2 < 16.6 && Math.abs(v2 - 9) < 0.7), t = alongU ? u2 : v2;
-          var pl = Math.floor(t * 4), edgeD = alongU ? Math.abs(v2 - 9) : Math.abs((u2 > 18 ? u2 - 19 : u2 - 7));
+          var brg = bridgeOf(u2, v2) || BRIDGES[0], alongU = (brg.u1 - brg.u0) > (brg.v1 - brg.v0), t = alongU ? u2 : v2;
+          var pl = Math.floor(t * 4), edgeD = alongU ? Math.abs(v2 - (brg.v0 + brg.v1) / 2) : Math.abs(u2 - (brg.u0 + brg.u1) / 2);
           var tt = 3.2 + (h2(pl, 3) - 0.5) * 0.9 + (((t * 4) % 1) < 0.12 ? -1.3 : 0.1);
           if (edgeD > 0.47) tt = 1.2;                                 // rail edge, darker
           col = pickc(ICE, tt + dz * 0.9 - 0.45);
           if (edgeD > 0.5) col = ICE[0];
+        } else if (LK[k]) {                                           // v19: the frozen lake: smooth, glossy, pale ice with skate tracks and a snowy rim
+          var ldd = LKD[k], deep = fbm(u2 * 0.9 + 140, v2 * 0.9 + 7), gloss = Math.abs(((u2 - v2) * 0.55 + fbm(u2 * 0.4, v2 * 0.4) * 1.4) % 1 - 0.5);
+          var tL = 2.3 + (deep - 0.5) * 2.2 + (gloss < 0.07 ? 1.1 : 0) - (ldd > -0.12 ? 0 : 0.2);
+          col = pickc(LAKEC, tL + dz * 0.8 - 0.4);
+          if (ldd > -0.07) col = ldd > -0.035 ? 0xf2fbff : 0xd2eef8;        // the snow rim
+          else if (trackNear(u2, v2)) col = mixc(col, 0xf4fbff, 0.5);
+          var crk = Math.abs(fbm(u2 * 2.2 + 30, v2 * 2.2 - 8) - 0.5); if (crk < 0.008 && deep > 0.45) col = LAKEC[1];
+          if (h2(x * 7, y * 5) > 0.9982) { col = 0xffffff; gput(k, 0xffffff, 200); }
+          if (gloss < 0.04 && ldd < -0.15) gput(k, 0xcff4ff, 70);
         } else if (GS[k]) {                                           // glass floor: deep blue with glowing veins
           var depthT = 0.9 + fbm(u2 * 0.8 + 41, v2 * 0.8) * 2.2 + (f2 > -0.4 ? 0.8 : 0) - (seam ? 0.7 : 0);
           col = pickc(GLASS, depthT + dz * 0.8 - 0.3);
@@ -590,7 +618,13 @@
     // the glacier elder: an ice-pale hooded robe, a long frost-white beard
     'elder-hoarwen': { id: 'rim-hoarwen', style: 'hood', hat: 0xbcdcee, coat: 0x6aa2cc, skin: 0xe6c8b4, hair: 0xf4faff, accent: 0x9ff0ff, shoe: 0x4e5a7a },
     // the innkeeper: a cook's cap, an ember-red dress, warm gold trim
-    'mabry-cinder': { id: 'rim-mabry', style: 'toque', hat: 0xf6f2ea, coat: 0xb4503a, skin: 0xe2b896, hair: 0x6b4126, accent: 0xe8b84a, shoe: 0x45281a }
+    'mabry-cinder': { id: 'rim-mabry', style: 'toque', hat: 0xf6f2ea, coat: 0xb4503a, skin: 0xe2b896, hair: 0x6b4126, accent: 0xe8b84a, shoe: 0x45281a },
+    // v19: the lake folk. A skating grandmother in a lilac bonnet and white skating boots
+    'granny-floe': { id: 'rim-floe', style: 'sun', hat: 0xb07ac8, coat: 0x3f8aa6, skin: 0xf0d0bc, hair: 0xf2f4fa, accent: 0xe86a8a, pants: 0x2c3a5a, shoe: 0xe8eef6 },
+    // an ice-fisher in a mustard sou'wester and a navy oilskin
+    'sten-holloway': { id: 'rim-sten', style: 'souwester', hat: 0xe0a83a, coat: 0x2c4a6e, skin: 0xd8a888, hair: 0x8a5a3a, accent: 0xd04a3a, pants: 0x3a3044, shoe: 0x2a1e28 },
+    // a child who waits up for the aurora: a mint cap, a violet coat, a gold scarf
+    'lumi': { id: 'rim-lumi', style: 'cap', hat: 0x4ac0a0, coat: 0x8a6ad0, skin: 0xf2d4bc, hair: 0x2a2030, accent: 0xf0c040, pants: 0x3a4a7a, shoe: 0x4a3830 }
   };
   function charBuf(ch, anim, dir, f) { return GW.Sprites._drawChar(ch, { anim: anim, dir: dir, f: f }); }
   function diffMask(a, b) { var m = []; for (var i = 0; i < a.p.length; i++) m.push(a.p[i] !== b.p[i]); return m; }
@@ -805,7 +839,10 @@
     'orla-wick': { kind: 'folk', name: 'Orla Wick', role: 'Lantern-keeper', coat: 0x1f6a78, coat2: 0x2f8e96, trim: 0xf0c040, pants: 0x1c2840, boot: 0x3a2a3a, skin: 0xecd2bc, hair: 0xe8eef6, hat: 'hood', coatLen: 11, lantern: true },
     'sable-fox': { kind: 'fox', name: 'Sable', role: 'Frost-fox scout', fur: 0xe88a3a, sock: 0x2a1a22, scarf: 0x8a6ad0 },
     'elder-hoarwen': { kind: 'elder', name: 'Elder Hoarwen', role: 'Glacier elder', coat: 0x7ab0d8, coat2: 0x9cc8e6, hem: 0x4e82ac, trim: 0xf2fbff, hood: 0xcfeaf6, skin: 0xe6c8b4 },
-    'mabry-cinder': { kind: 'folk', name: 'Mabry Cinder', role: 'Innkeeper', coat: 0xb4503a, coat2: 0xd0705a, trim: 0x6b4126, pants: 0x44587c, boot: 0x45281a, skin: 0xe2b896, hair: 0x6b4126, hat: 'cap', bun: true, apron: 0xf4f0e6, coatLen: 11 }
+    'mabry-cinder': { kind: 'folk', name: 'Mabry Cinder', role: 'Innkeeper', coat: 0xb4503a, coat2: 0xd0705a, trim: 0x6b4126, pants: 0x44587c, boot: 0x45281a, skin: 0xe2b896, hair: 0x6b4126, hat: 'cap', bun: true, apron: 0xf4f0e6, coatLen: 11 },
+    'granny-floe': { kind: 'folk', name: 'Granny Floe', role: 'Figure-skating grandmother', coat: 0x3f8aa6, coat2: 0x5fa6c0, trim: 0xf2c8e0, pants: 0x2c3a5a, boot: 0xe8eef6, skin: 0xf0d0bc, hair: 0xf2f4fa, hat: 'cap', coatLen: 9 },
+    'sten-holloway': { kind: 'folk', name: 'Sten Holloway', role: 'Ice-fisher', coat: 0x2c4a6e, coat2: 0x3c6088, trim: 0xd04a3a, pants: 0x3a3044, boot: 0x2a1e28, skin: 0xd8a888, hair: 0x8a5a3a, hat: 'hood', coatLen: 11 },
+    'lumi': { kind: 'folk', name: 'Lumi', role: 'Aurora-watcher (age seven and a half)', coat: 0x8a6ad0, coat2: 0xa88ae0, trim: 0xf0c040, pants: 0x3a4a7a, boot: 0x4a3830, skin: 0xf2d4bc, hair: 0x2a2030, hat: 'cap', coatLen: 8 }
   };
   function folkSheet(id) {
     var c = LOOKS[id], names = ['i0', 'i1', 'w0', 'w1', 'w2', 'w3'], o = IA.cnv(16 * names.length, 28);
@@ -989,7 +1026,12 @@
     'rim-mitten-colony': 'A heap of lost mittens, slowly rearranging itself. The tag reads: "Population: 14. We prefer pairs."',
     'rim-hart-hoofprints': 'Frozen hoofprints that walk in a perfect circle, stop, and spell "THINKING" in the frost. Whoever made them is still at it.',
     'rim-aurora-box': 'A mailbox: "AURORA COMPLAINTS. Closed, it is the aurora\'s night off." Inside, one very polite green note.',
-    'rim-gate-reflection': 'In the mirror-gate, your reflection steps through one second late, waves, and apologises to nobody in particular.'
+    'rim-gate-reflection': 'In the mirror-gate, your reflection steps through one second late, waves, and apologises to nobody in particular.',
+    'rim-lake-grocery-eights': 'Figure eights on the ice that, read slowly, spell "MILK. TEA. MORE TEA. SOCKS." Granny Floe skates her shopping list so she cannot lose it.',
+    'rim-lake-waving-fish': 'A fish under the ice waves a fin at you. It has been waving since the lake froze. Wave back; it has earned it.',
+    'rim-aurora-snag': 'A ribbon of aurora snagged on a rime tree, flapping gently. It is waiting for someone to unhook it, and is too polite to ask.',
+    'rim-shrine-offering': 'An offering bowl at the fox shrine: one biscuit, with three small bites out of it. A note: "It was like this when I got here. -F."',
+    'rim-shrine-five-candles': 'Five candles burn in the fox shrine, one for every tail. The sixth niche waits with its wick neatly trimmed, like it knows something.'
   };
   var LINES = {
     gate: ['The mirror-gate hums. Your reflection is a little behind. It always is.', 'Brinehaven, backwards, one second late. The way home.'],
@@ -999,12 +1041,18 @@
     lamp: ['A frost-lantern. The flame is cold, the glow is friendly.', 'The flame is blue-white and burns without heat. It has never once been jealous of the braziers.'],
     bench: ['A bench carved from one block of ice. A sign: "Please do not sit if you are the sort to melt."'],
     crystal: ['A crystal cluster. It hums when no one is listening.', 'Pretty, sharp, and slightly smug.'],
-    tree: ['A rime tree: bare branches wearing their frost like a fine coat.', 'Every branch is tipped with a tiny, unbothered icicle.']
+    tree: ['A rime tree: bare branches wearing their frost like a fine coat.', 'Every branch is tipped with a tiny, unbothered icicle.'],
+    hole: ['An ice-fishing hole. The line goes down into the dark and comes back up with opinions.', 'A sign by the bucket: "CATCH OF THE DAY: patience."', 'The water in the hole is perfectly black and perfectly still. A fish looks up at you. You both pretend that did not happen.'],
+    lbench: ['A bench facing the lake, for watching the aurora. The seat is warm. Nobody knows why. Nobody asks.', 'Carved into the armrest: "LUMI SAW IT FIRST."'],
+    snag: ['A rime tree with a strip of green light caught in its branches, flapping like washing.', 'The aurora must have come down too low last night. Bits of it still hang about.']
   };
   var FOLK_LINES = {
     'orla-wick': ['The lanterns here burn cold, dear. The braziers burn warm. Guess which ones I am teaching to behave.', 'I trim the wick, the wick regrows. We have an understanding.', 'Light all five braziers and the Rime lets go of what it is holding. Or so the stories say.', 'Do not tap the mirror. It tells everyone.'],
     'sable-fox': ['Scouting. The floes drift when I am not looking, so I look harder.', 'There are three bridges. There were four. We do not discuss the fourth.', 'That whale pretends to sleep. I have seen it blink.', '*sniff* Toast. Mabry is making toast. Stay downwind.'],
     'elder-hoarwen': ['Riddle: I have a bed but never sleep, a mouth but never speak. What am I?', 'A river. A frozen one, here. Very rude, rivers.', 'Riddle: The more you feed me, the warmer I get; give me water and I am gone. What am I?', 'A fire. That is why we keep five.', 'Riddle: I walk on no legs, leave a trail, and am never in a hurry. What am I?', 'A glacier. Hello. That is me, mostly.'],
+    'granny-floe': ['Eight, eight, eight. My knees say nine. My knees can mind their business.', 'I skate my shopping list so I cannot lose it. I can still forget to read it.', 'The fish under the ice cheer for my spins. Do not tell me they do not. I have seen them.', 'Seventy winters on these blades. The lake and I are on first-name terms.'],
+    'sten-holloway': ['Caught nothing today. Caught nothing yesterday. Building up to something big.', 'You fish through ice for the quiet. The fish are a rumour.', 'One waved at me once. I waved back. Neither of us has mentioned it since.', 'Aurora fishing is best at night. Not for fish. For aurora.'],
+    'lumi': ['The aurora comes out when you stop asking it to. I am VERY good at not asking.', 'The shrine has six candles. The fox has some tails. I am keeping count, out loud, all day.', 'Granny Floe says if I watch long enough the aurora will wave. It waved at Sten. Sten pretends it did not.', 'I am seven and a half. The half is the important part.'],
     'mabry-cinder': ['Soup is on. Soup is always on. Soup was on before the ice.', 'Mind the step. It is slippery. So is the second. The third is fine. Do not trust the third.', 'A copper for the toast, nothing for the company. Terrible business, wonderful life.', 'Cold outside, warm inside. That is the whole menu.']
   };
   var PLANS = {
@@ -1015,11 +1063,18 @@
     'elder-hoarwen': { day: [{ s: 'bench', d: [20, 30], a: 'Telling the glacier it is rude to rush' }, { s: 'aurora-box', d: [10, 16], a: 'Reading the aurora complaints (there are none)' }],
       night: [{ s: 'obs-door', d: [24, 36], a: 'Watching the aurora; it is watching back' }, { s: 'bench', d: [14, 20], a: 'Humming a very slow song' }] },
     'mabry-cinder': { day: [{ s: 'inn-sweep', d: [12, 18], a: 'Sweeping frost off the step' }, { s: 'inn-front', d: [10, 14], a: 'Calling out the soup of the day' }, { s: 'inn-side', d: [8, 12], a: 'Airing a blanket that refuses to be aired' }],
-      night: [{ k: 'in', s: 'inn-front', d: [26, 40], a: 'Banking the inn fire for the night' }] }
+      night: [{ k: 'in', s: 'inn-front', d: [26, 40], a: 'Banking the inn fire for the night' }] },
+    'granny-floe': { day: [{ s: 'lake-skate', k: 'skate', d: [22, 32], a: 'Skating figure eights (it is her shopping list)' }, { s: 'lake-north', d: [8, 12], a: 'Catching her breath and pretending not to' }, { s: 'shrine-side', d: [6, 10], a: 'Dusting the fox shrine with her mitten' }],
+      night: [{ s: 'lake-skate', k: 'skate', d: [16, 24], a: 'Skating under the aurora' }, { s: 'lake-north', d: [12, 18], a: 'Telling the aurora it is doing very well' }] },
+    'sten-holloway': { day: [{ s: 'ice-hole', k: 'fish', face: 'left', d: [26, 38], a: 'Ice-fishing (the fish are not interested)' }, { s: 'lake-west', d: [6, 10], a: 'Carrying an empty bucket very proudly' }],
+      night: [{ s: 'ice-hole', k: 'fish', face: 'left', d: [18, 26], a: 'Night-fishing by aurora light' }, { s: 'ridge', d: [12, 18], a: 'Telling the ridge about the one that got away' }] },
+    'lumi': { day: [{ s: 'shrine-front', d: [8, 12], a: 'Counting the shrine candles, out loud' }, { s: 'aurora-watch', d: [10, 16], a: 'Waiting for the aurora (it is daytime)' }, { s: 'lake-west', d: [6, 10], a: 'Sliding on the ice, on purpose' }],
+      night: [{ s: 'aurora-watch', d: [26, 38], a: 'Watching the aurora, mouth open' }, { s: 'shrine-front', d: [8, 12], a: 'Asking the fox shrine for a seventh tail' }] }
   };
   var SPOTS = {
     'arrival': [4, 9], 'gate-lamp': [5, 10], 'plaza': [9, 12], 'inn-front': [12, 8], 'inn-sweep': [7, 9], 'inn-side': [12, 10], 'inn-warm': [11, 7], 'bridge-ab': [13, 9], 'obs-door': [19, 10], 'bench': [17, 11],
-    'aurora-box': [16, 7], 'ridge': [21, 9], 'ac-mid': [7, 15], 'c-west': [5, 19], 'd-edge': [21, 16], 'd-mid': [20, 18], 'd-north': [20, 16]
+    'aurora-box': [16, 7], 'ridge': [21, 9], 'ac-mid': [7, 15], 'c-west': [5, 19], 'd-edge': [21, 16], 'd-mid': [20, 18], 'd-north': [20, 16],
+    'lake-west': [25, 10], 'shrine-front': [30, 10], 'shrine-side': [27, 10], 'lake-skate': [29, 13], 'lake-north': [31, 10], 'ice-hole': [32, 13], 'aurora-watch': [26, 13]   // v19: shelf E
   };
   Rim._spots = SPOTS;
 
@@ -1195,6 +1250,215 @@
     }
   }
 
+  // =====================================================================================================
+  // v19: the frozen lake on shelf E: aurora curtain, fish under the ice, the skate-hare, the ice-fishing hole,
+  // the snagged aurora and the fox shrine (one candle per tail of Frostbrush)
+  // =====================================================================================================
+  function artShrine() {                                                       // 34x42: a little stone fox shrine with six candle niches
+    return spr(34, 42, 17, 40, function (g) {
+      var R = IA.R, ST0 = 0x3e5578, ST1 = 0x5f7ea2, ST2 = 0x86a6c6, ST3 = 0xb4cce0, SN = 0xf2fbff;
+      R(g, 1, 35, 32, 5, ST1); R(g, 1, 35, 32, 1, ST3); R(g, 1, 39, 32, 1, ST0);                                   // lower step
+      R(g, 3, 30, 28, 5, ST2); R(g, 3, 30, 28, 1, SN); R(g, 29, 30, 2, 5, ST1);                                    // upper step, snow lip
+      R(g, 4, 18, 26, 12, ST1); R(g, 4, 18, 3, 12, ST2); R(g, 27, 18, 3, 12, ST0);                                 // the niche block
+      for (var i = 0; i < 6; i++) { var nx = 6 + i * 4; R(g, nx, 22, 3, 6, 0x1c2a44); R(g, nx, 21, 3, 1, ST0); R(g, nx, 27, 3, 1, ST3); }  // six dark niches
+      R(g, 6, 9, 3, 9, ST1); R(g, 25, 9, 3, 9, ST0); R(g, 6, 9, 1, 9, ST3);                                         // posts
+      // the fox statue sitting between the posts (pale stone, ears up, curled tail)
+      R(g, 13, 11, 8, 7, ST3); R(g, 14, 8, 6, 5, ST3); R(g, 14, 6, 2, 3, ST3); R(g, 18, 6, 2, 3, ST3); R(g, 14, 6, 1, 1, ST2); R(g, 19, 6, 1, 1, ST2);
+      R(g, 15, 10, 1, 1, ST0); R(g, 18, 10, 1, 1, ST0); R(g, 16, 11, 2, 1, ST1); R(g, 20, 13, 4, 3, ST2); R(g, 22, 12, 2, 2, SN);
+      R(g, 13, 17, 8, 1, ST2);
+      // the roof: a low gable with a snow cap and a small rope of paper charms (original)
+      for (var y = 0; y < 6; y++) R(g, 2 + Math.max(0, 5 - y) * 2 - 2 + 2, 2 + y, 30 - (Math.max(0, 5 - y) * 2 - 2 + 2) * 2 + 4, 1, y < 2 ? SN : y < 3 ? 0xdbeaf6 : 0x4e6a90);
+      R(g, 1, 7, 32, 2, 0x3a4e72); R(g, 1, 7, 32, 1, 0x6a86aa);
+      R(g, 8, 9, 18, 1, 0xc8a26a); [10, 15, 20, 24].forEach(function (x) { R(g, x, 10, 2, 3, 0xf6f0e4); });
+    });
+  }
+  function artCandle(f) {                                                      // 5x10: a candle stub; lit frames carry a flame
+    return spr(5, 10, 2, 9, function (g) {
+      var R = IA.R; R(g, 1, 5, 3, 5, 0xf4eedc); R(g, 1, 5, 1, 5, 0xffffff); R(g, 2, 4, 1, 1, 0x3a2a3a);
+      if (f >= 0) { R(g, 1 + (f ? 1 : 0), 1, 2, 3, 0xffb040); R(g, 2, 0 + f, 1, 2, 0xfff0a0); R(g, 2, 3, 1, 1, 0xffffff); }
+    }, false);
+  }
+  function artBowl() {
+    return spr(14, 8, 7, 7, function (g) {
+      var R = IA.R; ell(g, 7, 4, 6, 2.2, 0x5f7ea2); ell(g, 7, 3.6, 5, 1.4, 0x2c3e60); R(g, 3, 5, 8, 2, 0x86a6c6); R(g, 5, 7, 4, 1, 0x3e5578);
+      ell(g, 7, 2.6, 3, 1.4, 0xd8a050); R(g, 9, 1, 2, 2, 0x2c3e60); R(g, 5, 2, 1, 1, 0xa8702c); R(g, 7, 2, 1, 1, 0xa8702c);   // the bitten biscuit
+    });
+  }
+  function artFish(f, wave) {                                                  // 14x7 dark silhouette, seen through the ice
+    return spr(14, 7, 7, 4, function (g) {
+      var R = IA.R, C = 0x1c4466, CL = 0x2e6288;
+      ell(g, 6, 3.5, 5, 2.4, C); R(g, 3, 2, 4, 1, CL);
+      if (f) { R(g, 11, 1, 2, 2, C); R(g, 11, 4, 2, 2, C); R(g, 12, 0, 1, 2, C); } else { R(g, 11, 2, 3, 3, C); R(g, 13, 1, 1, 5, C); }
+      R(g, 2, 3, 1, 1, 0x9fd8f0);
+      if (wave) { R(g, 6, wave === 1 ? -1 + 1 : 0, 2, 2, CL); R(g, 7, wave === 1 ? 0 : 1, 1, 1, C); }
+    }, false);
+  }
+  function artHare(f) {                                                        // 20x16: a white hare in a red scarf, skating (facing left)
+    return spr(20, 16, 10, 15, function (g) {
+      var R = IA.R, W = 0xf4fbff, Wd = 0xc8dcea, Wl = 0xffffff;
+      var lean = f === 1 ? 1 : 0;
+      ell(g, 11, 9 - lean * 0.5, 6, 3.6, W); R(g, 8, 7, 7, 1, Wl); R(g, 13, 10, 4, 2, Wd);                            // body
+      R(g, 4 + lean, 4, 5, 5, W); R(g, 4 + lean, 7, 1, 1, 0xf0a0b0); R(g, 5 + lean, 5, 1, 1, 0x1b2a44);               // head, nose, eye
+      R(g, 6 + lean, 0, 2, 5, W); R(g, 8 + lean, 0, 2, 4, Wd); R(g, 6 + lean, 1, 1, 3, 0xf6c8d0);                     // ears
+      R(g, 8, 8, 4, 2, 0xc8463a); R(g, 11, 9, 1, 4, 0xc8463a); R(g, 12, 12, 2, 1, 0xa8302a);                          // scarf, streaming back
+      R(g, 16, 7, 3, 3, Wl);                                                                                         // tail puff
+      R(g, 6, 13, 5, 1, 0x8a96b0); R(g, 13, 13, 5, 1, 0x8a96b0); R(g, 5, 14, 7, 1, 0xd8e2ee); R(g, 12, 14, 7, 1, 0xd8e2ee);   // two little blades
+      if (f === 1) R(g, 2, 12, 2, 1, 0xe6f6fc);
+    });
+  }
+  function artFishKit() {                                                      // 26x24: the ice-fishing hole, a rod on a crutch, a bucket
+    return spr(26, 24, 9, 18, function (g) {
+      var R = IA.R, L2 = IA.line;
+      ell(g, 9, 18, 7, 3, 0xe6f6fc); ell(g, 9, 18, 5.5, 2.2, 0x0f2a48); ell(g, 8, 17.6, 3, 1, 0x2a5a82);           // the hole
+      L2(g, 18, 18, 14, 8, 0x8f5d36); L2(g, 14, 8, 6, 2, 0x8f5d36); L2(g, 6, 2, 8, 17, 0xcfdfee);                      // rod and line
+      R(g, 16, 15, 2, 4, 0x6a4a30); R(g, 18, 15, 2, 4, 0x6a4a30); R(g, 14, 14, 6, 1, 0x8f5d36);                        // crutch
+      R(g, 20, 17, 5, 5, 0x5f86ae); R(g, 20, 17, 5, 1, 0xa8c8e0); R(g, 21, 18, 3, 1, 0x1c2a44); R(g, 20, 16, 5, 1, 0x3c5a80);   // bucket (empty)
+    });
+  }
+  function artSnag() {                                                         // 34x18: a ribbon of aurora caught on a twig
+    var o = IA.cnv(34, 18), g = o.g;
+    for (var x = 0; x < 34; x++) {
+      var yc = 8 + Math.sin(x * 0.42) * 4 * (x / 34), h = 3 + Math.round(2 * Math.sin(x * 0.3 + 1)), a = x < 3 ? 0.4 : 1;
+      for (var y = 0; y < h; y++) IA.R(g, x, Math.round(yc) + y, 1, 1, y === 0 ? 0xc0ffe6 : y < h - 1 ? (x % 7 < 4 ? 0x50f0b0 : 0x8070ff) : 0x2a8a8a, a * (1 - y / (h + 1) * 0.6));
+    }
+    return { c: o.c, ax: 2, ay: 8, w: 34, h: 18 };
+  }
+  function curtainCanvas(i) {                                                  // a tall soft curtain of light (additive)
+    var cols = [[70, 255, 170], [140, 110, 255], [70, 200, 255]][i], W = 420, H = 260, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    for (var x = 0; x < W; x += 3) {
+      var top = 40 + 60 * (0.5 + 0.5 * Math.sin(x * 0.021 + i * 1.7)) + 20 * Math.sin(x * 0.07 + i), len = 120 + 60 * (0.5 + 0.5 * Math.sin(x * 0.013 + i * 2.3));
+      var gr = g.createLinearGradient(0, top, 0, top + len), k = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(x * 0.11 + i * 3.1), 2);
+      gr.addColorStop(0, 'rgba(' + cols + ',0)'); gr.addColorStop(0.25, 'rgba(' + cols + ',' + (0.55 * k).toFixed(2) + ')'); gr.addColorStop(0.7, 'rgba(' + cols + ',' + (0.3 * k).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(' + cols + ',0)');
+      g.fillStyle = gr; g.fillRect(x, top, 3, len);
+    }
+    g.globalCompositeOperation = 'destination-in';
+    var gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(0,0,0,0)'); gx.addColorStop(0.18, 'rgba(0,0,0,1)'); gx.addColorStop(0.82, 'rgba(0,0,0,1)'); gx.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gx; g.fillRect(0, 0, W, H);
+    return c;
+  }
+  function lakeReflection() {                                                  // aurora reflected in the lake: streaks masked to the lake ellipse
+    var x0 = (LAKE.cx - LAKE.cy - LAKE.rx - LAKE.ry) * 32 - 8, x1 = (LAKE.cx - LAKE.cy + LAKE.rx + LAKE.ry) * 32 + 8, y0 = (LAKE.cx + LAKE.cy - LAKE.rx - LAKE.ry) * 16 - 8, y1 = (LAKE.cx + LAKE.cy + LAKE.rx + LAKE.ry) * 16 + 8;
+    var W = Math.ceil((x1 - x0) / 2), H = Math.ceil((y1 - y0) / 2), o = IA.cnv(W, H), id = o.g.createImageData(W, H), d = id.data;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var su = (x0 + 2 * x + 1) / 32, sv = (y0 + 2 * y + 1) / 16, u = (su + sv) / 2, v = (sv - su) / 2, ld = lakeD(u, v);
+      if (ld > -0.1) continue;
+      var s1 = 0.5 + 0.5 * Math.sin(x * 0.19), s2 = 0.5 + 0.5 * Math.sin(x * 0.07 + 2), k = (s1 * s1 * 0.7 + s2 * 0.3) * Math.min(1, -ld * 3), i = (y * W + x) * 4, green = s2 > 0.5;
+      d[i] = green ? 80 : 150; d[i + 1] = green ? 255 : 120; d[i + 2] = green ? 190 : 255; d[i + 3] = Math.round(150 * k);
+    }
+    o.g.putImageData(id, 0, 0);
+    return { c: o.c, x: OX + x0, y: OY + y0 };
+  }
+  function buildLake() {
+    var sc = S.scene, i, r = rng(19), K = S.lake = { fish: [], candles: [], hare: null };
+    var lc = iso(LAKE.cx, LAKE.cy);
+    // aurora curtain hanging above the lake shelf (fades in at night) and its reflection on the ice
+    K.curtain = [];
+    for (i = 0; i < 3; i++) {
+      var key = 'rim-curtain-' + i; if (!sc.textures.exists(key)) sc.textures.addCanvas(key, curtainCanvas(i));
+      var cx = lc.x + 40 + (i - 1) * 120, cy = lc.y - 250 - i * 14;
+      K.curtain.push({ img: reg(sc.add.image(cx, cy, key).setBlendMode(BM('ADD')).setDepth(DEPTH.waterfx + 3).setDisplaySize(520, 300).setAlpha(0)), bx: cx, by: cy, ph: i * 2.2 });
+    }
+    var ref = lakeReflection();
+    K.ref = reg(sc.add.image(ref.x, ref.y, tex('rim-lakeref', ref.c)).setOrigin(0, 0).setScale(2).setBlendMode(BM('ADD')).setDepth(DEPTH.decal - 3).setAlpha(0));
+    // fish under the ice (dark shapes on slow loops) and the one that waves
+    tex('rim-fish0', art('fish0', function () { return artFish(0); }).c); tex('rim-fish1', art('fish1', function () { return artFish(1); }).c);
+    for (i = 0; i < 4; i++) K.fish.push({ img: reg(sc.add.image(0, 0, 'rim-fish0').setScale(2).setDepth(DEPTH.decal - 2).setAlpha(0.5)), rx: 0.9 + r() * 1.2, ry: 0.5 + r() * 0.9, ox: (r() - 0.5) * 1.2, oy: (r() - 0.5) * 0.8, sp: (0.00018 + r() * 0.00022) * (i % 2 ? -1 : 1), ph: r() * 6.28 });
+    tex('rim-fishw1', art('fishw1', function () { return artFish(0, 1); }).c); tex('rim-fishw2', art('fishw2', function () { return artFish(0, 2); }).c);
+    var wf = iso(27.7, 12.9); K.waver = reg(sc.add.image(wf.x, wf.y, 'rim-fishw1').setScale(2).setDepth(DEPTH.decal - 2).setAlpha(0.6).setFlipX(true)); K.waverPos = wf;
+    // the ice-fishing hole and Sten's kit (decal, not blocking)
+    var fk = art('fishkit', artFishKit), fh = iso(L.fishHole.gx, L.fishHole.gy);
+    reg(sc.add.image(fh.x, fh.y, tex('rim-fishkit', fk.c)).setOrigin(fk.ax / fk.w, fk.ay / fk.h).setScale(2).setDepth(depth(L.fishHole.gx, L.fishHole.gy) + 1));
+    zone('fish-hole', fh.x, fh.y - 10, 60, 40, { label: 'Ice-fishing hole', lines: LINES.hole, pri: 2 });
+    // a bench on the west shore for aurora-watching
+    put('bench', art('bench', artBench), 25.7, 13.7, 1);
+    var bp2 = iso(25.7, 13.7); zone('lake-bench', bp2.x, bp2.y - 10, 62, 34, { label: 'Aurora bench', lines: LINES.lbench, pri: 2 });
+    // the snagged aurora on a rime tree
+    var sn = L.snag, ta = art('tree1', function () { return artTree(1); }); put('tree1', ta, sn.gx, sn.gy, 1); shadow(sn.gx + 0.2, sn.gy, 70, 50);
+    var sp = iso(sn.gx, sn.gy), sa = art('snag', artSnag);
+    K.snag = reg(sc.add.image(sp.x - 6, sp.y - 66, tex('rim-snag', sa.c)).setOrigin(sa.ax / sa.w, sa.ay / sa.h).setScale(2).setBlendMode(BM('ADD')).setDepth(depth(sn.gx, sn.gy) + 2)); K.snagPos = { x: sp.x - 6, y: sp.y - 66 };
+    zone('snag-tree', sp.x, sp.y - 40, 54, 86, { label: 'Rime tree (with something stuck in it)', lines: LINES.snag, pri: 2 });
+    // the fox shrine
+    var sh0 = L.shrine, shA = art('shrine', artShrine), spp = iso(sh0.gx, sh0.gy);
+    put('shrine', shA, sh0.gx, sh0.gy, 1); shadow(sh0.gx + 0.15, sh0.gy + 0.1, 90, 46);
+    texSheet('rim-candle', (function () { var o = IA.cnv(15, 10); o.g.drawImage(artCandle(-1).c, 0, 0); o.g.drawImage(artCandle(0).c, 5, 0); o.g.drawImage(artCandle(1).c, 10, 0); return { c: o.c, names: ['u', 'l0', 'l1'], fw: 5, fh: 10 }; })());
+    var cg = radialTex('rim-candleglow', 48, [[0, 'rgba(255,220,140,0.95)'], [0.4, 'rgba(255,170,80,0.4)'], [1, 'rgba(255,150,60,0)']]);
+    for (i = 0; i < 6; i++) {
+      var px = spp.x + (-17 + 6 + i * 4 + 1.5) * 2, py = spp.y + (-40 + 27) * 2;
+      K.candles.push({ img: reg(sc.add.image(px, py, 'rim-candle', 'u').setOrigin(0.5, 1).setScale(2).setDepth(depth(sh0.gx, sh0.gy) + 3)), glow: glowImg(cg, px, py - 10, 26, 26, DEPTH.pool + 2, 0), ph: i * 1.3 });
+    }
+    K.shrinePos = { x: spp.x, y: spp.y };
+    K.shrineZone = zone('fox-shrine', spp.x, spp.y - 40, 70, 84, { label: 'Fox shrine', pri: 3, act: function () { shrineClick(); } });
+    var bw = art('bowl', artBowl), bpos = iso(sh0.gx + 0.75, sh0.gy + 0.8);
+    reg(sc.add.image(bpos.x, bpos.y, tex('rim-bowl', bw.c)).setOrigin(bw.ax / bw.w, bw.ay / bw.h).setScale(2).setDepth(depth(sh0.gx + 0.75, sh0.gy + 0.8) + 1)); K.bowlPos = bpos;
+    var shGlow = radialTex('rim-shrineglow', 96, [[0, 'rgba(255,200,120,0.6)'], [0.5, 'rgba(255,160,80,0.2)'], [1, 'rgba(255,140,60,0)']]);
+    K.shrineGlow = glowImg(shGlow, spp.x, spp.y - 20, 150, 90, DEPTH.pool, 0);
+    // the skate-hare (glides across now and then)
+    var hs = (function () { var o = IA.cnv(40, 16); o.g.drawImage(artHare(0).c, 0, 0); o.g.drawImage(artHare(1).c, 20, 0); return { c: o.c, names: ['g0', 'g1'], fw: 20, fh: 16 }; })();
+    texSheet('rim-hare', hs);
+    K.hare = { img: reg(sc.add.image(0, 0, 'rim-hare', 'g0').setOrigin(0.5, 0.95).setScale(2).setAlpha(0)), t0: -1, next: 6000, dir: 1, n: 0, x: 0, y: 0 };
+    K.hare.sh = reg(sc.add.image(0, 0, 'rim-shadow').setDisplaySize(34, 12).setAlpha(0));
+    K.hare.zone = zone('skate-hare', 0, 0, 44, 36, { label: 'Skate-hare', pri: 7, dyn: true, act: function () { hareClick(); } });
+    K.hare.zone.off = true;
+  }
+  function shrineTails() { var n = 3; if (GW.RimFox && typeof GW.RimFox.tails === 'function') { var v = safe('tails', function () { return GW.RimFox.tails(); }); if (typeof v === 'number') n = v; } return clamp(n, 0, 6); }
+  Rim.shrineLit = shrineTails;
+  function shrineClick() {
+    var K = S.lake, n = shrineTails(), p = K.shrinePos;
+    var lines = n >= 6 ? ['All six candles burn. Somewhere out on the snow, a fox looks very pleased with itself and pretends not to.', 'Six niches, six flames, six tails. The shrine hums like a kettle that has decided not to boil.']
+      : n >= 5 ? ['Five candles burn, one for each of Frostbrush\'s tails. The sixth wick is trimmed and waiting.', 'Five flames. The shrine-stone is warm to the touch, which stone should not be.']
+      : ['A little fox shrine. ' + n + ' of its six candles burn: one for every tail the snow fox has grown.', 'The candles light themselves when Frostbrush grows a tail. Nobody lights them. Nobody has ever needed to.', 'Find the realm\'s small secrets and the fox grows; the fox grows and the shrine remembers.'];
+    say(p.x, p.y - 96, lines[(K.sn = (K.sn || 0) + 1) % lines.length]);
+  }
+  function hareClick() {
+    var h = S.lake.hare; sight('skate-hare');
+    say(h.x, h.y - 40, ['The skate-hare does a perfect spin, bows, and keeps going. It does not take questions.', 'A hare on skates. It glances at you as if YOU are the strange one here.', 'It scribbles a figure eight, loses its scarf, catches its scarf, and is gone.'][h.n++ % 3]);
+    if (S.opts.onInfo) safe('onInfo', function () { S.opts.onInfo({ name: 'Skate-hare', role: 'A white hare with skates and a scarf', activity: 'Gliding across the frozen lake' }); });
+  }
+  function lakeVisual() {                                                      // egg visibility that depends on the fox (also on swap-in)
+    var K = S.lake; if (!K) return;
+    var open = shrineTails() >= 5;
+    if (S.shrineEgg) { S.shrineEgg.zone.off = !open; [S.shrineEgg.st, S.shrineEgg.st && S.shrineEgg.st.gwGlow, S.shrineEgg.st && S.shrineEgg.st.gwRing].forEach(function (o) { if (o && o.setVisible) o.setVisible(open && !!S.active); }); }
+    K.open = open;
+  }
+  function lakeStep(dt, time) {
+    var K = S.lake; if (!K) return;
+    var n = S.night, d = S.dusk, i, s;
+    for (i = 0; i < K.curtain.length; i++) { s = K.curtain[i]; s.img.x = s.bx + Math.sin(time * 0.00016 + s.ph) * 40; s.img.y = s.by + Math.sin(time * 0.00023 + s.ph * 1.3) * 10; s.img.setAlpha(clamp((n * 0.85 + d * 0.1) * (0.6 + 0.4 * Math.sin(time * 0.00037 + s.ph * 2)), 0, 1)); }
+    K.ref.setAlpha(clamp(n * 0.42 * (0.7 + 0.3 * Math.sin(time * 0.0004)), 0, 1));
+    for (i = 0; i < K.fish.length; i++) {
+      s = K.fish[i]; var a = time * s.sp + s.ph, fu = LAKE.cx + s.ox + Math.cos(a) * s.rx, fv = LAKE.cy + s.oy + Math.sin(a) * s.ry, p = iso(fu, fv);
+      var du = -Math.sin(a) * s.rx * Math.sign(s.sp), dvv = Math.cos(a) * s.ry * Math.sign(s.sp);
+      s.img.setPosition(p.x, p.y).setTexture(Math.floor(time / 260 + i) % 2 ? 'rim-fish1' : 'rim-fish0').setFlipX((du - dvv) > 0).setAlpha(0.42 - 0.12 * n);
+    }
+    K.waver.setTexture(Math.floor(time / 380) % 2 ? 'rim-fishw2' : 'rim-fishw1');
+    K.snag.setAlpha(clamp(0.45 + 0.5 * n, 0, 1) * (0.8 + 0.2 * Math.sin(time * 0.003))).setPosition(K.snagPos.x + Math.sin(time * 0.002) * 1.5, K.snagPos.y);
+    // candles: one per tail
+    var lit = shrineTails();
+    for (i = 0; i < K.candles.length; i++) {
+      var c = K.candles[i], on = i < lit, fl = 0.8 + 0.2 * Math.sin(time * 0.017 + c.ph);
+      c.img.setFrame(on ? (Math.floor(time / 150 + c.ph * 3) % 2 ? 'l1' : 'l0') : 'u');
+      c.glow.setAlpha(on ? clamp((0.45 + 0.45 * n) * fl, 0, 1) : 0);
+    }
+    K.shrineGlow.setAlpha(clamp(lit / 6 * (0.25 + 0.55 * n), 0, 1));
+    K.chk = (K.chk || 0) - dt; if (K.chk <= 0) { K.chk = 700; if (K.open !== (lit >= 5)) lakeVisual(); }
+    // the skate-hare
+    var h = K.hare;
+    if (h.t0 < 0) { h.next -= dt; if (h.next <= 0) { h.t0 = time; h.dir = -h.dir; } h.img.setAlpha(0); h.sh.setAlpha(0); h.zone.off = true; }
+    if (h.t0 >= 0) {
+      var k = (time - h.t0) / 9000;
+      if (k >= 1) { h.t0 = -1; h.next = rnd(22000, 40000); }
+      else {
+        var e = h.dir > 0 ? k : 1 - k, hu = 26.9 + e * 4.4, hv = 12.0 + Math.sin(e * Math.PI * 2) * 0.55 + e * 0.6, hp = iso(hu, hv);
+        var fade = Math.min(1, k * 8, (1 - k) * 8);
+        h.x = hp.x; h.y = hp.y + 4;
+        h.img.setPosition(h.x, h.y).setFrame(Math.floor(time / 300) % 2 ? 'g1' : 'g0').setFlipX(h.dir > 0).setDepth(depth(hu, hv) + 6).setAlpha(fade).setVisible(S.active);
+        h.sh.setPosition(h.x + 2, h.y - 2).setDepth(DEPTH.shadow + 1).setAlpha(0.4 * fade).setVisible(S.active);
+        moveZone(h.zone, h.x, h.y - 14, 44, 36); h.zone.off = fade < 0.4;
+      }
+    }
+  }
+
   // ---------- eggs ----------
   function eggLabel(id) { var es = S.opts.eggs || []; for (var i = 0; i < es.length; i++) if (es[i] && es[i].id === id && es[i].label) return es[i].label; return EGG_DEFS[id] || ''; }
   function eggIsFound(id) {
@@ -1209,6 +1473,15 @@
       'rim-ice-griffinwood': at(F.sculpt, 32), 'rim-do-not-lick': at(F.lickpole, 50), 'rim-mitten-colony': at(F.mittens, 18), 'rim-aurora-box': at(F.mailbox, 44),
       'rim-gate-reflection': { x: gp.x, y: gp.y - 30 }, 'rim-hart-hoofprints': { x: S.hoofPos.x, y: S.hoofPos.y - 8 }, 'rim-thawed-teapot': { x: S.rimePos.x, y: S.rimePos.y - 26 }
     };
+    var K = S.lake;
+    if (K) {
+      var gl = iso(SKATE.gx + 0.5, SKATE.gy - 1.05);
+      pos['rim-lake-grocery-eights'] = { x: gl.x, y: gl.y - 8 };
+      pos['rim-lake-waving-fish'] = { x: K.waverPos.x, y: K.waverPos.y - 20 };
+      pos['rim-aurora-snag'] = { x: K.snagPos.x + 22, y: K.snagPos.y - 4 };
+      pos['rim-shrine-offering'] = { x: K.bowlPos.x, y: K.bowlPos.y - 16 };
+      pos['rim-shrine-five-candles'] = { x: K.shrinePos.x, y: K.shrinePos.y - 92 };
+    }
     var ids = Object.keys(pos), list = ids.map(function (id) { return { id: id, gx: 0, gy: 0, dx: pos[id].x, dy: pos[id].y + 10, found: eggIsFound(id) }; });
     var stars = (GW.World && GW.World.placeEggs) ? safe('placeEggs', function () { return GW.World.placeEggs(sc, list); }) : null;
     stars = stars || {};
@@ -1224,6 +1497,7 @@
       Rim.eggSprites[id] = star; reg(star); if (star.gwGlow) reg(star.gwGlow); if (star.gwRing) reg(star.gwRing);
       var ez = zone('egg-' + id, pos[id].x, pos[id].y, 46, 46, { egg: id, pri: 10, label: '' });
       if (id === 'rim-thawed-teapot') { S.teapotEgg = { st: star, zone: ez }; ez.off = true; }
+      if (id === 'rim-shrine-five-candles') { S.shrineEgg = { st: star, zone: ez }; ez.off = true; }
     });
   }
   Rim.markFound = function (id) {
@@ -1328,7 +1602,7 @@
   }
 
   // ---------- the four residents ----------
-  var ACTOR_IDS = ['orla-wick', 'sable-fox', 'elder-hoarwen', 'mabry-cinder'];
+  var ACTOR_IDS = ['orla-wick', 'sable-fox', 'elder-hoarwen', 'mabry-cinder', 'granny-floe', 'sten-holloway', 'lumi'];
   function actorPlace(a) {
     var p = iso(a.px, a.py);
     a.x = p.x; a.y = p.y + 6;
@@ -1342,7 +1616,7 @@
       var look = LOOKS[id], key = 'rim-folk-' + id, vs = charOK() && !!safe('charSheet', function () { return art('csheet-' + id, function () { return charSheet(id); }); }, null); if (vs) texSheet(key, art('csheet-' + id, function () { return charSheet(id); })); else texSheet(key, art('sheet-' + id, function () { return folkSheet(id); }));
       var start = nearestWalk(SPOTS[PLANS[id].day[0].s]);
       var a = { id: id, name: look.name, role: look.role, cx: start[0], cy: start[1], px: start[0], py: start[1], path: [], task: null, until: 0, st: 'stand', hidden: false, alpha: 1, activity: PLANS[id].day[0].a, band: null, ti: null, face: 1, lineN: 0, key: key };
-      a.vs = vs; a.dir = 'down'; a.img = reg(sc.add.image(0, 0, key, vs ? 'idle-down-0' : 'i0').setOrigin(0.5, 1).setScale(2));
+      a.vs = vs; a.dir = 'down'; a.img = reg(sc.add.image(0, 0, key, vs ? 'idle-down-0' : 'i0').setOrigin(0.5, 1).setScale(id === 'lumi' ? 1.6 : 2));   // v19: Lumi is a child
       a.sh = reg(sc.add.image(0, 0, sk).setDisplaySize(vs ? 40 : 30, vs ? 15 : 12).setAlpha(0.5));
       a.zone = zone('actor-' + id, 0, 0, 34, 62, { label: look.name, pri: 6, dyn: true, act: function () { actorClick(a); } });
       actorPlace(a); return a;
@@ -1358,9 +1632,10 @@
     if (a.band !== band) { a.band = band; a.task = null; a.ti = null; if (a.hidden) { a.hidden = false; a.alpha = 0.01; } }
     if (!a.task) {
       a.ti = a.ti == null ? ((Math.random() * pl.length) | 0) : (a.ti + 1) % pl.length;
-      var T = pl[a.ti], tc = nearestWalk(SPOTS[T.s]); a.task = T; a.target = tc; a.path = bfs([a.cx, a.cy], tc); a.st = a.path.length ? 'walk' : 'stand'; a.activity = a.path.length ? 'Walking over: ' + T.a.charAt(0).toLowerCase() + T.a.slice(1) : T.a;
+      var T = pl[a.ti], tc = nearestWalk(SPOTS[T.s]); a.task = T; a.sk0 = null; a.target = tc; a.path = bfs([a.cx, a.cy], tc); a.st = a.path.length ? 'walk' : 'stand'; a.activity = a.path.length ? 'Walking over: ' + T.a.charAt(0).toLowerCase() + T.a.slice(1) : T.a;
       if (!a.path.length) a.until = now + (T.k === 'in' ? 2500 : rnd(T.d[0], T.d[1]) * 1000);
     }
+    if (a.st === 'stand' && a.task && a.task.face && a.task.k !== 'skate') a.dir = a.task.face;
     if (a.st === 'walk') {
       if (!a.path.length) { a.st = 'stand'; a.until = now + (a.task.k === 'in' ? 2500 : rnd(a.task.d[0], a.task.d[1]) * 1000); a.activity = a.task.a; }
       else {
@@ -1369,6 +1644,14 @@
         else { a.px += dx / dist * step; a.py += dy / dist * step; }
         var sx = dx - dy; if (Math.abs(sx) > 0.01) a.face = sx > 0 ? 1 : -1;
         if (dist > 0.001) a.dir = dirOfMove(dx, dy);
+      }
+    } else if (a.task && a.task.k === 'skate') {                     // v19: Granny Floe skates figure eights around her spot, whole loops only
+      var PER = 9000;
+      if (a.sk0 == null) { a.sk0 = now; a.until = a.sk0 + Math.max(1, Math.ceil((a.until - now) / PER)) * PER; }
+      if (now >= a.until) { a.px = a.cx; a.py = a.cy; a.task = null; a.sk0 = null; }
+      else {
+        var th = (now - a.sk0) / PER * Math.PI * 2, nu = a.cx + Math.sin(th) * 1.8, nv = a.cy + Math.sin(th) * Math.cos(th) * 1.4;
+        var sdx = nu - a.px, sdy = nv - a.py; a.px = nu; a.py = nv; if (Math.hypot(sdx, sdy) > 0.0005) { a.dir = dirOfMove(sdx, sdy); var ssx = sdx - sdy; if (Math.abs(ssx) > 0.0005) a.face = ssx > 0 ? 1 : -1; }
       }
     } else if (now > a.until) {
       if (a.task.k === 'in' && !a.hidden) { a.hidden = true; a.activity = 'Inside, tending the fire'; a.until = now + rnd(a.task.d[0], a.task.d[1]) * 1000; }
@@ -1514,8 +1797,8 @@
     resetState(); ART = {}; plan();
     (S.opts.eggs || []).forEach(function (e) { if (e && e.found) S.foundSet[e.id] = true; });
     var t0 = Date.now();
-    safe('ground', buildGround); safe('structures', buildStructures); safe('props', buildProps); safe('fx', buildFx);
-    safe('eggs', buildEggs); safe('zones', buildZones); safe('actors', buildActors); safe('hart', buildHart); safe('whale', buildWhale); safe('input', installInput);
+    safe('ground', buildGround); safe('structures', buildStructures); safe('props', buildProps); safe('lake', buildLake); safe('fx', buildFx);
+    safe('eggs', buildEggs); safe('lake-vis', lakeVisual); safe('zones', buildZones); safe('actors', buildActors); safe('hart', buildHart); safe('whale', buildWhale); safe('input', installInput);
     S.buildMs = Date.now() - t0;
     setVisibleAll(false);
     S.ready = true;
@@ -1545,7 +1828,7 @@
     S.active = true;
     safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
     safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
-    setVisibleAll(true); if (GW.RimFox) safe("fox", GW.RimFox.show);
+    setVisibleAll(true); if (GW.RimFox) safe("fox", GW.RimFox.show); safe('lake-vis', lakeVisual);
     moveGrade(true);
     if (cam) { safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); }); cam.setBounds(b.x, b.y, b.w, b.h); var cx = a.x + 120, cy = a.y + 10; safe('centroid', function () { var land = plan().land, n = 0, sx = 0, sy = 0, k, c, q; for (k in land) { if (!land[k]) continue; c = k.split(','); q = iso(+c[0], +c[1]); sx += q.x; sy += q.y; n++; } if (n) { cx = sx / n; cy = sy / n; } }); cam.centerOn(cx, cy); }
     var s = st();
@@ -1654,7 +1937,7 @@
       }
       // folk, hart, whale
       for (i = 0; i < S.actors.length; i++) actorStep(S.actors[i], dt, time);
-      hartStep(dt, time); whaleStep(time); if (GW.RimFox) GW.RimFox.update(time, dt);
+      hartStep(dt, time); whaleStep(time); safe('lake', function () { lakeStep(dt, time); }); if (GW.RimFox) GW.RimFox.update(time, dt);
       // mittens shuffle
       if (S.mitten && S.mitten.img) { var mf = Math.floor(time / 1300) % 3 === 0 || (S.mitT != null && time - S.mitT < 1600 && Math.floor(time / 180) % 2); S.mitten.img.setTexture(mf ? 'rim-mit1' : 'rim-mit0'); }
       // the mirror: a ripple on a click of the reflection egg is only in the glow; nothing else to do
@@ -1683,7 +1966,7 @@
         S.seenT = S.seenT || {};
         var watch = function (id, x, y) { if (S.sighted[id]) return; if (inView(x, y)) { S.seenT[id] = (S.seenT[id] || 0) + dt; if (S.seenT[id] >= 1000) sight(id); } else S.seenT[id] = 0; };
         watch('rime-hart', S.hart.x, S.hart.y - 30); watch('glacier-whale', S.whale.x, S.whale.y - 50);
-        watch('ice-moth', S.moths[0].img.x, S.moths[0].img.y); watch('snow-wisp', S.wisps[0].x, S.wisps[0].y);
+        watch('ice-moth', S.moths[0].img.x, S.moths[0].img.y); if (S.lake && S.lake.hare.t0 >= 0) watch('skate-hare', S.lake.hare.x, S.lake.hare.y - 14); watch('snow-wisp', S.wisps[0].x, S.wisps[0].y);
       }
       // follow a resident when asked
       if (S.focus) { var cam = camOf(), fa = S.focus.a; if (cam && cam.centerOn) { var cx = cam.midPoint ? cam.midPoint.x : fa.x, cy = cam.midPoint ? cam.midPoint.y : fa.y; cam.centerOn(cx + (fa.x - cx) * 0.08, cy + (fa.y - 30 - cy) * 0.08); } }
