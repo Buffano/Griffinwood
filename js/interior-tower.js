@@ -249,8 +249,9 @@
     // ---- statics ----------------------------------------------------------------------------------------
     var dr = wallRect('L', DOOR.u0 - 2, DOOR.u0 + DOOR.w + 2, 0, 56);
     art.statics.unshift({ id: 'stair-down', x: dr.x, y: dr.y, w: dr.w, h: dr.h, stop: true, fn: function (sc) {
-      var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf('royalhall') >= 0; } catch (e) { ok = false; }
-      if (ok) GW.Interior.go('royalhall'); else if (sc && sc.say) sc.say('The stair down to the Royal Wing. A brass plate: "DOWN. Jesters, strictly."'); } });
+      var rs = []; try { rs = GW.Interior.rooms ? GW.Interior.rooms() : []; } catch (e) { rs = []; }       // v20: down to the Tower Quarters first
+      var to = rs.indexOf('tower-quarters') >= 0 ? 'tower-quarters' : rs.indexOf('royalhall') >= 0 ? 'royalhall' : null;
+      if (to) GW.Interior.go(to); else if (sc && sc.say) sc.say('The stair down to the Royal Wing. A brass plate: "DOWN. Jesters, strictly."'); } });
     var bw = wallRect('R', BELL.u - 3, BELL.u + 14, BELL.v - 26, BELL.v + 8);
     art.statics.unshift({ id: 'tower-bell-ding', egg: 'tower-bell-ding', x: bw.x, y: bw.y, w: bw.w, h: bw.h,
       text: 'A brass bell on an iron arm. A sign says: "Ring once for fire. Twice for lunch. Three times for \'I have dropped the spyglass.\'" You ring it once. Somewhere far below, a cook looks up, hopeful.',

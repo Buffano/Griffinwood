@@ -773,7 +773,7 @@
     doorStatic('guest-door', 'R', WW.gu / 16, (WW.gu + WW.gw) / 16, function (sc) { goRoom(sc, 'guestroom', 'The guest room. A welcome mat says "Welcome". The mat is very sincere.', P(3.1, 0.05, 0)[0], P(3.1, 0.05, 55)[1]); });
     var tq = bb(WW.tu / 16 - 0.05, 0, (WW.tu + 24) / 16, 0.1, 0, 60);
     art.statics.unshift({ id: 'tower-stair', x: tq.x, y: tq.y, w: tq.w, h: tq.h, stop: true, fn: function (sc) {      // v15: the stair climbs to the Royal Tower Lookout when that room is registered
-      goRoom(sc, 'royal-tower', ['The tower stair. A brass plate: "Court lodgings, up. Jesters, down. Strictly."', 'A narrow stair going up to the court lodgings. Somebody has left a single slipper on the fourth step, in protest.'][(Math.random() * 2) | 0], tq.x + tq.w / 2, tq.y); } });
+      goRoom(sc, (GW.Interior.rooms && GW.Interior.rooms().indexOf('tower-study') >= 0) ? 'tower-study' : 'royal-tower', ['The tower stair. A brass plate: "Court lodgings, up. Jesters, down. Strictly."', 'A narrow stair going up to the court lodgings. Somebody has left a single slipper on the fourth step, in protest.'][(Math.random() * 2) | 0], tq.x + tq.w / 2, tq.y); } });
     var wq = bb(WW.wu / 16 - 0.1, 0, (WW.wu + 34) / 16, 0.1, 20, 84);
     art.statics.unshift({ id: 'window', x: wq.x, y: wq.y, w: wq.w, h: wq.h, stop: true, fn: function (sc) { sc.say(sc.def.windowLine(sc.curT || 0.4), wq.x + wq.w / 2, wq.y, 'parch'); } });
     // ---- the night guard's lantern and its halo (textures; the scene tick moves them)

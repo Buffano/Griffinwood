@@ -82,6 +82,7 @@
 <script src="js/interior-library.js"></script>
 <script src="js/interior-staircase.js"></script>
 <script src="js/interior-courtyard.js"></script>
+<script src="js/interior-greenhouse.js"></script>
 <script src="js/interior-royal.js"></script>
 <script src="js/interior-kitchen.js"></script>
 <script src="js/interior-owlery.js"></script>
@@ -91,9 +92,11 @@
 <script src="js/interior-tavern.js"></script>
 <script src="js/interior-bedroom.js"></script>
 <script src="js/interior-tower.js"></script>
+<script src="js/interior-tower2.js"></script>
 <script src="js/interior-rimeveil.js"></script>
 <script src="js/interior-pirate.js"></script>
 <script src="js/interior-classrooms.js"></script>
+<script src="js/interior-classrooms2.js"></script>
 <script src="js/interior-houses-1.js"></script>
 <script src="js/interior-houses-2.js"></script>
 <script src="js/interior-houses-common.js"></script>
@@ -224,7 +227,23 @@ const EGGS = [
   {id:'rim-lake-waving-fish', room:'rimeveil', label:'A fish frozen mid-wave under the lake ice. It waves back. It has been waiting all winter for somebody to wave first.'},
   {id:'rim-aurora-snag', room:'rimeveil', label:'One ribbon of the aurora has snagged on a pine above the lake and is very embarrassed about it.'},
   {id:'rim-shrine-offering', room:'rimeveil', label:'The fox shrine\'s offering bowl: one acorn, one mitten, and a note that says "for luck (and the mitten is a loan)".'},
-  {id:'rim-shrine-five-candles', room:'rimeveil', label:'Five candles burn in the fox shrine, one for every tail. The sixth niche has a sign: "Reserved."'}
+  {id:'rim-shrine-five-candles', room:'rimeveil', label:'Five candles burn in the fox shrine, one for every tail. The sixth niche has a sign: "Reserved."'},
+  {id:'runes-sulking-desk', room:'class-runes', label:'A rune-carved desk in Runes and Riddles that refuses to answer anything at all. Until you say please. Then it will not stop.'},
+  {id:'runes-chalk-riddle', room:'class-runes', label:'A riddle on the chalkboard. The answer is written underneath, upside down, in very small letters, so as not to spoil it.'},
+  {id:'runes-lost-vowel', room:'class-runes', label:'A vowel that escaped from a rune and is hiding behind the bookcase. It is an E. It is not coming back.'},
+  {id:'music-shy-tuba', room:'class-music', label:'A tuba in the Music Room that only plays when nobody is looking. You looked. It stopped. It is pretending to be a lamp.'},
+  {id:'music-metronome-nap', room:'class-music', label:'A metronome having a nap. Tick. Tock. Tick... ... tock. ... ... ... tick.'},
+  {id:'music-harp-hums', room:'class-music', label:'An enchanted harp that hums along to whatever you click. It knows all the words. There are no words.'},
+  {id:'green-grumpy-fern', room:'greenhouse', label:'A grumpy fern in the Glasshouse, curled up tight. A label on its pot: "Do not compliment. It makes it worse."'},
+  {id:'green-tomato-confession', room:'greenhouse', label:'A tomato on the potting bench confessing, at last, that it is technically a fruit. The cucumbers gasp.'},
+  {id:'green-weather-dome', room:'greenhouse', label:'A jar on the bench with its own tiny weather inside: one small cloud, raining on one very happy seedling.'},
+  {id:'maze-centre-sundial', room:'hedge-maze', label:'The heart of the hedge maze: a sundial that tells the time in excuses. Right now it is "five minutes, I promise".'},
+  {id:'maze-signpost-lies', room:'hedge-maze', label:'A signpost in the hedge maze with arrows pointing every possible way, each one labelled "THIS WAY (probably)".'},
+  {id:'maze-topiary-wink', room:'hedge-maze', label:'A topiary griffin clipped from the hedge. Watch it long enough and it winks. Once. Then denies everything.'},
+  {id:'study-globe-spin', room:'tower-study', label:'Spin the globe in the Tower Study and it always stops on the same place. That place is not on any map. It has a nice beach.'},
+  {id:'study-ladder-shelf', room:'tower-study', label:'The library ladder rolls along the shelves on its own and fetches a book nobody asked for. Today: "Ladders, and Why We Love Them".'},
+  {id:'quarters-tiny-crown', room:'tower-quarters', label:'A tiny crown on the bedpost of the four-poster in the Tower Quarters. It belongs to the bed.'},
+  {id:'quarters-guard-bear', room:'tower-quarters', label:'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);

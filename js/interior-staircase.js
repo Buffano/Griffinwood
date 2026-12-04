@@ -34,6 +34,7 @@
       crest: ['...##...', '...##...', '..####..', '########', '########', '..####..', '...##...', '...##...'] }
   ];
   var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], C: ['011', '100', '100', '100', '011'], D: ['110', '101', '101', '101', '110'], E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'], G: ['011', '100', '101', '101', '011'], H: ['101', '101', '111', '101', '101'], I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'], M: ['101', '111', '111', '101', '101'], N: ['110', '101', '101', '101', '101'], O: ['010', '101', '101', '101', '010'], R: ['110', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'], T: ['111', '010', '010', '010', '010'], W: ['101', '101', '101', '111', '101'], X: ['101', '101', '010', '101', '101'] };
+  FONT.U = ['101', '101', '101', '101', '111'];   // v20: for the RUNES and MUSIC plaques
   function textW(s) { var w = 0; for (var i = 0; i < s.length; i++) w += s[i] === ' ' ? 2 : 4; return w - 1; }
   function plaqueCanvas(lines, ink) {            // flat brass plaque with 3x5 pixel text (drawn unsheared so it stays readable)
     var w = 0, i; lines.forEach(function (l) { w = Math.max(w, textW(l)); }); w += 4;
@@ -125,15 +126,30 @@
         for (var cl = 0; cl < 2; cl++) for (k = 0; k < 40; k++) { F(u0 + 3 + cl * (w - 10) + (k & 1), 6 + k, 2, 1, D(IRON[cl ? 0 : 2])); }
 
       }
+      function openArch(u0, w, kind) {   // v20: an open classroom doorway (Runes and Riddles on the left wall, the Music Room on the right)
+        var runes = kind === 'runes', k;
+        archF(F, u0 - 3, w + 6, 0, 54, D(st[4])); archF(F, u0 - 2, w + 4, 0, 52, D(st[2]));
+        archF(F, u0, w, 0, 48, D('#1a1024')); archF(F, u0 + 2, w - 4, 0, 44, D(runes ? '#2e2050' : '#3a2418')); archF(F, u0 + 4, w - 8, 0, 38, D(runes ? '#3c2a6a' : '#5a3420'));
+        F(u0 + 3, 0, w - 6, 3, D(runes ? '#6a5aa8' : '#c89a5a')); F(u0 + 5, 3, w - 10, 1, D(runes ? '#8a7ad0' : '#e8c070'));          // light spilling over the threshold
+        if (runes) {
+          [[u0 + 6, 30], [u0 + 13, 36], [u0 + 9, 20], [u0 + 15, 24], [u0 + 7, 11]].forEach(function (q, n) { F(q[0], q[1], 3, 1, D('#c8b8ff')); F(q[0] + 1, q[1] - 2, 1, 5, D('#c8b8ff')); if (n & 1) F(q[0], q[1] + 2, 3, 1, D('#a090f0')); });
+          for (k = 0; k < w + 4; k += 4) F(u0 - 2 + k, 51, 2, 1, D('#b8a8f8'));
+        } else {
+          F(u0 + 2, 6, 3, 36, D('#8a2a3a')); F(u0 + w - 5, 6, 3, 36, D('#8a2a3a')); F(u0 + 2, 6, 1, 36, D('#b84a5a')); F(u0 + w - 5, 6, 1, 36, D('#6a1a2a'));
+          [[u0 + 8, 26], [u0 + 13, 33], [u0 + 10, 16]].forEach(function (q) { F(q[0], q[1], 2, 2, D('#f2c44e')); F(q[0] + 2, q[1], 1, 6, D('#f2c44e')); F(q[0] + 2, q[1] + 5, 2, 1, D('#f2c44e')); });
+          for (k = 0; k < w + 4; k += 5) { F(u0 - 2 + k, 51, 1, 2, D(GOLD)); F(u0 - 1 + k, 52, 1, 1, D(GOLDD)); }
+        }
+      }
       if (lit) {
         houseDoor(9, HOUSES[0]); bannerF(F, D, 39, HOUSES[0]);
         houseDoor(107, HOUSES[1]); bannerF(F, D, 94, HOUSES[1]); bannerF(F, D, 136, HOUSES[1]);
         // tall window (glass is in the overlays)
         archF(F, 61, 32, GZ + 6, 56, D(st[4])); archF(F, 62, 30, GZ + 6, 54, D(st[2])); archF(F, 64, 26, GZ + 8, 50, D('#2a2560'));
         sealedArch(14, 26); sealedArch(104, 26);
-        // notice board between the classroom arches
-        F(54, 14, 36, 32, D(WOODD)); F(55, 15, 34, 30, D('#7a4c30')); F(55, 15, 34, 1, D(WOODH)); F(55, 44, 34, 1, D(WOODH));
-        var pn = [[58, 28, 9, 12, '#f3ead6'], [70, 30, 9, 11, '#efe2c0'], [81, 26, 6, 15, '#f6e7c4'], [60, 18, 11, 8, '#e8e0ff'], [74, 18, 12, 9, '#f3ead6']];
+        // v20: the Music Room arch in the clear bay between the columns; the notice board, narrower, just beyond it
+        openArch(56, 22, 'music');
+        F(86, 14, 16, 32, D(WOODD)); F(87, 15, 14, 30, D('#7a4c30')); F(87, 15, 14, 1, D(WOODH)); F(87, 44, 14, 1, D(WOODH));
+        var pn = [[88, 28, 6, 12, '#f3ead6'], [95, 26, 5, 15, '#efe2c0'], [88, 17, 11, 8, '#e8e0ff']];
         pn.forEach(function (p) { F(p[0], p[1], p[2], p[3], D(p[4])); F(p[0] + 3, p[1] + p[3] - 2, 2, 2, D('#a8433f')); for (var tl = 0; tl < p[3] - 4; tl += 3) F(p[0] + 1, p[1] + 1 + tl, p[2] - 3, 1, D('#8a7a6a')); });
       } else {
         houseDoor(11, HOUSES[2]); bannerF(F, D, 41, HOUSES[2]);
@@ -150,6 +166,7 @@
         F(30, 20, 3, 5, D('#e4c878')); F(31, 25, 1, 1, D('#fff0b0'));
         for (var bk = 28; bk < 45; bk += 4) { F(bk, 0, 1, 46, D(IRON[2])); }
         F(25, 14, 22, 2, D(IRON[1])); F(25, 34, 22, 2, D(IRON[1])); F(35, 22, 2, 3, D(GOLDD));
+        openArch(59, 22, 'runes');     // v20: Runes and Riddles, between the garden gate and the Hall door
         // the snoring portrait above the gallery, past the last banner (egg)
         var pu0 = 106, pb = 84, sk = '#f0c8a8';
         F(pu0, pb, 17, 25, D(GOLDD)); F(pu0 + 1, pb + 1, 15, 23, D(GOLD)); F(pu0 + 2, pb + 2, 13, 21, D('#2f4f3f')); F(pu0 + 2, pb + 22, 13, 1, D('#4a6f5f'));
@@ -168,7 +185,7 @@
     }
     function plaqueAt(wall, u, v, lines, ink) { var cv = plaqueCanvas(lines, ink), p = wp(wall, u, v); g.drawImage(cv, Math.round(p[0] - cv.width / 2), Math.round(p[1] - cv.height / 2)); }
     [['R', 9, 0], ['R', 107, 1], ['L', 11, 2], ['L', 65, 3]].forEach(function (d) { plaqueAt(d[0], d[1] + 12, 130, [HOUSES[d[2]].name], HOUSES[d[2]].t); });
-    plaqueAt('R', 27, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('R', 117, 24, ['CLASS', 'ROOMS'], '#e8e0ff'); plaqueAt('L', 101, 28, ['HALL'], GOLDH); plaqueAt('L', 36, 40, ['GARDEN'], '#d8f4c8');
+    plaqueAt('R', 27, 24, ['CHARMS'], '#e8e0ff'); plaqueAt('R', 112, 24, ['BEASTS'], '#e8e0ff'); plaqueAt('R', 67, 26, ['MUSIC'], '#ffe8a8'); plaqueAt('L', 70, 26, ['RUNES'], '#d8d0ff');   // v20: each arch named plaqueAt('L', 101, 28, ['HALL'], GOLDH); plaqueAt('L', 36, 40, ['GARDEN'], '#d8f4c8');
     wallShade('R', 0, NX * 16, 52, GZ - 1, 0.28); wallShade('L', 0, NY * 16, 52, GZ - 1, 0.28);
     // ---- floor shadows under the gallery
     poly(g, [P(0, 0.0, 0), P(NX, 0.0, 0), P(NX, 1.5, 0), P(0, 1.5, 0)], 'rgba(34,18,52,0.30)');
@@ -249,7 +266,14 @@
     add({ id: 'courtyard-door', x: cdr.x, y: cdr.y, w: cdr.w, h: cdr.h, stop: true, fn: function (sc) {
       var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf('courtyard') >= 0; } catch (e) { ok = false; }
       if (ok) GW.Interior.go('courtyard'); else if (sc && sc.say) sc.say('An iron garden gate, ajar. Beyond it: grass, a fountain, and the sound of someone eating lunch loudly.'); } });
-    var nb = wallRect('R', 54, 90, 14, 46);
+    // v20: the two new classroom arches (text fallback when a room is missing)
+    [['L', 59, 'class-runes', 'A doorway full of drifting violet glyphs. One of them asks you a riddle, then refuses to say whether you got it right.'], ['R', 56, 'class-music', 'A curtained arch. From inside: a tuba, very shyly, then nothing at all, as if it heard you.']].forEach(function (a) {
+      var r = wallRect(a[0], a[1] - 2, a[1] + 24, 0, 52);
+      add({ id: a[2] + '-arch', x: r.x, y: r.y, w: r.w, h: r.h, stop: true, fn: function (sc) {
+        var ok = false; try { ok = GW.Interior.go && GW.Interior.rooms().indexOf(a[2]) >= 0; } catch (e) { ok = false; }
+        if (ok) GW.Interior.go(a[2]); else if (sc && sc.say) sc.say(a[3]); } });
+    });
+    var nb = wallRect('R', 86, 102, 14, 46);
     add({ id: 'notice', x: nb.x, y: nb.y, w: nb.w, h: nb.h, texts: ['NOTICE: The staircase timetable is available on request, but it moves.', 'NOTICE: Please do not feed the third step. It bites.', 'NOTICE: Lost: one left shoe. Found: the left shoe, going up. It is not lost; it is climbing.', 'NOTICE: Moving stairs yield to moving students. Moving students yield to moving pudding.'] });
     var wn = wallRect('R', 61, 93, GZ + 6, GZ + 62);
     add({ id: 'big-window', x: wn.x, y: wn.y, w: wn.w, h: wn.h, texts: ['The window shows today\'s sky. The stairs like to check it before choosing a direction.', 'Four colours in the roundel for four houses. The sky is just a guest.'] });

@@ -1,6 +1,7 @@
 /* Griffinwood Village - js/interior-courtyard.js (v18)
  * The Academy Courtyard: an open-air cobbled lawn behind the Great Staircase (the staircase's garden gate calls GW.Interior.go('courtyard')).
  * A noZone room registered with GW.Interior.addRoom(); the door in the left wall goes back to 'staircase'.
+ *  - v20: the iron gate in the far wall ('garden-door') opens on to the Glasshouse (GW.Interior.go('greenhouse'), js/interior-greenhouse.js).
  *  - low crenellated academy walls with a painted skyline behind them (a far tower, hills, a lantern-hung iron gate), a three-tier fountain that
  *    mutters, stone benches, a picnic blanket, a study table, hedges and planters.
  *  - STUDENTS ONLY: by day (about t 0.28 - 0.72) five students eat, study, chat and juggle; at night two others tiptoe back from the kitchens with cake.
@@ -284,7 +285,9 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     add({ x: lr.x, y: lr.y, w: lr.w, h: lr.h, texts: ['A lamp-post, lit by something that is not quite a candle and not quite a lightning bug. It flickers politely when you look at it.', 'The lamp-post hums a very quiet tune. It is the academy song, played at half speed by a patient moth.'] });
     // ---- the gate, the wall, the pin-board
     var gt = wallRect('R', 74, 111, 0, 56), nb = wallRect('L', 62, 96, 12, 42);
-    add({ x: gt.x, y: gt.y, w: gt.w, h: gt.h, texts: ['An iron gate in the far wall, hung with ivy and a single swinging lantern. It leads out to the cliff path. It is locked, as it should be, and the key is somewhere in the kitchen. The kitchen has opinions about this.', 'The iron gate. A sign: "OUT OF BOUNDS AFTER DUSK. THE CLIFF DOES NOT CARE HOW GOOD YOU ARE AT FLYING."'] });
+    // v20: the far gate now opens on to the Glasshouse (and the Hedge Maze beyond it); text fallback if that room is missing
+    var gpl = plaqueCanvas(['GLASS', 'HOUSE'], GOLDH), gpc = P(92 / 16, 0.05, 44); g.drawImage(gpl, Math.round(gpc[0] - gpl.width / 2), Math.round(gpc[1] - gpl.height / 2));
+    art.statics.unshift({ id: 'garden-door', x: gt.x, y: gt.y, w: gt.w, h: gt.h, stop: true, fn: function (sc) { goRoom(sc, 'greenhouse', 'An iron gate in the far wall, hung with ivy and a single swinging lantern. Beyond it, glass glints: the Glasshouse. The gate is stuck. The kitchen has the oil.', gt.x + gt.w / 2, gt.y); } });
     add({ x: nb.x, y: nb.y, w: nb.w, h: nb.h, texts: ['The courtyard notice-board: a roster of lunch duties, a missing-hat poster ("LAST SEEN LEAVING WITH A GOOSE"), and a hand-drawn map of which benches are the sunny ones.', 'A pinned note: "LOST: ONE TEACUP. IT FLOATED OFF. IF FOUND, PLEASE ASK IT NICELY TO COME BACK."'] });
     // ---- the door and the plaque
     var dA = P(0.05, (DOOR.u + DOOR.w) / 16, 0), dB = P(0.05, DOOR.u / 16, 0), dT = P(0.05, DOOR.u / 16, 55);

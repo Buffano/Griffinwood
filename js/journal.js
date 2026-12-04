@@ -117,6 +117,22 @@
     'pir-cave-treasure': { t: 'The Real Treasure', r: ['The captain\'s map has the order:', 'first the bell, then the bird, then the bony grin.'] },
     'pir-lies-painted-moon': { t: 'A Pretty Good Moon', r: ['The crooked tower has no real light.', 'Look at what it shines through.'] },
     'pir-lies-logbook': { t: 'Ships Apologised To', r: ['The keeper keeps a tally of his sins,', 'and of his sorries, underlined twice.'] },
+    'runes-sulking-desk': { t: 'The Magic Word', r: ['In the room of riddles, one desk will not talk.', 'Try being polite to the furniture.'] },
+    'runes-chalk-riddle': { t: 'Upside-Down Answer', r: ['A riddle on the board, and its answer too,', 'if you turn your head the wrong way round.'] },
+    'runes-lost-vowel': { t: 'The Runaway E', r: ['A rune is missing a letter.', 'It is hiding where the books are.'] },
+    'music-shy-tuba': { t: 'The Shy Tuba', r: ['In the room of instruments, one is very shy.', 'It only plays when your back is turned.'] },
+    'music-metronome-nap': { t: 'Tick... Tock...', r: ['Something keeps time in the Music Room.', 'Lately, it keeps it rather slowly.'] },
+    'music-harp-hums': { t: 'Humming Along', r: ['Strings that sing without a player.', 'Click around: it will join in.'] },
+    'green-grumpy-fern': { t: 'Do Not Compliment', r: ['Under the glass, a fern in a mood.', 'Read the label on its pot.'] },
+    'green-tomato-confession': { t: 'Technically a Fruit', r: ['On the potting bench, a red confession.', 'The cucumbers are shocked.'] },
+    'green-weather-dome': { t: 'Weather in a Jar', r: ['A cloud no bigger than a thumb.', 'It rains on one seedling only.'] },
+    'maze-centre-sundial': { t: 'Five Minutes, I Promise', r: ['Find the heart of the hedges.', 'The time there is always an excuse.'] },
+    'maze-signpost-lies': { t: 'This Way (Probably)', r: ['In the maze, a sign that wants to help.', 'It helps in every direction at once.'] },
+    'maze-topiary-wink': { t: 'A Leafy Wink', r: ['A griffin made of hedge.', 'Watch it closely. Then watch it wink.'] },
+    'study-globe-spin': { t: 'Not on Any Map', r: ['High in the royal tower, a world on a stand.', 'Spin it and see where it stops.'] },
+    'study-ladder-shelf': { t: 'The Helpful Ladder', r: ['A ladder that rolls along the shelves.', 'It brings a book nobody wanted.'] },
+    'quarters-tiny-crown': { t: 'The Bed\'s Crown', r: ['Where the court sleeps, even the bed is royal.', 'Look at the bedpost.'] },
+    'quarters-guard-bear': { t: 'On Duty', r: ['A guard sleeps by the tower stair,', 'and so does his small, brave friend.'] },
     'rim-lake-grocery-eights': { t: 'Figure-Eight Groceries', r: ['On the frozen lake, someone skates in loops.', 'Read the loops: they are a list.'] },
     'rim-lake-waving-fish': { t: 'Wave First', r: ['Under the lake ice, a fish mid-wave.', 'It is only being polite. Go first.'] },
     'rim-aurora-snag': { t: 'Snagged', r: ['By night the sky hangs ribbons over the lake.', 'One of them is caught on a tree.'] },
@@ -220,6 +236,22 @@
     { id: 'pir-cave-treasure', room: 'pirate-cave', label: 'Bell, bird, bony grin: the chest opens. Inside, gold, and a note: "The real treasure was the sandwich we had on the way. It was a very good sandwich."' },
     { id: 'pir-lies-painted-moon', room: 'pirate-lighthouse', label: 'The Lighthouse of Lies has no lamp at all, just a lantern behind a board with a moon painted on it. A pretty good moon, to be fair.' },
     { id: 'pir-lies-logbook', room: 'pirate-lighthouse', label: 'The keeper\'s logbook: "Ships lured: 7. Ships apologised to: 7." Every apology is underlined twice.' },
+    { id: 'runes-sulking-desk', room: 'class-runes', label: 'A rune-carved desk in Runes and Riddles that refuses to answer anything at all. Until you say please. Then it will not stop.' },
+    { id: 'runes-chalk-riddle', room: 'class-runes', label: 'A riddle on the chalkboard. The answer is written underneath, upside down, in very small letters, so as not to spoil it.' },
+    { id: 'runes-lost-vowel', room: 'class-runes', label: 'A vowel that escaped from a rune and is hiding behind the bookcase. It is an E. It is not coming back.' },
+    { id: 'music-shy-tuba', room: 'class-music', label: 'A tuba in the Music Room that only plays when nobody is looking. You looked. It stopped. It is pretending to be a lamp.' },
+    { id: 'music-metronome-nap', room: 'class-music', label: 'A metronome having a nap. Tick. Tock. Tick... ... tock. ... ... ... tick.' },
+    { id: 'music-harp-hums', room: 'class-music', label: 'An enchanted harp that hums along to whatever you click. It knows all the words. There are no words.' },
+    { id: 'green-grumpy-fern', room: 'greenhouse', label: 'A grumpy fern in the Glasshouse, curled up tight. A label on its pot: "Do not compliment. It makes it worse."' },
+    { id: 'green-tomato-confession', room: 'greenhouse', label: 'A tomato on the potting bench confessing, at last, that it is technically a fruit. The cucumbers gasp.' },
+    { id: 'green-weather-dome', room: 'greenhouse', label: 'A jar on the bench with its own tiny weather inside: one small cloud, raining on one very happy seedling.' },
+    { id: 'maze-centre-sundial', room: 'hedge-maze', label: 'The heart of the hedge maze: a sundial that tells the time in excuses. Right now it is "five minutes, I promise".' },
+    { id: 'maze-signpost-lies', room: 'hedge-maze', label: 'A signpost in the hedge maze with arrows pointing every possible way, each one labelled "THIS WAY (probably)".' },
+    { id: 'maze-topiary-wink', room: 'hedge-maze', label: 'A topiary griffin clipped from the hedge. Watch it long enough and it winks. Once. Then denies everything.' },
+    { id: 'study-globe-spin', room: 'tower-study', label: 'Spin the globe in the Tower Study and it always stops on the same place. That place is not on any map. It has a nice beach.' },
+    { id: 'study-ladder-shelf', room: 'tower-study', label: 'The library ladder rolls along the shelves on its own and fetches a book nobody asked for. Today: "Ladders, and Why We Love Them".' },
+    { id: 'quarters-tiny-crown', room: 'tower-quarters', label: 'A tiny crown on the bedpost of the four-poster in the Tower Quarters. It belongs to the bed.' },
+    { id: 'quarters-guard-bear', room: 'tower-quarters', label: 'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.' },
     { id: 'rim-lake-grocery-eights', room: 'rimeveil', label: 'On the frozen lake, Granny Floe skates figure eights. Look closely: the tracks spell out her grocery list. "Milk. Eggs. More ice."' },
     { id: 'rim-lake-waving-fish', room: 'rimeveil', label: 'A fish frozen mid-wave under the lake ice. It waves back. It has been waiting all winter for somebody to wave first.' },
     { id: 'rim-aurora-snag', room: 'rimeveil', label: 'One ribbon of the aurora has snagged on a pine above the lake and is very embarrassed about it.' },
@@ -241,7 +273,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -282,7 +314,11 @@
     { id: 'wreck-octopus', r: 'Uncommon \u00b7 Saltfang Key', g: 'saltfang', n: 'Wreck Octopus', l: 'Lives in a sunken stern and has redecorated twice. Undefeated at arm-wrestling, which it considers a social sport.', h: 'Peeking out of a wreck off Saltfang Key.' },
     { id: 'lantern-crab', r: 'Rare \u00b7 Saltfang Key', g: 'saltfang', n: 'Lantern Crab', l: 'A crab that carries a tiny lantern along the rocks at night, trying to undo the lighthouse\'s lies one ship at a time.', h: 'On the lighthouse spit at Saltfang Key, after dark.' },
     { id: 'parrot-quartermaster', r: 'Uncommon \u00b7 the Purring Tempest', g: 'saltfang', n: 'Squawkins', l: 'The quartermaster of the Purring Tempest. Does all the books, in a ledger only he can read. Every column adds up to "crackers".', h: 'In the captain\'s cabin by day.' },
-    { id: 'skate-hare', r: 'Uncommon \u00b7 Rimeveil lake', g: 'rimeveil', n: 'Skate Hare', l: 'A white hare that skates the frozen lake in long elegant curves and refuses to admit it ever falls over.', h: 'On the frozen lake in the Rimeveil.' }
+    { id: 'skate-hare', r: 'Uncommon \u00b7 Rimeveil lake', g: 'rimeveil', n: 'Skate Hare', l: 'A white hare that skates the frozen lake in long elegant curves and refuses to admit it ever falls over.', h: 'On the frozen lake in the Rimeveil.' },
+    { id: 'rune-moth', r: 'Uncommon \u00b7 Runes and Riddles', g: 'academy', n: 'Rune Moth', l: 'A moth with glowing runes on its wings. It circles the rune ring at night, rearranging the letters into slightly ruder words.', h: 'In the Runes and Riddles classroom, after dark.' },
+    { id: 'chord-cricket', r: 'Rare \u00b7 the Music Room', g: 'academy', n: 'Chord Cricket', l: 'A cricket that can play exactly one chord, perfectly. It waits all day for the right moment. The moment is usually 3 a.m.', h: 'In the Music Room at night.' },
+    { id: 'glass-snail', r: 'Common \u00b7 the Glasshouse', g: 'academy', n: 'Glass Snail', l: 'A snail with a see-through shell, so you can see it has packed a tiny lunch. It climbs the greenhouse panes very slowly, admiring the view.', h: 'On the panes of the Glasshouse.' },
+    { id: 'maze-hedgehog', r: 'Uncommon \u00b7 the Hedge Maze', g: 'academy', n: 'Maze-keeper Hedgehog', l: 'Keeps the hedge maze tidy at night and knows every shortcut. Will not tell you any of them. Will tell you about its cousin.', h: 'In the Hedge Maze at night.' }
   );
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
@@ -637,6 +673,26 @@
   ICONS['rim-aurora-snag'] = paint16(function (a) { a.rect(0,0,16,16,'P'); a.line(0,4,15,2,'h'); a.line(0,5,9,4,'u'); a.line(9,4,10,9,'u'); a.rect(9,8,3,6,'T'); a.rect(10,6,1,3,'T'); a.px(3,9,'w'); a.px(13,11,'w'); });
   ICONS['rim-shrine-offering'] = paint16(function (a) { a.rect(3,4,10,2,'R'); a.rect(4,6,1,8,'R'); a.rect(11,6,1,8,'R'); a.blob(8,12,3,1.6,'g'); a.px(7,11,'n'); a.rect(9,10,2,2,'r'); });
   ICONS['rim-shrine-five-candles'] = paint16(function (a) { a.rect(2,6,12,8,'g'); a.rect(3,9,1,3,'w'); a.rect(5,9,1,3,'w'); a.rect(7,9,1,3,'w'); a.rect(9,9,1,3,'w'); a.rect(11,9,1,3,'w'); a.px(3,8,'O'); a.px(5,8,'O'); a.px(7,8,'O'); a.px(9,8,'O'); a.px(11,8,'O'); a.rect(13,9,1,3,'G'); });
+  ICONS['rune-moth'] = paint16(function (a) { a.blob(5,8,3.4,3,'p'); a.blob(11,8,3.4,3,'p'); a.rect(7,4,2,9,'k'); a.px(4,7,'Y'); a.px(12,7,'Y'); a.px(5,9,'h'); a.px(11,9,'h'); });
+  ICONS['chord-cricket'] = paint16(function (a) { a.blob(8,10,4,2.2,'G'); a.blob(11,8,2,1.8,'G'); a.px(12,7,'k'); a.line(13,6,15,2,'g'); a.line(6,11,3,14,'G'); a.line(9,11,8,14,'G'); a.px(3,3,'Y'); a.px(5,2,'Y'); });
+  ICONS['glass-snail'] = paint16(function (a) { a.rect(2,12,12,2,'s'); a.blob(9,8,3.6,3.6,'c'); a.blob(9,8,1.6,1.6,'w'); a.rect(3,11,8,2,'S'); a.px(3,9,'k'); a.rect(3,10,1,2,'S'); });
+  ICONS['maze-hedgehog'] = paint16(function (a) { a.blob(8,10,5,3.2,'N'); a.px(4,8,'n'); a.px(6,7,'n'); a.px(9,7,'n'); a.px(11,8,'n'); a.blob(13,11,1.8,1.6,'s'); a.px(14,10,'k'); a.px(15,11,'k'); });
+  ICONS['runes-sulking-desk'] = paint16(function (a) { a.rect(2,7,12,3,'n'); a.rect(3,10,2,5,'N'); a.rect(11,10,2,5,'N'); a.px(5,8,'h'); a.px(8,8,'h'); a.px(11,8,'h'); a.rect(6,4,4,1,'k'); a.px(5,3,'k'); });
+  ICONS['runes-chalk-riddle'] = paint16(function (a) { a.rect(1,2,14,10,'G'); a.rect(2,3,12,8,'k'); a.rect(3,4,8,1,'w'); a.rect(3,6,6,1,'w'); a.px(11,8,'w'); a.rect(5,12,1,3,'n'); a.rect(10,12,1,3,'n'); });
+  ICONS['runes-lost-vowel'] = paint16(function (a) { a.rect(1,1,8,14,'n'); a.rect(2,3,6,2,'r'); a.rect(2,7,6,2,'b'); a.rect(2,11,6,2,'G'); a.rect(10,5,4,1,'Y'); a.rect(10,5,1,6,'Y'); a.rect(10,8,3,1,'Y'); a.rect(10,10,4,1,'Y'); });
+  ICONS['music-shy-tuba'] = paint16(function (a) { a.blob(9,6,4,4,'y'); a.blob(9,6,2.4,2.4,'o'); a.rect(5,9,3,5,'y'); a.rect(4,13,6,2,'o'); a.px(3,4,'k'); a.px(13,12,'k'); });
+  ICONS['music-metronome-nap'] = paint16(function (a) { a.rect(4,13,8,2,'n'); a.rect(5,5,6,8,'N'); a.rect(6,2,4,3,'N'); a.line(8,12,11,4,'y'); a.px(12,2,'w'); a.px(13,1,'w'); });
+  ICONS['music-harp-hums'] = paint16(function (a) { a.line(3,14,3,3,'y'); a.line(3,3,12,1,'y'); a.line(12,1,13,14,'y'); a.line(3,14,13,14,'y'); a.line(5,4,5,14,'w'); a.line(7,3,7,14,'w'); a.line(9,2,9,14,'w'); a.line(11,2,11,14,'w'); });
+  ICONS['green-grumpy-fern'] = paint16(function (a) { a.rect(5,11,6,4,'r'); a.blob(8,8,4,3,'G'); a.blob(6,6,2,2,'g'); a.blob(10,6,2,2,'g'); a.px(7,8,'k'); a.px(9,8,'k'); a.rect(7,10,2,1,'k'); });
+  ICONS['green-tomato-confession'] = paint16(function (a) { a.blob(8,9,5,4.4,'r'); a.blob(6,7,1.6,1.4,'w'); a.rect(7,3,2,2,'G'); a.px(6,4,'G'); a.px(10,4,'G'); a.px(7,9,'k'); a.px(10,9,'k'); a.rect(8,11,2,1,'k'); });
+  ICONS['green-weather-dome'] = paint16(function (a) { a.blob(8,8,5,6,'c'); a.rect(3,13,10,2,'n'); a.blob(8,5,2.6,1.4,'w'); a.px(7,7,'b'); a.px(9,8,'b'); a.px(8,9,'b'); a.rect(8,11,1,2,'G'); a.px(7,10,'G'); });
+  ICONS['maze-centre-sundial'] = paint16(function (a) { a.rect(0,0,16,16,'G'); a.rect(2,2,12,12,'g'); a.blob(8,9,3.6,2.4,'s'); a.line(8,9,11,5,'k'); a.rect(7,12,3,2,'S'); });
+  ICONS['maze-signpost-lies'] = paint16(function (a) { a.rect(7,4,2,11,'n'); a.rect(1,3,6,2,'E'); a.rect(9,5,6,2,'E'); a.rect(2,8,5,2,'E'); a.rect(9,10,5,2,'E'); a.px(1,4,'k'); a.px(14,6,'k'); });
+  ICONS['maze-topiary-wink'] = paint16(function (a) { a.blob(8,9,5,4,'G'); a.blob(11,5,2.6,2.4,'G'); a.blob(4,6,3,2,'g'); a.rect(11,5,2,1,'k'); a.px(13,6,'y'); a.rect(6,13,1,2,'n'); a.rect(10,13,1,2,'n'); });
+  ICONS['study-globe-spin'] = paint16(function (a) { a.blob(8,7,5,5,'b'); a.blob(6,6,2,2,'G'); a.blob(10,9,2,1.4,'G'); a.px(11,4,'y'); a.rect(7,12,2,2,'n'); a.rect(4,14,8,1,'n'); });
+  ICONS['study-ladder-shelf'] = paint16(function (a) { a.rect(1,1,14,14,'n'); a.rect(2,3,10,2,'r'); a.rect(2,7,10,2,'b'); a.rect(2,11,10,2,'G'); a.line(10,1,14,15,'y'); a.line(12,1,15,12,'y'); });
+  ICONS['quarters-tiny-crown'] = paint16(function (a) { a.rect(3,4,2,11,'n'); a.rect(1,13,14,2,'r'); a.rect(2,1,4,2,'y'); a.px(2,0,'y'); a.px(4,0,'y'); a.px(5,0,'y'); a.px(3,1,'r'); });
+  ICONS['quarters-guard-bear'] = paint16(function (a) { a.blob(8,10,4,3.6,'o'); a.blob(8,5,3,2.6,'o'); a.px(5,3,'o'); a.px(11,3,'o'); a.rect(5,2,6,2,'s'); a.px(7,5,'k'); a.px(9,5,'k'); a.rect(2,14,12,1,'n'); });
   ICONS['tide-crab'] = paint16(function (a) {
     a.rect(4, 0, 8, 1, 'k'); a.rect(5, 1, 6, 1, 'n'); a.rect(3, 2, 10, 1, 'k'); a.rect(4, 2, 8, 1, 'N'); a.px(9, 1, 'y');   // hat: crown and brim
     a.rect(4, 3, 8, 1, 'k');

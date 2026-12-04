@@ -910,8 +910,8 @@
         if (k === 'canopy') {
           var dropP = v === 'willow' ? 0.3 : 0.47;
           if (green || pink || violet || (L < 0.2)) {
-            if (sn(x, y, seed + 5, 4) < dropP * 0.9) { d[i + 3] = 0; continue; }
-            put3(d, i, rampAt(v === 'willow' ? RMP.willowWin : RMP.frostWin, lt(L) + (sn(x, y, seed + 7, 3) - 0.5) * 0.2));
+            if (sn(x, y, seed + 5, 6) < dropP * 0.85) { d[i + 3] = 0; continue; }
+            put3(d, i, rampAt(v === 'willow' ? RMP.willowWin : RMP.frostWin, lt(L) + (sn(x, y, seed + 7, 5) - 0.5) * 0.14));
           }
         } else if (k === 'cone') { if (green) put3(d, i, rampAt(RMP.coneWin, lt(L) * 1.05 + (u - 0.5) * 0.16)); }
         else if (k === 'bush' || k === 'hedge') { if (green) put3(d, i, rampAt(RMP.bushWin, lt(L) + (sn(x, y, seed + 8, 3) - 0.5) * 0.2)); else if (flower) put3(d, i, sn(x, y, seed + 2, 2) < 0.7 ? [238, 244, 250] : [107, 90, 74]); }
