@@ -479,7 +479,7 @@
       ST.solved = true; writeSolved(true); sc.ck.openT = 1; L.sfx('egg');
       sc.say('DONG. The dial reads a quarter past three. Every gear in the vault stops, thinks, and then whirrs in agreement. The Mainspring Door begins to slide up.', ax, ay - 6, 'parch');
       sc.sparkBurst(ax, ay);
-    } else if (ST.clicks === 1) sc.say('Tap the short hand to move the hours, the long hand to move the minutes. The vault wants a particular time. The Journal knows which.', ax, ay - 6, 'parch');
+    } else if (ST.clicks === 1) sc.say('Tap the middle of the dial to move the short hand (hours), and the outer ring to move the long hand (minutes). Each tap clicks one step round. The vault wants a particular time. The Journal knows which.', ax, ay - 6, 'parch');
     else if (ST.clicks % 3 === 0) sc.say(pick(DIAL_LINES), ax, ay - 6, 'parch');
   }
   function dialHit(sc, ax, ay) {
@@ -567,6 +567,8 @@
           return null;
         });
       });
+      // v22.1: the floor dial itself (dialHit existed since v18 but was never registered, so the hands could not be tapped on any device)
+      sc.dyn.push(function (ax, ay) { return dialHit(sc, ax, ay); });
       // the Mainspring egg lives behind the door: a hit only once the dial is right
       sc.dyn.push(function (ax, ay) {
         if (!ST.solved || ck.door < 0.85) return null;
