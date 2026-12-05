@@ -17,6 +17,10 @@
  * Spots: ferry-landing, dock-end, arrival, ship-gangplank, jetty-end, tavern-door, tavern-front, cave-door, cave-front, lies-door, lies-front,
  *   fire-n, fire-e, fire-s, fire-w, wanted-front, hammock, lookout, beach-1..4, palm-shade, rowboat-side, barrels, spit-end, headland.
  * Eggs (room 'pirate'): pir-wreck-bell, pir-wreck-figurehead, pir-bottle-letter, pir-plank-sign, pir-x-marks-wrong, pir-nest-gull.
+ * v21: the rival ship (js/pirate-rival.js, GW.PirateRival) is built into the isle through a small kit (buildRival) and adds the eggs
+ *   rival-duck-figurehead, rival-sock-cannonball, rival-scoreboard. Clicking the bow or stern wreck dives it ('dive-bow' / 'dive-stern',
+ *   js/interior-pirate2.js); the Duchess opens 'duchess-deck'. During a duel the Purring Tempest cannot be boarded (everyone is at the guns).
+ *   New spots: scoreboard-front, shore-cheer.
  */
 (function () {
   'use strict';
@@ -109,9 +113,11 @@
     function rectBlock(x0, y0, nx, ny) { for (var b = y0; b < y0 + ny; b++) for (var a = x0; a < x0 + nx; a++) block(a, b); }
     for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) { if (field(x, y) < -0.6) land[key(x, y)] = true; else block(x, y); }
     var T = L.tavern; rectBlock(T.x0, T.y0, T.nx, T.ny);
+    [[T.x0 + T.nx - 0.15, T.y0 - 0.1], [T.x0 + T.nx - 0.15, T.y0 + T.ny - 0.6], [T.x0 + 0.2, T.y0 + T.ny - 0.12], [T.x0 + 2.4, T.y0 + T.ny - 0.12]].forEach(function (q) { block(q[0], q[1]); });   // v21.1: the barrel buttresses are solid (walkers went through them)
     rectBlock(22, 2, 4, 3);                                            // the cave headland rocks
     rectBlock(3, 13, 2, 2);                                            // the Lighthouse of Lies
-    block(L.fire.x, L.fire.y); block(L.wanted.x, L.wanted.y); block(L.rowboat.x, L.rowboat.y); block(L.rowboat.x - 1, L.rowboat.y);
+    block(L.fire.x, L.fire.y); block(L.wanted.x, L.wanted.y); block(19, 13);          // v21: (19,13) the duel scoreboard
+    block(L.rowboat.x, L.rowboat.y); block(L.rowboat.x - 1, L.rowboat.y);   // v21.1: the beached rowboat (the v21 comment had swallowed this line)
     var props = propList();
     props.forEach(function (p) { if (p.block) block(p.gx, p.gy); });
     for (y = L.jetty.b0; y <= L.jetty.b1; y++) unblock(L.jetty.a, y);
@@ -124,10 +130,11 @@
     fixed('cave-door', 23, 5, 'up'); fixed('cave-front', 22, 7, 'up');
     fixed('lies-door', 5, 13, 'left'); fixed('lies-front', 7, 13, 'left');
     fixed('fire-n', 16, 10, 'down'); fixed('fire-e', 17, 11, 'left'); fixed('fire-s', 16, 12, 'up'); fixed('fire-w', 15, 11, 'right');
-    fixed('wanted-front', 18, 9, 'up'); fixed('hammock', 12, 13, 'down'); fixed('lookout', 21, 9, 'right');
-    fixed('beach-1', 9, 15, 'down'); fixed('beach-2', 19, 16, 'down'); fixed('beach-3', 24, 12, 'right'); fixed('beach-4', 7, 9, 'left');
-    fixed('palm-shade', 18, 13, 'down'); fixed('rowboat-side', 20, 16, 'up'); fixed('barrels', 13, 10, 'up');
+    fixed('wanted-front', 19, 9, 'left'); fixed('hammock', 12, 13, 'down'); fixed('lookout', 21, 9, 'right');
+    fixed('beach-1', 7, 15, 'down'); fixed('beach-2', 19, 16, 'down'); fixed('beach-3', 23, 13, 'right'); fixed('beach-4', 7, 9, 'left');   // v21.1: beach-3 was out at sea (24,12); beach-1 (was 9,15) sat behind the Tempest's sails, palm-shade (18,13) behind the scoreboard, wanted-front (18,9) under a palm's leaves
+    fixed('palm-shade', 17, 13, 'down'); fixed('rowboat-side', 20, 16, 'up'); fixed('barrels', 13, 10, 'up');
     fixed('spit-end', 2, 14, 'left'); fixed('headland', 26, 4, 'right');
+    fixed('scoreboard-front', 19, 14, 'up'); fixed('shore-cheer', 17, 15, 'down');   // v21: the duel
     spots.arrival = { gx: spots['ferry-landing'].gx, gy: spots['ferry-landing'].gy, facing: 'left' };
     Object.keys(spots).forEach(function (k) { unblock(spots[k].gx, spots[k].gy); });
     var bounds = { x: OX - 1000, y: -380, w: 2200, h: 1360 };
@@ -548,6 +555,7 @@
     g.globalAlpha = 1;
     o.lamps = [P(0.6, HL - 0.05, 40), P(-0.6, HL - 0.05, 40)];
     o.nest = P(0, masts[1].s, masts[1].h - 18);
+    o.sails = masts.map(function (M) { return P(0, M.s - 0.08, (M.sails[0][0] + M.sails[0][1]) / 2); });     // v21: where the duel patches go
     return o;
   }
   // (6) the Lighthouse of Lies: a crooked plank tower, a painted moon where the lamp should be
@@ -1020,6 +1028,7 @@
     var fr = art('ship-foam', function () { return artFoamRing(140); });
     S.bobFoam = [reg(sc.add.image(spp.x - 20, spp.y + 10, tex('pir-ship-foam', fr.c)).setOrigin(0.5, 0.5).setScale(2).setDepth(DEPTH.waterfx + 8).setRotation(-0.46).setAlpha(0.6))];
     S.shipAt = { x: spp.x, y: spp.y - 120 };
+    S.shipSails = (shp.sails || []).map(function (q) { return { x: spp.x + (q[0] - shp.ax) * 2, y: spp.y + (q[1] - shp.ay) * 2, d: depth(SH.a + 1, SH.b + 3.2) + 2 }; });
     // gangplank: a narrow ramp from the jetty to the ship's rail
     var gk = IA.cnv(28, 18); for (i = 0; i < 22; i++) { IA.R(gk.g, 3 + i, 4 + Math.round(i * 0.45), 1, 4, i % 3 ? 0x9a7048 : 0x6a4a30); } IA.outlinePx(gk);
     var gp = iso(J.a - 0.8, 18.3); reg(sc.add.image(gp.x, gp.y - 22, tex('pir-gangplank', gk.c)).setOrigin(0.5, 0.5).setScale(2).setDepth(depth(J.a - 0.3, 18.3) + 2));
@@ -1185,6 +1194,7 @@
     'pir-x-marks-wrong': 'X marks the spot. The spot has been dug up. A note: "Not here. —Management."',
     'pir-nest-gull': 'A gull in an eyepatch, keeping lookout from the crow\'s nest of a wreck. It has seen everything. Twice, with the other eye.'
   };
+  if (GW.PirateRival && GW.PirateRival.EGGS) Object.keys(GW.PirateRival.EGGS).forEach(function (id) { EGG_DEFS[id] = GW.PirateRival.EGGS[id]; });   // v21
   function eggLabel(id) { var es = S.opts.eggs || []; for (var i = 0; i < es.length; i++) if (es[i] && es[i].id === id && es[i].label) return es[i].label; return EGG_DEFS[id] || ''; }
   function eggIsFound(id) {
     if (typeof S.opts.isFound === 'function') { try { if (S.opts.isFound(id)) return true; } catch (e) { /* ignore */ } }
@@ -1207,6 +1217,8 @@
       'pir-plank-sign': { x: psImg.x + 4, y: psImg.y - 46 },
       'pir-x-marks-wrong': { x: xmp.x, y: xmp.y - 6 }
     };
+    var RV = GW.PirateRival, rpos = RV && RV.eggPos ? safe('rival-eggs', function () { return RV.eggPos(); }) : null;   // v21: the Duchess's three
+    if (rpos) Object.keys(rpos).forEach(function (id) { pos[id] = rpos[id]; if (!EGG_DEFS[id] && RV.EGGS) EGG_DEFS[id] = RV.EGGS[id] || ''; });
     S.eggPos = pos;
     var list = Object.keys(pos).map(function (id) { return { id: id, gx: 0, gy: 0, dx: pos[id].x, dy: pos[id].y + 10, found: eggIsFound(id) }; });
     var stars = null;
@@ -1225,7 +1237,8 @@
       Pirate.eggSprites[id] = st; reg(st);
       if (st.gwGlow) reg(st.gwGlow);
       if (st.gwRing) reg(st.gwRing);
-      zone('egg-' + id, pos[id].x, pos[id].y, 50, 50, { egg: id, pri: 10, label: '' });
+      var ez = zone('egg-' + id, pos[id].x, pos[id].y, 50, 50, { egg: id, pri: 10, label: '' });
+      if (RV && RV.bindEgg && rpos && rpos[id]) safe('rival-bind', function () { RV.bindEgg(id, st, ez); });
     });
     void i;
   }
@@ -1247,6 +1260,31 @@
     if (can) { try { GW.Interior.go(key); return; } catch (e) { warn(key, e && e.message); } }
     say(wx, wy - 50, fallback);
   }
+  // v21: no boarding the Tempest mid-duel; diving a wreck (a line first, then under you go)
+  function duelBlock(wx, wy) {
+    var RV = GW.PirateRival, ph = RV && RV.phase ? RV.phase(S.t) : null; if (!ph || ph.mode === 'moored') return false;
+    var ls = ph.duel === 0 ? ['Bosun Marla, from the rail: "Not now! We are in a BATTLE! A polite one, but still!"', 'Pip, from the crow\'s nest: "Sorry! Can\'t talk! Cannonballs!"']
+      : ['A deckhand waves you off the gangplank: "Evening rematch! The Captain is shouting orders from the campfire!"', 'From the deck: "Mind your head! Cannon practice! The Captain says it counts!"'];
+    say(wx, wy - 50, ls[(S.blockN = (S.blockN || 0) + 1) % 2]);
+    return true;
+  }
+  function diveWreck(key, w, z) {
+    var has = GW.Interior && typeof GW.Interior.go === 'function' && (!GW.Interior.rooms || GW.Interior.rooms().indexOf(key) >= 0);
+    if (!has) { if (z.lines && z.lines.length) say((z.x0 + z.x1) / 2, z.y0, lineOf0(z)); return; }
+    say(w.x, w.y - 90, 'You take a deep breath and dive...');
+    if (root.setTimeout) root.setTimeout(function () { if (S.active) enterRoom(key, w.x, w.y, ''); }, 420); else enterRoom(key, w.x, w.y, '');
+  }
+  // v21: the rival ship gets the isle's drawing helpers
+  function buildRival() {
+    var RV = GW.PirateRival; if (!RV || typeof RV.build !== 'function') return;
+    dayState();
+    RV.build({
+      scene: S.scene, IA: IA, iso: iso, depth: depth, DEPTH: DEPTH, BM: BM, reg: reg, tex: tex, zone: zone, radialTex: radialTex, light: light, shadow: shadow,
+      say: say, enterRoom: enterRoom, getT: function () { return S.t; }, night: function () { return S.night; }, dusk: function () { return S.dusk; },
+      foamTex: function (w) { var fo = art('foam-rv', function () { return artFoamRing(w); }); return tex('pir-foam-rv', fo.c); },
+      shipSails: function () { var sb = S.ship && S.ship.length ? S.ship[0].y - S.shipBase[0] : 0; return (S.shipSails || []).map(function (q) { return { x: q.x, y: q.y + sb, d: q.d }; }); }
+    });
+  }
   function buildZones() {
     var D = S.doors, T = L.tavern, tp = iso(T.x0 + T.nx / 2 - 0.5, T.y0 + T.ny / 2 - 0.5);
     zone('tavern-door', D.tavern.x, D.tavern.y, 90, 80, { label: 'The Crooked Cutlass', pri: 3, act: function () { enterRoom('pirate-tavern', D.tavern.x, D.tavern.y, 'The door is barred. A shout from inside: "We\'re closed! Unless you\'ve got gold! Or a good story!"'); } });
@@ -1258,10 +1296,13 @@
     zone('cave-door', D.cave.x, D.cave.y, 70, 60, { label: 'Saltfang Grotto', pri: 3, act: function () { enterRoom('pirate-cave', D.cave.x, D.cave.y, 'The cave breathes out a cold, salty sigh. The tide is in. Come back later.'); } });
     var cp = iso(L.cave.x, L.cave.y);
     zone('cave', cp.x, cp.y - 40, 240, 120, { label: 'The headland', lines: LINES.cave, pri: 0 });
-    zone('gangplank', D.gangplank.x, D.gangplank.y, 90, 70, { label: 'The Purring Tempest', pri: 3, act: function () { enterRoom('pirate-deck', D.gangplank.x, D.gangplank.y, 'Bosun Marla blocks the gangplank: "Captain\'s napping. Resting his eyes. Come back later."'); } });
-    if (S.shipAt) zone('ship', S.shipAt.x - 20, S.shipAt.y, 220, 260, { label: 'The Purring Tempest', pri: 0, act: function () { enterRoom('pirate-deck', D.gangplank.x, D.gangplank.y, 'Bosun Marla blocks the gangplank: "Captain\'s napping. Come back later."'); } });   // v19: the whole ship boards you
+    zone('gangplank', D.gangplank.x, D.gangplank.y, 90, 70, { label: 'The Purring Tempest', pri: 3, act: function () { if (duelBlock(D.gangplank.x, D.gangplank.y)) return; enterRoom('pirate-deck', D.gangplank.x, D.gangplank.y, 'Bosun Marla blocks the gangplank: "Captain\'s napping. Resting his eyes. Come back later."'); } });
+    if (S.shipAt) zone('ship', S.shipAt.x - 20, S.shipAt.y, 220, 260, { label: 'The Purring Tempest', pri: 0, act: function () { if (duelBlock(D.gangplank.x, D.gangplank.y)) return; enterRoom('pirate-deck', D.gangplank.x, D.gangplank.y, 'Bosun Marla blocks the gangplank: "Captain\'s napping. Come back later."'); } });   // v19: the whole ship boards you
     var wl = { bow: LINES.wreckBow, mast: LINES.wreckMast, stern: LINES.wreckStern, reef: LINES.wreckRibs, skiff: LINES.wreckSkiff };
-    world.wrecks.forEach(function (w) { zone('wreck-' + w.id, w.x, w.y - 40, w.id === 'mast' ? 90 : 110, w.id === 'mast' ? 150 : 100, { label: 'Shipwreck', lines: wl[w.id], pri: 1 }); });
+    world.wrecks.forEach(function (w) {
+      var dive = w.id === 'bow' ? 'dive-bow' : w.id === 'stern' ? 'dive-stern' : null;                       // v21: two wrecks can be dived
+      zone('wreck-' + w.id, w.x, w.y - 40, w.id === 'mast' ? 90 : 110, w.id === 'mast' ? 150 : 100, { label: dive ? 'Shipwreck (dive)' : 'Shipwreck', lines: wl[w.id], pri: 1, act: dive ? function (z) { diveWreck(dive, w, z); } : null });
+    });
     zone('ferry', S.ferryZone.x, S.ferryZone.y, 110, 120, { label: 'Ferry to Griffinwood', pri: 4, act: function () {
       if (GW.Ferry && typeof GW.Ferry.sailBack === 'function') { try { GW.Ferry.sailBack(); return; } catch (e) { warn('sailBack', e && e.message); } }
       say(S.ferryZone.x, S.ferryZone.y - 40, 'Ferry resting.');
@@ -1325,6 +1366,7 @@
     safe('structures', buildStructures);
     safe('props', buildProps);
     safe('fx', buildFx);
+    safe('rival', buildRival);
     safe('eggs', buildEggs);
     safe('zones', buildZones);
     safe('input', installInput);
@@ -1456,6 +1498,7 @@
       }
       for (i = 0; i < S.motes.length; i++) { s = S.motes[i]; s.img.x = s.bx + Math.sin(time * 0.0007 + s.ph) * s.amp; s.img.y = 20 + (((s.by - 20) + time * s.sp) % 700); }
     });
+    if (GW.PirateRival && GW.PirateRival.update) safe('rival-update', function () { GW.PirateRival.update(time, delta); });
   };
 
   Pirate._debug = function () { return { objs: S.objs.length, zones: S.zones.length, lights: S.lights.length, glows: S.glows.length, ms: S.buildMs, active: S.active, ready: S.ready, wrecks: world.wrecks.length }; };

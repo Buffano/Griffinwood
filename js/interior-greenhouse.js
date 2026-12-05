@@ -223,6 +223,11 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     if (!sc.people) return;
     sc.people.forEach(function (v, idx) {
       if (v.away) { v._held = null; v._target = null; return; }
+      // v21.1: a door queue. Someone arriving waits, unseen, behind the door while anyone else is standing in the doorway (no popping in on top of them)
+      if (v.arriving && v.at === 'door' && v.alpha < 0.5) {
+        var dS = v.pd.spots.door, busy = sc.people.some(function (u, ui) { if (u === v || u.away || !(u.alpha > 0.05 || (u.arriving && u.at === 'door' && ui < idx))) return false; var dd = Math.hypot(u.x - dS.x, u.y - dS.y); return dd < 0.9 || ((u.leaving || (u.arriving && u.alpha < 0.95)) && dd < 1.8); });
+        if (busy) { v.alpha = 0; v.x = dS.x; v.y = dS.y; v.z = dS.z || 0; return; }
+      }
       // 0) safety net: nobody ever stands inside furniture (seats excepted) - ease them out to the nearest edge
       if (wVisible(v) && !W.seatRe.test(v.at || '') && !W.seatRe.test((v.path && v.path[0]) || '')) {
         for (var bi0 = 0; bi0 < W.blocks.length; bi0++) { var bb = W.blocks[bi0];
@@ -238,7 +243,8 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
         var ddx = v.x - u.x, ddy = v.y - u.y, dd0 = Math.hypot(ddx, ddy);
         if (dd0 >= 0.5 || (wStill(v) && !wStill(u))) return;
         if (dd0 < 0.001) { ddx = 1; ddy = 0; dd0 = 1; }
-        var push = Math.min(0.05, 0.52 - dd0) * (wStill(u) || !wStill(v) ? 1 : 0.5), nx = v.x + ddx / dd0 * push, ny = v.y + ddy / dd0 * push;
+        var push = Math.min(0.05, 0.52 - dd0) * (wStill(u) || !wStill(v) ? 1 : 0.5); if (!wStill(v)) push = Math.min(push, 0.018);   // v21.1: a walker is nudged less than a step, so nobody moonwalks
+        var nx = v.x + ddx / dd0 * push, ny = v.y + ddy / dd0 * push;
         if (wFree(W, nx, ny, 0.05) || !wFree(W, v.x, v.y, 0.05)) { v.x = nx; v.y = ny; }
       });
       // 1) a fresh walk from the framework: reserve the destination and re-plan it around furniture and standing people
@@ -307,6 +313,41 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
       var im = A(sc.add.image(pc.x, pc.y, T0 + 'pc-' + k).setOrigin(0, 0).setDepth(100 + (bx.dep[0] + bx.dep[1]) * 10));
       return { x0: bx.b[0], y0: bx.b[1], x1: bx.b[2], y1: bx.b[3], img: im };
     });
+    smartDepth(sc, art);   // v21.1
+  }
+  // v21.1: a person's depth is set only by the furniture their sprite actually overlaps on screen. The framework's rule takes every piece
+  // in turn, so a long hedge (or a bench, or a post) far away could lift a walker over a hedge right in front of them, or sink them behind
+  // one they had already passed. Where two overlapping pieces disagree, the side that hides fewer of the person's pixels wins.
+  function smartDepth(sc, art) {
+    var proto = Object.getPrototypeOf(sc), base = proto && proto.depthAt, P0 = L.P;
+    var M = (sc.boxes || []).map(function (bx) {
+      var key = Object.keys(art.pieces || {}).filter(function (k) { return art.boxes[k] && art.boxes[k].b[0] === bx.x0 && art.boxes[k].b[1] === bx.y0 && art.boxes[k].b[2] === bx.x1 && art.boxes[k].b[3] === bx.y1; })[0];
+      var pc = key != null ? art.pieces[key] : null, cv = pc && (pc.c || pc), m = null;
+      if (cv && cv.getContext) { m = pc._mask; if (!m) { try { m = pc._mask = { w: cv.width, h: cv.height, d: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data }; } catch (e) { m = null; } } }
+      return { b: bx, m: m };
+    });
+    function cover(o, px, py) {
+      var m = o.m, ox = o.b.img.x, oy = o.b.img.y, n = 0, xx, yy;
+      if (!m) return 1;
+      if (px + 6 < ox || px - 6 > ox + m.w || py < oy || py - 33 > oy + m.h) return 0;
+      for (yy = py - 32; yy < py - 1; yy += 2) for (xx = px - 5; xx <= px + 5; xx += 2) { var u = xx - ox, w = yy - oy; if (u < 0 || w < 0 || u >= m.w || w >= m.h) continue; if (m.d[(w * m.w + u) * 4 + 3] > 120) n++; }
+      return n;
+    }
+    var fn = function (x, y) {
+      if (sc.art !== art) return base ? base.call(sc, x, y) : 100 + (x + y) * 10;
+      var p = P0(x, y, 0), px = Math.round(p[0]), py = Math.round(p[1]), d = 100 + (x + y) * 10, lo = -1e9, hi = 1e9, hits = [];
+      for (var i = 0; i < M.length; i++) {
+        var b = M[i].b, bd = b.img.depth, front = x > b.x1 || y > b.y1;
+        var ov = cover(M[i], px, py); if (!ov) continue;
+        hits.push([bd, front, ov]);
+        if (front) lo = Math.max(lo, bd + 0.6); else hi = Math.min(hi, bd - 0.6);
+      }
+      if (lo <= hi) return Math.max(lo, Math.min(hi, d));
+      var cost = function (c) { var s = 0; hits.forEach(function (h) { if ((h[1] && c < h[0]) || (!h[1] && c > h[0])) s += h[2]; }); return s; };
+      return cost(hi) <= cost(lo) ? hi : lo;
+    };
+    sc.depthAt = fn;
+    try { sc.events.once('shutdown', function () { if (sc.depthAt === fn) delete sc.depthAt; }); } catch (e) { /* the harness has no events */ }
   }
   function depthOf(sc, x, y) { return sc.depthAt ? sc.depthAt(x, y) : (typeof window.depthAt === 'function' ? window.depthAt(sc, x, y) : 100 + (x + y) * 10); }
   function tex(w, h, fn) { var S = mk(w, h); fn(S.g); return S.c; }
@@ -447,8 +488,8 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     art.pieces = {}; art.boxes = {};
     function bx(o) { return [o.x0, o.y0, o.x1, o.y1]; }
     pieceInto(art, g, 'barrel', bx(GB.barrel), [GB.barrel.x1, GB.barrel.y1], drawBarrel);
-    pieceInto(art, g, 'potR', [GB.potR.x0, GB.potR.y0, GB.potR.x1, 0.7], [GB.potR.x1, GB.potR.y1], drawPotBench);
-    pieceInto(art, g, 'benchL', [GB.benchL.x0, GB.benchL.y0, 0.7, GB.benchL.y1], [GB.benchL.x1, GB.benchL.y1], drawBenchL);
+    pieceInto(art, g, 'potR', [GB.potR.x0, GB.potR.y0, GB.potR.x1, 0.7], [GB.potR.x0 + 0.4, 0.7], drawPotBench);   // v21.1: against the back wall, everyone is in front of it (a low key keeps the fern and the walkers in order)
+    pieceInto(art, g, 'benchL', [GB.benchL.x0, GB.benchL.y0, 0.7, GB.benchL.y1], [0.7, GB.benchL.y0 + 0.4], drawBenchL);   // v21.1: same, against the left wall
     pieceInto(art, g, 'fern', bx(GB.fern), [GB.fern.x1, GB.fern.y1], drawFern);
     pieceInto(art, g, 'palm', bx(GB.palm), [GB.palm.x1, GB.palm.y1], drawPalm);
     pieceInto(art, g, 'table', [GB.table.x0, GB.table.y0, GB.table.x1, GB.table.y1 - 0.5], [GB.table.x1, GB.table.y1], drawTable);
@@ -798,6 +839,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   function ghBuild(sc, art, T0) {
     var A = sc.A, cr = L.crisp, k;
     addPieces(sc, art, T0);
+    if (GW.RoomSeason) GW.RoomSeason.attach(sc, art, { T0: T0, bg: false, pieces: false });   // v21.1: only the view through the glass changes with the season (inside it is always summer)
     cr(sc, T0 + 'snail', snailSheet()); sc.frames(sc.textures.get(T0 + 'snail'), 2, 13, 8);
     cr(sc, T0 + 'rain', rainSheet()); sc.frames(sc.textures.get(T0 + 'rain'), 2, 8, 8);
     cr(sc, T0 + 'mouth', mouthSheet()); sc.frames(sc.textures.get(T0 + 'mouth'), 2, 4, 3);
@@ -807,14 +849,15 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     st.snail = A(sc.add.image(0, 0, T0 + 'snail', 'f0').setOrigin(0.5, 1).setDepth(103));
     cr(sc, T0 + 'lamp', tex(7, 14, function (g) { R(g, 3, 0, 1, 6, OUT); R(g, 0, 5, 7, 7, OUT); R(g, 1, 6, 5, 5, '#ffe9a0'); R(g, 2, 7, 2, 3, '#fff6d0'); R(g, 1, 12, 5, 2, OUT); }));
     art.lamps.forEach(function (q) { A(sc.add.image(q[0], q[1] + 4, T0 + 'lamp').setOrigin(0.5, 1).setDepth(104)); });
-    st.rain = A(sc.add.image(art.jarAt[0], art.jarAt[1] - 9, T0 + 'rain', 'f0').setOrigin(0.5, 0).setDepth(100 + (GB.potR.x1 + GB.potR.y1) * 10 + 2));
-    st.mouths = art.bulbs.map(function (b) { return A(sc.add.image(b[0], b[1] - 3, T0 + 'mouth', 'f0').setOrigin(0.5, 0.5).setDepth(100 + (GB.benchL.x1 + GB.benchL.y1) * 10 + 2)); });
+    st.rain = A(sc.add.image(art.jarAt[0], art.jarAt[1] - 9, T0 + 'rain', 'f0').setOrigin(0.5, 0).setDepth(100 + (GB.potR.x0 + 0.4 + 0.7) * 10 + 2));   // v21.1: just above the bench piece
+    st.mouths = art.bulbs.map(function (b) { return A(sc.add.image(b[0], b[1] - 3, T0 + 'mouth', 'f0').setOrigin(0.5, 0.5).setDepth(100 + (0.7 + GB.benchL.y0 + 0.4) * 10 + 2)); });   // v21.1
     for (k = 0; k < 4; k++) st.notes.push({ im: A(sc.add.image(0, 0, T0 + 'note', 'f' + (k % 2)).setOrigin(0.5, 1).setDepth(5200).setAlpha(0)), life: 0 });
     for (k = 0; k < 30; k++) { var lft = k % 3 === 0, wu = lft ? 4 + Math.random() * 90 : 26 + Math.random() * 110; st.drops.push({ left: lft, u: wu, v: 30 + Math.random() * 80, sp: 0.008 + Math.random() * 0.01, im: A(sc.add.image(0, 0, T0 + 'drop').setOrigin(0.5, 0).setDepth(104).setAlpha(0)) }); }
     sc.dyn.push(function (ax, ay) { var s = st.snail; if (s.alpha > 0.5 && Math.abs(ax - s.x) < 10 && ay > s.y - 12 && ay < s.y + 3) return { kind: 'static', s: { x: s.x - 10, y: s.y - 12, w: 20, h: 14, texts: SNAIL_LINES, fn: function () { L.sight('glass-snail'); } } }; return null; });
     ambOn(sc, 'cottage');
   }
   function ghTick(sc, dt, t, time) {
+    if (GW.RoomSeason) GW.RoomSeason.tick(sc, dt);
     var st = sc.gh, nk = night01(t), wet = wetNow(), k;
     // the glass snail crawls slowly along the back glass, and back again
     st.u += st.dir * dt * 0.004; if (st.u > 140) st.dir = -1; if (st.u < 28) st.dir = 1;
@@ -831,6 +874,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   function hmBuild(sc, art, T0, W) {
     var A = sc.A, cr = L.crisp, k;
     addPieces(sc, art, T0);
+    if (GW.RoomSeason) GW.RoomSeason.attach(sc, art, { T0: T0, greenPieces: /^(h\d|topiary)/ });   // v21.1: winter and the other seasons
     cr(sc, T0 + 'hog', hogSheet()); sc.frames(sc.textures.get(T0 + 'hog'), 2, 14, 10);
     cr(sc, T0 + 'drop', dropTex());
     var st = sc.hm = { wink: 0, hog: { x: PLZ.x - 0.6, y: PLZ.y + 0.9, path: [], wait: 2000, seen: 0, sighted: false }, drops: [] };
@@ -844,6 +888,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     st.W = W; ambOn(sc, 'staircase');
   }
   function hmTick(sc, dt, t, time) {
+    if (GW.RoomSeason) GW.RoomSeason.tick(sc, dt);
     var st = sc.hm, nk = night01(t), wet = wetNow(), h = st.hog, k;
     // the winking topiary
     if (st.wink > 0) { st.wink -= dt; st.lidG.setAlpha(1); } else st.lidG.setAlpha(0);

@@ -272,22 +272,87 @@
     (boxes || []).forEach(function (b) { if (x > b.x1 || y > b.y1) d = Math.max(d, b.d + 0.6); else d = Math.min(d, b.d - 0.6); });
     return d;
   }
+  // v21.1: walkers steer round the room's furniture, and come in / go out by a door instead of fading where they stand.
+  //   o.door = { at: [x, y], from: anchorStopIndex, via: [[x, y], ...] }   the way from the anchor stop to the door
+  function obIn(o, x, y, pad) { return o.kind === 'rect' ? (x > o.x0 - pad && x < o.x1 + pad && y > o.y0 - pad && y < o.y1 + pad) : Math.hypot(x - o.x, y - o.y) < o.r + pad; }
+  function segHits(o, ax, ay, bx, by, pad) { var n = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 0.08)); for (var i = 1; i < n; i++) { var u = i / n; if (obIn(o, ax + (bx - ax) * u, ay + (by - ay) * u, pad)) return true; } return false; }
+  function steerPoint(sc, a, tx, ty) {
+    var ob = OBST[sc.def && sc.def.key] || [], G = L.G();
+    for (var i = 0; i < ob.length; i++) {
+      var o = ob[i];
+      if (obIn(o, tx, ty, 0.3) || obIn(o, a.x, a.y, 0.05) || !segHits(o, a.x, a.y, tx, ty, 0.18)) continue;
+      // candidate corners round the obstacle (a circle gets eight), pushed out a little; take the shortest way round that is clear
+      var cs = [], k;
+      if (o.kind === 'rect') [[o.x0, o.y0, -1, -1], [o.x1, o.y0, 1, -1], [o.x1, o.y1, 1, 1], [o.x0, o.y1, -1, 1]].forEach(function (q) { cs.push({ x: q[0] + q[2] * 0.42, y: q[1] + q[3] * 0.42 }); });
+      else for (k = 0; k < 8; k++) cs.push({ x: o.x + Math.cos(k * Math.PI / 4) * (o.r + 0.45), y: o.y + Math.sin(k * Math.PI / 4) * (o.r + 0.45) });
+      var best = null, bd = 1e9;
+      cs.forEach(function (c) {
+        if (c.x < 0.25 || c.y < 0.25 || c.x > G.NX - 0.25 || c.y > G.NY - 0.25) return;
+        if (Math.hypot(c.x - a.x, c.y - a.y) < 0.05) return;
+        if (segHits(o, a.x, a.y, c.x, c.y, 0.12)) return;
+        if (ob.some(function (o2) { return o2 !== o && obIn(o2, c.x, c.y, 0.15); })) return;
+        var d = Math.hypot(c.x - a.x, c.y - a.y) + Math.hypot(tx - c.x, ty - c.y);
+        if (d < bd) { bd = d; best = c; }
+      });
+      if (best) return best;
+    }
+    return null;
+  }
+  function faceTo(dx, dy) { var sx = dx - dy, sy = (dx + dy) / 2; return Math.abs(sx) > Math.abs(sy) * 1.6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); }
+  // one step towards (tx, ty, tz), round any furniture in the way; true on arrival
+  function stepTo(sc, a, tx, ty, tz, dt) {
+    var dv = a.o.float ? null : steerPoint(sc, a, tx, ty), gx = dv ? dv.x : tx, gy = dv ? dv.y : ty;
+    var dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy), step = (a.o.speed || 1.15) * dt / 1000;
+    if (!dv && d <= step) { a.x = tx; a.y = ty; a.z = tz || 0; return true; }
+    if (d > 1e-6) { var k = Math.min(1, step / d); a.x += dx * k; a.y += dy * k; a.z = (a.z || 0) + ((tz || 0) - (a.z || 0)) * k; a.face = faceTo(dx, dy); }
+    a.anim = 'walk'; a.moving = true; return false;
+  }
+  function doorTick(sc, a, here, dt, stops, time) {      // true = the door walk handled this frame
+    var D = a.o.door; if (!D) return false;
+    var an = stops[D.from || 0], dk = D.at[0] + ',' + D.at[1];
+    if (a.dw == null) { a.dw = here ? 'in' : 'gone'; a.alpha = here ? 1 : 0; }
+    if (here && a.dw === 'gone') {                       // one at a time through a door (no two people stepping in stacked)
+      sc.dwT = sc.dwT || {};
+      if (sc.dwT[dk] != null && time - sc.dwT[dk] < 1300 && time >= sc.dwT[dk]) { a.alpha = 0; return true; }
+      sc.dwT[dk] = time;
+    }
+    if (here && (a.dw === 'gone' || a.dw === 'out')) {
+      if (a.dw === 'gone') { a.x = D.at[0]; a.y = D.at[1]; a.z = 0; a.alpha = 0; }
+      a.dpath = D.via.slice().reverse().map(function (q) { return { x: q[0], y: q[1] }; }).concat([{ x: an.x, y: an.y, z: an.z || 0 }]); a.dw = 'enter';
+    }
+    if (!here && (a.dw === 'in' || a.dw === 'enter')) a.dw = 'anchor';
+    if (here && a.dw === 'anchor') a.dw = 'in';
+    if (a.dw === 'anchor') {
+      if (stepTo(sc, a, an.x, an.y, an.z || 0, dt)) { a.dpath = D.via.map(function (q) { return { x: q[0], y: q[1] }; }).concat([{ x: D.at[0], y: D.at[1] }]); a.dw = 'out'; }
+      return true;
+    }
+    if (a.dw === 'enter' || a.dw === 'out') {
+      if (a.dw === 'enter') a.alpha = Math.min(1, a.alpha + dt / 500);
+      if (a.dpath.length) { var n = a.dpath[0]; if (stepTo(sc, a, n.x, n.y, n.z || 0, dt)) a.dpath.shift(); return true; }
+      if (a.dw === 'enter') { a.dw = 'in'; a.i = D.from || 0; a.dir = 1; a.moving = false; a.anim = an.anim || 'idle'; a.face = an.face || 'down'; a.dwell = an.dwell ? an.dwell[0] + Math.random() * (an.dwell[1] - an.dwell[0]) : 600; if (an.act) a.act = an.act; return true; }
+      a.anim = 'idle'; a.moving = false; a.alpha = Math.max(0, a.alpha - dt / 450); if (a.alpha === 0) a.dw = 'gone'; return true;
+    }
+    if (a.dw === 'gone') { a.alpha = 0; return true; }
+    return false;
+  }
   function tickActor(sc, a, dt, t, time, boxes) {
     var o = a.o, here = o.present ? o.present(t) : true;
+    var dw = doorTick(sc, a, here, dt, o.stops, time);
+    if (dw) a.talk = Math.max(0, a.talk - dt);
+    else {
     if (!here) { a.alpha = Math.max(0, a.alpha - dt / 600); if (a.alpha === 0) { a.x = o.stops[0].x; a.y = o.stops[0].y; a.z = o.stops[0].z || 0; a.i = 0; a.dir = 1; a.moving = false; a.anim = o.stops[0].anim || 'idle'; a.face = o.stops[0].face || 'down'; a.dwell = 1500; } }
     else a.alpha = Math.min(1, a.alpha + dt / 600);
     a.talk = Math.max(0, a.talk - dt);
     if (here && a.alpha > 0.3 && a.talk <= 0 && o.stops.length > 1) {
       var tg = o.stops[a.i];
       if (a.moving) {
-        var dx = tg.x - a.x, dy = tg.y - a.y, d = Math.hypot(dx, dy), step = (o.speed || 1.15) * dt / 1000;
-        if (d <= step) {
-          a.x = tg.x; a.y = tg.y; a.z = tg.z || 0;
+        if (stepTo(sc, a, tg.x, tg.y, tg.z || 0, dt)) {
           if (tg.dwell) { a.moving = false; a.anim = tg.anim || 'idle'; a.face = tg.face || 'down'; a.dwell = tg.dwell[0] + Math.random() * (tg.dwell[1] - tg.dwell[0]); if (tg.act) a.act = tg.act; }
           else nextStop(a);
-        } else { a.x += dx / d * step; a.y += dy / d * step; a.z += ((tg.z || 0) - a.z) * Math.min(1, step / d); var sx = dx - dy, sy = (dx + dy) / 2; a.face = Math.abs(sx) > Math.abs(sy) * 1.6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); a.anim = 'walk'; }
+        }
       } else { a.dwell -= dt; if (a.dwell <= 0) { nextStop(a); a.moving = true; } }
     } else if (a.moving && a.talk > 0) { a.anim = 'idle'; }
+    }
     var p = P(a.x, a.y, a.z);
     a.img.setPosition(Math.round(p[0]), Math.round(p[1] + 2)).setAlpha(a.alpha).setDepth(depthAt(boxes, a.x, a.y));
     a.img.setFrame(frameName(sc, a, time + (a.o.phase || 0)));
@@ -463,9 +528,9 @@
       cr(sc, T0 + 'wheel', art.wheelPiece); var wd = 100 + (9.4 + 4.25) * 10; A(sc.add.image(0, 0, T0 + 'wheel').setOrigin(0, 0).setDepth(wd));
       st.boxes = [{ x0: MAST.x - 0.3, y0: MAST.y - 0.3, x1: MAST.x + 0.3, y1: MAST.y + 0.3, d: md }, { x0: 9.3, y0: 4.15, x1: 9.5, y1: 4.35, d: wd }];
       st.actors.push(makeActor(sc, { id: 'roarick', name: ROARICK.name, role: ROARICK.role, lines: ROARICK_LINES, present: function (t) { return t >= 0.22 && t < 0.4; },
-        free: true, stops: [{ x: 9.75, y: 3.6, z: 6, anim: 'wave', face: 'down', dwell: [6000, 10000], act: 'At the helm, declaiming at the horizon' }, { x: 8.6, y: 5.6, z: 0, anim: 'idle', face: 'right', dwell: [4000, 7000], act: 'Gazing out to sea, nobly' }],
+        free: true, door: { at: [3.6, 5.3], from: 1, via: [[4.4, 5.6]] }, stops: [{ x: 9.75, y: 3.6, z: 6, anim: 'wave', face: 'down', dwell: [6000, 10000], act: 'At the helm, declaiming at the horizon' }, { x: 8.6, y: 5.6, z: 0, anim: 'idle', face: 'right', dwell: [4000, 7000], act: 'Gazing out to sea, nobly' }],
         chatter: ['"Sea! You are VAST!"', '"Steady as she goes!"', '"Who wants a biscuit?"'] }));
-      st.actors.push(makeActor(sc, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, lines: MARLA_LINES, present: function (t) { return t >= 0.22 && t < 0.4; },
+      st.actors.push(makeActor(sc, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, lines: MARLA_LINES, present: function (t) { return t >= 0.22 && t < 0.4; }, door: { at: [3.6, 5.3], from: 2, via: [[4.4, 5.6]] },
         stops: [{ x: 3.1, y: 1.8, face: 'up', dwell: [4000, 7000], act: 'Inspecting the cannons' }, { x: 4.4, y: 3.9 }, { x: 7.2, y: 5.6, face: 'right', dwell: [3500, 6000], act: 'Checking the rigging' }, { x: 8.2, y: 2.2, face: 'up', dwell: [3500, 6000], act: 'Polishing a cannon' }, { x: 6.4, y: 1.8 }],
         chatter: ['"Tide\'s turning."', '"Clockwise, I said."', '"Who left a teacup in the cannon?"'] }));
       // Pip in the crow's nest (by day): drawn between the mast piece and the nest lip
@@ -778,19 +843,23 @@
     TAV = art; return art;
   }
   var COOKIE = { id: 'cookie-flint', name: 'Cookie Flint', role: 'Cook of the Crooked Cutlass' };
-  var COOKIE_LINES = ['Cookie Flint points a ladle at you like a cutlass. "Chowder or grog? Wrong answer is \'neither\'."', '"Secret ingredient?" Cookie taps the ladle on the pot. "More chowder."', 'Cookie: "No fighting on my bar. Fighting on the floor is fine. Fighting the chowder is not recommended."'];
+  var COOKIE_LINES = ['Cookie Flint points a ladle at you like a cutlass. "Chowder or grog? Wrong answer is \'neither\'."', '"Secret ingredient?" Cookie taps the ladle on the pot. "More chowder."', 'Cookie: "No fighting on my bar. Fighting on the floor is fine. Fighting the chowder is not recommended."', 'Cookie: "The Duchess? Lovely woman. Damp handshake. Tips in socks."', '"Duel day," sighs Cookie, "means sock day. They land in my chowder. Every. Single. Time."'];   // v21: banter about the Slightly Damp Duchess
   var TARB = { id: 'old-tarbeard', name: 'Old Tarbeard', role: 'Retired pirate, map dealer' };
-  var TARB_LINES = ['Old Tarbeard, red in the face, arm locked with an octopus: "I\'m... letting him... win... it\'s... good... for morale..."', '"Want a treasure map?" wheezes Tarbeard, mid-wrestle. "Very rare. All of the same rock. Very rare rock."'];
+  var TARB_LINES = ['Old Tarbeard, red in the face, arm locked with an octopus: "I\'m... letting him... win... it\'s... good... for morale..."', '"Want a treasure map?" wheezes Tarbeard, mid-wrestle. "Very rare. All of the same rock. Very rare rock."', '"Bet on the duel?" grunts Tarbeard, still wrestling. "I bet on both ships. Every time. Cannot lose. Cannot win either."'];
   var GIL = { id: 'gil-barnacle', name: 'Gil Barnacle', role: 'Deckhand on shore leave' };
-  var GIL_LINES = ['Gil Barnacle raises a mug: "To the Captain! And to his scarf! And to the cat on the flag!"', '"Shore leave," Gil sighs happily. "Two whole days of not being splashed."'];
+  var GIL_LINES = ['Gil Barnacle raises a mug: "To the Captain! And to his scarf! And to the cat on the flag!"', '"Shore leave," Gil sighs happily. "Two whole days of not being splashed."', '"To the Captain!" Gil raises his mug. "And to the Duchess, who is WRONG about everything!" A pause. "Lovely hat, though."', 'Gil leans in: "Between us? The Duchess and the Captain have tea together every Sunday. Do not tell either of them I said."'];
   function marlaTav(t) { return t >= 0.8 || t < 0.1; }
   function pipTav(t) { return t >= 0.82 || t < 0.15; }
+  // v21.1: who is in the tavern comes from the crew's own day on the isle (js/pirate-life.js), so nobody is in two places at once
+  function crewIn(id, door, fb) { return function (t) { var Lf = GW.Pirate && GW.Pirate.life, r = null; try { r = Lf && Lf.presence ? Lf.presence(id, door, t) : null; } catch (e) { r = null; } return r == null ? (fb ? fb(t) : true) : r; }; }
+  var cookieTav = crewIn('cookie-flint', 'tavern-door'), tarbTav = crewIn('old-tarbeard', 'tavern-door'), marlaIn = crewIn('bosun-marla', 'tavern-door', marlaTav), pipIn = crewIn('pip-scuttle', 'tavern-door', pipTav);
+  var TDOOR_AT = [0.45, (TDOOR.u0 + TDOOR.w / 2) / 16];       // just inside the tavern door: everyone comes in and goes out this way
   GW.Interior.addRoom(roomDef({
     key: 'pirate-tavern', geom: GEOM_TAV, title: 'The Crooked Cutlass', sub: 'Smugglers welcome · swords at the door', subClosed: 'Rowdy · it is always rowdy',
     paint: paintTav, overlays: winOverlays(GEOM_TAV, PORTS, 77),
     closed: function () { return false; },
     windowLine: function () { return 'Water, wrecks and a gull keeping score.'; },
-    extraPeople: staticPeople([{ id: 'cookie-flint', name: COOKIE.name, role: COOKIE.role, act: 'Behind the bar' }, { id: 'old-tarbeard', name: TARB.name, role: TARB.role, act: 'Arm-wrestling an octopus (day three)' }, { id: 'gil-barnacle', name: GIL.name, role: GIL.role, present: function (t) { return t >= 0.4 && t < 0.97; }, act: 'Toasting everything' }, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, present: marlaTav, act: 'Reading tide tables over grog' }, { id: 'pip-scuttle', name: PIP.name, role: PIP.role, present: pipTav, act: 'Pacing between the hearth and the table' }]),
+    extraPeople: staticPeople([{ id: 'cookie-flint', name: COOKIE.name, role: COOKIE.role, present: cookieTav, act: 'Behind the bar' }, { id: 'old-tarbeard', name: TARB.name, role: TARB.role, present: tarbTav, act: 'Arm-wrestling an octopus (day three)' }, { id: 'gil-barnacle', name: GIL.name, role: GIL.role, present: function (t) { return t >= 0.4 && t < 0.97; }, act: 'Toasting everything' }, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, present: marlaIn, act: 'Reading tide tables over grog' }, { id: 'pip-scuttle', name: PIP.name, role: PIP.role, present: pipIn, act: 'Pacing between the hearth and the table' }]),
     build: function (sc, art) {
       ambience(sc, 'pirate-tavern');
       var A = sc.A, T0 = 'gwi-ptav-', cr = L.crisp, st = sc.pir = { t: 0, actors: [] };
@@ -801,13 +870,13 @@
       st.octo = A(sc.add.image(art.armTop[0] + 12, art.armTop[1] + 4, T0 + 'octo', 'f0').setOrigin(0.5, 1).setDepth(100 + (ARM.x + ARM.y) * 10 + 2));
       // Cookie: a fixed lane behind the bar, ping-pong over three stops
       var cookieStops = TSTOPS.map(function (s) { return { x: TLANE, y: s.y, face: 'right', dwell: [3000, 5500], act: s.act }; });
-      st.actors.push(makeActor(sc, { id: 'cookie-flint', name: COOKIE.name, role: COOKIE.role, lines: COOKIE_LINES, stops: cookieStops, pingpong: true, speed: 0.9, chatter: ['"Chowder\'s up!"', '"Who ordered the grog with a tiny umbrella?"'] }));
-      st.actors.push(makeActor(sc, { id: 'old-tarbeard', name: TARB.name, role: TARB.role, lines: TARB_LINES, stops: [{ x: ARM.x - 0.8, y: ARM.y + 0.35, anim: 'sit', dwell: [9e9, 9e9], act: 'Arm-wrestling an octopus (day three)' }], chatter: ['"Nnnngh!"', '"Best of... nine hundred?"'] }));
-      st.actors.push(makeActor(sc, { id: 'gil-barnacle', name: GIL.name, role: GIL.role, lines: GIL_LINES, present: function (t) { return t >= 0.4 && t < 0.97; },
+      st.actors.push(makeActor(sc, { id: 'cookie-flint', name: COOKIE.name, role: COOKIE.role, lines: COOKIE_LINES, stops: cookieStops, pingpong: true, speed: 0.9, present: cookieTav, door: { at: TDOOR_AT, from: 2, via: [[1.25, 4.8], [1.7, 5.4], [1.35, 6.3]] }, chatter: ['"Chowder\'s up!"', '"Who ordered the grog with a tiny umbrella?"', '"Is that a SOCK in the chowder?"'] }));
+      st.actors.push(makeActor(sc, { id: 'old-tarbeard', name: TARB.name, role: TARB.role, lines: TARB_LINES, present: tarbTav, door: { at: TDOOR_AT, from: 0, via: [[5.2, 6.3]] }, stops: [{ x: ARM.x - 0.8, y: ARM.y + 0.35, anim: 'sit', dwell: [9e9, 9e9], act: 'Arm-wrestling an octopus (day three)' }], chatter: ['"Nnnngh!"', '"Best of... nine hundred?"'] }));
+      st.actors.push(makeActor(sc, { id: 'gil-barnacle', name: GIL.name, role: GIL.role, lines: GIL_LINES, present: function (t) { return t >= 0.4 && t < 0.97; }, door: { at: TDOOR_AT, from: 1, via: [[4.4, 5.6]] },
         stops: [{ x: TABLE2.x + 0.9, y: TABLE2.y + 0.3, anim: 'sit', dwell: [8000, 14000], act: 'Toasting everything' }, { x: 5.6, y: 3.3 }, { x: 3.4, y: 3.3, face: 'left', dwell: [3000, 5000], act: 'Ordering another ginger grog' }, { x: 5.0, y: 2.9 }], chatter: ['"To the Captain!"', '"To the octopus!"'] }));
-      st.actors.push(makeActor(sc, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, lines: MARLA_LINES, present: marlaTav,
+      st.actors.push(makeActor(sc, { id: 'bosun-marla', name: MARLA.name, role: MARLA.role, lines: MARLA_LINES, present: marlaIn, door: { at: TDOOR_AT, from: 0, via: [[7.5, 6.9]] },
         stops: [{ x: TABLE3.x - 0.8, y: TABLE3.y + 0.4, anim: 'sit', dwell: [9e9, 9e9], act: 'Reading tide tables over grog' }] }));
-      st.actors.push(makeActor(sc, { id: 'pip-scuttle', name: PIP.name, role: PIP.role, lines: ['"I\'m not tired!" says Pip, yawning so wide a moth nearly flies in.', 'Pip: "Did you know the octopus has three hearts? That\'s why he never gives up."'], present: pipTav,
+      st.actors.push(makeActor(sc, { id: 'pip-scuttle', name: PIP.name, role: PIP.role, lines: ['"I\'m not tired!" says Pip, yawning so wide a moth nearly flies in.', 'Pip: "Did you know the octopus has three hearts? That\'s why he never gives up."', 'Pip: "Wren on the Duchess owes me a biscuit. Or I owe her one. There was a bucket involved. It is complicated."'], present: pipIn, door: { at: TDOOR_AT, from: 0, via: [[8.8, 5.2], [7.8, 6.6]] },
         stops: [{ x: TABLE3.x + 0.6, y: TABLE3.y - 0.95, face: 'down', dwell: [4000, 7000], act: 'Telling Marla about the octopus\'s hearts' }, { x: 9.3, y: 3.6 }, { x: 9.1, y: 1.6, face: 'up', dwell: [4000, 6000], act: 'Warming hands at the hearth' }, { x: 9.6, y: 3.8 }], chatter: ['"Three hearts!"', '"Is it morning yet?"'] }));
       actorHit(sc, st.actors);
       sc.dyn.push(function (ax, ay) { var o = st.octo; if (Math.abs(ax - o.x) < 13 && ay > o.y - 24 && ay < o.y + 1) return { kind: 'static', s: { x: o.x - 13, y: o.y - 24, w: 26, h: 24, kind: 'velda', texts: ['The octopus gives you a polite wave with a spare arm. On its evenings off from the wrecks in the bay, it comes here to win at things.', 'The octopus taps a sign it is holding: "UNDEFEATED. 812 - 0. (Tarbeard: 0.)"'], fn: function () { L.sight('wreck-octopus'); } } }; return null; });

@@ -1009,7 +1009,7 @@
     var wr = st.wRain || 0, wf = st.wFog || 0, oc = Math.min(1, wr + 0.55 * wf);   // v10 weather (World.setWeather)
     st.lastT = t;
     var gc = mixc(mixc(DAY_GRADE, DUSK_GRADE, dusk), NIGHT_GRADE, night);
-    var inRim = false; try { inRim = !!(GW.Rim && GW.Rim.active && GW.Rim.active()); } catch (e) {}
+    var inRim = false; try { inRim = !!((GW.Rim && GW.Rim.active && GW.Rim.active()) || (GW.Cay && GW.Cay.active && GW.Cay.active())); } catch (e) {}
     var sg = inRim ? 0xffffff : (SEASON_GRADE[st.season || 'spring'] || 0xffffff);              // v18.1: the Rimeveil keeps its own look in every season
     if (sg !== 0xffffff) gc = mixc(gc, mulc(gc, sg), 1 - 0.55 * night);                   // v18 seasonal tint (softer at night)
     if (wr > 0.001) gc = mixc(gc, mulc(gc, RAIN_GRADE), wr);

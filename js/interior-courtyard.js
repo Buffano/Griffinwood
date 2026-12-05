@@ -2,6 +2,7 @@
  * The Academy Courtyard: an open-air cobbled lawn behind the Great Staircase (the staircase's garden gate calls GW.Interior.go('courtyard')).
  * A noZone room registered with GW.Interior.addRoom(); the door in the left wall goes back to 'staircase'.
  *  - v20: the iron gate in the far wall ('garden-door') opens on to the Glasshouse (GW.Interior.go('greenhouse'), js/interior-greenhouse.js).
+ *  - v21: a wooden gate in the far right corner ('grounds-door') opens on to the Practice Grounds (GW.Interior.go('practice-grounds'), js/interior-grounds.js); hedge2 shortened to make room.
  *  - low crenellated academy walls with a painted skyline behind them (a far tower, hills, a lantern-hung iron gate), a three-tier fountain that
  *    mutters, stone benches, a picnic blanket, a study table, hedges and planters.
  *  - STUDENTS ONLY: by day (about t 0.28 - 0.72) five students eat, study, chat and juggle; at night two others tiptoe back from the kitchens with cake.
@@ -156,6 +157,12 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
       for (k2 = 0; k2 < 24; k2++) F(81 + k2, 0, 1, 8 + ((k2 * 5) % 6), D('#e8d29a'));
       for (k2 = 83; k2 < 103; k2 += 4) F(k2, 0, 1, 42, D('#2a2438')); F(81, 10, 24, 2, D('#2a2438')); F(81, 32, 24, 2, D('#2a2438')); F(92, 18, 2, 4, D('#d8a838'));
       F(92, 44, 1, 6, D('#2a2438')); F(89, 36, 7, 8, D('#2a2438')); F(90, 37, 5, 6, D('#ffd070')); F(91, 38, 3, 3, D('#fff2c0'));        // the hanging lantern
+      // v21: a wooden gate in the far right corner, out to the Practice Grounds (u 174..188), between two stone pillars
+      F(169, 0, 6, WALLH + 6, D('#b0a288')); F(169, 0, 1, WALLH + 6, D('#d6cab0')); F(174, 0, 1, WALLH + 6, D('#7a6e58')); F(187, 0, 5, WALLH + 6, D('#b0a288')); F(187, 0, 1, WALLH + 6, D('#d6cab0'));
+      F(168, WALLH + 6, 8, 3, D('#c9bca2')); F(186, WALLH + 6, 6, 3, D('#c9bca2'));
+      var rg = 7; for (var k4 = 0; k4 < 14; k4++) { var dx4 = k4 + 0.5 - rg, top4 = 34 + Math.sqrt(Math.max(0, rg * rg - dx4 * dx4)) * 1.1; F(174 + k4 - 1, 0, 1, Math.round(top4) + 1, D('#3a2418')); F(174 + k4, 0, 1, Math.round(top4), D((k4 % 4) === 0 ? '#5a3a24' : '#8a5a34')); }
+      F(174, 10, 13, 2, D('#2a2438')); F(174, 28, 13, 2, D('#2a2438')); F(184, 18, 2, 3, D('#d8a838'));
+      F(176, 22, 9, 6, D('#5fa356')); F(177, 23, 7, 4, D('#7fc06a')); F(179, 24, 3, 2, D('#f4f0e0'));      // a peep-hole: green lawn and a chalk line
     } else {
       // a pin-board of notices on the left wall (u 26..66)
       F(62, 12, 34, 30, D('#5a3820')); F(63, 13, 32, 28, D('#b88a58'));
@@ -168,7 +175,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   // ------------------------------------------------------------------ furniture (iso boxes, drawn into the background and again as depth pieces)
   var BLOCKS = {
     fountain: { x0: 4.7, y0: 3.2, x1: 7.3, y1: 5.8 }, benchA: { x0: 2.4, y0: 0.4, x1: 4.4, y1: 1.15 }, benchB: { x0: 0.35, y0: 1.55, x1: 1.15, y1: 3.45 },
-    study: { x0: 8.45, y0: 2.65, x1: 10.25, y1: 4.95 }, hedge1: { x0: 7.0, y0: 0.3, x1: 9.0, y1: 1.0 }, hedge2: { x0: 9.4, y0: 0.3, x1: 11.7, y1: 1.0 },
+    study: { x0: 8.45, y0: 2.65, x1: 10.25, y1: 4.95 }, hedge1: { x0: 7.0, y0: 0.3, x1: 9.0, y1: 1.0 }, hedge2: { x0: 9.4, y0: 0.3, x1: 10.5, y1: 1.0 },
     planter: { x0: 0.25, y0: 3.8, x1: 0.9, y1: 5.7 }, stool: { x0: 4.55, y0: 0.4, x1: 4.95, y1: 0.85 }
   };
   function drawFountain(g) {
@@ -255,7 +262,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     piece('benchB', [0.35, 1.55, 0.65, 3.45], [1.15, 3.45], function (q) { drawBench(q, 0.35, 1.55, 1.15, 3.45, 'L'); });
     piece('study', [8.45, 2.65, 10.25, 4.35], [10.25, 4.95], drawStudy);
     piece('hedge1', [7.0, 0.3, 9.0, 1.0], [9.0, 1.0], function (q) { drawHedge(q, 7.0, 0.3, 9.0, 1.0, ['#f08a9a', '#f2f2f2']); });
-    piece('hedge2', [9.4, 0.3, 11.7, 1.0], [11.7, 1.0], function (q) { drawHedge(q, 9.4, 0.3, 11.7, 1.0, ['#f2c44e', '#c8a0f0']); });
+    piece('hedge2', [9.4, 0.3, 10.5, 1.0], [10.5, 1.0], function (q) { drawHedge(q, 9.4, 0.3, 10.5, 1.0, ['#f2c44e', '#c8a0f0']); });   // v21: shortened to make room for the Practice Grounds gate
     piece('planter', [0.25, 3.8, 0.9, 5.7], [0.9, 5.7], drawPlanter);
     drawSentry(g);
     // ---- the lantern's glow over the gate, and a lamp-post by the fountain path
@@ -278,7 +285,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     add({ x: bk[0] - 70, y: bk[1] - 26, w: 140, h: 40, texts: ['A picnic blanket in red and cream, with a wicker basket on it. Inside: sandwiches, a flask, and a lot of crumbs. The crumbs are a very well-organised society.', 'The picnic basket has a note: "PLEASE SHARE WITH THE SPARROW. HE HAS A WIFE AND SIX EXAMS."'] });
     var pr = rect3(0.25, 3.8, 0.9, 5.7, 0, 20, 2);
     add({ x: pr.x, y: pr.y + 8, w: pr.w, h: pr.h - 8, texts: ['A flower planter, cheerful and a bit smug: pansies, a stray tulip, and a very serious daisy. A label reads "PLEASE DO NOT PICK. THE DAISY KNOWS."', 'The planter has been watered, abandoned, rewatered, and talked to. The flowers are thriving out of spite.'] });
-    var h1 = rect3(7.0, 0.3, 9.0, 1.0, 0, 20, 2), h2 = rect3(9.4, 0.3, 11.7, 1.0, 0, 20, 2);
+    var h1 = rect3(7.0, 0.3, 9.0, 1.0, 0, 20, 2), h2 = rect3(9.4, 0.3, 10.5, 1.0, 0, 20, 2);
     add({ x: h1.x, y: h1.y + 6, w: h1.w, h: h1.h - 6, texts: ['A trimmed hedge with a very neat flat top and one unruly sprig that always grows back. The gardener has given up. The sprig has a name now.', 'A hedge, trimmed into a perfect rectangle by someone with ruthless standards.'] });
     add({ x: h2.x, y: h2.y + 6, w: h2.w, h: h2.h - 6, texts: ['A flowering hedge, buzzing with something that is certainly a bee and not a charm. Probably.', 'A hedge with pink and gold flowers. A student is allergic and refuses to admit it.'] });
     var lr = { x: lp[0] - 6, y: lp[1] - 50, w: 12, h: 52 };
@@ -287,6 +294,9 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var gt = wallRect('R', 74, 111, 0, 56), nb = wallRect('L', 62, 96, 12, 42);
     // v20: the far gate now opens on to the Glasshouse (and the Hedge Maze beyond it); text fallback if that room is missing
     var gpl = plaqueCanvas(['GLASS', 'HOUSE'], GOLDH), gpc = P(92 / 16, 0.05, 44); g.drawImage(gpl, Math.round(gpc[0] - gpl.width / 2), Math.round(gpc[1] - gpl.height / 2));
+    // v21: the corner gate out to the Practice Grounds (js/interior-grounds.js); text fallback if that room is missing
+    var gg2 = wallRect('R', 172, 190, 0, 50), gpl2 = plaqueCanvas(['GROUNDS'], GOLDH), gpc2 = P(181 / 16, 0.05, 47); g.drawImage(gpl2, Math.round(gpc2[0] - gpl2.width / 2), Math.round(gpc2[1] - gpl2.height / 2));
+    art.statics.unshift({ id: 'grounds-door', x: gg2.x, y: gg2.y, w: gg2.w, h: gg2.h, stop: true, fn: function (sc) { goRoom(sc, 'practice-grounds', 'A wooden gate in the corner of the courtyard wall. Through the peep-hole: green lawn, a chalk circle, and somebody bowing. The gate is locked for lessons.', gg2.x + gg2.w / 2, gg2.y); } });
     art.statics.unshift({ id: 'garden-door', x: gt.x, y: gt.y, w: gt.w, h: gt.h, stop: true, fn: function (sc) { goRoom(sc, 'greenhouse', 'An iron gate in the far wall, hung with ivy and a single swinging lantern. Beyond it, glass glints: the Glasshouse. The gate is stuck. The kitchen has the oil.', gt.x + gt.w / 2, gt.y); } });
     add({ x: nb.x, y: nb.y, w: nb.w, h: nb.h, texts: ['The courtyard notice-board: a roster of lunch duties, a missing-hat poster ("LAST SEEN LEAVING WITH A GOOSE"), and a hand-drawn map of which benches are the sunny ones.', 'A pinned note: "LOST: ONE TEACUP. IT FLOATED OFF. IF FOUND, PLEASE ASK IT NICELY TO COME BACK."'] });
     // ---- the door and the plaque
@@ -401,7 +411,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var pool0 = Object.keys(spots).filter(function (k) { return ['door', 'entry'].indexOf(k) < 0 && !/^g\d/.test(k) && !/~$/.test(k) && (mineList.indexOf(k) < 0 || k === spec.mine); });
     return {
       name: spec.name, role: spec.role, look: spec.look, leaveAct: spec.mode === 'night' ? 'Sneaking back to bed' : 'Heading back to lessons', awayAct: spec.mode === 'night' ? 'In bed (the courtyard is empty at night)' : 'In lessons (not in the courtyard)',
-      present: function (t) { return spec.mode === 'night' ? (L.nightOf(t).night > 0.8) : inDay(t, spec.from, spec.to); },
+      present: function (t) { var lag = spec.mode === 'night' ? 0.012 * Math.max(0, PEOPLE.indexOf(spec) - PEOPLE.filter(function (q) { return q.mode !== 'night'; }).length) : 0; return spec.mode === 'night' ? (L.nightOf(t).night > 0.8 && L.nightOf((t - lag + 1) % 1).night > 0.8) : inDay(t, spec.from, spec.to); },   // v21.1: the night pair arrive a moment apart, not on top of each other
       start: function () { return spec.home; },
       spots: spots, edges: edges,
       next: function (at) {
@@ -527,6 +537,11 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     if (!sc.people) return;
     sc.people.forEach(function (v, idx) {
       if (v.away) { v._held = null; v._target = null; return; }
+      // v21.1: a door queue. Someone arriving waits, unseen, behind the door while anyone else is standing in the doorway (no popping in on top of them)
+      if (v.arriving && v.at === 'door' && v.alpha < 0.5) {
+        var dS = v.pd.spots.door, busy = sc.people.some(function (u, ui) { if (u === v || u.away || !(u.alpha > 0.05 || (u.arriving && u.at === 'door' && ui < idx))) return false; var dd = Math.hypot(u.x - dS.x, u.y - dS.y); return dd < 0.9 || ((u.leaving || (u.arriving && u.alpha < 0.95)) && dd < 1.8); });
+        if (busy) { v.alpha = 0; v.x = dS.x; v.y = dS.y; v.z = dS.z || 0; return; }
+      }
       // 0) safety net: nobody ever stands inside furniture (seats excepted) - ease them out to the nearest edge
       if (wVisible(v) && !SEATRE.test(v.at || '') && !SEATRE.test((v.path && v.path[0]) || '')) {
         for (var bi0 = 0; bi0 < W.blocks.length; bi0++) { var bb = W.blocks[bi0];
@@ -542,7 +557,8 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
         var ddx = v.x - u.x, ddy = v.y - u.y, dd0 = Math.hypot(ddx, ddy);
         if (dd0 >= 0.5 || (wStill(v) && !wStill(u))) return;
         if (dd0 < 0.001) { ddx = 1; ddy = 0; dd0 = 1; }
-        var push = Math.min(0.05, 0.52 - dd0) * (wStill(u) || !wStill(v) ? 1 : 0.5), nx = v.x + ddx / dd0 * push, ny = v.y + ddy / dd0 * push;
+        var push = Math.min(0.05, 0.52 - dd0) * (wStill(u) || !wStill(v) ? 1 : 0.5); if (!wStill(v)) push = Math.min(push, 0.018);   // v21.1: a walker is nudged less than a step, so nobody moonwalks
+        var nx = v.x + ddx / dd0 * push, ny = v.y + ddy / dd0 * push;
         if (wFree(W, nx, ny, 0.05) || !wFree(W, v.x, v.y, 0.05)) { v.x = nx; v.y = ny; }
       });
       // 1) a fresh walk from the framework: reserve the destination and re-plan it around furniture and standing people
@@ -599,9 +615,44 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
       var im = imgs[k] = A(sc.add.image(0, 0, T0 + 'pc-' + k).setOrigin(0, 0).setDepth(100 + (bx.dep[0] + bx.dep[1]) * 10));
       return { x0: bx.b[0], y0: bx.b[1], x1: bx.b[2], y1: bx.b[3], img: im };
     });
+    smartDepth(sc, art);   // v21.1
     return imgs;
   }
 
+  // v21.1: a person's depth is set only by the furniture their sprite actually overlaps on screen. The framework's rule takes every piece
+  // in turn, so a long hedge (or a bench, or a post) far away could lift a walker over a hedge right in front of them, or sink them behind
+  // one they had already passed. Where two overlapping pieces disagree, the side that hides fewer of the person's pixels wins.
+  function smartDepth(sc, art) {
+    var proto = Object.getPrototypeOf(sc), base = proto && proto.depthAt, P0 = L.P;
+    var M = (sc.boxes || []).map(function (bx) {
+      var key = Object.keys(art.pieces || {}).filter(function (k) { return art.boxes[k] && art.boxes[k].b[0] === bx.x0 && art.boxes[k].b[1] === bx.y0 && art.boxes[k].b[2] === bx.x1 && art.boxes[k].b[3] === bx.y1; })[0];
+      var pc = key != null ? art.pieces[key] : null, cv = pc && (pc.c || pc), m = null;
+      if (cv && cv.getContext) { m = pc._mask; if (!m) { try { m = pc._mask = { w: cv.width, h: cv.height, d: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data }; } catch (e) { m = null; } } }
+      return { b: bx, m: m };
+    });
+    function cover(o, px, py) {
+      var m = o.m, ox = o.b.img.x, oy = o.b.img.y, n = 0, xx, yy;
+      if (!m) return 1;
+      if (px + 6 < ox || px - 6 > ox + m.w || py < oy || py - 33 > oy + m.h) return 0;
+      for (yy = py - 32; yy < py - 1; yy += 2) for (xx = px - 5; xx <= px + 5; xx += 2) { var u = xx - ox, w = yy - oy; if (u < 0 || w < 0 || u >= m.w || w >= m.h) continue; if (m.d[(w * m.w + u) * 4 + 3] > 120) n++; }
+      return n;
+    }
+    var fn = function (x, y) {
+      if (sc.art !== art) return base ? base.call(sc, x, y) : 100 + (x + y) * 10;
+      var p = P0(x, y, 0), px = Math.round(p[0]), py = Math.round(p[1]), d = 100 + (x + y) * 10, lo = -1e9, hi = 1e9, hits = [];
+      for (var i = 0; i < M.length; i++) {
+        var b = M[i].b, bd = b.img.depth, front = x > b.x1 || y > b.y1;
+        var ov = cover(M[i], px, py); if (!ov) continue;
+        hits.push([bd, front, ov]);
+        if (front) lo = Math.max(lo, bd + 0.6); else hi = Math.min(hi, bd - 0.6);
+      }
+      if (lo <= hi) return Math.max(lo, Math.min(hi, d));
+      var cost = function (c) { var s = 0; hits.forEach(function (h) { if ((h[1] && c < h[0]) || (!h[1] && c > h[0])) s += h[2]; }); return s; };
+      return cost(hi) <= cost(lo) ? hi : lo;
+    };
+    sc.depthAt = fn;
+    try { sc.events.once('shutdown', function () { if (sc.depthAt === fn) delete sc.depthAt; }); } catch (e) { /* the harness has no events */ }
+  }
   // ------------------------------------------------------------------ little sprites: the water jet (4 frames), the sparrow (awake x2, asleep)
   function jetSheet() {
     var W = 20, H = 30, S = mk(W * 4, H), g = S.g, f;
@@ -633,6 +684,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   function buildCourt(sc, art, T0) {
     var A = sc.A, cr = L.crisp, k;
     addPieces(sc, art, T0);
+    if (GW.RoomSeason) GW.RoomSeason.attach(sc, art, { T0: T0, greenPieces: /^(hedge|planter)/ });   // v21.1: winter and the other seasons
     cr(sc, T0 + 'jet', jetSheet()); sc.frames(sc.textures.get(T0 + 'jet'), 4, 20, 30);
     cr(sc, T0 + 'sparrow', sparrowSheet()); sc.frames(sc.textures.get(T0 + 'sparrow'), 3, 12, 10);
     cr(sc, T0 + 'drop', dropTex());
@@ -646,6 +698,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     ambOn(sc, 'staircase');
   }
   function tickCourt(sc, dt, t, time) {
+    if (GW.RoomSeason) GW.RoomSeason.tick(sc, dt);
     var nk = night01(t), art = sc.classArt, wet = wetNow(), k;
     sc.jet.setFrame('f' + (Math.floor(time / 130) % 4));
     sc.mistT -= dt; if (sc.mistT <= 0) { sc.mistT = 800 + Math.random() * 900; sc.puff(art.fountainTop[0] + (Math.random() * 10 - 5), art.fountainTop[1] - 8, 'gwi-steam', -9, 1300, 5245); }
@@ -663,6 +716,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   (function reg() {
     var T0 = 'gwi-courtyard-', mine = PEOPLE.map(function (s) { return s.mine; }).filter(Boolean);
     var W = WALK.courtyard = makeWalk('courtyard', CY, CY_EDGES);
+    GW.Courtyard = { walks: { courtyard: W } };   // v21.1: for the review harness
     GW.Interior.addRoom({
       key: CFG.key, geom: GEOM, building: null, noZone: true, foot: { x0: 18, y0: 0, x1: 22, y1: 0 },
       zonePoly: function () { return null; },
@@ -675,4 +729,123 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
       people: PEOPLE.map(function (s) { return personFor(s, W.spots, W.edges, mine); })
     });
   })();
+})();
+
+// v21.1: seasons for the open-air Academy rooms (Courtyard, Hedge Maze, Practice Grounds, Student Lake, the Glasshouse's view).
+// GW.RoomSeason.attach(sc, art, o) once in a room's build, GW.RoomSeason.tick(sc, dt) from its tick. It repaints the room's own canvases in
+// place from a spring snapshot (recoloured once per season, then cached) and refreshes their textures, so a season change while the room is
+// open shows within half a second. Winter: frosted grass and hedges with soft snow patches (smooth noise, no speckle), snow caps on hedge and
+// fence tops, benches, posts and the far towers' roofs, a dusting on the paths, and (where a room says so) ice round the edges of the water.
+// Autumn: a light warm turn of the greens. Summer: a touch richer. Spring: the room as painted.
+(function () {
+  'use strict';
+  var GW = window.GW = window.GW || {};
+  function h2(x, y, s) { var h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+  function sm(t) { return t * t * (3 - 2 * t); }
+  function vn(x, y, s) { var x0 = Math.floor(x), y0 = Math.floor(y), fx = sm(x - x0), fy = sm(y - y0), a = h2(x0, y0, s), b = h2(x0 + 1, y0, s), c = h2(x0, y0 + 1, s), d = h2(x0 + 1, y0 + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
+  function sn(x, y, s, sc) { return vn(x / sc, y / sc, s) * 0.7 + vn(x / (sc * 0.45), y / (sc * 0.45), s + 7) * 0.3; }
+  function ss(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return sm(t); }
+  function hsl(r, g, b) { r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn; if (d > 1e-6) { s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; }
+  function rgb(h, s, l) { h = ((h % 360) + 360) % 360 / 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l)); if (!s) return [l * 255, l * 255, l * 255]; function f(p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; } var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255]; }
+  function mixA(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  var SNOW_LO = [196, 210, 230], SNOW_HI = [246, 250, 255], FROST = [150, 172, 170];
+  function snowAt(L, n) { return mixA(SNOW_LO, SNOW_HI, Math.max(0, Math.min(1, (L - 0.12) / 0.62 + (n - 0.5) * 0.2))); }
+  function isGreen(H, S, L) { return H > 62 && H < 168 && S > 0.16 && L > 0.1; }
+  function isTan(H, S, L) { return H > 24 && H < 58 && S > 0.12 && S < 0.7 && L > 0.5; }
+  function isBlue(r, g, b, H, S) { return H > 180 && H < 228 && S > 0.2 && b > r + 15; }
+  function isSkyDay(r, g, b, H, S, L) { return (H > 185 && H < 225 && S > 0.35 && L > 0.6) || (L > 0.86 && b >= r - 4); }
+  // one season's recolour of one canvas (d = a copy of the spring pixels)
+  function inFloor(G, x, y) { var q = invP(G, x, y); return q[0] > -0.02 && q[1] > -0.02 && q[0] < G.NX + 0.02 && q[1] < G.NY + 0.02; }
+  function recolor(d, w, h, season, kind, o, mask, seed) {
+    var x, y, i, px = d.data, G = o.G, greenAt = new Uint8Array(w * h);
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = (y * w + x) * 4; if (px[i + 3] < 8) continue;
+      if (mask && !mask[y * w + x]) continue;
+      var r = px[i], g = px[i + 1], b = px[i + 2], c = hsl(r, g, b), H = c[0], S = c[1], L = c[2], out = null, n = sn(x, y, seed, 9);
+      var green = isGreen(H, S, L) && (kind !== 'piece' || o.greenPiece), floor = kind === 'bg' && inFloor(G, x, y + 1);
+      if (kind === 'bg' && !floor && !green) { var q0 = invP(G, x, y); if (q0[0] > G.NX + 0.02 || q0[1] > G.NY + 0.02) continue; }   // (the room's frame and foundation stay as they are)
+      if (green) greenAt[y * w + x] = 1;
+      if (season === 'winter') {
+        if (green) {
+          var fr = mixA([r, g, b], FROST, floor ? 0.5 : 0.34); fr = floor ? [fr[0] * 0.96 + 6, fr[1] * 0.96 + 6, fr[2] * 0.96 + 10] : [fr[0] * 0.92 + 2, fr[1] * 0.92 + 2, fr[2] * 0.92 + 8];   // (hedges and trees keep their depth: frosted, not washed out)
+          var k = floor ? Math.min(0.97, 0.6 + 0.36 * ss(0.3, 0.72, sn(x, y, seed + 1, 15))) : 0.55 * ss(0.58, 0.8, n + (L - 0.45) * 0.6);
+          out = mixA(fr, snowAt(L + (floor ? 0.12 : 0), n), k);
+        }
+        else if (kind === 'bg' && o.water && isBlue(r, g, b, H, S)) { var q = invP(G, x, y), ice = o.water(q[0], q[1]); if (ice >= 0) { var base = mixA([r, g, b], [150, 186, 214], 0.16), ic = mixA([206, 224, 238], [240, 247, 252], sn(x, y, seed + 3, 4)); out = ice > 0 ? mixA(base, ic, ss(0.2, 0.6, ice * (0.7 + 0.6 * n))) : base; } }
+        else if (floor && isTan(H, S, L)) { var kd = ss(0.52, 0.72, 0.7 * sn(x, y, seed + 6, 12) + 0.3 * sn(x, y, seed + 5, 3)); if (kd > 0) out = mixA([r, g, b], snowAt(L + 0.15, n), kd * 0.8); }
+      } else if (season === 'autumn') {
+        if (green) { var a = 0.3 + 0.4 * sn(x, y, seed + 2, 14); out = rgb(H - (H - 40) * a, S * 1.04, L * 0.97); }
+      } else if (season === 'summer') {
+        if (green) out = rgb(H - 4, S * 1.1, L + 0.015);
+      }
+      if (out) { px[i] = out[0]; px[i + 1] = out[1]; px[i + 2] = out[2]; }
+    }
+    if (season === 'winter') caps(d, w, h, kind, o, mask, seed, greenAt);
+  }
+  function invP(G, sx, sy) { var a = (sx - G.OX) / 16, b = (sy - G.OY) / 8; return [(a + b) / 2, (b - a) / 2]; }
+  // snow caps: an opaque pixel with nothing (or sky) above it starts a cap; hedges and trees get a deep soft layer (3-5 px), rails, benches,
+  // posts and roofs a thin one (1-2 px). Lone pixels (a twig, a pole tip) stay bare.
+  function caps(d, w, h, kind, o, mask, seed, greenAt) {
+    var px = d.data, sky = o.skyMask, x, y, i, j, top = new Uint8Array(w * h);
+    function solid(k) { return px[k * 4 + 3] >= 120 && !(kind === 'sky' && sky && sky[k]); }
+    for (y = 1; y < h; y++) for (x = 0; x < w; x++) {
+      i = y * w + x; if (!solid(i) || (mask && !mask[i])) continue;
+      var up = i - w, open = kind === 'sky' ? (sky && sky[up]) : (px[up * 4 + 3] < 40 || (kind === 'bg' && sky && sky[up] && o.skyA && o.skyA[i * 4 + 3] < 40));   // (a wall top under the open sky of the overlay counts too)
+      if (open) top[i] = 1;
+    }
+    if (kind === 'bg') { var G = o.G; for (i = 0; i < w * h; i++) if (top[i] && inFloor(G, i % w, ((i / w) | 0) + 1) && !greenAt[i]) top[i] = 0; }   // (no caps on the floor's own back edge)
+    var tint = o.capTint || null;
+    for (i = 0; i < w * h; i++) {
+      if (!top[i]) continue; x = i % w; y = (i / w) | 0;
+      if (!(top[i - 1] || top[i + 1])) continue;
+      var leafy = greenAt[i] || (i + w < w * h && greenAt[i + w]) || (i + 2 * w < w * h && greenAt[i + 2 * w]), deep = leafy ? 4 + Math.round(2 * sn(x, 0, seed + 9, 5)) : (h2(x, y, seed + 11) < 0.5 ? 2 : 1);   // (an outline pixel on top of a hedge still counts as hedge)
+      for (j = 0; j < deep; j++) { var k = (y + j) * w + x; if (y + j >= h || !solid(k)) break;
+        var c = mixA([248, 251, 255], [206, 220, 238], deep > 1 ? j / (deep - 1) : 0); if (tint) c = mixA(c, tint[0], tint[1]);
+        px[k * 4] = c[0]; px[k * 4 + 1] = c[1]; px[k * 4 + 2] = c[2]; }
+    }
+  }
+  function cur() { try { return (GW.Season && GW.Season.get && GW.Season.get()) || 'spring'; } catch (e) { return 'spring'; } }
+  // v21.1: a room's art is repainted on every open, but its Phaser textures live on from the first open, bound to the FIRST canvas;
+  // so always recolour the canvas the texture actually shows
+  function shown(sc, key, c) { try { if (sc.textures && sc.textures.exists(key)) { var t = sc.textures.get(key), s = t && t.getSourceImage && t.getSourceImage(); if (s && s.getContext) return s; } } catch (e) { /* soft */ } return c; }
+  function list(sc, art, o) {
+    var T0 = o.T0, B0 = sc.T0 || T0, out = [], def = sc.def || {}, ov = def._ov || o.ov;   // v21.1: bg/sky textures use the scene's own prefix (gwi-<room key>-); a room's pieces may use its own
+    if (o.bg !== false && art.bg && art.bg.c) out.push({ key: B0 + 'bg', c: shown(sc, B0 + 'bg', art.bg.c), kind: 'bg' });
+    if (o.sky !== false && ov) ['day', 'dusk', 'night'].forEach(function (k) { if (ov[k]) out.push({ key: B0 + k, c: shown(sc, B0 + k, ov[k]), kind: 'sky', time: k }); });
+    if (o.pieces !== false) Object.keys(art.pieces || {}).forEach(function (k) { var pc = art.pieces[k], c = pc && (pc.c || pc); if (c && c.getContext) out.push({ key: T0 + 'pc-' + k, c: shown(sc, T0 + 'pc-' + k, c), kind: 'piece', name: k }); });
+    return out;
+  }
+  function apply(sc, season) {
+    var R = sc._rs; if (!R) return; var art = R.art, o = R.o, items = list(sc, art, o), skyM = null;
+    // the day sky decides where the sky is (the towers and trees stand in it); the same mask serves dusk and night
+    items.forEach(function (it) { var c = it.c, g = c.getContext('2d'); if (!c._gwSpring) c._gwSpring = g.getImageData(0, 0, c.width, c.height); });
+    var dayIt = items.filter(function (it) { return it.time === 'day'; })[0];
+    if (dayIt && !dayIt.c._gwSky) { var dd = dayIt.c._gwSpring.data, m = new Uint8Array(dayIt.c.width * dayIt.c.height); for (var i = 0; i < m.length; i++) { if (dd[i * 4 + 3] < 8) continue; var cc = hsl(dd[i * 4], dd[i * 4 + 1], dd[i * 4 + 2]); if (isSkyDay(dd[i * 4], dd[i * 4 + 1], dd[i * 4 + 2], cc[0], cc[1], cc[2])) m[i] = 1; } dayIt.c._gwSky = m; }
+    skyM = dayIt ? dayIt.c._gwSky : null;
+    items.forEach(function (it, n) {
+      var c = it.c, g = c.getContext('2d'), cache = c._gwSeas || (c._gwSeas = {});
+      if (season === 'spring') { g.putImageData(c._gwSpring, 0, 0); }
+      else {
+        if (!cache[season]) {
+          var src = c._gwSpring, d = g.createImageData(src.width, src.height); d.data.set(src.data);
+          var oo = { G: o.G, water: it.kind === 'bg' ? o.water : null, greenPiece: it.kind === 'piece' && o.greenPieces && o.greenPieces.test(it.name), skyMask: skyM, skyA: dayIt ? dayIt.c._gwSpring.data : null, noCapBelow: o.noCapBelow, capTint: it.time === 'night' ? [[90, 104, 140], 0.55] : it.time === 'dusk' ? [[240, 190, 200], 0.3] : null };
+          recolor(d, src.width, src.height, season, it.kind, oo, it.kind === 'sky' ? null : (o.mask && o.mask[it.kind]) || null, 4100 + n * 13);
+          cache[season] = d;
+        }
+        g.putImageData(cache[season], 0, 0);
+      }
+      try { var t = sc.textures && sc.textures.exists(it.key) && sc.textures.get(it.key); if (t) { if (t.refresh) t.refresh(); else (t.source || []).forEach(function (so) { if (so && so.update) so.update(); }); } } catch (e) { /* soft */ }   // v21.1: addCanvas textures have no refresh(); re-upload their source to the GPU
+    });
+    R.season = season;
+  }
+  GW.RoomSeason = {
+    attach: function (sc, art, o) {
+      try { o.G = GW.Interior._lib.G(); sc._rs = { art: art, o: o, season: null, t: 0 }; apply(sc, cur()); } catch (e) { if (window.console) console.warn('[RoomSeason]', e && e.message); }
+    },
+    tick: function (sc, dt) {
+      var R = sc._rs; if (!R || sc.art !== R.art) return; R.t += dt || 16; if (R.t < 500) return; R.t = 0;
+      var s = cur(); if (s !== R.season) { try { apply(sc, s); } catch (e) { /* soft */ } }
+    },
+    _apply: apply
+  };
 })();

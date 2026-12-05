@@ -72,9 +72,11 @@
 <script src="js/creatures.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/pirate-crew.js"></script>
+<script src="js/pirate-rival.js"></script>
 <script src="js/island-life.js"></script>
 <script src="js/pirate-life.js"></script>
 <script src="js/pirate-visit.js"></script>
+<script src="js/cay.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
 <script src="js/interior-cottage.js"></script>
@@ -83,6 +85,7 @@
 <script src="js/interior-staircase.js"></script>
 <script src="js/interior-courtyard.js"></script>
 <script src="js/interior-greenhouse.js"></script>
+<script src="js/interior-grounds.js"></script>
 <script src="js/interior-royal.js"></script>
 <script src="js/interior-kitchen.js"></script>
 <script src="js/interior-owlery.js"></script>
@@ -95,6 +98,8 @@
 <script src="js/interior-tower2.js"></script>
 <script src="js/interior-rimeveil.js"></script>
 <script src="js/interior-pirate.js"></script>
+<script src="js/interior-cay.js"></script>
+<script src="js/interior-pirate2.js"></script>
 <script src="js/interior-classrooms.js"></script>
 <script src="js/interior-classrooms2.js"></script>
 <script src="js/interior-houses-1.js"></script>
@@ -243,12 +248,30 @@ const EGGS = [
   {id:'study-globe-spin', room:'tower-study', label:'Spin the globe in the Tower Study and it always stops on the same place. That place is not on any map. It has a nice beach.'},
   {id:'study-ladder-shelf', room:'tower-study', label:'The library ladder rolls along the shelves on its own and fetches a book nobody asked for. Today: "Ladders, and Why We Love Them".'},
   {id:'quarters-tiny-crown', room:'tower-quarters', label:'A tiny crown on the bedpost of the four-poster in the Tower Quarters. It belongs to the bed.'},
-  {id:'quarters-guard-bear', room:'tower-quarters', label:'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.'}
+  {id:'quarters-guard-bear', room:'tower-quarters', label:'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.'},
+  {id:'cay-headstone-pun', room:'cay', label:'A driftwood headstone on Mournwhistle Cay: "HERE LIES BARNABY BONES. HE WAS GRAVE-LY MISTAKEN." Wispwell wrote it. He is very proud.'},
+  {id:'cay-hat-seeks-head', room:'cay', label:'A ghostly tricorne drifting about the Cay, peering under rocks. It is looking for its head. It has been looking since Tuesday, 1714.'},
+  {id:'cay-roarick-hides', room:'cay', label:'Captain Roarick, crouched behind the barrels on the Cay. "Tactical position. A captain never hides. He... waits. Small."'},
+  {id:'hulk-boo-mirror', room:'cay-hulk', label:'Ninefog\'s practice mirror in the Hollow Hulk. He goes "BOO!" The mirror says "BOO!" back. He faints. Every time.'},
+  {id:'hulk-snoring-chest', room:'cay-hulk', label:'A sea chest in the Hollow Hulk that snores. Grizelda says not to open it: "He has had a very long century."'},
+  {id:'grounds-bowing-dummy', room:'practice-grounds', label:'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.'},
+  {id:'grounds-boomerang-spell', room:'practice-grounds', label:'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.'},
+  {id:'grounds-coach-whistle', room:'practice-grounds', label:'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.'},
+  {id:'lake-endless-skip', room:'student-lake', label:'Gertrude, a skipping stone on the Student Lake. Thrown on Tuesday. Still skipping.'},
+  {id:'lake-rowboat-row', room:'student-lake', label:'Two rowboats moored either side of the dock, arguing about whose side of the lake it is.'},
+  {id:'boathouse-oar-names', room:'boathouse', label:'The oars in the Boathouse: every one has a name, and every name has a grudge.'},
+  {id:'rival-duck-figurehead', room:'pirate', label:'The Duchess\'s figurehead off Saltfang is a duck in a crown. It is soaking wet. It has never once been dry, and has made its peace with that.'},
+  {id:'rival-sock-cannonball', room:'pirate', label:'A cannonball made entirely of socks, lying on the Saltfang beach. The Duchess ran out of shot. Nobody has claimed the socks. Nobody wants to.'},
+  {id:'rival-scoreboard', room:'pirate', label:'The duel scoreboard on the Saltfang beach, corrected so often the chalk has given up: "TEMPEST: WINNING. DUCHESS: ALSO WINNING."'},
+  {id:'duchess-tea-bucket', room:'duchess-deck', label:'A whole tea set floating in a bucket of seawater on the Duchess\'s deck. "It keeps the tea at sea temperature. The correct temperature. For tea. At sea."'},
+  {id:'dive-octopus-helmet', room:'dive-bow', label:'Inside the sunken bow, an octopus has moved into an old brass diving helmet. It peers out at you. You, it seems, are the one in the strange outfit.'},
+  {id:'dive-left-boots', room:'dive-stern', label:'A treasure chest in the drowned cabin! Full of left boots. Forty-one of them. Somewhere, a whole crew is hopping.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
 const RIM_EGGS = EGGS.filter(e => e.room === 'rimeveil');
 const PIRATE_EGGS = EGGS.filter(e => e.room === 'pirate');
+const CAY_EGGS = EGGS.filter(e => e.room === 'cay');
 
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
@@ -375,6 +398,7 @@ class Village extends Phaser.Scene {
     if (GW.Rim) try { GW.Rim.install(this, { getTime: () => this.timeOfDay, eggs: RIM_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('rimeveil', e); }
     if (GW.Pirate) try { GW.Pirate.install(this, { getTime: () => this.timeOfDay, eggs: PIRATE_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate', e); }
     if (GW.Pirate && GW.Pirate.life) try { GW.Pirate.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate life', e); }
+    if (GW.Cay) try { GW.Cay.install(this, { getTime: () => this.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
     if (GW.PirateVisit) try { GW.PirateVisit.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('pirate visit', e); }
     if (GW.RimFox) try { GW.RimFox.install(GW.Rim._state(), { eggCount: () => { const ids = EGGS.filter(e => /^rim-/.test(e.id)); return { found: ids.filter(e => found.has(e.id)).length, total: ids.length }; } }); } catch (e) { console.warn('rimfox', e); }
     if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
@@ -458,9 +482,11 @@ class Village extends Phaser.Scene {
     const ul = document.getElementById('peopleList');
     const onRim = GW.Rim && GW.Rim.active && GW.Rim.active();
     const onPir = !onRim && GW.Pirate && GW.Pirate.active && GW.Pirate.active();
-    const onIsle = !onRim && !onPir && GW.Island && GW.Island.active && GW.Island.active();
-    const rows = (onIsle || onRim || onPir) ? [] : GW.Activities.list().filter(p => !p.hidden);
+    const onCay = !onRim && !onPir && GW.Cay && GW.Cay.active && GW.Cay.active();
+    const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
+    const rows = (onIsle || onRim || onPir || onCay) ? [] : GW.Activities.list().filter(p => !p.hidden);
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
+    if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
     if (GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
@@ -477,6 +503,7 @@ class Village extends Phaser.Scene {
     if (GW.Rim) { try { GW.Rim.update(time, delta); } catch (e) {} }
     if (GW.Pirate) { try { GW.Pirate.update(time, delta); } catch (e) {} }
     if (GW.Pirate && GW.Pirate.life) { try { GW.Pirate.life.update(time, delta); } catch (e) {} }
+    if (GW.Cay) { try { GW.Cay.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
     this.clockEl.textContent = clockLabel(this.timeOfDay);

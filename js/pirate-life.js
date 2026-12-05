@@ -11,6 +11,10 @@
  *   GW.Pirate.life.creatures()             [{ id, name, x, y, visible }]  eyepatch-gull, wreck-octopus, lantern-crab
  *   GW.Pirate.life.IDS                     ['eyepatch-gull', 'wreck-octopus', 'lantern-crab']  Bestiary ids reported through opts.onSight
  *   GW.Pirate.life.sighted()               ids reported so far
+ * v21: during the cannon duel with the Slightly Damp Duchess (GW.PirateRival.isDuel) the captain, Marla and Pip are aboard at the guns
+ *   (plan 'duel'), Cookie and Tarbeard watch from the shore; in the aftermath until t 0.56 (plan 'after') they gloat on the beach.
+ *   Only characters with a routine here walk the isle (the Duchess's crew are added to GW.PirateCrew but stay on their own deck).
+ *   GW.Pirate.life.bubbleCount(withRival)  bubbles showing (the duel shouts count against the same cap of 3).
  * Routines are by time of day (morning / day / tea / dusk / night). Idle spots never sit on a door (door keep-clear): doors are only
  * used to step inside (the walker fades out there). At most 3 bubbles at once.
  */
@@ -34,7 +38,7 @@
   function depthAt(gx, gy) { return (gx + gy) * 10; }
   function active() { return !!(P.active && P.active()); }
   function interiorOpen() { return !!(GW.Interior && typeof GW.Interior.isOpen === 'function' && GW.Interior.isOpen()); }
-  function band(t) { t = ((t % 1) + 1) % 1; if (t >= 0.22 && t < 0.4) return 'morning'; if (t >= 0.4 && t < 0.56) return 'day'; if (t >= 0.56 && t < 0.68) return 'tea'; if (t >= 0.68 && t < 0.82) return 'dusk'; return 'night'; }
+  function band(t) { t = (t >= 0 && t < 1 ? t : ((t % 1) + 1) % 1); if (t >= 0.22 && t < 0.4) return 'morning'; if (t >= 0.4 && t < 0.56) return 'day'; if (t >= 0.56 && t < 0.68) return 'tea'; if (t >= 0.68 && t < 0.82) return 'dusk'; return 'night'; }
 
   // ---------------------------------------------------------------- routines: each band is a list of tasks the pirate cycles through
   // task: { spot, anim, act, dur:[s0,s1] }  or  { inside: '<door spot>', act }
@@ -44,37 +48,61 @@
       day: [{ spot: 'wanted-front', anim: 'idle', act: 'Admiring his own wanted poster', dur: [10, 16] }, { spot: 'hammock', anim: 'sit', act: 'Resting his eyes (loudly)', dur: [16, 24] }, { spot: 'lookout', anim: 'idle', act: 'Scanning the seas for adventure, or snacks', dur: [8, 12] }],
       tea: [{ inside: 'ship-gangplank', act: 'Taking afternoon tea in the captain\'s cabin' }],
       dusk: [{ spot: 'fire-n', anim: 'wave', act: 'Telling the crew a tale that gets taller by the minute', dur: [14, 20] }, { spot: 'fire-n', anim: 'sit', act: 'Knitting by the fire (fearsomely)', dur: [12, 18] }],
-      night: [{ inside: 'ship-gangplank', act: 'Asleep in his cabin, knitting in his lap' }]
+      night: [{ inside: 'ship-gangplank', act: 'Asleep in his cabin, knitting in his lap' }],
+      duel: [{ inside: 'ship-gangplank', act: 'At the guns, roaring "BROADSIDE!" (the Duchess is back)' }],
+      after: [{ spot: 'scoreboard-front', anim: 'wave', act: 'Correcting the duel scoreboard. In his favour.', dur: [8, 12] }, { spot: 'shore-cheer', anim: 'wave', act: 'Roaring "VICTORY!" at the Duchess. She roars back.', dur: [8, 12] }]
     },
     'bosun-marla': {
       morning: [{ inside: 'ship-gangplank', act: 'Inspecting the cannons on deck' }],
       day: [{ spot: 'rowboat-side', anim: 'sweep', act: 'Tarring the rowboat', dur: [12, 18] }, { spot: 'jetty-end', anim: 'read', act: 'Checking the tide tables (again)', dur: [10, 14] }, { spot: 'beach-3', anim: 'idle', act: 'Keeping one eye on the ferry', dur: [8, 12] }],
       tea: [{ spot: 'barrels', anim: 'read', act: 'Counting barrels. Then recounting them.', dur: [12, 18] }],
       dusk: [{ spot: 'fire-e', anim: 'sit', act: 'Telling everyone what the tide will do tomorrow', dur: [16, 24] }],
-      night: [{ inside: 'tavern-door', act: 'Arm-wrestling at the Crooked Cutlass' }]
+      night: [{ inside: 'tavern-door', act: 'Arm-wrestling at the Crooked Cutlass' }],
+      duel: [{ inside: 'ship-gangplank', act: 'Loading the cannons (and checking none is full of tea)' }],
+      after: [{ spot: 'rowboat-side', anim: 'sweep', act: 'Stitching a knitted patch into the sail. "It is FINE."', dur: [12, 18] }]
     },
     'cookie-flint': {
       morning: [{ inside: 'tavern-door', act: 'Baking hardtack (10% less hard)' }],
-      day: [{ spot: 'tavern-front', anim: 'sweep', act: 'Sweeping sand out of the tavern. The sand returns.', dur: [10, 14] }, { inside: 'tavern-door', act: 'Stirring soup behind the bar' }],
+      day: [{ spot: 'tavern-front', anim: 'sweep', act: 'Sweeping sand out of the tavern. The sand returns.', dur: [10, 14], win: [0.4, 0.53] }, { inside: 'tavern-door', act: 'Stirring soup behind the bar', win: [0.53, 0.56] }],
       tea: [{ inside: 'tavern-door', act: 'Stirring soup behind the bar' }],
       dusk: [{ spot: 'fire-w', anim: 'sweep', act: 'Stirring the stew pot over the campfire', dur: [16, 24] }],
-      night: [{ inside: 'tavern-door', act: 'Serving grog and very old soup' }]
+      night: [{ inside: 'tavern-door', act: 'Serving grog and very old soup' }],
+      duel: [{ spot: 'tavern-front', anim: 'wave', act: 'Waving a ladle at the duel: "Mind my chowder!"', dur: [20, 30] }]
     },
     'pip-scuttle': {
       morning: [{ inside: 'ship-gangplank', act: 'Up in the crow\'s nest (looking the wrong way)' }],
       day: [{ spot: 'beach-2', anim: 'water', act: 'Paddling and calling it "swabbing"', dur: [10, 14] }, { spot: 'spit-end', anim: 'idle', act: 'Waving at the lighthouse. It does not wave back.', dur: [8, 12] }, { spot: 'lookout', anim: 'idle', act: 'On lookout (still the wrong way)', face: 'left', dur: [8, 12] }],
       tea: [{ spot: 'beach-4', anim: 'idle', act: 'Practising a scary pirate face', dur: [10, 14] }, { spot: 'headland', anim: 'wave', act: 'Shouting "land ho!" at the land', dur: [8, 10] }],
       dusk: [{ spot: 'fire-s', anim: 'sit', act: 'Listening to the captain\'s tale, wide-eyed', dur: [16, 24] }, { spot: 'palm-shade', anim: 'idle', act: 'Pretending not to be scared of the dark', dur: [8, 12] }],
-      night: [{ inside: 'ship-gangplank', act: 'Asleep in a hammock below decks' }]
+      night: [{ inside: 'tavern-door', act: 'At the Crooked Cutlass, insisting he is not tired' }],   // v21.1: the tavern shows him at night, so that is where he is
+      duel: [{ inside: 'ship-gangplank', act: 'In the crow\'s nest, shouting where every shot lands (mostly the sea)' }],
+      after: [{ spot: 'beach-2', anim: 'wave', act: 'Doing a victory dance in the shallows', dur: [8, 12] }, { spot: 'beach-3', anim: 'wave', act: 'Waving rudely at Wren on the Duchess. Wren waves back, ruder.', dur: [8, 12] }]
     },
     'old-tarbeard': {
       morning: [{ spot: 'beach-1', anim: 'read', act: 'Drawing a treasure map of a very nice rock', dur: [12, 18] }],
       day: [{ spot: 'wanted-front', anim: 'idle', act: 'Selling maps. Every one leads to the same rock.', dur: [12, 16] }, { spot: 'beach-4', anim: 'read', act: 'Studying a map upside down', dur: [10, 14] }, { spot: 'beach-1', anim: 'sit', act: 'Telling the sea how it used to be', dur: [12, 16] }],
       tea: [{ spot: 'beach-1', anim: 'sit', act: 'Napping with one eye open', dur: [14, 20] }],
-      dusk: [{ spot: 'barrels', anim: 'idle', act: 'Muttering about how the plank used to be longer', dur: [14, 20] }, { inside: 'tavern-door', act: 'Nursing a grog at the Crooked Cutlass' }],
-      night: [{ inside: 'tavern-door', act: 'Nursing a grog at the Crooked Cutlass' }]
+      dusk: [{ spot: 'barrels', anim: 'idle', act: 'Muttering about how the plank used to be longer', dur: [14, 20], win: [0.68, 0.76] }, { inside: 'tavern-door', act: 'Nursing a grog at the Crooked Cutlass', win: [0.76, 0.82] }],
+      night: [{ inside: 'tavern-door', act: 'Nursing a grog at the Crooked Cutlass' }],
+      duel: [{ spot: 'shore-cheer', anim: 'idle', act: 'Taking bets on the duel. Everyone bets on both ships.', dur: [20, 30] }]
     }
   };
+  var AFTER_MUTTER = {
+    roarick: ['VICTORY!', 'Did you SEE that broadside?', 'A draw is a win, if you roar it.'],
+    'bosun-marla': ['It is a patch, not a hole.', 'Knitted. Waterproof. Mostly.'],
+    'pip-scuttle': ['We won! I think!', 'Wren owes me a biscuit!']
+  };
+  function RVal() { return GW.PirateRival; }
+  // v21: the duel and its aftermath come before the time-of-day band, for those who have such a plan
+  function modeOf(id, t) {
+    var RV = RVal(), pl = PLANS[id] || {}, tt = (t >= 0 && t < 1 ? t : ((t % 1) + 1) % 1);
+    try {
+      if (RV && RV.phase && pl.duel && RV.phase(tt).mode !== 'moored' && RV.phase(tt).duel === 0) return 'duel';   // the short dusk rematch is watched from the fire
+      if (RV && RV.isAfter && pl.after && RV.isAfter(tt) && tt < 0.56) return 'after';
+    } catch (e) { /* no rival */ }
+    return band(tt);
+  }
+  Life.modeOf = modeOf;
   var MUTTER = {
     'bosun-marla': ['Low tide at four.', 'Coil it properly.', 'Hmph. Barnacles.'],
     'cookie-flint': ['More salt.', 'Stir, stir, stir.', 'Who ate the ladle?'],
@@ -228,20 +256,39 @@
   }
   function spot(id) { return W().spots[id]; }
   function claimedBy(a, sid) { return S.actors.some(function (o) { return o !== a && !o.hidden && o.task && o.task.spot === sid; }); }
+  // v21.1: a task with win:[t0,t1] only runs in that part of the band (so the indoor rooms can know exactly who is inside)
+  function winTask(plan, t) { var tt = (t >= 0 && t < 1 ? t : ((t % 1) + 1) % 1); for (var i = 0; i < plan.length; i++) { var w = plan[i].win; if (w && tt >= w[0] && tt < w[1]) return i; } return -1; }
+  function slotOf(id, t) { var m = modeOf(id, t), pl = (PLANS[id] || {})[m] || []; return m + ':' + winTask(pl, t); }
+  // is this pirate behind that door at time t? Exact, from the plans: the rooms (js/interior-pirate.js) ask this
+  function presence(id, door, t) {
+    var pl = PLANS[id]; if (!pl) return null;
+    var plan = pl[modeOf(id, t)] || [], wi = winTask(plan, t);
+    if (wi >= 0) return plan[wi].inside === door;
+    if (!plan.length) return false;
+    return plan.every(function (k) { return k.inside === door; });
+  }
+  Life.presence = presence;
   function startTask(a, t) {
-    var plan = PLANS[a.id][band(t)], i, task = null;
-    for (i = 0; i < plan.length; i++) { var c = plan[(a.ti + i) % plan.length]; if (c.inside || !claimedBy(a, c.spot)) { task = c; a.ti = (a.ti + i + 1) % plan.length; break; } }
+    var plan = PLANS[a.id][modeOf(a.id, t)], i, task = null, wi = winTask(plan, t);
+    if (wi >= 0) { task = plan[wi]; a.ti = wi; }
+    else for (i = 0; i < plan.length; i++) { var c = plan[(a.ti + i) % plan.length]; if (c.inside || !claimedBy(a, c.spot)) { task = c; a.ti = (a.ti + i + 1) % plan.length; break; } }
     if (!task) {                                                          // everything taken: any free outdoor spot will do
       var spare = ['beach-1', 'beach-2', 'beach-3', 'beach-4', 'palm-shade', 'headland', 'spit-end', 'lookout'].filter(function (sid) { return !claimedBy(a, sid); });
       task = { spot: spare[0] || plan[0].spot, anim: 'idle', act: plan[0].act, dur: [8, 12] };
     }
     a.task = task; a.activity = task.act;
+    if (a.fadeOut && !task.inside) { a.fadeOut = false; a.fadeIn = true; }     // v21: called back out while stepping inside (a plan change mid-walk)
     var target = task.inside ? spot(task.inside) : spot(task.spot);
     if (!target) return;
     if (a.hidden) {                                                       // coming out of a door (or arriving): appear at the nearest door spot
       var door = a.lastDoor || (a.id === 'roarick' || a.id === 'pip-scuttle' ? 'ship-gangplank' : 'tavern-door');
       if (task.inside === door) { a.wait = 1e9; return; }                // already in there
-      var ds = spot(door); a.px = ds.gx; a.py = ds.gy; a.hidden = false; a.alpha = 0; a.fadeIn = true;
+      var ds = spot(door);
+      // v21.1: one at a time through a door (three pirates used to step off the gangplank stacked on top of each other)
+      var busy = S.actors.some(function (o) { return o !== a && !o.hidden && Math.hypot(o.px - ds.gx, o.py - ds.gy) < 1.2; });
+      if (busy || (S.doorT[door] != null && S.clock - S.doorT[door] < 1400)) { a.retry = 350 + Math.random() * 450; return; }
+      S.doorT[door] = S.clock;
+      a.px = ds.gx; a.py = ds.gy; a.hidden = false; a.alpha = 0; a.fadeIn = true;
     }
     var path = findPath({ gx: a.px, gy: a.py }, target);
     a.path = path || [{ gx: target.gx, gy: target.gy }];
@@ -249,8 +296,8 @@
     a.wait = 0;
   }
   function tickActor(a, dt, t) {
-    var b = band(t);
-    if (a.band !== b) { a.band = b; a.ti = 0; if (!a.path.length || a.wait > 1e8) a.wait = 0; else a.wait = Math.min(a.wait, 0); a.forceNew = true; }
+    var b = modeOf(a.id, t), sl = slotOf(a.id, t);
+    if (a.band !== b || a.slot !== sl) { a.band = b; a.slot = sl; a.ti = 0; if (!a.path.length || a.wait > 1e8) a.wait = 0; else a.wait = Math.min(a.wait, 0); a.forceNew = true; }
     if (a.fadeIn) { a.alpha = Math.min(1, a.alpha + dt / 450); if (a.alpha >= 1) a.fadeIn = false; }
     if (a.fadeOut) { a.alpha = Math.max(0, a.alpha - dt / 450); if (a.alpha <= 0) { a.fadeOut = false; a.hidden = true; } }
     if (a.path.length) {
@@ -267,16 +314,17 @@
       a.wait -= dt;
       if (a.wait <= 0 || a.forceNew) { a.forceNew = false; startTask(a, t); }
       a.chatT -= dt;
-      if (a.chatT <= 0) { a.chatT = 14000 + Math.random() * 16000; if (onScreen(a.x, a.y - 40)) bubble(a, pick(MUTTER[a.id] || ['...']), 2600); }
+      if (a.chatT <= 0) { a.chatT = (a.band === 'after' ? 6000 : 14000) + Math.random() * 16000; if (onScreen(a.x, a.y - 40)) bubble(a, pick((a.band === 'after' && AFTER_MUTTER[a.id]) || MUTTER[a.id] || ['...']), 2600); }
     } else if (a.hidden || a.wait > 1e8) {
-      if (a.forceNew || !a.task) { a.forceNew = false; startTask(a, t); }
+      if (a.retry > 0) { a.retry -= dt; if (a.retry <= 0) { a.retry = 0; startTask(a, t); } }
+      else if (a.forceNew || !a.task) { a.forceNew = false; startTask(a, t); }
     } else if (!a.task) startTask(a, t);
     place(a);
     if (a.bub) { a.bub.life -= dt; if (a.bub.life <= 0 || a.hidden) { safe('bub', function () { a.bub.t.destroy(); }); a.bub = null; } else a.bub.t.setPosition(a.x, a.y - a.headH - 6).setAlpha(Math.min(1, a.bub.life / 400)).setVisible(active() && !interiorOpen()); }
   }
 
   // ---------------------------------------------------------------- bubbles, sighting, focus, input
-  function bubbleCount() { var n = S.actors.filter(function (a) { return a.bub; }).length; S.critters.forEach(function (c) { if (c.bub) n++; }); return n; }
+  function bubbleCount(noRival) { var n = S.actors.filter(function (a) { return a.bub; }).length; S.critters.forEach(function (c) { if (c.bub) n++; }); if (!noRival) { try { var RV = RVal(); if (RV && RV.bubbles) n += RV.bubbles(); } catch (e) { /* none */ } } return n; }
   function bubble(o, text, ms) {
     if (!S.scene.add || !S.scene.add.text) return;
     if (!o.bub && bubbleCount() >= BUBBLE_MAX) return;
@@ -422,7 +470,7 @@
   function build() {
     var sc = S.scene;
     safe('crew', function () { if (GW.PirateCrew && GW.PirateCrew.ensure) GW.PirateCrew.ensure(sc); });
-    var chars = (GW.PirateCrew && GW.PirateCrew.CHARACTERS) || [];
+    var chars = ((GW.PirateCrew && GW.PirateCrew.CHARACTERS) || []).filter(function (ch) { return !!PLANS[ch.id]; });   // v21: the Duchess's crew stay aboard
     S.actors = chars.map(function (ch) { return makeActor(ch); });
     S.actors.forEach(function (a) { a.hidden = true; a.lastDoor = (a.id === 'roarick' || a.id === 'pip-scuttle') ? 'ship-gangplank' : 'tavern-door'; });
     safe('critters', buildCritters);
@@ -435,7 +483,7 @@
   Life.IDS = IDS.slice();
   Life.install = function (scene, opts) {
     if (S) return Life;
-    S = { scene: scene, actors: [], critters: [], sighted: {}, ready: false, focus: null };
+    S = { scene: scene, actors: [], critters: [], sighted: {}, ready: false, focus: null, doorT: {}, clock: 0 };
     OPTS = opts || {};
     S.getTime = typeof OPTS.getTime === 'function' ? OPTS.getTime : function () { return scene.timeOfDay != null ? scene.timeOfDay : 0.3; };
     if (P.ready && P.ready()) safe('build', build);
@@ -449,10 +497,12 @@
     S.slow = (S.slow || 0) + dt;
     if (!active()) { if (S.slow < 500) return; dt = S.slow; S.slow = 0; }
     else S.slow = 0;
+    S.clock = (S.clock || 0) + dt;
     safe('actors', function () { S.actors.forEach(function (a) { tickActor(a, dt, t); }); });
     if (active()) { safe('critters', function () { tickCritters(time, dt); }); safe('focus', function () { tickFocus(dt); }); }
     else S.critters.forEach(function (c) { if (c.spr) c.spr.setVisible(false); if (c.glow) c.glow.setVisible(false); });
   };
+  Life.bubbleCount = function (withRival) { return S && S.ready ? bubbleCount(!withRival) : 0; };
   Life.list = function () { if (!S || !S.ready) return []; return S.actors.map(infoOf); };
   Life.focus = function (id) { return focus(id); };
   Life.unfocus = function () { if (S) S.focus = null; };

@@ -407,7 +407,7 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1 };
+  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
@@ -432,6 +432,23 @@
     if (name === 'pirate-cave') {    // v19: drips with echo and a low sea surge
       if (nx.rdrip < horizon) { dungeonDrip(g, nx.rdrip); nx.rdrip += 1.6 + Math.random() * 3; }
       if (nx.snore < horizon) { roomWash(g, nx.snore); nx.snore += 4 + Math.random() * 4; }
+      return;
+    }
+    if (name === 'cay') {            // v21: foggy wind, a far bell, a creak, and now and then a very small "boo"
+      if (nx.rdrip < horizon) { roomWash(g, nx.rdrip); nx.rdrip += 3 + Math.random() * 3; }
+      if (nx.snore < horizon) { if (Math.random() < 0.5) roomCreak(g, nx.snore); else { var ob = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, ob, nx.snore, 'sine', 330, 328, 0.03, 0.01, 2.4); } nx.snore += 4 + Math.random() * 5; }
+      if (nx.rcrack < horizon) { if (Math.random() < 0.3) { var oo = panner(g.ctx, g.amb, Math.random() * 1.6 - 0.8); tone(g, oo, nx.rcrack, 'sine', 260, 180, 0.012, 0.08, 0.5); } nx.rcrack += 7 + Math.random() * 7; }
+      return;
+    }
+    if (name === 'cay-hulk') {       // v21: a wheezy organ chord, creaks and a contented snore
+      if (nx.rcrack < horizon) { var oh = panner(g.ctx, g.amb, -0.3), b = [196, 220, 233, 262][Math.floor(Math.random() * 4)], q; for (q = 0; q < 3; q++) tone(g, oh, nx.rcrack, 'triangle', b * [1, 1.19, 1.5][q] * (1 + (Math.random() - 0.5) * 0.03), b * [1, 1.19, 1.5][q], 0.008, 0.3, 1.6); nx.rcrack += 6 + Math.random() * 6; }
+      if (nx.rdrip < horizon) { roomCreak(g, nx.rdrip); nx.rdrip += 3 + Math.random() * 3; }
+      if (nx.snore < horizon) { distantSnore(g, nx.snore, 1); nx.snore += 4.5 + Math.random() * 2; }
+      return;
+    }
+    if (name === 'underwater') {     // v21: muffled surge and rising bubbles
+      if (nx.rdrip < horizon) { var ou = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6), f = 500 + Math.random() * 500; tone(g, ou, nx.rdrip, 'sine', f, f * 1.8, 0.012, 0.005, 0.08); nx.rdrip += 0.4 + Math.random() * 1.6; }
+      if (nx.snore < horizon) { var ow2 = panner(g.ctx, g.amb, 0); noiseHit(g, ow2, nx.snore, 'lowpass', 220, 0.7, 0.06, 1.6, 2.6, 120); nx.snore += 3 + Math.random() * 2; }
       return;
     }
     var hearth = name === 'cottage' || name === 'boatwright' || name === 'bedroom' || name === 'guestroom';
