@@ -2,7 +2,7 @@
  * Five noZone rooms, opened from the isle map (js/pirate-isle.js) with GW.Interior.go(key); the exit door (or Esc / the close button)
  * leaves back to the isle with GW.Interior.close(). The deck hatch and the cabin ladder switch between the two ship rooms with go().
  *   'pirate-deck'        Deck of the Purring Tempest: bulwarks, three cannons, a mast with a crow's nest, the helm, a hatch down to the cabin.
- *   'pirate-cabin'       The Captain's Cabin: stern windows, the treasure map on the desk, a knitting armchair, tea, a hammock, Squawkins.
+ *   'pirate-cabin'       The Captain's Cabin: stern windows, the treasure map on the desk, a knitting armchair, tea, a giant cat cushion bed (v22; was a hammock), Squawkins.
  *   'pirate-tavern'      The Crooked Cutlass: a bar with a lane behind it (Cookie Flint never stands on the bar), a shanty board,
  *                        an arm-wrestling table where an octopus is winning, a hearth, barrel tables.
  *   'pirate-cave'        Saltfang Grotto: glowing pools, a ship's bell, a parrot carving, a skull-shaped rock and a chest. The puzzle:
@@ -559,6 +559,7 @@
   var STERN = [{ wall: 'R', u0: 50, w: 22, v0: 40, h: 40, shape: 'rect' }, { wall: 'R', u0: 78, w: 22, v0: 40, h: 40, shape: 'rect' }, { wall: 'R', u0: 106, w: 22, v0: 40, h: 40, shape: 'rect' }];
   STERN.forEach(function (w, k) { w.pano = { hz: 0.55, wrecks: k === 1 ? [0.5] : [], liar: k === 2 ? 0.4 : 0, moonX: 0.3 + k * 0.2 }; w.frame = function (g, WH) { leadedPanes(g, w, WH, '#3a2418'); }; });
   var LADDER = { u0: 14, w: 22 }, MIRROR = { u0: 58, w: 18 };
+  var CUSH = { x: 1.35, y: 5.55 };                // v22: the giant cat cushion (front-left corner)
   var CHAIR = { x: 6.6, y: 3.4 }, PERCH = { x: 1.4, y: 2.4 }, DESK = { x0: 3.0, y0: 0.35, x1: 5.2, y1: 1.3 };
   var CABIN = null;
   function cabinFloor(ix, iy, x, y) {
@@ -656,10 +657,23 @@
     art.eggs['pir-cabin-mane-brush'] = { sx: bs[0] - 2, sy: bs[1] - 14 };
     art.statics.push({ id: 'mane-brush', egg: 'pir-cabin-mane-brush', x: mz.x, y: mz.y, w: mz.w, h: mz.h,
       texts: ['A gold-framed mirror and a very large brush, still holding a few golden hairs. A card tucked in the frame: "Fearsome. Majestic. Slightly frizzy at sea."'] });
-    // ---- the hammock across the front-left corner, and the Captain's sea chest
-    var h0 = wpf('L', 76, 34), h1 = wpf('L', 108, 34); for (i = 0; i <= 16; i++) { var tx = h0[0] + (h1[0] - h0[0]) * i / 16, ty = h0[1] + (h1[1] - h0[1]) * i / 16 + Math.sin(i / 16 * Math.PI) * 9 + 6; R(g, tx - 1, ty, 3, 4, OUT); R(g, tx - 1, ty + 1, 3, 2, i % 3 ? '#e8d8a8' : '#c8a870'); }
-    line(g, h0[0], h0[1], h0[0] + 2, h0[1] + 6, '#8a7a5a'); line(g, h1[0], h1[1], h1[0] - 2, h1[1] + 6, '#8a7a5a');
-    var hz = wallRect('L', 74, 110, 22, 44); art.statics.push({ id: 'hammock', x: hz.x, y: hz.y, w: hz.w, h: hz.h, texts: ['The Captain\'s hammock. It has been reinforced three times and has a small embroidered sign: "FOR EMERGENCY NAPS ONLY. (Every nap is an emergency.)"'] });
+    // ---- v22: the Captain's bed is a giant round cat cushion on the floor in the front-left corner (the wall hammock never read as a
+    //      bed, least of all with a lion asleep in an armchair beside it). Red velvet rim, gold piping, a paw-print pillow, a knitted
+    //      blanket folded on the rim by day (at night it is over him: see paintCurl()).
+    var cu = P(CUSH.x, CUSH.y, 0), cx0 = cu[0], cy0 = cu[1];
+    shadowOn(g, CUSH.x + 0.1, CUSH.y + 0.1, 34, 15, 0.32);
+    ell(g, cx0, cy0 + 1, 31, 15, OUT); ell(g, cx0, cy0, 30, 14, '#7a1e1e');                                     // the rim's side
+    ell(g, cx0, cy0 - 4, 30, 14, OUT); ell(g, cx0, cy0 - 4, 29, 13, '#a83030'); ell(g, cx0 - 2, cy0 - 6, 25, 10, '#c84a4a');   // the puffy rim
+    for (i = 0; i < 10; i++) { var an = i / 10 * Math.PI * 2; R(g, Math.round(cx0 + Math.cos(an) * 26) - 1, Math.round(cy0 - 4 + Math.sin(an) * 11.5), 2, 2, '#8a2424'); }   // tufted dimples
+    ell(g, cx0 + 1, cy0 - 3, 19, 8, OUT); ell(g, cx0 + 1, cy0 - 3, 18, 7, '#6a1a22'); ell(g, cx0 + 2, cy0 - 2, 15, 5, '#7a2430');   // the soft hollow
+    for (i = 0; i < 36; i++) { var an2 = i / 36 * Math.PI * 2; if (Math.sin(an2) > -0.2) R(g, Math.round(cx0 + Math.cos(an2) * 30), Math.round(cy0 - 1 + Math.sin(an2) * 14), 1, 1, i % 2 ? GOLD : GOLDD); }   // gold piping on the front edge
+    // the paw-print pillow at the back of the hollow
+    R(g, cx0 + 3, cy0 - 13, 15, 8, OUT); R(g, cx0 + 4, cy0 - 12, 13, 6, '#f4ecd8'); R(g, cx0 + 4, cy0 - 12, 13, 1, '#fff8e8'); R(g, cx0 + 4, cy0 - 7, 13, 1, '#d8c8a8');
+    R(g, cx0 + 9, cy0 - 10, 3, 2, '#a8744a'); R(g, cx0 + 8, cy0 - 12, 1, 1, '#a8744a'); R(g, cx0 + 10, cy0 - 12, 1, 1, '#a8744a'); R(g, cx0 + 12, cy0 - 11, 1, 1, '#a8744a');
+    art.cushBlanket = [cx0 - 30, cy0 - 12];                                                                      // the folded blanket (drawn by day only)
+    art.curlAt = [cx0 + 1, cy0 + 2];
+    var hz = boxRect(CUSH.x - 1.0, CUSH.y - 1.0, CUSH.x + 1.0, CUSH.y + 1.0, 0, 14, 2);
+    art.statics.push({ id: 'cat-cushion', x: hz.x, y: hz.y, w: hz.w, h: hz.h, texts: ['The Captain\'s bed: a giant round cat cushion, red velvet and gold piping. An embroidered sign: "FOR EMERGENCY NAPS ONLY. (Every nap is an emergency.)"', 'There is a perfectly lion-shaped dent in the cushion. And a biscuit crumb. And another.', 'He turns round three times before lying down. Every time. "It is a nautical tradition," he says. It is not.'] });
     shadowOn(g, 8.2, 5.9, 14, 6); isoBoxOn(g, 7.6, 5.3, 8.7, 6.4, 0, 13, '#a8744a', '#7a4a2a', '#5a3420');
     R(g, P(8.15, 6.4, 6)[0] - 2, P(8.15, 6.4, 6)[1] - 2, 4, 4, GOLD);
     var chest = boxRect(7.6, 5.3, 8.7, 6.4, 0, 13, 1);
@@ -681,10 +695,43 @@
       R(q, ox + 6 + hx, hy - 1, 3, 1, OUT); R(q, ox + 7 + hx, hy - 2, 1, 1, '#d84a3a');                                      // the little bicorne
     });
     art.parrotTex = PC.c;
+    art.curlTex = paintCurl(); art.blanketTex = paintBlanket();
     CABIN = art; return art;
   }
+  // v22: Captain Roarick curled up asleep in his cushion (46 x 28): a red-coated hump, golden paws, his mane round a sleeping face,
+  // the tail curled over his nose, the knitted blanket over his back and his tricorn tipped over one ear.
+  function paintCurl() {
+    var C = mk(46, 28), q = C.g, i, y, x;
+    var COAT = '#a8302a', COATD = '#7a2220', COATL = '#c8483a', SKIN = '#e2ac5e', SKIND = '#b8823e', SKINL = '#f0c47a', MANE = '#b4581e', MANED = '#7c3414', MANEL = '#d8843a', MUZ = '#f6dcae', NOSE = '#5a2a22';
+    ell(q, 27, 16, 16, 9, OUT); ell(q, 27, 16, 15, 8, COAT); ell(q, 29, 13, 11, 5, COATL); ell(q, 27, 21, 14, 3, COATD);   // the hump: his red coat
+    R(q, 24, 12, 1, 9, COATD); R(q, 23, 13, 1, 2, '#e8b84a'); R(q, 23, 17, 1, 2, '#e8b84a');                                // coat seam, two gold buttons
+    for (y = 9; y <= 21; y++) {                                                                                       // the blanket, draped over his hind end
+      var xa = Math.max(30, 41 - (y - 9)), xb = Math.min(43, 30 + Math.round(13 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 15) / 7.5, 2)))) + 2);
+      for (x = xa; x < xb; x++) { var st = (x + y) % 6; var c = st < 1 ? '#c8483a' : st < 2 ? '#e8b84a' : ((x + y * 2) % 2 ? '#f0e4c8' : '#e0d2b0'); R(q, x, y, 1, 1, c); }
+      R(q, xa - 1, y, 1, 1, OUT);
+    }
+    for (x = 31; x < 43; x += 3) R(q, x, 22, 1, 2, '#e8dcc0');                                                       // its tassels
+    for (i = 0; i < 14; i++) { var tx = 41 - i * 2.3, ty = 22 + Math.sin(i / 13 * Math.PI) * 2.5; R(q, Math.round(tx) - 1, Math.round(ty) - 1, 4, 3, OUT); R(q, Math.round(tx), Math.round(ty), 2, 1, i % 4 ? SKIN : SKINL); }   // the tail, round the front
+    ell(q, 12, 15, 11, 10, OUT); ell(q, 12, 15, 10, 9, MANE); ell(q, 11, 13, 7, 6, MANEL);                                // the mane
+    for (i = 0; i < 10; i++) R(q, 3 + i * 2, 22 + (i % 2), 2, 2, MANED); for (i = 0; i < 6; i++) R(q, 3 + (i % 2), 9 + i * 2, 2, 1, MANED);
+    ell(q, 12, 16, 6, 5, OUT); ell(q, 12, 16, 5, 4, SKIN); ell(q, 12, 15, 4, 2, SKINL);                                   // the face, chin on his paws
+    R(q, 9, 18, 7, 3, MUZ); R(q, 11, 17, 3, 2, NOSE); R(q, 12, 19, 1, 1, SKIND);
+    R(q, 8, 15, 3, 1, '#2a1a1a'); R(q, 14, 15, 3, 1, '#2a1a1a'); R(q, 8, 14, 1, 1, '#2a1a1a'); R(q, 16, 14, 1, 1, '#2a1a1a');   // eyes shut, smiling
+    R(q, 6, 9, 4, 4, OUT); R(q, 7, 10, 2, 2, SKIN); R(q, 7, 10, 1, 1, '#e0a0a0');                                       // one ear (the other is under the hat)
+    R(q, 13, 6, 12, 2, OUT); R(q, 14, 4, 9, 3, '#2a1a2c'); R(q, 15, 3, 6, 1, OUT); R(q, 13, 7, 12, 1, '#e8b84a'); R(q, 18, 4, 2, 1, '#f4ecd0');   // the tricorn, tipped over one ear
+    R(q, 4, 22, 7, 4, OUT); R(q, 5, 22, 5, 3, SKIN); R(q, 5, 24, 5, 1, SKIND); R(q, 13, 22, 7, 4, OUT); R(q, 14, 22, 5, 3, SKIN); R(q, 14, 24, 5, 1, SKIND);   // paws
+    R(q, 7, 24, 1, 1, SKIND); R(q, 16, 24, 1, 1, SKIND);
+    R(q, 19, 19, 5, 5, OUT); R(q, 20, 20, 3, 3, MANED); R(q, 21, 20, 1, 1, MANE);                                        // the tail's tuft, tucked by his nose
+    return C.c;
+  }
+  function paintBlanket() {                       // the knitted blanket folded on the cushion rim (by day): cream, red and gold
+    var C = mk(16, 9), q = C.g;
+    R(q, 0, 0, 16, 9, OUT); for (var y = 1; y < 8; y++) R(q, 1, y, 14, 1, y === 3 ? '#c8483a' : y === 4 ? '#e8b84a' : y % 2 ? '#f0e4c8' : '#e0d2b0'); R(q, 15, 2, 1, 5, '#e8dcc0');
+    return C.c;
+  }
   var ROARICK_CAB = ['The Captain stirs his tea with a claw. "Sit, sit. Pirates do not do afternoon tea. Pirates do DRAMATIC afternoon tea."', '"This?" Roarick holds up the knitting. "A war banner. For a very small, very cosy war."', 'Roarick sighs happily. "A storm outside, a pot inside. Perfect conditions for plotting. Or a nap."'];
-  var ROARICK_SLEEP = ['The Captain is asleep in his chair, knitting in his lap, purring like a small earthquake.', 'Roarick mumbles in his sleep: "...hoist the... biscuits..." and settles deeper into the chair.'];
+  var ROARICK_SLEEP = ['The Captain is curled up in his giant cushion, tail over his nose, purring like a small earthquake.', 'Roarick mumbles in his sleep: "...hoist the... biscuits..." turns round once, and settles deeper into the cushion.', 'His hat has slipped over one ear. You do not fix it. Nobody fixes it. It is tradition.'];
+  var ROARICK_ACT_NIGHT = 'Curled up asleep in his giant cushion';
   var PARROT_LINES = ['Squawkins, the quartermaster, does not look up from the ledger. "SQUAWK. Seven biscuits unaccounted for. SQUAWK. I have my suspicions."', 'Squawkins: "PIECES OF EIGHT! ...Pieces of eight biscuits. The Captain had the other two."', 'The parrot adjusts its tiny hat and makes a note in the margin. It has very good handwriting for a bird.'];
   function roarickInCabin(t) { return (t >= 0.56 && t < 0.68) || t >= 0.82 || t < 0.22; }   // v19: matches his outdoor plan (pirate-life.js)
   GW.Interior.addRoom(roomDef({
@@ -692,7 +739,7 @@
     paint: paintCabin, overlays: winOverlays(GEOM_CAB, STERN, 61),
     closed: function (sc, t) { return nightish(t); },
     windowLine: function () { return 'The bay, the wrecks, the lying lighthouse.'; },
-    extraPeople: function (t) { return [{ id: 'roarick', name: ROARICK.name, role: ROARICK.role, here: roarickInCabin(t), activity: nightish(t) ? 'Asleep in his armchair, knitting in his lap' : 'Taking dramatic afternoon tea' }]; },
+    extraPeople: function (t) { return [{ id: 'roarick', name: ROARICK.name, role: ROARICK.role, here: roarickInCabin(t), activity: nightish(t) ? ROARICK_ACT_NIGHT : 'Taking dramatic afternoon tea' }]; },
     build: function (sc, art) {
       ambience(sc, 'pirate-ship');
       var A = sc.A, T0 = 'gwi-pcab-', cr = L.crisp, st = sc.pir = { t: 0, actors: [], seen: 0 };
@@ -703,11 +750,16 @@
       crewInfo(ROARICK);
       var ck = crewKey(sc, 'roarick'); st.rkey = ck;
       st.cap = A(sc.add.image(art.chairSeat[0], art.chairSeat[1] + 2, ck, 'idle-down-0').setOrigin(0.5, 1).setDepth(100 + (CHAIR.x + CHAIR.y) * 10 + 1));
+      st.curl = A(sc.add.image(art.curlAt[0], art.curlAt[1], (cr(sc, T0 + 'curl', art.curlTex), T0 + 'curl')).setOrigin(0.5, 1).setDepth(100 + (CUSH.x + CUSH.y) * 10 + 2).setVisible(false));   // v22
+      st.blanket = A(sc.add.image(art.cushBlanket[0], art.cushBlanket[1], (cr(sc, T0 + 'blanket', art.blanketTex), T0 + 'blanket')).setOrigin(0, 0).setDepth(100 + (CUSH.x + CUSH.y) * 10 + 1));
       st.zz = 0; st.steam = 0;
       sc.dyn.push(function (ax, ay) {
+        var cl = st.curl; if (cl && cl.visible && Math.abs(ax - cl.x) < 23 && ay > cl.y - 28 && ay < cl.y + 2) {
+          return { kind: 'static', s: { x: cl.x - 23, y: cl.y - 28, w: 46, h: 28, kind: 'velda', texts: ROARICK_SLEEP, info: function () { return { name: ROARICK.name, role: ROARICK.role, activity: ROARICK_ACT_NIGHT }; } } };
+        }
         var c = st.cap; if (c.visible && c.alpha > 0.5 && Math.abs(ax - c.x) < 10 && ay > c.y - 34 && ay < c.y + 2) {
           var night = nightish(L.timeNow());
-          return { kind: 'static', s: { x: c.x - 10, y: c.y - 34, w: 20, h: 34, kind: 'velda', texts: night ? ROARICK_SLEEP : ROARICK_CAB, info: function () { return { name: ROARICK.name, role: ROARICK.role, activity: night ? 'Asleep in his armchair, knitting in his lap' : 'Taking dramatic afternoon tea' }; } } };
+          return { kind: 'static', s: { x: c.x - 10, y: c.y - 34, w: 20, h: 34, kind: 'velda', texts: night ? ROARICK_SLEEP : ROARICK_CAB, info: function () { return { name: ROARICK.name, role: ROARICK.role, activity: night ? ROARICK_ACT_NIGHT : 'Taking dramatic afternoon tea' }; } } };
         }
         var p = st.parrot; if (Math.abs(ax - p.x) < 8 && ay > p.y - 17 && ay < p.y + 1) return { kind: 'static', s: { x: p.x - 8, y: p.y - 17, w: 16, h: 17, kind: 'velda', texts: PARROT_LINES, fn: function () { L.sight('parrot-quartermaster'); st.tilt = 1500; } } };
         return null;
@@ -717,9 +769,12 @@
       var st = sc.pir, art = sc.art; if (!st) return; if (sc.closing && sc.ambOff) sc.ambOff();
       st.t += dt; st.tilt = Math.max(0, (st.tilt || 0) - dt);
       var night = nightish(t), here = roarickInCabin(t);
-      st.cap.setVisible(here).setAlpha(here ? 1 : 0);
-      if (here) { var sf = 'sit-' + (night ? 0 : Math.floor(time / 700) % 2); st.cap.setFrame(hasFrame(sc, st.rkey, sf) ? sf : 'idle-down-0'); }
-      if (here && night) { st.zz -= dt; if (st.zz <= 0) { st.zz = 1400; safe(function () { sc.puff(st.cap.x + 6, st.cap.y - 34, 'gwi-zzz', -12, 2200); }); } }
+      var inChair = here && !night, curled = here && night;           // v22: by night he sleeps curled in the cushion, not in the chair
+      st.cap.setVisible(inChair).setAlpha(inChair ? 1 : 0);
+      if (inChair) { var sf = 'sit-' + Math.floor(time / 700) % 2; st.cap.setFrame(hasFrame(sc, st.rkey, sf) ? sf : 'idle-down-0'); }
+      if (st.curl) { st.curl.setVisible(curled); if (curled) st.curl.setScale(1, 1 + 0.035 * Math.sin(time / 650)); }   // breathing
+      if (st.blanket) st.blanket.setVisible(!curled);
+      if (curled) { st.zz -= dt; if (st.zz <= 0) { st.zz = 1400; safe(function () { sc.puff(st.curl.x - 10, st.curl.y - 24, 'gwi-zzz', -12, 2200); }); } }
       if (here && !night) { st.steam -= dt; if (st.steam <= 0) { st.steam = 900; safe(function () { sc.puff(art.cupAt[0], art.cupAt[1], 'gwi-steam', -10, 1600); }); } }
       if (st.crewParrot) st.parrot.setFrame(st.tilt > 0 ? 'f' + (2 + (Math.floor(time / 160) % 2) * 2) : night ? 'f0' : 'f' + [0, 0, 1, 0, 2, 0, 1, 1][Math.floor(time / 330) % 8]);
       else st.parrot.setFrame(night ? 'f2' : (st.tilt > 0 || Math.floor(time / 2400) % 5 === 0) ? 'f1' : 'f0');

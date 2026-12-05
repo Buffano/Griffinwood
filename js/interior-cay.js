@@ -9,6 +9,11 @@
  *   Walkers follow fixed, checked lanes; no idle spot is within 0.9 cell of the door.
  * Eggs (room 'cay-hulk'): hulk-boo-mirror, hulk-snoring-chest.   Bestiary: GW.Interior.sight('boo-bat').
  * Audio: GW.Audio.setRoomAmbience('cay-hulk') (the lead maps it; 'pirate-ship' or 'lighthouse' make fine stand-ins), null on leaving.
+ * v22 (agent C): a trapdoor in the Hulk's floor (front left of the rug) goes down to
+ *   'hulk-cellar'  The Sunken Cellar: the hold under the galleon, ankle-deep in clear water, lantern-lit. Grizelda's "savings": a hoard of
+ *                  gold coins that are chocolate, a chest of mismatched spoons, a jar of boiled-sweet "gems", her ledger, a porthole with a
+ *                  fish looking in, a dripping beam, and a coin crab in a tiny crown. The ladder goes back up to 'cay-hulk'.
+ *   Egg (room 'hulk-cellar'): cellar-chocolate-coins.  Bestiary: GW.Interior.sight('coin-crab') (tap the crab).  Audio: 'hulk-cellar'.
  * All art, names and jokes are original. Load after js/interior.js (and after js/cay.js if it exists; it is looked up lazily).
  */
 (function () {
@@ -234,7 +239,37 @@
   var CHAND = { x: 3.6, y: 3.1, z: 112 }, PORTRAITS = [{ u: 14 }, { u: 36 }, { u: 58 }];
   OBST['cay-hulk'] = [{ kind: 'rect', x0: ORGAN.x0, y0: ORGAN.y0, x1: ORGAN.x1, y1: ORGAN.y1 }, { kind: 'rect', x0: CHAIR.x0, y0: CHAIR.y0, x1: CHAIR.x1, y1: CHAIR.y1 },
     { kind: 'rect', x0: TABLE.x0, y0: TABLE.y0, x1: TABLE.x1, y1: TABLE.y1 }, { kind: 'rect', x0: CHEST.x0, y0: CHEST.y0, x1: CHEST.x1, y1: CHEST.y1 }];
-  DOORS['cay-hulk'] = [[0.1, (EXIT.u0 + EXIT.w / 2) / 16]];
+  DOORS['cay-hulk'] = [[0.1, (EXIT.u0 + EXIT.w / 2) / 16], [3.3, 5.9]];
+  var TRAP = { x0: 2.75, y0: 5.35, x1: 3.85, y1: 6.45 };            // v22: the cellar trapdoor (flat in the floor)
+  function hasRoom(k) { try { return !GW.Interior.rooms || GW.Interior.rooms().indexOf(k) >= 0; } catch (e) { return true; } }
+  function paintTrapdoor(g, gg, T) {
+    // a square of warm heavy planks with a dark outline and a lip, two iron straps, a big iron ring, light leaking round the edge,
+    // and a little "CELLAR" sign on a stick at the back corner
+    var i, n = 5;
+    poly(g, [P(T.x0 - 0.07, T.y0 - 0.07, 0), P(T.x1 + 0.07, T.y0 - 0.07, 0), P(T.x1 + 0.07, T.y1 + 0.07, 0), P(T.x0 - 0.07, T.y1 + 0.07, 0)], OUT);
+    poly(g, [P(T.x0 - 0.03, T.y0 - 0.03, 0), P(T.x1 + 0.03, T.y0 - 0.03, 0), P(T.x1 + 0.03, T.y1 + 0.03, 0), P(T.x0 - 0.03, T.y1 + 0.03, 0)], '#3a2c20');
+    for (i = 0; i < n; i++) {
+      var a0 = T.x0 + (T.x1 - T.x0) * i / n + 0.02, a1 = T.x0 + (T.x1 - T.x0) * (i + 1) / n - 0.02;
+      poly(g, [P(a0, T.y0, 2), P(a1, T.y0, 2), P(a1, T.y1, 2), P(a0, T.y1, 2)], ['#9a7650', '#8a6844', '#a47e56', '#86643e', '#96724c'][i]);
+      var hl0 = P(a0 + 0.01, T.y0 + 0.03, 2), hl1 = P(a0 + 0.01, T.y1 - 0.03, 2); line(g, hl0[0], hl0[1], hl1[0], hl1[1], '#c09a6a');
+    }
+    // the lip (the front faces of the raised door)
+    poly(g, [P(T.x0, T.y1, 0), P(T.x1, T.y1, 0), P(T.x1, T.y1, 2), P(T.x0, T.y1, 2)], '#5a4028'); poly(g, [P(T.x1, T.y1, 0), P(T.x1, T.y0, 0), P(T.x1, T.y0, 2), P(T.x1, T.y1, 2)], '#4a3020');
+    [0.2, 0.8].forEach(function (k) { var y = T.y0 + (T.y1 - T.y0) * k, b0 = P(T.x0 + 0.03, y, 2), b1 = P(T.x1 - 0.03, y, 2); line(g, b0[0], b0[1], b1[0], b1[1], IRON[2]); line(g, b0[0], b0[1] + 1, b1[0], b1[1] + 1, IRON[0]); });
+    var rc = P(T.x0 + 0.6 * (T.x1 - T.x0), T.y0 + 0.5 * (T.y1 - T.y0), 2);
+    ell(g, rc[0], rc[1], 5, 3, OUT); ell(g, rc[0], rc[1], 4, 2, IRON[2]); ell(g, rc[0], rc[1], 3, 1, '#8a6844'); R(g, rc[0] - 4, rc[1] - 1, 1, 1, IRON[3]); R(g, rc[0] - 1, rc[1] - 3, 2, 1, IRON[1]);
+    // warm light leaking round the front edges (lanterns below)
+    var lt = [P(T.x0 - 0.06, T.y1 + 0.07, 0), P(T.x1 + 0.07, T.y1 + 0.07, 0), P(T.x1 + 0.07, T.y0 - 0.06, 0)];
+    line(g, lt[0][0], lt[0][1] + 1, lt[1][0], lt[1][1] + 1, '#ffd070'); line(g, lt[1][0] + 1, lt[1][1], lt[2][0] + 1, lt[2][1], '#e8b050');
+    halo(gg, lt[1][0], lt[1][1], 20, '#ffc870', 0.45);
+    // the sign on a stick at the back corner
+    var sp = P(T.x0 + 0.05, T.y0 + 0.05, 0);
+    R(g, sp[0], sp[1] - 16, 1, 16, '#5a4028');
+    R(g, sp[0] - 12, sp[1] - 23, 25, 9, OUT); R(g, sp[0] - 11, sp[1] - 22, 23, 7, '#e8d8b0'); R(g, sp[0] - 11, sp[1] - 16, 23, 1, '#c8b890');
+    var CL = ['.##.#..#..#...#...##.', '#...#..#..#..#.#.#.#', '#...##.#..#..###.##.', '#...#..#..#..#.#.#.#', '.##.##.##.##.#.#.#.#'];   // "CELLAR", 1-px letters
+    CL.forEach(function (row, r) { for (var c = 0; c < row.length; c++) if (row[c] === '#') R(g, sp[0] - 10 + c, sp[1] - 21 + r, 1, 1, '#6a2a2a'); });
+  }
+
   var HDOOR_AT = [0.45, (EXIT.u0 + EXIT.w / 2) / 16];        // v21.1: in and out by the door (they used to fade where they stood)
   var HULK = null;
   function hulkFloor(ix, iy, x, y) {
@@ -356,6 +391,15 @@
     art.portraits = PORTRAITS.map(function (p) { return { eye: [wpf('L', p.u + 5, 67), wpf('L', p.u + 10, 67)], rect: wallRect('L', p.u - 2, p.u + 18, 56, 82) }; });
     var PT = ['Captain Fibb, the Everlasting\'s first captain. His eyes follow you round the room. You look back. He looks away, embarrassed.', 'Lady Marrowby, who once crossed the bay in a teacup. Her eyes follow you, then flick to the floor, shy.', 'Admiral Teeny, the smallest admiral in the fleet. His eyes follow you. Then he blushes. Then he pretends to be a painting.'];
     art.portraits.forEach(function (p, k) { art.statics.push({ id: 'portrait-' + k, x: p.rect.x, y: p.rect.y, w: p.rect.w, h: p.rect.h, fn: function (sc) { if (sc.hulk) sc.hulk.blush[k] = 2400; }, texts: [PT[k]] }); });
+    // ---- v22: the trapdoor down to the Sunken Cellar (flat in the floor, front left of the rug; nobody stops on it)
+    paintTrapdoor(g, gg, TRAP);
+    var tdz = boxRect(TRAP.x0, TRAP.y0, TRAP.x1, TRAP.y1, 0, 10, 3);
+    art.statics.unshift({ id: 'cellar-trapdoor', x: tdz.x, y: tdz.y, w: tdz.w, h: tdz.h, stop: true, fn: function (sc) {
+      var c = P((TRAP.x0 + TRAP.x1) / 2, (TRAP.y0 + TRAP.y1) / 2, 6);
+      if (!GW.Interior.go || !hasRoom('hulk-cellar')) { sc.say('A trapdoor marked "CELLAR (MIND THE DAMP)". It is stuck. Something below is humming a counting song.', c[0], c[1] - 8, 'parch'); return; }
+      sc.say(pick(['Down the trapdoor. It smells of salt, old wood and, faintly, chocolate.', 'You lift the trapdoor. A voice from the chair: "Mind the damp, dearie. And do NOT count my savings."']), c[0], c[1] - 8, 'parch');
+      L.sfx('door'); setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === 'cay-hulk') GW.Interior.go('hulk-cellar'); } catch (e) { /* stays */ } }, 650);
+    } });
     // ---- the way out, the portholes, the ceiling beam with the boo-bat
     var dz = wallRect('L', EXIT.u0 - 4, EXIT.u0 + EXIT.w + 4, 0, 62);
     art.statics.unshift({ id: 'hulk-exit', x: dz.x, y: dz.y, w: dz.w, h: dz.h, stop: true, fn: leaveTo('cay-hulk', 'Out through the hole into the fog. Behind you, the organ tries a farewell and gets it wrong.', 'L', EXIT.u0 + 13, 66) });
@@ -488,6 +532,277 @@
     }
   }));
 
+  // =================================================================== v22: THE SUNKEN CELLAR (below the Hollow Hulk)
+  // The hold under the galleon, ankle-deep in clear sea water. Grizelda keeps her "savings" here: a hoard of gold coins that are
+  // chocolate, a chest of mismatched spoons, a jar of boiled-sweet "gems", and a coin crab in a tiny crown who thinks it is all his.
+  // Warm lanterns, rippling light, a dripping beam. Cozy and silly, never spooky.
+  var GEOM2 = { nx: 8, ny: 6, wh: 104 };
+  var C_LADDER = { u0: 30, w: 16 };                          // left wall (u = iy * 16): the ladder up to the hatch
+  var C_PORT = { wall: 'R', u0: 86, w: 16, v0: 44, h: 16 };   // a porthole below the waterline (right wall)
+  var C_SIGN = { u0: 10, u1: 66, v0: 52, v1: 76 };            // "GRIZELDA'S SAVINGS" on the right wall
+  var HOARD = { x0: 3.3, y0: 2.25, x1: 5.5, y1: 3.75 }, SPOONS = { x0: 5.15, y0: 0.12, x1: 6.25, y1: 0.85 }, DESK = { x0: 0.12, y0: 3.7, x1: 0.95, y1: 4.55 };
+  var BARRELS = [[0.55, 0.55, 0.36], [1.3, 0.42, 0.3]], SWEETS = { x0: 6.95, y0: 2.05, x1: 7.75, y1: 2.85 };
+  var C_LAMPS = [{ x: 2.3, y: 1.9, z: 78 }, { x: 5.9, y: 3.9, z: 74 }];
+  var CRAB_PATH = [[2.45, 4.7], [5.75, 4.85], [6.45, 3.3], [6.3, 1.55], [3.0, 1.15], [2.2, 3.0]];
+  OBST['hulk-cellar'] = [{ kind: 'rect', x0: HOARD.x0, y0: HOARD.y0, x1: HOARD.x1, y1: HOARD.y1 }, { kind: 'rect', x0: SPOONS.x0, y0: SPOONS.y0, x1: SPOONS.x1, y1: SPOONS.y1 },
+    { kind: 'rect', x0: DESK.x0, y0: DESK.y0, x1: DESK.x1, y1: DESK.y1 }, { kind: 'rect', x0: SWEETS.x0, y0: SWEETS.y0, x1: SWEETS.x1, y1: SWEETS.y1 },
+    { kind: 'circle', x: BARRELS[0][0], y: BARRELS[0][1], r: BARRELS[0][2] }, { kind: 'circle', x: BARRELS[1][0], y: BARRELS[1][1], r: BARRELS[1][2] }];
+  DOORS['hulk-cellar'] = [[0.1, (C_LADDER.u0 + C_LADDER.w / 2) / 16]];
+  var CELLAR = null;
+  function cellarFloor(ix, iy, x, y) {
+    // old hold planks on the diagonal, seen through a hand's depth of clear green-blue water, with sand drifted into the corners
+    var dgl = ix * 0.75 + iy * 0.4, row = Math.floor(dgl / 0.34), fv = dgl / 0.34 - row, seg = Math.floor((iy * 0.9 - ix * 0.45 + row * 1.3) / 2.2);
+    var c = ['#5e5040', '#544838', '#665844', '#4e4434'][(row * 3 + seg * 5) & 3];
+    if (fv < 0.13) c = '#2a2620';
+    var sand = Math.max(0, 1 - Math.min(ix, iy) / 1.1) * 0.6 + (((x * 5 + y * 11) % 13) === 0 ? 0.25 : 0);
+    if (sand > 0) c = mix(c, '#c8b890', Math.min(0.55, sand));
+    c = mix(c, '#2e7a7a', 0.42);                                                                 // the water over everything
+    var rip = Math.sin(ix * 5.1 + iy * 2.3) + Math.sin(ix * 1.7 - iy * 6.2) * 0.8;               // soft caustic ripples
+    if (rip > 1.35) c = mix(c, '#9ce8dc', 0.45); else if (rip > 1.05) c = mix(c, '#6ac8c0', 0.25);
+    if (((x * 7 + y * 13) % 29) === 0) c = mix(c, '#d8fff4', 0.5);                               // sparkle specks
+    return c;
+  }
+  function uwPano(w, h, kind, seed) {
+    var c = cvs(w, h), q = c.g, r = rng(seed), y, i, top = { day: ['#4ac0c0', '#14607a'], dusk: ['#5a8aa8', '#2a3a6a'], night: ['#123a52', '#06121e'] }[kind];
+    for (y = 0; y < h; y++) R(q, 0, y, w, 1, mix(top[0], top[1], y / Math.max(1, h - 1)));
+    if (kind !== 'night') for (i = 0; i < 3; i++) { var rx = 2 + (r() * (w - 6) | 0); for (y = 0; y < h; y++) R(q, rx + (y >> 2), y, 1, 1, 'rgba(220,255,250,' + (0.35 * (1 - y / h)).toFixed(2) + ')'); }
+    // a small fish looking in, and a weed frond
+    var fx = 4 + (r() * (w - 12) | 0), fy = Math.round(h * 0.55);
+    R(q, fx, fy, 6, 3, kind === 'night' ? '#3a6a7a' : '#f0a040'); R(q, fx + 6, fy - 1, 2, 5, kind === 'night' ? '#2a5a6a' : '#d88030'); R(q, fx + 1, fy, 1, 1, '#1a1418');
+    for (y = h - 1; y > h * 0.55; y--) R(q, 2 + Math.round(Math.sin(y * 0.6)), y, 1, 1, '#2a6a3a');
+    if (kind === 'night') for (i = 0; i < 5; i++) R(q, r() * w | 0, r() * h | 0, 1, 1, '#8affe0');
+    return c.c;
+  }
+  function uwOverlays(geom, win, seed) {
+    return function () {
+      L.setGeom(geom);
+      var G = L.G(), out = {};
+      ['day', 'dusk', 'night'].forEach(function (kind) { var room = mk(G.RW, G.RH), wc = mk(G.NX * 16, G.WH); maskRound(wc, win, uwPano(win.w, win.h, kind, seed), G.WH); shearInto(room.g, wc.c, false); out[kind] = room.c; });
+      out.door = mk(G.RW, G.RH).c; out.shaft = mk(G.RW, G.RH).c;
+      return out;
+    };
+  }
+  function paintCellar() {
+    L.setGeom(GEOM2);
+    if (CELLAR) return CELLAR;
+    var G = L.G(), WH = G.WH, i, k;
+    function wallPaint(F, D, len, lit, r2) {
+      for (var v = 0; v < WH; v += 4) { F(0, v, len, 4, D(['#4a4036', '#433a32', '#52463a'][Math.floor(v / 4) % 3])); F(0, v, len, 1, D('#2a241e')); }
+      for (i = 0; i < len * WH / 70; i++) F(r2() * len | 0, r2() * WH | 0, 2 + (r2() * 4 | 0), 1, D(r2() < 0.5 ? '#3a3228' : '#5e5244'));
+      for (var u = 6; u < len; u += 28) { F(u, 0, 5, WH, D('#3a3028')); F(u, 0, 1, WH, D('#5a4c3e')); F(u + 4, 0, 1, WH, D('#221c18')); for (var kk = 8; kk < WH; kk += 20) F(u + 2, kk, 1, 1, D('#8a7a5a')); }
+      F(0, 0, len, 14, D('#2e5a56')); F(0, 13, len, 1, D('#6ab8b0')); F(0, 10, len, 1, D('#4a8a84'));   // the waterline: wet wood below it
+      F(0, WH - 9, len, 9, D('#2a241e')); F(0, WH - 9, len, 1, D('#5a4c3e'));                          // the deck beams overhead
+      for (i = 0; i < len / 12; i++) { var du = r2() * len | 0; F(du, 14, 1, 4 + (r2() * 8 | 0), D('#3a5a50')); }     // damp streaks above the waterline
+      if (lit) {
+        // the porthole rim (its glass is the overlay)
+        var p = C_PORT, rd = p.w / 2 + 2, cu = p.u0 + p.w / 2, cv2 = p.v0 + p.h / 2;
+        for (var a = 0; a < 64; a++) { var an = a / 64 * Math.PI * 2; F(Math.round(cu + Math.cos(an) * rd) - 1, Math.round(cv2 + Math.sin(an) * rd) - 1, 2, 2, '#8a7034'); }
+        for (a = 0; a < 8; a++) { var an2 = a / 8 * Math.PI * 2; F(Math.round(cu + Math.cos(an2) * (rd + 1)), Math.round(cv2 + Math.sin(an2) * (rd + 1)), 1, 1, '#e8c860'); }
+        // the sign: a painted board, "GRIZELDA'S SAVINGS", and in smaller letters "DO NOT COUNT"
+        var S0 = C_SIGN; F(S0.u0, S0.v0, S0.u1 - S0.u0, S0.v1 - S0.v0, '#2a1e14'); F(S0.u0 + 1, S0.v0 + 1, S0.u1 - S0.u0 - 2, S0.v1 - S0.v0 - 2, '#d8c49a');
+        F(S0.u0 + 2, S0.v1 - 3, S0.u1 - S0.u0 - 4, 1, '#f0e0b8'); F(S0.u0 + 2, S0.v0 + 2, S0.u1 - S0.u0 - 4, 1, '#b8a47a');
+        bigText(F, 'SAVINGS', S0.u0 + 9, S0.v1 - 4, '#8a2a3a'); pixText(F, 'DO NOT COUNT', S0.u0 + 3, S0.v0 + 8, '#4a3a2a', true);
+        F(S0.u0 + 4, S0.v1 + 1, 1, 3, '#8a7a5a'); F(S0.u1 - 5, S0.v1 + 1, 1, 3, '#8a7a5a');                   // two nails' worth of string
+      } else {
+        // the ladder up to the trapdoor: two rails and rungs, with warm light coming down the hatch at the top
+        var l = C_LADDER;
+        F(l.u0 + 1, WH - 9, l.w - 2, 9, '#e8b860'); F(l.u0 + 3, WH - 7, l.w - 6, 7, '#ffd890');
+        F(l.u0, 0, 2, WH - 9, D('#7a5a3a')); F(l.u0 + l.w - 2, 0, 2, WH - 9, D('#6a4a2e')); F(l.u0, 0, 1, WH - 9, D('#9a7a52'));
+        for (var rv = 8; rv < WH - 12; rv += 11) { F(l.u0 + 2, rv, l.w - 4, 2, D('#8a6a44')); F(l.u0 + 2, rv + 1, l.w - 4, 1, D('#5a4028')); }
+        // two lantern hooks and a coil of rope on a peg
+        F(70, 64, 3, 2, D('#3a3a44')); F(71, 66, 1, 4, D('#3a3a44'));
+        for (a = 0; a < 18; a++) { var an3 = a / 18 * Math.PI * 2; F(Math.round(78 + Math.cos(an3) * 6), Math.round(48 + Math.sin(an3) * 5), 2, 1, D('#c8b080')); }
+      }
+      return null;
+    }
+    var K = L.roomKit({ seed: 2222, noWindow: true, door: { none: true, u0: 400 }, floorFn: cellarFloor, wallPaint: wallPaint });
+    var g = K.g, gg = K.gg, mg = K.mg, art = K.art;
+    // ---- barrels in the back corner
+    BARRELS.forEach(function (b, j) {
+      var c0 = P(b[0], b[1], 0), rw = Math.round(b[2] * 24), hh = j ? 20 : 26;
+      shadowOn(g, b[0] + 0.1, b[1] + 0.1, rw + 2, 4, 0.25);
+      for (var yy = 0; yy < hh; yy++) { var bulge = Math.round(rw + Math.sin(yy / hh * Math.PI) * 2); R(g, c0[0] - bulge, c0[1] - yy, bulge * 2, 1, yy % 9 === 3 || yy % 9 === 4 ? IRON[1] : mix('#7a5432', '#5a3a22', ((yy >> 1) & 1) * 0.4)); R(g, c0[0] - bulge, c0[1] - yy, 1, 1, OUT); R(g, c0[0] + bulge - 1, c0[1] - yy, 1, 1, OUT); }
+      ell(g, c0[0], c0[1] - hh, rw, Math.max(2, rw >> 1), '#8a6440'); ell(g, c0[0], c0[1] - hh, rw - 2, Math.max(1, (rw >> 1) - 1), '#6a4a2e');
+      if (!j) { R(g, c0[0] - 3, c0[1] - hh - 1, 6, 1, GOLD); R(g, c0[0] - 2, c0[1] - hh - 2, 4, 1, GOLDH); }                // a few coins on the lid
+    });
+    var bz = boxRect(0.1, 0.1, 1.7, 0.95, 0, 30, 1);
+    art.statics.push({ id: 'cellar-barrels', x: bz.x, y: bz.y, w: bz.w, h: bz.h, texts: ['Barrels labelled "RAINY DAY". Grizelda says it has been a rainy century.', 'A barrel full of more barrels, smaller ones. Grizelda calls it "investing".'] });
+    // ---- the chest of mismatched spoons (against the right wall)
+    var S1 = SPOONS;
+    shadowOn(g, (S1.x0 + S1.x1) / 2, S1.y1, 22, 5, 0.28);
+    isoBoxOn(g, S1.x0, S1.y0, S1.x1, S1.y1, 0, 13, '#6a4a30', '#5a3a24', '#4a2e1c');
+    poly(g, [P(S1.x0, S1.y0, 13), P(S1.x1, S1.y0, 13), P(S1.x1, S1.y0 - 0.02, 30), P(S1.x0, S1.y0 - 0.02, 30)], '#7a5838');   // the open lid, leaning on the wall
+    var sp0 = P(S1.x0 + 0.15, (S1.y0 + S1.y1) / 2, 13), sp1 = P(S1.x1 - 0.15, (S1.y0 + S1.y1) / 2, 13), r3 = rng(77);
+    for (i = 0; i < 16; i++) {
+      var u = i / 15, sx = Math.round(sp0[0] + (sp1[0] - sp0[0]) * u + (r3() * 4 - 2)), sy = Math.round(sp0[1] + (sp1[1] - sp0[1]) * u + (r3() * 3 - 1)), col = ['#d8d8e0', '#e8c860', '#b8b8c8', '#c89060', '#e0e0e8'][i % 5], len = 5 + (r3() * 5 | 0);
+      line(g, sx, sy, sx + (i % 2 ? 2 : -2), sy - len, col); R(g, sx + (i % 2 ? 1 : -3), sy - len - 2, 3, 2, col);
+    }
+    var lk = P((S1.x0 + S1.x1) / 2, S1.y1, 8); R(g, lk[0] - 1, lk[1] - 1, 3, 3, GOLD);
+    var spz = boxRect(S1.x0, S1.y0, S1.x1, S1.y1, 0, 30, 2);
+    art.statics.push({ id: 'cellar-spoons', x: spz.x, y: spz.y, w: spz.w, h: spz.h, texts: ['A treasure chest full of spoons. No two match. One is a fork that has been told it is a spoon and is trying its best.', 'Pirate silver! Specifically: a teaspoon, a soup spoon, a ladle, and a spoon engraved "A SOUVENIR OF BRINEHAVEN".'] });
+    // ---- Grizelda's desk: a crate with a ledger, a quill and a candle (against the left wall)
+    var D0 = DESK;
+    shadowOn(g, (D0.x0 + D0.x1) / 2 + 0.1, (D0.y0 + D0.y1) / 2 + 0.1, 16, 6, 0.25);
+    isoBoxOn(g, D0.x0, D0.y0, D0.x1, D0.y1, 0, 16, '#8a6a44', '#6a4e30', '#5a4028');
+    var lg = P((D0.x0 + D0.x1) / 2, (D0.y0 + D0.y1) / 2, 16);
+    R(g, lg[0] - 6, lg[1] - 3, 12, 5, OUT); R(g, lg[0] - 5, lg[1] - 2, 5, 3, '#f0e6c8'); R(g, lg[0], lg[1] - 2, 5, 3, '#e8dcb8'); R(g, lg[0] - 4, lg[1] - 1, 3, 1, '#7a6a5a'); R(g, lg[0] + 1, lg[1] - 1, 3, 1, '#7a6a5a');
+    line(g, lg[0] + 4, lg[1] - 2, lg[0] + 8, lg[1] - 8, '#f4f0e8');
+    K.candle(lg[0] - 8, lg[1] + 1, 5, true);
+    var dz = boxRect(D0.x0, D0.y0, D0.x1, D0.y1, 0, 24, 2);
+    art.statics.push({ id: 'cellar-ledger', x: dz.x, y: dz.y, w: dz.w, h: dz.h, texts: ['Grizelda\'s ledger. "Coins: 412. Coins (eaten): 388. Note to self: STOP."', 'The ledger\'s last page: "Spoons: 31. Forks pretending to be spoons: 1. Crab: 1 (not for sale, he says)."'] });
+    // ---- the sweets jar on a crate (front right): "GEMS" that are boiled sweets
+    var W0 = SWEETS;
+    shadowOn(g, (W0.x0 + W0.x1) / 2 + 0.1, (W0.y0 + W0.y1) / 2 + 0.1, 16, 6, 0.25);
+    isoBoxOn(g, W0.x0, W0.y0, W0.x1, W0.y1, 0, 12, '#9a7a4e', '#7a5c38', '#6a4c2e');
+    var jc = P((W0.x0 + W0.x1) / 2, (W0.y0 + W0.y1) / 2, 12);
+    R(g, jc[0] - 6, jc[1] - 16, 12, 16, OUT); R(g, jc[0] - 5, jc[1] - 15, 10, 15, 'rgba(210,240,240,0.55)'); R(g, jc[0] - 5, jc[1] - 18, 10, 3, '#a84a4a'); R(g, jc[0] - 4, jc[1] - 19, 8, 1, '#c86a6a');
+    var gr = rng(31); for (i = 0; i < 20; i++) R(g, jc[0] - 4 + (gr() * 8 | 0), jc[1] - 2 - (gr() * 11 | 0), 2, 2, ['#e84a6a', '#4ac0e8', '#f0d040', '#6ae07a', '#c86ae8'][i % 5]);
+    R(g, jc[0] - 4, jc[1] - 13, 1, 9, 'rgba(255,255,255,0.6)');
+    R(g, jc[0] - 5, jc[1] - 9, 10, 4, '#f0e6c8'); R(g, jc[0] - 4, jc[1] - 8, 8, 1, '#5a3a2a');
+    var wz = boxRect(W0.x0, W0.y0, W0.x1, W0.y1, 0, 30, 2);
+    art.statics.push({ id: 'cellar-gems', x: wz.x, y: wz.y, w: wz.w, h: wz.h, texts: ['A jar labelled "PRECIOUS GEMS". They are boiled sweets. The rubies are strawberry. The sapphires taste of soap.', 'The "emerald" is a mint humbug. Grizelda insists it is "a very rare green".'] });
+    // ---- the hoard of gold coins (an egg: they are chocolate)
+    var H0 = HOARD, hc = P((H0.x0 + H0.x1) / 2, (H0.y0 + H0.y1) / 2, 0), hr = rng(412);
+    shadowOn(g, (H0.x0 + H0.x1) / 2 + 0.1, (H0.y0 + H0.y1) / 2 + 0.15, 40, 12, 0.3);
+    for (k = 0; k < 520; k++) {             // a mound: coins piled higher in the middle
+      var ax = hr() * 2 - 1, ay = hr() * 2 - 1, d2 = ax * ax + ay * ay; if (d2 > 1) continue;
+      var gx = (H0.x0 + H0.x1) / 2 + ax * (H0.x1 - H0.x0) / 2, gy = (H0.y0 + H0.y1) / 2 + ay * (H0.y1 - H0.y0) / 2, hz = Math.round((1 - d2) * 17 * (0.7 + hr() * 0.3)), cp = P(gx, gy, hz);
+      var choc = hr() < 0.06, cc = choc ? '#6a3a22' : (hr() < 0.3 ? GOLDH : hr() < 0.6 ? GOLD : GOLDD);
+      R(g, cp[0] - 2, cp[1], 4, 2, choc ? '#4a2614' : '#8a5f22'); R(g, cp[0] - 2, cp[1] - 1, 4, 1, cc); if (!choc && hr() < 0.3) R(g, cp[0] - 1, cp[1] - 1, 1, 1, '#fff0a0');
+    }
+    var top = P((H0.x0 + H0.x1) / 2, (H0.y0 + H0.y1) / 2, 18);
+    R(g, top[0] + 4, top[1] - 1, 5, 2, '#d8d0b8'); R(g, top[0] + 5, top[1] - 2, 3, 1, '#ecead8');                     // a crumpled foil wrapper
+    R(g, top[0] - 7, top[1] + 2, 5, 3, '#5a3020'); R(g, top[0] - 7, top[1] + 2, 2, 1, '#3a1a10');                   // a bitten coin (chocolate inside)
+    line(g, top[0], top[1], top[0], top[1] - 14, '#5a4028'); R(g, top[0] + 1, top[1] - 14, 7, 5, '#c84a5a'); R(g, top[0] + 2, top[1] - 13, 5, 1, '#f0d0d0');   // a little flag
+    halo(gg, hc[0], hc[1] - 8, 36, '#ffd860', 0.25);
+    var hz2 = boxRect(H0.x0, H0.y0, H0.x1, H0.y1, 0, 22, 2);
+    art.eggs['cellar-chocolate-coins'] = { sx: top[0] - 4, sy: top[1] - 8 };
+    art.statics.push({ id: 'chocolate-coins', egg: 'cellar-chocolate-coins', x: hz2.x, y: hz2.y, w: hz2.w, h: hz2.h,
+      texts: ['A hoard of gold coins! You bite one, the way pirates do. It is chocolate. They are ALL chocolate. A good third of them have already been nibbled. Grizelda, from upstairs: "That is my PENSION."'] });
+    // ---- lanterns hanging from the beams, and their light on the water
+    C_LAMPS.forEach(function (lp) {
+      var p = P(lp.x, lp.y, lp.z), top2 = P(lp.x, lp.y, WH - 9);
+      line(g, top2[0], top2[1], p[0], p[1] - 8, IRON[2]);
+      R(g, p[0] - 4, p[1] - 9, 8, 2, IRON[1]); R(g, p[0] - 3, p[1] - 7, 6, 7, OUT); R(g, p[0] - 2, p[1] - 6, 4, 5, '#ffe0a0'); R(g, p[0] - 1, p[1] - 5, 2, 3, '#fff8d8'); R(g, p[0] - 4, p[1], 8, 2, IRON[1]);
+      halo(gg, p[0], p[1] - 4, 34, '#ffc070', 0.55); halo(mg, p[0], p[1] - 4, 8, '#fff0c0', 0.7);
+      var fl = P(lp.x, lp.y, 0); halo(gg, fl[0], fl[1], 30, '#ffd080', 0.3);                                       // on the water below
+      for (var j = 0; j < 4; j++) R(g, fl[0] - 8 + j * 5, fl[1] + (j % 2) * 2 - 1, 3, 1, 'rgba(255,230,160,0.55)');
+    });
+    art.lampAt = C_LAMPS.map(function (lp) { return P(lp.x, lp.y, lp.z); });
+    // ---- the ladder (the way back up), the porthole, the sign
+    var lr = wallRect('L', C_LADDER.u0 - 2, C_LADDER.u0 + C_LADDER.w + 2, 0, WH - 4);
+    art.statics.unshift({ id: 'cellar-ladder', x: lr.x, y: lr.y, w: lr.w, h: lr.h, stop: true, fn: function (sc) {
+      var p = wpf('L', C_LADDER.u0 + 8, 60);
+      if (!hasRoom('cay-hulk')) { sc.say('Up the ladder.', p[0], p[1], 'parch'); return; }
+      sc.say(pick(['Up the ladder, dripping slightly. The organ upstairs greets you with the wrong note.', 'Back up into the Hulk. Your socks will be damp until Thursday.']), p[0], p[1], 'parch');
+      L.sfx('door'); setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === 'hulk-cellar') GW.Interior.go('cay-hulk'); } catch (e) { /* stays */ } }, 650);
+    } });
+    var pz = wallRect('R', C_PORT.u0 - 2, C_PORT.u0 + C_PORT.w + 2, C_PORT.v0 - 2, C_PORT.v0 + C_PORT.h + 2);
+    art.statics.push({ id: 'porthole-uw', x: pz.x, y: pz.y, w: pz.w, h: pz.h, texts: ['A porthole below the waterline. A small orange fish presses its face to the glass, looks at the treasure, and swims off to tell its friends.', 'Through the porthole: green water, a waving weed, and a crab outside admiring the crab inside.'] });
+    var sz = wallRect('R', C_SIGN.u0, C_SIGN.u1, C_SIGN.v0, C_SIGN.v1);
+    art.statics.push({ id: 'savings-sign', x: sz.x, y: sz.y, w: sz.w, h: sz.h, texts: ['"GRIZELDA\'S SAVINGS. DO NOT COUNT." Someone has counted. In pencil underneath: "412 (ish)".'] });
+    // ---- the beam that drips (the drips are sprites)
+    art.dripAt = [P(4.6, 4.3, WH - 10), P(1.8, 2.6, WH - 10), P(6.8, 2.0, WH - 10)];
+    L.finishKit(K);
+    halo(mg, P(4, 3, 0)[0], P(4, 3, 0)[1], 80, '#2a8a8a', 0.12);                                             // a teal sheen over the water
+    CELLAR = art; return art;
+  }
+  // a tiny 3x5 pixel font for wall signs (F draws in wall space; v counts up from the floor)
+  var FONT35 = { A: ['.#.', '#.#', '###', '#.#', '#.#'], S: ['.##', '#..', '.#.', '..#', '##.'], V: ['#.#', '#.#', '#.#', '#.#', '.#.'], I: ['###', '.#.', '.#.', '.#.', '###'], N: ['##.', '#.#', '#.#', '#.#', '#.#'], G: ['.##', '#..', '#.#', '#.#', '.##'],
+    D: ['##.', '#.#', '#.#', '#.#', '##.'], O: ['.#.', '#.#', '#.#', '#.#', '.#.'], T: ['###', '.#.', '.#.', '.#.', '.#.'], C: ['.##', '#..', '#..', '#..', '.##'], U: ['#.#', '#.#', '#.#', '#.#', '###'], ' ': ['...', '...', '...', '...', '...'] };
+  var FONT57 = { S: ['.###.', '#...#', '#....', '.###.', '....#', '#...#', '.###.'], A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'], V: ['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
+    I: ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'], N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#...#', '#...#'], G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'] };
+  function bigText(F, s, u0, vTop, col) { var x = u0; for (var i = 0; i < s.length; i++) { var gl = FONT57[s[i]]; if (!gl) { x += 4; continue; } for (var r = 0; r < 7; r++) for (var c = 0; c < gl[r].length; c++) if (gl[r][c] === '#') F(x + c, vTop - r, 1, 1, col); x += gl[0].length + 1; } }
+  function pixText(F, s, u0, vTop, col, small) {
+    var x = u0;
+    for (var i = 0; i < s.length; i++) { var gl = FONT35[s[i]] || FONT35[' ']; for (var r = 0; r < 5; r++) for (var c = 0; c < 3; c++) if (gl[r][c] === '#') { if (small) F(x + c, vTop - r, 1, 1, col); else F(x + c * 2, vTop - r * 2 - 1, 2, 2, col); } x += small ? 4 : 7; }
+  }
+  // the coin crab: 14 x 10; f0-f3 scuttle, f4 claws up (proud), f5 claws up and a sparkle
+  function crabSheet() {
+    var W = 14, H = 10, o = mk(W * 6, H), q = o.g;
+    for (var f = 0; f < 6; f++) {
+      var ox = f * W, up = f >= 4, lg = f % 2;
+      // legs
+      for (var l = 0; l < 3; l++) { R(q, ox + 2 - (l === 1 ? lg : 0), 6 + l, 2, 1, '#a83a2a'); R(q, ox + 10 + (l === 1 ? lg : 0), 6 + l, 2, 1, '#a83a2a'); }
+      // body, the coin it wears for a shell, eyes on stalks, claws
+      R(q, ox + 3, 5, 8, 3, OUT); R(q, ox + 4, 5, 6, 2, '#d85a3a');
+      R(q, ox + 4, 2, 6, 4, OUT); R(q, ox + 5, 2, 4, 3, GOLD); R(q, ox + 5, 2, 2, 1, GOLDH); R(q, ox + 6, 3, 2, 1, GOLDD);
+      R(q, ox + 5, 0, 1, 2, '#2a1418'); R(q, ox + 8, 0, 1, 2, '#2a1418');
+      R(q, ox + 6, 0, 2, 1, GOLDH); R(q, ox + 6, 1, 1, 1, '#e84a6a');                                                 // the tiny crown
+      if (up) { R(q, ox, 1, 3, 3, '#d85a3a'); R(q, ox + 11, 1, 3, 3, '#d85a3a'); R(q, ox + 1, 0, 1, 1, '#f08a6a'); R(q, ox + 12, 0, 1, 1, '#f08a6a'); if (f === 5) R(q, ox + 13, 4, 1, 1, '#fff0a0'); }
+      else { R(q, ox, 4 + lg, 3, 2, '#d85a3a'); R(q, ox + 11, 4 + (1 - lg), 3, 2, '#d85a3a'); }
+    }
+    return o.c;
+  }
+  function dripSheet() {        // f0 a falling drop, f1-f3 a ripple ring spreading on the water
+    var o = mk(16 * 4, 8), q = o.g;
+    R(q, 7, 2, 2, 3, '#bff4ee'); R(q, 7, 2, 1, 1, '#ffffff');
+    [[3, 2], [5, 3], [7, 3]].forEach(function (rr, j) { var ox = (j + 1) * 16; ell(q, ox + 8, 4, rr[0], rr[1] * 0.6, 'rgba(200,250,244,' + (0.8 - j * 0.22).toFixed(2) + ')'); ell(q, ox + 8, 4, Math.max(1, rr[0] - 1), Math.max(0.5, rr[1] * 0.6 - 1), 'rgba(0,0,0,0)'); });
+    var d = q.getImageData(0, 0, 64, 8);                                                     // hollow the rings out
+    for (var f = 1; f < 4; f++) { var rr2 = [[3, 2], [5, 3], [7, 3]][f - 1]; for (var y = 0; y < 8; y++) for (var x = 0; x < 16; x++) { var dx = (x + 0.5 - 8) / Math.max(1, rr2[0] - 1.2), dy = (y + 0.5 - 4) / Math.max(0.6, rr2[1] * 0.6 - 0.9); if (dx * dx + dy * dy < 1) d.data[((y * 64) + f * 16 + x) * 4 + 3] = 0; } }
+    q.putImageData(d, 0, 0);
+    return o.c;
+  }
+  function glintSheet() { var o = mk(8, 2), q = o.g; R(q, 0, 0, 3, 1, 'rgba(240,255,250,0.9)'); R(q, 4, 0, 4, 1, 'rgba(255,236,180,0.8)'); R(q, 5, 1, 2, 1, 'rgba(255,236,180,0.5)'); return o.c; }
+
+  var CRAB_LINES = ['A crab wearing a gold coin for a shell and a crown for a hat. He waves both claws: "MINE." He is talking about everything.', 'The coin crab scuttles in front of the hoard and puffs himself up. He is guarding it. From you. And from Grizelda, mostly.', 'The coin crab polishes his coin with a claw, then holds still so you can admire it. You admire it. He is satisfied.'];
+  GW.Interior.addRoom(roomDef({
+    key: 'hulk-cellar', geom: GEOM2, title: 'The Sunken Cellar', sub: 'Grizelda\'s savings · mind the damp', subClosed: 'Lanterns low · the coins are glinting',
+    paint: paintCellar, overlays: uwOverlays(GEOM2, C_PORT, 233),
+    closed: function (sc, t) { return nightish(t); },
+    windowLine: function () { return 'Below the waterline: green water and a fish looking in.'; },
+    extraPeople: function () { return []; },
+    build: function (sc, art) {
+      ambience(sc, 'hulk-cellar');
+      var A = sc.A, T0 = 'gwi-cel-', cr = L.crisp, st = sc.cellar = { t: 0, drip: 900, dripI: 0, crab: { x: CRAB_PATH[0][0], y: CRAB_PATH[0][1], i: 1, wait: 0, proud: 0 } };
+      sc.frames(cr(sc, T0 + 'crab', crabSheet()), 6, 14, 10);
+      st.crabImg = A(sc.add.image(0, 0, T0 + 'crab', 'f0').setOrigin(0.5, 1).setDepth(150));
+      sc.frames(cr(sc, T0 + 'drip', dripSheet()), 4, 16, 8);
+      st.drop = A(sc.add.image(0, 0, T0 + 'drip', 'f0').setOrigin(0.5, 0.5).setDepth(5150).setAlpha(0));
+      if (!sc.textures.exists(T0 + 'glint')) { var gt = cr(sc, T0 + 'glint', glintSheet()); gt.add('a', 0, 0, 0, 3, 1); gt.add('b', 0, 4, 0, 4, 2); }
+      var gr = rng(5), G = L.G();
+      st.glints = [];
+      for (var i = 0; i < 14; i++) {
+        var gx = 0.6 + gr() * (G.NX - 1.2), gy = 0.6 + gr() * (G.NY - 1.2), bad = OBST['hulk-cellar'].some(function (o) { return obIn(o, gx, gy, 0.15); });
+        if (bad) continue; var p = P(gx, gy, 0);
+        st.glints.push({ im: A(sc.add.image(p[0], p[1], T0 + 'glint', i % 2 ? 'a' : 'b').setDepth(5160).setAlpha(0).setBlendMode(window.Phaser && Phaser.BlendModes ? Phaser.BlendModes.ADD : 1)), ph: gr() * 6.28, sp: 0.0015 + gr() * 0.002 });
+      }
+      sc.dyn.push(function (ax, ay) {                    // the coin crab
+        var b = st.crabImg; if (Math.abs(ax - b.x) < 11 && ay > b.y - 14 && ay < b.y + 3) return { kind: 'static', s: { x: b.x - 11, y: b.y - 14, w: 22, h: 17, kind: 'velda', fn: function () { L.sight('coin-crab'); st.crab.proud = 1800; }, texts: CRAB_LINES, info: function () { return { name: 'Coin crab', role: 'Guardian of the Sunken Cellar (self-appointed)', activity: st.crab.wait > 0 ? 'Standing guard over the hoard' : 'Patrolling the treasure' }; } } };
+        return null;
+      });
+    },
+    tick: function (sc, dt, t, time) {
+      var st = sc.cellar, art = sc.art; if (!st) return; if (sc.closing && sc.ambOff) sc.ambOff();
+      st.t += dt;
+      // the coin crab patrols a loop round the treasure (sideways, of course), stopping now and then to guard it
+      var c = st.crab;
+      if (c.proud > 0) c.proud -= dt;
+      else if (c.wait > 0) c.wait -= dt;
+      else {
+        var tg = CRAB_PATH[c.i], dx = tg[0] - c.x, dy = tg[1] - c.y, d = Math.hypot(dx, dy), stp = 0.55 * dt / 1000;
+        if (d <= stp) { c.x = tg[0]; c.y = tg[1]; c.i = (c.i + 1) % CRAB_PATH.length; if (c.i % 2 === 0) c.wait = 1500 + Math.random() * 2500; }
+        else { c.x += dx / d * stp; c.y += dy / d * stp; }
+      }
+      var cp = P(c.x, c.y, 0), moving = c.wait <= 0 && c.proud <= 0;
+      st.crabImg.setPosition(Math.round(cp[0]), Math.round(cp[1]) + 1).setDepth(100 + (c.x + c.y) * 10)
+        .setFrame(c.proud > 0 ? 'f' + (4 + (Math.floor(st.t / 200) % 2)) : moving ? 'f' + (Math.floor(st.t / 110) % 4) : (Math.floor(st.t / 1600) % 4 === 0 ? 'f4' : 'f0'));
+      // water glints twinkle under the lanterns
+      st.glints.forEach(function (gl) { gl.im.setAlpha(Math.max(0, Math.sin(st.t * gl.sp + gl.ph)) * 0.8); });
+      // a drip from the beam every few seconds: falls, then a ring spreads on the water
+      st.drip -= dt;
+      if (st.drip <= 0 && !st.dropOn) { st.dropOn = { at: art.dripAt[st.dripI++ % art.dripAt.length], k: 0 }; }
+      if (st.dropOn) {
+        var dr = st.dropOn, a = dr.at, fall = 96;
+        dr.k += dt;
+        if (dr.k < 600) { var yy = a[1] + fall * Math.pow(dr.k / 600, 2); st.drop.setFrame('f0').setPosition(a[0], Math.round(yy)).setAlpha(0.9); }
+        else if (dr.k < 1300) { st.drop.setFrame('f' + Math.min(3, 1 + Math.floor((dr.k - 600) / 240))).setPosition(a[0], a[1] + fall).setAlpha(1 - (dr.k - 600) / 800); }
+        else { st.drop.setAlpha(0); st.dropOn = null; st.drip = 2200 + Math.random() * 2600; if (Math.random() < 0.12) sc.say(pick(['Plip.', 'Plop.', 'Plip. Plip. Plop.']), a[0], a[1] + fall - 10, 'parch'); }
+      }
+      void t; void time;
+    }
+  }));
+
   // ------------------------------------------------------------------ test hooks (headless lane checks)
-  GW.CayRooms = { KEYS: ['cay-hulk'], _obst: OBST, _doors: DOORS };
+  GW.CayRooms = { KEYS: ['cay-hulk', 'hulk-cellar'], _obst: OBST, _doors: DOORS, _crab: CRAB_PATH };
 })();

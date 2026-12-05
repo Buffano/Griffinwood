@@ -241,15 +241,17 @@
   function signXY() { return GW.iso(SIGN_AT.gx, SIGN_AT.gy); }
   function buildVillage(scene) {
     var sg = paintSign(), art = S.art = { boat: paintBoat(), sign: sg.c };
-    crisp(scene, 'gwf-boat', art.boat); crisp(scene, 'gwf-sign', sg.c); crisp(scene, 'gwf-glow', glowTex()); crisp(scene, 'gwf-puff', puffTex()); crisp(scene, 'gwf-foam', foamTex());
+    // v22: Phaser gets its own copy of the Belle; the crossing keeps a private canvas (seaBoat()) that no texture can ever touch.
+    // The lamp glow key was 'gwf-glow', which js/festival.js also uses (each removed the other's texture): now 'gwf-lampglow'.
+    crisp(scene, 'gwf-boat', copyCanvas(art.boat)); crisp(scene, 'gwf-sign', sg.c); crisp(scene, 'gwf-lampglow', glowTex()); crisp(scene, 'gwf-puff', puffTex()); crisp(scene, 'gwf-foam', foamTex());
     var bp = boatXY(), sp = signXY(), dB = GW.depth(32.2, 29.1), dS = GW.depth(SIGN_AT.gx, SIGN_AT.gy) + 6;
     S.foam = scene.add.image(bp.x, bp.y + 2, 'gwf-foam').setOrigin(0.5, 0.5).setScale(2).setDepth(dB - 2).setAlpha(0.8);
     S.foam.setPosition(bp.x + 36, bp.y + 14);
     S.boat = scene.add.image(bp.x, bp.y, 'gwf-boat').setOrigin(1 - BOX / BW, BOY / BH).setScale(2).setDepth(dB).setFlipX(true);
     S.sign = scene.add.image(sp.x, sp.y, 'gwf-sign').setOrigin(SFXM / SW, SFY / SH).setScale(2).setDepth(dS);
     var ADD = (window.Phaser && Phaser.BlendModes) ? Phaser.BlendModes.ADD : 1;
-    S.glowSign = scene.add.image(sp.x + (sg.lamp.x - SFXM) * 2, sp.y + (sg.lamp.y - SFY) * 2, 'gwf-glow').setScale(2.6).setDepth(900100).setBlendMode(ADD).setAlpha(0);
-    S.glowBoat = scene.add.image(bp.x - (BOAT_LAMP.x - BOX) * 2, bp.y + (BOAT_LAMP.y - BOY) * 2, 'gwf-glow').setScale(2.3).setDepth(900100).setBlendMode(ADD).setAlpha(0);
+    S.glowSign = scene.add.image(sp.x + (sg.lamp.x - SFXM) * 2, sp.y + (sg.lamp.y - SFY) * 2, 'gwf-lampglow').setScale(2.6).setDepth(900100).setBlendMode(ADD).setAlpha(0);
+    S.glowBoat = scene.add.image(bp.x - (BOAT_LAMP.x - BOX) * 2, bp.y + (BOAT_LAMP.y - BOY) * 2, 'gwf-lampglow').setScale(2.3).setDepth(900100).setBlendMode(ADD).setAlpha(0);
     S.puffs = [];
     for (var i = 0; i < 3; i++) S.puffs.push({ im: scene.add.image(0, 0, 'gwf-puff').setDepth(dB + 2).setAlpha(0), t: i * 1200 });
     S.zoneSign = { x0: sp.x - 104, x1: sp.x + 40, y0: sp.y - 150, y1: sp.y + 6, cx: sp.x - 30, top: sp.y - 152 };
@@ -454,12 +456,26 @@
       if (nightK > 0.3) { g.fillStyle = '#ffd890'; [[6, 14], [14, 10], [38, 22]].forEach(function (q) { g.fillRect(kx + Math.round(q[0] * s), hz - Math.round(6 * s) - Math.round(q[1] * s), 2, 2); }); }
     }
   }
+  // v22: the boat in the crossing must always draw. Both pictures are private copies, checked for real pixels; a failed lookup is
+  // never cached (v21 cached null forever), and if the Tempest cannot be drawn the Belle sails in its place.
+  function copyCanvas(src) { if (!src || !src.width || !src.height) return null; var o = cv(src.width, src.height); o.g.drawImage(src, 0, 0); return o.c; }
+  function hasPixels(c) {
+    if (!c || !c.width || !c.height) return false;
+    var r = safe(function () { var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, i, step = Math.max(4, Math.floor(d.length / 4 / 4000) * 4); for (i = 3; i < d.length; i += step) if (d[i] > 0) return true; return false; }, 'pixels');
+    return r !== false;                       // unreadable counts as fine (draw it anyway)
+  }
+  function seaBoat() {                     // the Brinehaven Belle for the crossing
+    if (S.seaBelle && S.seaBelle.width) return S.seaBelle;
+    var b = safe(function () { return copyCanvas(paintBoat()); }, 'belle'); S.seaBelle = b && hasPixels(b) ? b : null;
+    return S.seaBelle;
+  }
   function tempestArt() {                // v21: the Purring Tempest from js/pirate-isle.js, scaled to sit in the crossing (null if missing)
-    if (S.ship !== undefined) return S.ship;
+    if (S.ship && S.ship.c && S.ship.c.width) return S.ship;
     S.ship = null;
-    var a = GW.Cay && GW.Cay._shipArt ? GW.Cay._shipArt : GW.Pirate && GW.Pirate._art && typeof GW.Pirate._art.shipA === 'function' ? safe(function () { return GW.Pirate._art.shipA(); }, 'ship') : null;
-    if (a && a.c) S.ship = { c: a.c, ax: a.ax, ay: a.ay, k: Math.min(1, 130 / Math.max(1, a.c.height)) };
-    return S.ship;
+    var a = GW.Cay && GW.Cay._shipArt && GW.Cay._shipArt.c ? GW.Cay._shipArt : GW.Pirate && GW.Pirate._art && typeof GW.Pirate._art.shipA === 'function' ? safe(function () { return GW.Pirate._art.shipA(); }, 'ship') : null;
+    var c = a && copyCanvas(a.c);
+    if (c && hasPixels(c) && isFinite(a.ax) && isFinite(a.ay)) S.ship = { c: c, ax: a.ax, ay: a.ay, k: Math.min(1, 130 / Math.max(1, c.height)) };
+    return S.ship;                         // null now means "try again next frame", not "never"
   }
   function drawSea(o, X, ms) {           // X = crossing state, ms = elapsed
     var cvs = o.cv, el = o.el, px = Math.max(2, Math.round(Math.min(window.innerWidth, (window.innerHeight || 700) * 1.2) / 300)), W = Math.max(80, Math.ceil(el.clientWidth / px || window.innerWidth / px)), H = Math.max(60, Math.ceil((el.clientHeight || window.innerHeight) / px));
@@ -479,8 +495,8 @@
     // the departure shore recedes behind the boat, the destination rises ahead
     var isleK = (DESTS[X.dest] && DESTS[X.dest].shore) || 'isle', fromK = out ? 'village' : isleK, toK = out ? isleK : 'village';
     var fromX = out ? W * (0.26 - 0.62 * ease) : W * (0.74 + 0.62 * ease), toX = out ? W * (1.12 - 0.42 * ease) : W * (-0.12 + 0.42 * ease);
-    shoreArt(g, fromK, fromX, hz, sS * (0.9 - 0.45 * ease), K, ms, 0.35 + 0.4 * ease);
-    shoreArt(g, toK, toX, hz, sS * (0.5 + 0.55 * ease), K, ms, 0.6 - 0.35 * ease);
+    g.save(); safe(function () { shoreArt(g, fromK, fromX, hz, sS * (0.9 - 0.45 * ease), K, ms, 0.35 + 0.4 * ease); }, 'shore'); g.restore();   // v22: a shore that fails can no longer take the boat down with it
+    g.save(); safe(function () { shoreArt(g, toK, toX, hz, sS * (0.5 + 0.55 * ease), K, ms, 0.6 - 0.35 * ease); }, 'shore'); g.restore();
     // sea: banded gradient with wave dashes that slide against the direction of travel
     for (y = hz; y < H; y++) {
       var kk = (y - hz) / (H - hz); g.fillStyle = mix(K.s0, K.s1, Math.pow(kk, 0.8)); g.fillRect(0, y, W, 1);
@@ -489,26 +505,39 @@
     }
     if (nightK > 0.4) { for (i = 0; i < 14; i++) { var gy2 = hz + 2 + ((i * 11 + Math.floor(ms / 250)) % Math.max(3, Math.round((H - hz) * 0.5))); g.fillStyle = 'rgba(244,240,216,' + (0.2 + (i % 3) * 0.1).toFixed(2) + ')'; g.fillRect(Math.round(W * 0.22) + ((i * 7) % 9) - 4, gy2, 2 + (i % 3), 1); } }
     // the ferry, bobbing; the sprite's bow points down-left, so mirror it to head right (outward) and leave it as is to head left (home)
-    var bs = (H >= 440 && W >= 700) ? 2 : 1, boat = S.art && S.art.boat, bob = Math.round(Math.sin(ms / 420) * 1.3 * bs), bx = Math.round(W * 0.5), by = Math.round(hz + (H - hz) * 0.5) + bob;
-    var ship = X.dest === 'cay' ? tempestArt() : null;
-    if (ship) {                                         // v21: Roarick's Purring Tempest carries you to the Cay (drawn along a; its bow points up-left)
+    var bs = (H >= 440 && W >= 700) ? 2 : 1, boat = seaBoat(), bob = Math.round(Math.sin(ms / 420) * 1.3 * bs), bx = Math.round(W * 0.5), by = Math.round(hz + (H - hz) * 0.5) + bob;
+    var ship = X.dest === 'cay' ? tempestArt() : null, drew = null;
+    if (ship) drew = safe(function () { drawTempest(g, ship, X, ms, bx, by, bs, dir, out, nightK); return 'tempest'; }, 'tempest');
+    if (!drew && boat) drew = safe(function () { drawBelle(g, boat, ms, bx, by, bs, dir, out, nightK); return 'belle'; }, 'belle');
+    if (!drew) { g.fillStyle = OUT; g.fillRect(bx - 22, by - 9, 44, 12); g.fillStyle = '#8a5a34'; g.fillRect(bx - 20, by - 8, 40, 10); g.fillStyle = CREAM; g.fillRect(bx - 4, by - 30, 2, 22); g.fillRect(bx - 2, by - 28, 14, 12); drew = 'plain'; }
+    S.lastBoat = drew;
+    drawRest(g, X, ms, W, H, hz, K, nightK, cayK, dir);
+  }
+  function drawTempest(g, ship, X, ms, bx, by, bs, dir, out, nightK) {
+    var i;
+    {                                         // v21: Roarick's Purring Tempest carries you to the Cay (drawn along a; its bow points up-left)
       for (i = 0; i < 26; i++) { var wk2 = (i * 5 + Math.floor(ms / 70)) % 110, wy2 = by + Math.round((8 + ((i * 5) % 9)) * bs * 0.8); g.fillStyle = 'rgba(220,240,236,' + Math.max(0.08, 0.6 - wk2 / 170).toFixed(2) + ')'; g.fillRect(Math.round(bx - dir * (40 + wk2) * bs), wy2, Math.max(2, Math.round((6 - wk2 / 24) * bs)), bs); }
       var sk2 = ship.k * bs;
-      g.save(); g.translate(bx, by); if (!out) g.scale(-1, 1);
-      g.drawImage(ship.c, -Math.round(ship.ax * sk2), -Math.round(ship.ay * sk2), Math.round(ship.c.width * sk2), Math.round(ship.c.height * sk2));
-      g.restore();
+      g.save(); try { g.translate(bx, by); if (!out) g.scale(-1, 1);
+      g.drawImage(ship.c, -Math.round(ship.ax * sk2), -Math.round(ship.ay * sk2), Math.round(ship.c.width * sk2), Math.round(ship.c.height * sk2)); } finally { g.restore(); }
       if (nightK > 0.3) halo(g, Math.round(bx - dir * 30 * bs), Math.round(by - 14 * bs), 16 * bs, '255,190,90', 0.8 * nightK, true);
-    } else if (boat) {
+    }
+  }
+  function drawBelle(g, boat, ms, bx, by, bs, dir, out, nightK) {
+    var i;
+    {
       for (i = 0; i < 22; i++) {                       // wake trailing behind the stern
         var wk = (i * 5 + Math.floor(ms / 70)) % 96, wy = by + Math.round((10 + ((i * 5) % 7)) * bs * 0.8);
         g.fillStyle = 'rgba(236,248,255,' + Math.max(0.1, 0.75 - wk / 130).toFixed(2) + ')'; g.fillRect(Math.round(bx - dir * (14 + wk * 0.9) * bs), wy, Math.max(2, Math.round((5 - wk / 22) * bs)), bs);
       }
-      g.save(); g.translate(bx, by); if (out) g.scale(-1, 1);
-      g.drawImage(boat, -Math.round(BW * bs / 2), -Math.round(BH * bs * 0.66), BW * bs, BH * bs);
-      g.restore();
+      g.save(); try { g.translate(bx, by); if (out) g.scale(-1, 1);
+      g.drawImage(boat, -Math.round(BW * bs / 2), -Math.round(BH * bs * 0.66), BW * bs, BH * bs); } finally { g.restore(); }
       for (i = 0; i < 7; i++) { var sp2 = ((ms / 70) + i * 3) % 14; g.fillStyle = 'rgba(240,250,255,' + Math.max(0.1, 0.95 - sp2 / 15).toFixed(2) + ')'; g.fillRect(Math.round(bx + dir * (20 + sp2 * 1.6) * bs), Math.round(by + (12 - sp2 * 0.4) * bs), 2 * bs, bs); }
       if (nightK > 0.3) halo(g, Math.round(bx + (BOAT_LAMP.x - BW / 2) * bs * (out ? -1 : 1)), Math.round(by + (BOAT_LAMP.y - BH * 0.66) * bs), 18 * bs, '255,190,90', 0.95 * nightK, true);
-    } else { g.fillStyle = '#8a5a34'; g.fillRect(bx - 20, by - 8, 40, 10); }
+    }
+  }
+  function drawRest(g, X, ms, W, H, hz, K, nightK, cayK, dir) {
+    var i;
     for (i = 0; i < GULLS.length; i++) { var gl = GULLS[i], gx = (((gl[0] * W + ms * gl[2] * W * 0.05 * (i % 2 ? -1 : 1)) % (W + 20)) + W + 20) % (W + 20) - 10, gy = Math.round(hz * (0.3 + gl[1]) + Math.sin(ms / 300 + i) * 2), up = Math.floor(ms / 220 + i) % 2;
       g.fillStyle = nightK > 0.4 ? 'rgba(200,210,235,0.7)' : '#fdfdfd'; g.fillRect(Math.round(gx), gy + (up ? 0 : 1), 2, 1); g.fillRect(Math.round(gx) - 2, gy + (up ? 1 : 0), 2, 1); g.fillRect(Math.round(gx) + 2, gy + (up ? 1 : 0), 2, 1); }
     if (cayK > 0) {                                     // v21: fog banks drifting across the Cay crossing, with a green glow in them at night
@@ -615,7 +644,8 @@
   F._setClock = function (fn) { S.clock = fn; };
   F._state = function () { return { busy: S.busy, away: S.away, where: S.where || null, cross: S.cross ? { dir: S.cross.dir, dest: S.cross.dest, swapped: S.cross.swapped } : null, installed: S.installed }; };
   F._paint = function () { return { boat: paintBoat(), sign: paintSign().c, W: BW, H: BH }; };
-  F._drawSea = function (cvsEl, dir, ms, t, dest) { var o = { cv: cvsEl, el: { clientWidth: cvsEl.width, clientHeight: cvsEl.height }, g: cvsEl.getContext('2d') }; if (!S.art) S.art = { boat: paintBoat() }; S.opts = S.opts || {}; var keep = S.opts.getTime; S.opts.getTime = function () { return t; }; drawSea(o, { dir: dir, t: t, dest: dest || 'brinehaven' }, ms); S.opts.getTime = keep; };
+  F._drawSea = function (cvsEl, dir, ms, t, dest) { var o = { cv: cvsEl, el: { clientWidth: cvsEl.width, clientHeight: cvsEl.height }, g: cvsEl.getContext('2d') }; S.opts = S.opts || {}; var keep = S.opts.getTime; S.opts.getTime = function () { return t; }; drawSea(o, { dir: dir, t: t, dest: dest || 'brinehaven' }, ms); S.opts.getTime = keep; };
+  F._lastBoat = function () { return S.lastBoat || null; };   // v22: 'tempest' | 'belle' | 'plain' (which boat the last crossing frame drew)
   F._line = function (dir, dest) { return pickLine(dir, dest); };
   F.install = function (scene, opts) {
     if (!scene || !scene.add || !scene.textures) return false;

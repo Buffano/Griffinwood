@@ -27,6 +27,13 @@
  *   GW.PirateRival.eggPos()        { id: { x, y } } world positions for the isle's egg stars; bindEgg(id, star, zone) lets a star ride the ship
  *   GW.PirateRival.bubbles()       how many duel shouts are showing (js/pirate-life.js counts them against its cap of 3)
  *   GW.PirateRival.ship()          { x, y, gx, gy, mode, visible }  ·  GW.PirateRival._debug()
+ *
+ * v22: every morning the Duchess sails to Griffinwood (js/duchess-visit.js draws her there, with her crew ashore on the south pier).
+ *   GW.PirateRival.VISIT           { a: 0.215, b: 0.385, out: 0.016, back: 0.016 }  the morning trip, day fractions (before the 0.400 duel)
+ *   GW.PirateRival.away(t)         true while the Duchess and her crew are away from Saltfang (the whole window, sailing out and back included)
+ *   GW.PirateRival.visitPhase(t)   { mode: 'home'|'leaving'|'away'|'returning', k }   (Saltfang's view of the trip)
+ *   GW.PirateRival.crewAboard(t)   false while away (for the duchess-deck room: nobody aboard, the ship is gone)
+ *   On Saltfang she sails off west at the start, her mooring shows a buoy with a note while she is away, and she reverses home at the end.
  */
 (function () {
   'use strict';
@@ -81,6 +88,18 @@
   RV.isDuel = function (t) { return phase(t).mode !== 'moored'; };
   RV.isAfter = function (t) { return !!phase(t).after; };
   RV.DUELS = DUELS; RV.AFTER = AFTER;
+  // v22: the morning trip to Griffinwood (js/duchess-visit.js reads this same window)
+  var VISIT = { a: 0.215, b: 0.385, out: 0.016, back: 0.016 };
+  function visitPhase(t) {
+    t = frac(t); var V = VISIT;
+    if (t < V.a || t >= V.b) return { mode: 'home', k: 0 };
+    if (t < V.a + V.out) return { mode: 'leaving', k: (t - V.a) / V.out };
+    if (t >= V.b - V.back) return { mode: 'returning', k: (t - (V.b - V.back)) / V.back };
+    return { mode: 'away', k: (t - V.a - V.out) / (V.b - V.back - V.a - V.out) };
+  }
+  RV.VISIT = VISIT; RV.visitPhase = visitPhase;
+  RV.away = function (t) { return visitPhase(t).mode !== 'home'; };
+  RV.crewAboard = function (t) { return !RV.away(t); };
 
   // where she lies: moored off the south beach, and the duelling spot out in the open water south-west of the Tempest
   var MOOR = { gx: 27.4, gy: 22.9 }, DUEL = { gx: 17.15, gy: 29.15 };            // she sails west, bow first, and reverses home
@@ -280,6 +299,17 @@
   // =====================================================================================================
   // build (inside the isle's install)
   // =====================================================================================================
+  // v22: a red-and-white mooring buoy with a little purple pennant and a note tied on with string (18 x 24)
+  function artBuoy() {
+    var o = cnv(18, 26), g = o.g;
+    rect(g, 6, 2, 1, 12, '#4a3a4a'); rect(g, 7, 2, 6, 4, '#7a46b0'); rect(g, 7, 3, 4, 1, '#9a6ad0');                   // the pole and pennant
+    rect(g, 4, 12, 9, 3, '#e8e0d0'); rect(g, 3, 15, 11, 3, '#c83a3a'); rect(g, 3, 18, 11, 3, '#e8e0d0'); rect(g, 4, 21, 9, 2, '#c83a3a');
+    rect(g, 4, 15, 1, 6, '#f06a5a'); rect(g, 12, 15, 1, 6, '#8a2a2a');
+    rect(g, 9, 8, 6, 5, '#f4ecd8'); rect(g, 10, 9, 4, 1, '#6a5a4a'); rect(g, 10, 11, 3, 1, '#6a5a4a'); rect(g, 8, 8, 1, 1, '#8a7a5a');   // the note
+    return outl(o);
+  }
+  var BUOY_LINES = ['A buoy where the Duchess should be. A soggy note is tied to it: "Gone to Griffinwood for a towel. Back for the duel. Do NOT touch my mooring, Goldmane. -M.D."',
+    'The Duchess\'s empty mooring. Somebody has added to the note in pencil: "Bring us back a biscuit. -Pip". Somebody else: "No. -M.D."'];
   RV.build = function (kit) {
     if (S.built || !kit || !kit.scene || !GW.IslandArt) return false;
     S.kit = kit; var sc = kit.scene, t0 = Date.now();
@@ -325,6 +355,11 @@
     S.shipZone = kit.zone('duchess', 0, 0, 200, 220, { label: 'The Slightly Damp Duchess', pri: 1, act: function () { clickShip(); } });
     kit.zone('scoreboard', bp.x, bp.y - 36, 70, 80, { label: 'Duel scoreboard', pri: 2, lines: BOARD_LINES });
     kit.zone('sockpile', spp.x, spp.y - 10, 50, 36, { label: 'Socks?', pri: 1, lines: ['A heap of socks on the sand, still smoking slightly.'] });
+    // v22: the mooring buoy with a note, shown while she is away at Griffinwood
+    var mp = kit.iso(MOOR.gx, MOOR.gy), bu = artBuoy();
+    S.buoy = kit.reg(sc.add.image(mp.x, mp.y + 14, kit.tex('rv-buoy', bu.c)).setOrigin(0.5, 0.86).setScale(2).setDepth(kit.depth(MOOR.gx, MOOR.gy) + 4).setAlpha(0));
+    S.buoyZone = kit.zone('duchess-buoy', -99999, -99999, 60, 70, { label: 'An empty mooring', pri: 1, lines: BUOY_LINES });
+    S.buoyAt = { x: mp.x, y: mp.y - 10 };
     S.bubs = []; S.nextShot = 0; S.shotN = 0; S.inFight = false; S.lastSfx = 0; S.eggBind = {};
     if (GW.Pirate && GW.Pirate.on) GW.Pirate.on(function (ev) { if (ev !== 'leave') return; (S.bubs || []).forEach(function (b) { try { b.t.destroy(); } catch (e) { /* gone */ } }); S.bubs = []; });   // no shout left floating over the village
     S.built = true; S.buildMs = Date.now() - t0;
@@ -334,7 +369,8 @@
   var BOARD_LINES = ['The duel scoreboard. Both crews have tallied. Both crews have rubbed out the other crew\'s tallies. Both crews are winning.', 'In chalk, in two handwritings: "TEMPEST WON" "NO WE DID" "DID NOT" "DID TOO (signed, Her Grace)".', 'At the bottom, very small: "Squawkins has audited this board. It is a draw. Nobody is happy."'];
 
   function clickShip() {
-    var kit = S.kit, ph = phase(kit.getT()), p = S.pos;
+    var kit = S.kit, ph = phase(kit.getT()), p = S.pos, vp = visitPhase(kit.getT());
+    if (vp.mode !== 'home') { kit.say(p.x, p.y - 150, vp.mode === 'returning' ? 'The Duchess is reversing onto her mooring. With great dignity. Please do not watch.' : 'The Duchess is heading off to Griffinwood. Wren shouts from the rigging: "Back for the duel!"'); return; }
     if (ph.mode !== 'moored') { kit.say(p.x, p.y - 150, ph.mode === 'back' ? 'The Duchess is reversing home. With great dignity. Please do not watch.' : 'Not now! The Duchess is busy losing a duel. (She says she is winning.)'); return; }
     kit.enterRoom('duchess-deck', p.x, p.y - 100, 'Gully Brack waves from the rail: "Her Grace is not receiving visitors. She is drying."');
   }
@@ -347,18 +383,28 @@
     else if (ph.mode === 'back') { k = 1 - ease(ph.k); }
     g = { gx: a.gx + (b.gx - a.gx) * k, gy: a.gy + (b.gy - a.gy) * k };
     if (ph.mode === 'fight') { var dr = Math.sin((time || 0) * 0.0009) * 0.12; g.gx += dr; g.gy += dr; }
-    return { gx: g.gx, gy: g.gy, art: art };
+    var vp = visitPhase(S.kit ? S.kit.getT() : 0), vk = 0, alpha = 1;                    // v22: off to Griffinwood (west, bow first), home again in reverse
+    if (vp.mode === 'leaving') { vk = ease(vp.k); alpha = vp.k < 0.55 ? 1 : 1 - (vp.k - 0.55) / 0.45; }
+    else if (vp.mode === 'returning') { vk = 1 - ease(vp.k); alpha = vp.k > 0.45 ? 1 : vp.k / 0.45; }
+    else if (vp.mode === 'away') return { gx: MOOR.gx + 60, gy: MOOR.gy + 60, art: art, alpha: 0, away: true };
+    if (vk) g = { gx: MOOR.gx + (b.gx - MOOR.gx) * vk, gy: MOOR.gy + (b.gy - MOOR.gy) * vk };
+    return { gx: g.gx, gy: g.gy, art: art, alpha: alpha, away: false };
   }
   function place(ph, time) {
     var kit = S.kit, q = shipPlace(ph, time), p = kit.iso(q.gx, q.gy), bob = Math.round(Math.sin((time || 0) * 0.0013 + 1) * 1) * 2;
     var tilt = ph.mode === 'fight' ? Math.sin((time || 0) * 0.002) * 0.012 : 0;
     S.pos = { x: p.x, y: p.y + bob, gx: q.gx, gy: q.gy, art: q.art };
     ['cruise'].forEach(function (n) {
-      var on = n === q.art ? 1 : 0, im = S.hull[n];
+      var on = n === q.art ? (q.alpha == null ? 1 : q.alpha) : 0, im = S.hull[n];
       im.setPosition(p.x, p.y + 6 + bob).setDepth(kit.depth(q.gx, q.gy) + 6).setAlpha(on).setRotation(tilt);
       if (S.glow[n]) S.glow[n].setPosition(p.x, p.y + 6 + bob).setRotation(tilt).gwOn = on;
     });
     if (S.foam) S.foam.setPosition(p.x, p.y + 10);
+    if (S.buoy) {                                                                         // v22: the buoy marks her empty mooring
+      var vb = visitPhase(kit.getT()), ba = vb.mode === 'away' ? 1 : vb.mode === 'leaving' ? Math.max(0, (vb.k - 0.4) / 0.6) : vb.mode === 'returning' ? Math.max(0, 1 - vb.k / 0.6) : 0;
+      S.buoy.setAlpha(ba).setY(S.buoyAt.y + 24 + Math.round(Math.sin((time || 0) * 0.002) * 1.5) * 2);
+      var bz = S.buoyZone; if (bz) { if (ba > 0.5) { bz.x0 = S.buoyAt.x - 30; bz.x1 = S.buoyAt.x + 30; bz.y0 = S.buoyAt.y - 30; bz.y1 = S.buoyAt.y + 40; } else { bz.x0 = bz.x1 = bz.y0 = bz.y1 = -99999; } }
+    }
     var A = S.art[q.art];
     function wp(pt) { return { x: p.x + (pt[0] - A.ax) * 2, y: p.y + 6 + bob + (pt[1] - A.ay) * 2 }; }
     S.wp = wp;
@@ -520,7 +566,8 @@
       place(ph, time);
       var n = kit.night ? kit.night() : 0, d = kit.dusk ? kit.dusk() : 0, win = clamp(n + d * 0.8, 0, 1);
       ['cruise'].forEach(function (k) { var g = S.glow[k]; if (g) g.setAlpha((g.gwOn || 0) * win * 0.9); });
-      if (S.foam) S.foam.setAlpha((ph.mode === 'out' || ph.mode === 'back' ? 0.85 : 0.5 + 0.2 * Math.sin(time * 0.0017)) * (1 - 0.35 * n));
+      var vq = visitPhase(t), vis = vq.mode === 'home' ? 1 : vq.mode === 'away' ? 0 : vq.mode === 'leaving' ? Math.max(0, 1 - vq.k * 1.4) : Math.max(0, vq.k * 1.4 - 0.4);
+      if (S.foam) S.foam.setAlpha((ph.mode === 'out' || ph.mode === 'back' || vq.mode === 'leaving' || vq.mode === 'returning' ? 0.85 : 0.5 + 0.2 * Math.sin(time * 0.0017)) * (1 - 0.35 * n) * vis);
       tickFight(ph, time);
       tickPatches(ph);
       tickBoard(ph, time);

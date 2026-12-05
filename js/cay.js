@@ -14,7 +14,7 @@
  *   GW.Cay.list()                 the people here now [{id,name,role,activity,here}] for the villager list
  *   GW.Cay.ninefogInside(t) / grizeldaInside(t)   when they are in the Hollow Hulk instead (js/interior-cay.js reads these)
  *   GW.Cay.world                  { cols, rows, iso, depth, blocked:Set, spots, bounds, center, offset, cellAt }
- * Eggs (room 'cay'): cay-headstone-pun, cay-hat-seeks-head, cay-roarick-hides.     Bestiary: onSight('wisp-crab').
+ * Eggs (room 'cay'): cay-headstone-pun (v22: now a signpost; id kept for saved progress), cay-hat-seeks-head, cay-roarick-hides.     Bestiary: onSight('wisp-crab').
  * People: Captain Wispwell Ninefog (a ghost captain, very bad at haunting), Grizelda Gloam (a cheerful skeleton landlady who keeps
  *   losing her jaw), Captain Roarick Goldmane (pacing the jetty, jumping at shadows; he hides behind the barrels at night, "on purpose").
  * Audio: GW.Audio.setRoomAmbience('cay') while here (the lead maps that key to a fog / ghost bed), null on leaving.
@@ -65,7 +65,7 @@
   var L = {
     galleon: { a: 5.4, b0: 2.4, b1: 9.4 },          // the beached ghost galleon, hull along +b, its door in the side that faces us (+a)
     door: { gx: 7.15, gy: 6.9 },
-    graves: [[11.2, 5.2, 0], [12.4, 4.9, 1], [13.6, 5.3, 2], [14.8, 5.8, 3], [11.6, 6.4, 4], [16.0, 6.6, 5], [13.0, 6.4, 6]],
+    signs: [[11.2, 5.2, 0], [12.4, 4.9, 1], [13.6, 5.3, 2], [14.8, 5.8, 3], [11.6, 6.4, 4], [16.0, 6.6, 5], [13.0, 6.4, 6]],   // v22: driftwood signposts (were headstones)
     tea: { x: 12.3, y: 10.0 },
     lamps: [[10.4, 10.4], [13.9, 9.0]],
     jetty: { x0: 21, nx: 4, y: 9 },
@@ -83,7 +83,7 @@
     return [
       { k: 'rocks', gx: 3.0, gy: 4.0, block: true }, { k: 'rocks', gx: 16.8, gy: 11.2, block: true }, { k: 'rocks', gx: 4.2, gy: 9.0, block: true },
       { k: 'driftwood', gx: 10.4, gy: 12.4 }, { k: 'driftwood', gx: 16.0, gy: 8.4 }, { k: 'driftwood', gx: 8.6, gy: 4.7 },
-      { k: 'coffin', gx: 16.6, gy: 5.6, block: true, say: 'coffin' }, { k: 'shovel', gx: 10.2, gy: 6.0, block: true, say: 'shovel' }
+      { k: 'wardrobe', gx: 16.6, gy: 5.6, block: true, say: 'wardrobe' }, { k: 'shovel', gx: 10.2, gy: 6.0, block: true, say: 'shovel' }
     ];
   }
   function plan() {
@@ -95,7 +95,7 @@
     function unblock(a, b) { delete blocked[key(a, b)]; }
     for (y = 0; y < ROWS; y++) for (x = 0; x < COLS + 4; x++) { if (field(x, y) < -0.6) land[key(x, y)] = true; else block(x, y); }
     for (y = Math.ceil(L.galleon.b0); y <= Math.floor(L.galleon.b1); y++) for (x = 4; x <= 6; x++) block(x, y);      // the hull
-    L.graves.forEach(function (g) { block(g[0], g[1]); });
+    L.signs.forEach(function (g) { block(g[0], g[1]); });
     block(L.tea.x, L.tea.y);
     L.lamps.forEach(function (q) { block(q[0], q[1]); });
     L.barrels.forEach(function (q) { block(q[0], q[1]); });
@@ -107,7 +107,7 @@
     function fixed(name, gx, gy, facing) { spots[name] = { gx: gx, gy: gy, facing: facing || 'down' }; }
     fixed('ferry-landing', 23, 9, 'left'); fixed('jetty-end', 24, 9, 'right'); fixed('jetty-base', 21, 9, 'left');
     fixed('hulk-door', 8, 7, 'left'); fixed('hulk-front', 9, 8, 'left');
-    fixed('graves', 13, 6, 'up'); fixed('tea-n', 12, 9, 'down'); fixed('tea-s', 13, 11, 'up');
+    fixed('signposts', 13, 6, 'up'); fixed('tea-n', 12, 9, 'down'); fixed('tea-s', 13, 11, 'up');
     fixed('barrels', 19, 9, 'right'); fixed('beach-1', 10, 11, 'down'); fixed('beach-2', 15, 10, 'down'); fixed('spit', 3, 7, 'left');
     spots.arrival = { gx: spots['ferry-landing'].gx, gy: spots['ferry-landing'].gy, facing: 'left' };
     Object.keys(spots).forEach(function (k) { unblock(spots[k].gx, spots[k].gy); });
@@ -247,18 +247,18 @@
   // ---------- words (nods stay in the words) ----------
   var LINES = {
     galleon: ['The Hollow Hulk: a galleon that ran aground so long ago the sand has grown a tide-line on her. Her door is a hole. It is open.', 'A ghost ship, beached on her side. She creaks in a minor key.', 'Painted on the stern, very faded: "THE EVERLASTING." She did, technically.'],
-    headstones: [
-      'A driftwood headstone: "HERE LIES CAPTAIN FIBB. HE ALSO LIED EVERYWHERE ELSE."',
-      'A driftwood headstone: "R.I.P. SEAN THE SEAGULL. HE CAME, HE SAW, HE ATE A CHIP."',
-      'A driftwood headstone: "AL B. BACK." There is no body. There is a note: "gone for milk."',
-      'A driftwood headstone: "HERE LIES NOBODY. NOBODY WAS HERE." Very spooky. Very tidy.',
-      'A driftwood headstone: "IN LOVING MEMORY OF THE BOAT I WAS TOLD WAS FINE."',
-      'A driftwood headstone: "DIG HERE FOR TREASURE." Below, in another hand: "Please do not. —Management (Grizelda)."',
-      'A driftwood headstone: "WATCH THIS SPACE." It is mostly space.'],
+    signposts: [
+      'A driftwood signpost. One arrow says "THIS WAY". The other says "ALSO THIS WAY". The gull on top is pointing a third way.',
+      'A signpost: "MOURNWHISTLE BEACH. NO SWIMMING. NO RUNNING. NO BOO-ING BEFORE NOON."',
+      'A signpost: "NOWHERE, 3 MILES." Below it: "SOMEWHERE ELSE, CLOSER THAN YOU THINK."',
+      'A signpost: "AL B. BACK." A note is tied on with string: "gone for milk."',
+      'A signpost: "LOST: ONE BOAT. LAST SEEN BEING TOLD IT WAS FINE."',
+      'A signpost: "DIG HERE FOR TREASURE." Below, in another hand: "Please do not. —Management (Grizelda)."',
+      'A signpost: "WATCH THIS SPACE." It is mostly space.'],
     tea: ['A tea table set for three: one cup for a skeleton (it goes straight through), one for a ghost (it goes straight through), and one for you.', 'Lace doily, black candles, a teapot shaped like a skull. It has a crack where its smile is.', 'A little card: "Tea at four. Biscuits at five. Haunting at half past, if Wispwell remembers."'],
     tree: ['A dead tree, twisted like it is trying to remember something.', 'The branches creak. It sounds a lot like "booo." It is the wind. Mostly.', 'A crow on the branch looks at you, says nothing, and looks away, embarrassed for both of you.'],
     barrel: ['Barrels of lamp oil, stacked by the jetty. There are paw prints all round them.', 'A barrel marked "NOT A HIDING PLACE." In a different hand: "Correct."'],
-    coffin: ['A coffin standing on its end. A sign on it: "SPARE ROOM. ASK GRIZELDA."', 'Knock knock. From inside, very faint: "...occupied."'],
+    wardrobe: ['A tall driftwood wardrobe standing in the sand. A sign on it: "SPARE ROOM. ASK GRIZELDA."', 'Knock knock. From inside, very faint: "...occupied." Then: "Sorry, just trying on hats."'],
     shovel: ['A shovel stuck in the sand. Someone has tied a ribbon on it. It is the gardening shovel. There is no garden.'],
     jetty: ['A crooked jetty. It creaks, then creaks again a second later, as if repeating you.', 'Planks, rope, fog. Captain Roarick has walked this jetty so many times the planks have a groove.'],
     sea: ['Grey water, grey fog, and somewhere in it, a single green light that blinks when you blink.'],
@@ -269,7 +269,7 @@
     wisps: ['A will-o\'-the-wisp drifts by, sees you, and does a little loop. It is trying its best.']
   };
   var EGG_DEFS = {
-    'cay-headstone-pun': 'A driftwood headstone: "HERE LIES BARNABY BONES. HE WAS GRAVE-LY MISTAKEN." Underneath, smaller: "Wispwell wrote this. He is very proud."',
+    'cay-headstone-pun': 'A truly terrible signpost. One board: "THIS WAY TO THE BEACH." The next: "ALSO THAT WAY." The last: "IT IS AN ISLAND." Underneath, smaller: "Wispwell painted this. He is very proud."',
     'cay-hat-seeks-head': 'A ghostly tricorne drifts about the beach on its own, peering under rocks. It is looking for its head. It has been looking since Tuesday, 1714.',
     'cay-roarick-hides': 'Captain Roarick is crouched behind the barrels. "Tactical position," he whispers. "Not hiding. A captain never hides. He... waits. Small."'
   };
@@ -419,25 +419,49 @@
     void B0;
     return o;
   }
-  function artHeadstone(k) {
-    var shapes = [[8, 18, 'round'], [10, 14, 'cross'], [12, 20, 'slab'], [7, 16, 'plank'], [9, 13, 'round'], [11, 17, 'anchor'], [8, 15, 'plank']], s = shapes[k % shapes.length];
-    var W = s[0] + 6, H = s[1] + 6, o = IA.cnv(W, H), g = o.g, x, y, cx = Math.floor(W / 2), lean = (k % 3 - 1) * 0.12;
-    var base = [0xb0a890, 0xc8c0a8, 0xd8d2bc, 0x948c78];
-    for (y = 0; y < s[1]; y++) for (x = 0; x < s[0]; x++) {
-      var xx = x - s[0] / 2, yy = y, inS = true;
-      if (s[2] === 'round' && yy < s[0] / 2) inS = Math.hypot(xx, yy - s[0] / 2) < s[0] / 2;
-      if (s[2] === 'cross') inS = Math.abs(xx) < 1.6 || (yy > 3 && yy < 7);
-      if (s[2] === 'anchor') inS = Math.abs(xx) < 1.5 || (yy > s[1] - 5 && Math.abs(xx) < s[0] / 2 - (s[1] - yy) * 0.6) || (yy > 2 && yy < 5 && Math.abs(xx) < 3.5);
-      if (s[2] === 'plank' && yy < 3) inS = xx < (yy - 3) * -1 + 1;
-      if (!inS) continue;
-      var c = base[(Math.floor(yy / 3) + (h2(x, k) < 0.2 ? 1 : 0)) % 3];
-      if (x === 0 || (s[2] === 'cross' && xx < -0.6 && Math.abs(xx) < 1.6)) c = base[3];
-      IA.P(g, 3 + x + Math.round(lean * (s[1] - y)), 3 + y, c);
+  // v22: the driftwood headstones are gone (too spooky): leaning driftwood signposts with painted boards, rope, a gull or a lantern.
+  function artSignpost(k) {
+    var V = [                                      // [post height, boards [[y, w, dir(-1 left / 1 right / 0 square), paint]], extra, lean]
+      [26, [[4, 15, -1, 0], [11, 13, 1, 1]], 'gull', -0.06],
+      [20, [[4, 18, 0, 2]], 'rope', 0.08],
+      [32, [[5, 15, 1, 2], [12, 14, -1, 0], [19, 12, 1, 1]], 'lantern', 0],
+      [18, [[4, 13, 1, 1]], 'none', 0.14],
+      [24, [[5, 15, -1, 2]], 'bucket', -0.1],
+      [22, [[5, 16, 1, 0], [12, 11, -1, 2]], 'lantern', 0.05],
+      [17, [[4, 12, -1, 1]], 'rope', -0.12]
+    ], v = V[k % V.length], PH = v[0], W = 36, H = PH + 12, o = IA.cnv(W, H), g = o.g, i, y, x;
+    var PAINT = [[0x6aa094, 0x4a7a72], [0xc0705e, 0x8e4a40], [0xe0d098, 0xb0a070]], WOOD = [0xe4dac0, 0xc8bc9c, 0x9a8c70];
+    var px = 17, foot = H - 4;
+    function at(yy) { return px + Math.round(v[3] * (foot - yy)); }
+    for (y = foot - PH; y <= foot; y++) { var xx = at(y); IA.R(g, xx, y, 3, 1, WOOD[1]); IA.P(g, xx, y, WOOD[0]); IA.P(g, xx + 2, y, WOOD[2]); }   // the post
+    IA.R(g, at(foot - PH) , foot - PH - 1, 3, 1, WOOD[0]);
+    v[1].forEach(function (b, bi) {                // the painted boards, with dark painted letters
+      var by = foot - PH + b[0], bw = b[1], cx = at(by), x0 = b[2] < 0 ? cx - bw + 4 : b[2] > 0 ? cx - 1 : cx + 1 - Math.round(bw / 2), col = PAINT[b[3]];
+      for (y = 0; y < 5; y++) for (x = 0; x < bw; x++) {
+        var tip = b[2] > 0 ? x - (bw - 3) : b[2] < 0 ? 2 - x : -9;                // arrow point: 3 px taper
+        if (tip > 0 && Math.abs(y - 2) > 2 - tip) continue;
+        var c = y === 0 ? WOOD[0] : y === 4 ? col[1] : (h2(x + bi * 7, y + k * 3) < 0.18 ? WOOD[1] : col[0]);   // paint flaking to bare wood
+        IA.P(g, x0 + x, by + y, c);
+      }
+      for (x = 3; x < bw - 3; x += 3) IA.R(g, x0 + x, by + 2, 2 - (x % 2), 1, 0x3a3028);   // the words
+      IA.P(g, cx + 1, by + 2, 0x5a5048);                                              // a nail
+    });
+    if (v[2] === 'gull') {                         // a gull on top, looking the third way
+      var gy = foot - PH - 5, gx = at(foot - PH) - 1;
+      IA.R(g, gx, gy + 1, 6, 3, 0xf2f0ea); IA.R(g, gx + 1, gy + 2, 4, 1, 0x9aa0a6); IA.R(g, gx + 4, gy - 1, 3, 3, 0xf8f6f0); IA.P(g, gx + 7, gy, 0xe0a040); IA.P(g, gx + 5, gy, 0x202020);
+      IA.P(g, gx + 1, gy + 4, 0xe0a040); IA.P(g, gx + 3, gy + 4, 0xe0a040);
+    } else if (v[2] === 'rope') {
+      var ry = foot - Math.round(PH * 0.45); IA.R(g, at(ry) - 1, ry, 5, 1, 0xb09868); IA.R(g, at(ry + 2) - 1, ry + 2, 5, 1, 0xb09868); IA.P(g, at(ry + 3) + 3, ry + 4, 0xb09868); IA.P(g, at(ry + 3) + 3, ry + 5, 0x8a7448);
+    } else if (v[2] === 'lantern') {               // a little green-glass lantern on a hook
+      var side = v[1][0][2] >= 0 ? -1 : 1, lx = side > 0 ? at(foot - PH) + 3 : at(foot - PH) - 6, ly = foot - PH - 1; IA.R(g, side > 0 ? lx : lx + 3, ly, 3, 1, 0x3a3430); IA.P(g, lx + 3, ly + 1, 0x3a3430);
+      IA.R(g, lx + 2, ly + 2, 4, 1, 0x2a2624); IA.R(g, lx + 2, ly + 3, 4, 4, 0x2a2624); IA.R(g, lx + 3, ly + 3, 2, 3, 0x9ae8b0); IA.P(g, lx + 3, ly + 3, 0xe0fff0); IA.R(g, lx + 2, ly + 7, 4, 1, 0x2a2624);
+    } else if (v[2] === 'bucket') {
+      var bx2 = at(foot - 6) + 4; IA.R(g, bx2, foot - 6, 6, 5, 0x6a7a86); IA.R(g, bx2, foot - 6, 6, 1, 0x9aaab4); IA.R(g, bx2 + 1, foot - 5, 1, 3, 0x8a9aa4); IA.P(g, bx2 + 2, foot - 8, 0x4a4a4a); IA.P(g, bx2 + 3, foot - 9, 0x4a4a4a); IA.P(g, bx2 + 4, foot - 8, 0x4a4a4a);
     }
-    for (y = 6; y < s[1] - 3; y += 3) if (s[2] !== 'cross' && s[2] !== 'anchor') IA.R(g, cx - 2 + Math.round(lean * (s[1] - y)), 3 + y, 4 - (y % 2), 1, 0x6a6250);   // carved lines (the words)
-    IA.R(g, 2, H - 3, W - 4, 2, 0x5a5444);                                          // a little sand heaped at the foot
+    for (i = -3; i <= 5; i++) IA.P(g, px + i, foot + 1 - (Math.abs(i) > 2 ? 0 : 1), 0x8a8670);   // a little sand heaped at the foot
+    IA.R(g, px - 2, foot + 1, 7, 1, 0x7a7660);
     IA.outlinePx(o, 0x1e2226);
-    return { c: o.c, ax: Math.floor(W / 2), ay: H - 3 };
+    return { c: o.c, ax: px + 1, ay: foot + 1 };
   }
   function artDeadTree(seed) {
     var o = IA.cnv(70, 96), g = o.g, r = IA.rng(seed * 17 + 3);
@@ -609,19 +633,19 @@
   /* routes: stops { x, y (cells), anim, face, dwell:[a,b], act }; no dwell = a waypoint. Every route is checked headless (review/v21-a). */
   var ROUTES = {
     ninefog: [{ x: 8.6, y: 8.2, face: 'down', dwell: [4000, 7000], act: 'Floating outside the Everlasting' }, { x: 10.2, y: 7.4 },
-      { x: 12.2, y: 7.3, face: 'up', dwell: [6000, 9000], act: 'Practising "boo" on a headstone' }, { x: 14.3, y: 7.6 },
+      { x: 12.2, y: 7.3, face: 'up', dwell: [6000, 9000], act: 'Practising "boo" on a signpost' }, { x: 14.3, y: 7.6 },
       { x: 15.2, y: 8.6 }, { x: 15.0, y: 9.8 }, { x: 13.4, y: 9.7, face: 'left', dwell: [5000, 8000], act: 'Taking tea (it goes straight through)' },
       { x: 13.8, y: 11.0 }, { x: 12.8, y: 12.6, face: 'down', dwell: [4000, 7000], act: 'Haunting the tide line. The tide is unbothered.' }, { x: 11.4, y: 11.8 }, { x: 10.2, y: 11.2 }, { x: 9.4, y: 10.4 }, { x: 9.0, y: 9.9 }],   // v21.1: round the lamps, not through them
     grizelda: [{ x: 13.1, y: 10.9, face: 'up', dwell: [6000, 10000], act: 'Pouring tea for everyone, seen and unseen' }, { x: 14.5, y: 10.4 },
       { x: 13.7, y: 9.6, face: 'up', dwell: [3000, 5000], act: 'Trimming the lantern wicks' }, { x: 15.0, y: 9.6 }, { x: 14.6, y: 7.5 },
-      { x: 13.2, y: 7.2, face: 'up', dwell: [5000, 8000], act: 'Dusting the headstones' }, { x: 11.0, y: 7.4 }, { x: 10.6, y: 9.4 },
+      { x: 13.2, y: 7.2, face: 'up', dwell: [5000, 8000], act: 'Straightening the signposts' }, { x: 11.0, y: 7.4 }, { x: 10.6, y: 9.4 },
       { x: 11.6, y: 10.9, face: 'right', dwell: [4000, 6000], act: 'Looking for her jaw (it is in the teapot)' }],
     roarick: [{ x: 23.8, y: 9.0, face: 'right', dwell: [5000, 8000], act: 'Guarding the ship. From the jetty. Bravely.' }, { x: 21.3, y: 9.0, face: 'left', dwell: [2500, 4500], act: 'Pacing the jetty' },
       { x: 19.4, y: 9.2 }, { x: 19.0, y: 10.0, anim: 'sit', face: 'down', dwell: [5000, 7000], act: 'Crouched behind the barrels. "Tactically."' }, { x: 19.4, y: 9.2 }, { x: 22.4, y: 9.0, face: 'right', dwell: [3000, 5000], act: 'Pacing the jetty, jumping at shadows' }]
   };
   Cay._routes = ROUTES;
   // v21.1: walkers go round things. A* on the Cay grid (no corner cutting), used for going in and out of the Hollow Hulk and for
-  // Roarick's dash to the barrels; before this they faded out where they stood and cut straight lines through the barrels and graves.
+  // Roarick's dash to the barrels; before this they faded out where they stood and cut straight lines through the barrels and signposts.
   var ROUND = [[L.tea.x, L.tea.y, 0.95]];               // the tea table and its chairs are wider than their one cell
   function freeCell(a, b) { return a >= 0 && b >= 0 && a < COLS + 4 && b < ROWS && !world.blocked.has(a + ',' + b) && !ROUND.some(function (r) { return Math.hypot(a - r[0], b - r[1]) < r[2]; }); }
   function findPath(fx, fy, tx, ty) {
@@ -804,9 +828,9 @@
       S.shipBase = S.ship.map(function (im) { return im.y; });
       S.shipAt = iso(SH.a, SH.b);
     }
-    // --- the graveyard of driftwood headstones ---
-    S.graveImgs = [];
-    L.graves.forEach(function (gv) { var hs = art('grave' + gv[2], function () { return artHeadstone(gv[2]); }); S.graveImgs.push(put('grave' + gv[2], hs, gv[0], gv[1], 2)); shadow(gv[0] + 0.3, gv[1] + 0.15, 34, 14); });
+    // --- Signpost Corner: leaning driftwood signposts (v22; these were headstones) ---
+    S.signImgs = [];
+    L.signs.forEach(function (gv) { var hs = art('signpost' + gv[2], function () { return artSignpost(gv[2]); }); S.signImgs.push(put('signpost' + gv[2], hs, gv[0], gv[1], 2)); shadow(gv[0] + 0.3, gv[1] + 0.15, 30, 12); });
     // --- the tea table and Grizelda's lanterns ---
     var tt = art('tea', artTeaTable), ti = put('tea', tt, L.tea.x, L.tea.y, 3);
     shadow(L.tea.x + 0.2, L.tea.y + 0.2, 110, 40);
@@ -829,9 +853,12 @@
         var pos = iso(p.gx, p.gy), Pp, im;
         if (p.k === 'rocks') { Pp = art('rock' + (idx % 2), function () { return IA.smallRock(idx + 3, idx % 2 === 0); }); put('rock' + (idx % 2), Pp, p.gx, p.gy, 1); shadow(p.gx + 0.2, p.gy + 0.1, 46, 20); zone('prop-' + idx, pos.x, pos.y - 12, 46, 34, { lines: LINES.rocks, pri: 1 }); }
         else if (p.k === 'driftwood') { Pp = art('driftwood', function () { return IA.driftwood(4); }); im = put('driftwood', Pp, p.gx, p.gy, 0); if (idx % 2) im.setFlipX(true); zone('prop-' + idx, pos.x, pos.y - 6, 60, 26, { lines: LINES.driftwood, pri: 1 }); }
-        else if (p.k === 'coffin') {
-          Pp = art('coffin', function () { var o = IA.cnv(18, 36), g = o.g; for (var y = 0; y < 32; y++) { var w = y < 8 ? 8 + y * 0.5 : 12 - (y - 8) * 0.18; IA.R(g, 9 - Math.round(w / 2), 2 + y, Math.round(w), 1, y % 6 === 0 ? 0x2a2224 : 0x3a3034); IA.P(g, 9 - Math.round(w / 2), 2 + y, 0x5a4a4e); } IA.R(g, 8, 8, 2, 12, 0x8a7a64); IA.R(g, 5, 11, 8, 2, 0x8a7a64); IA.outlinePx(o, 0x121212); return { c: o.c, ax: 9, ay: 33 }; });
-          put('coffin', Pp, p.gx, p.gy, 2); shadow(p.gx + 0.2, p.gy + 0.1, 36, 14);
+        else if (p.k === 'wardrobe') {                // v22: was a coffin on its end (too spooky); now a cheerful driftwood wardrobe
+          Pp = art('wardrobe', function () { var o = IA.cnv(20, 36), g = o.g, y; for (y = 0; y < 30; y++) { IA.R(g, 2, 4 + y, 16, 1, y % 5 === 0 ? 0xb8aa8c : 0xd8ccb0); IA.P(g, 2, 4 + y, 0xe8e0c8); IA.P(g, 17, 4 + y, 0x9a8c70); }
+            IA.R(g, 1, 2, 18, 3, 0x6aa094); IA.R(g, 1, 2, 18, 1, 0x8ac0b4); IA.R(g, 9, 6, 1, 26, 0x8a7c64); IA.P(g, 7, 18, 0xe8c050); IA.P(g, 11, 18, 0xe8c050);
+            IA.R(g, 4, 8, 4, 3, 0x9ae8b0); IA.R(g, 12, 8, 4, 3, 0x9ae8b0); IA.R(g, 13, 22, 5, 4, 0xe0d098); IA.R(g, 14, 23, 3, 1, 0x3a3028); IA.R(g, 14, 25, 2, 1, 0x3a3028);
+            IA.R(g, 3, 34, 3, 2, 0x8a7c64); IA.R(g, 14, 34, 3, 2, 0x8a7c64); IA.outlinePx(o, 0x1e2226); return { c: o.c, ax: 10, ay: 35 }; });
+          put('wardrobe', Pp, p.gx, p.gy, 2); shadow(p.gx + 0.2, p.gy + 0.1, 36, 14);
         } else if (p.k === 'shovel') {
           Pp = art('shovel', function () { var o = IA.cnv(12, 34), g = o.g; IA.R(g, 5, 2, 2, 22, 0x6a5a44); IA.R(g, 3, 1, 6, 2, 0x6a5a44); IA.R(g, 3, 24, 6, 8, 0x5a5a62); IA.R(g, 4, 24, 2, 7, 0x7a7a82); IA.R(g, 6, 8, 3, 2, 0xc84a6a); IA.outlinePx(o, 0x121212); return { c: o.c, ax: 6, ay: 30 }; });
           put('shovel', Pp, p.gx, p.gy, 2);
@@ -916,7 +943,7 @@
     return !!S.foundSet[id];
   }
   function buildEggs() {
-    var sc = S.scene, g3 = L.graves[2], gp = iso(g3[0], g3[1]), bp = iso(L.barrels[0][0], L.barrels[0][1]);
+    var sc = S.scene, g3 = L.signs[2], gp = iso(g3[0], g3[1]), bp = iso(L.barrels[0][0], L.barrels[0][1]);
     var pos = {
       'cay-headstone-pun': { x: gp.x, y: gp.y - 50 },
       'cay-hat-seeks-head': { x: S.hat.x, y: S.hat.y - 34 },
@@ -971,9 +998,9 @@
     var hulkMsg = 'A voice from inside: "One moment! I am not decent! I am a ghost, I am never decent, but still!"';
     zone('hulk-door', D.hulk.x, D.hulk.y - 6, 90, 100, { label: 'The Hollow Hulk', pri: 4, act: function () { enterRoom('cay-hulk', D.hulk.x, D.hulk.y, hulkMsg); } });
     zone('galleon', S.galleonAt.x - 20, S.galleonAt.y - 70, 330, 230, { label: 'The Hollow Hulk', pri: 0, act: function () { enterRoom('cay-hulk', D.hulk.x, D.hulk.y, hulkMsg); } });   // the whole ship is the way in
-    var gv = L.graves.map(function (g) { return iso(g[0], g[1]); });
-    gv.forEach(function (p, j) { if (j === 2) return; zone('grave-' + j, p.x, p.y - 18, 34, 42, { label: '', lines: [LINES.headstones[j]], pri: 3 }); });
-    var gc = iso(13.2, 5.2); zone('graveyard', gc.x, gc.y - 20, 240, 120, { label: 'The driftwood graveyard', lines: LINES.headstones.slice(3), pri: 0 });
+    var gv = L.signs.map(function (g) { return iso(g[0], g[1]); });
+    gv.forEach(function (p, j) { if (j === 2) return; zone('signpost-' + j, p.x, p.y - 22, 40, 50, { label: '', lines: [LINES.signposts[j]], pri: 3 }); });
+    var gc = iso(13.2, 5.2); zone('signposts', gc.x, gc.y - 20, 240, 120, { label: 'Signpost Corner', lines: LINES.signposts.slice(3), pri: 0 });
     zone('tea', S.teaAt.x, S.teaAt.y, 110, 70, { label: 'Tea table', lines: LINES.tea, pri: 2 });
     L.trees.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('tree-' + j, p.x, p.y - 80, 70, 150, { label: '', lines: LINES.tree, pri: 1 }); });
     L.barrels.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('barrel-' + j, p.x, p.y - 16, 34, 40, { label: '', lines: LINES.barrel, pri: 2 }); });
@@ -1194,5 +1221,5 @@
   };
 
   Cay._debug = function () { return { objs: S.objs.length, zones: S.zones.length, lights: S.lights.length, glows: S.glows.length, ms: S.buildMs, active: S.active, ready: S.ready, actors: (S.actors || []).length }; };
-  Cay._art = { galleon: function () { IA = GW.IslandArt; return artGalleon(); }, tea: function () { IA = GW.IslandArt; return artTeaTable(); }, tree: function (s) { IA = GW.IslandArt; return artDeadTree(s || 1); }, headstone: function (k) { IA = GW.IslandArt; return artHeadstone(k || 0); } };
+  Cay._art = { galleon: function () { IA = GW.IslandArt; return artGalleon(); }, tea: function () { IA = GW.IslandArt; return artTeaTable(); }, tree: function (s) { IA = GW.IslandArt; return artDeadTree(s || 1); }, signpost: function (k) { IA = GW.IslandArt; return artSignpost(k || 0); } };
 })();

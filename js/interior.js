@@ -837,6 +837,7 @@
     return class InteriorScene extends Phaser.Scene {
       constructor() { super({ key: KEY }); }
       create(data) {
+        if (Object.prototype.hasOwnProperty.call(this, 'applyLight')) delete this.applyLight;   // v22: a room's own light override must not leak into the next room
         var sc = this, key = (data && data.room) || S.room || 'shop', def = ROOMS[key] || ROOMS[ORDER[0]], T0 = 'gwi-' + def.key + '-';
         setGeom(def.geom);
         S.scene = this; this.def = def; this.fade = 0; this.closing = false; this.age = 0; this.room = []; this.ui = []; this.fx = []; this.bubbles = []; this.dyn = []; this.T0 = T0;

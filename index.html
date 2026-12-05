@@ -76,6 +76,7 @@
 <script src="js/island-life.js"></script>
 <script src="js/pirate-life.js"></script>
 <script src="js/pirate-visit.js"></script>
+<script src="js/duchess-visit.js"></script>
 <script src="js/cay.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
@@ -92,6 +93,7 @@
 <script src="js/interior-barracks.js"></script>
 <script src="js/interior-dungeon.js"></script>
 <script src="js/interior-dungeon3.js"></script>
+<script src="js/interior-gearworks.js"></script>
 <script src="js/interior-tavern.js"></script>
 <script src="js/interior-bedroom.js"></script>
 <script src="js/interior-tower.js"></script>
@@ -249,11 +251,17 @@ const EGGS = [
   {id:'study-ladder-shelf', room:'tower-study', label:'The library ladder rolls along the shelves on its own and fetches a book nobody asked for. Today: "Ladders, and Why We Love Them".'},
   {id:'quarters-tiny-crown', room:'tower-quarters', label:'A tiny crown on the bedpost of the four-poster in the Tower Quarters. It belongs to the bed.'},
   {id:'quarters-guard-bear', room:'tower-quarters', label:'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.'},
-  {id:'cay-headstone-pun', room:'cay', label:'A driftwood headstone on Mournwhistle Cay: "HERE LIES BARNABY BONES. HE WAS GRAVE-LY MISTAKEN." Wispwell wrote it. He is very proud.'},
+  {id:'cay-headstone-pun', room:'cay', label:'A truly terrible signpost on Mournwhistle Cay: "THIS WAY TO THE BEACH. ALSO THAT WAY. IT IS AN ISLAND." Wispwell painted it. He is very proud.'},
   {id:'cay-hat-seeks-head', room:'cay', label:'A ghostly tricorne drifting about the Cay, peering under rocks. It is looking for its head. It has been looking since Tuesday, 1714.'},
   {id:'cay-roarick-hides', room:'cay', label:'Captain Roarick, crouched behind the barrels on the Cay. "Tactical position. A captain never hides. He... waits. Small."'},
   {id:'hulk-boo-mirror', room:'cay-hulk', label:'Ninefog\'s practice mirror in the Hollow Hulk. He goes "BOO!" The mirror says "BOO!" back. He faints. Every time.'},
   {id:'hulk-snoring-chest', room:'cay-hulk', label:'A sea chest in the Hollow Hulk that snores. Grizelda says not to open it: "He has had a very long century."'},
+  {id:'cellar-chocolate-coins', room:'hulk-cellar', label:'Grizelda\'s treasure hoard in the Sunken Cellar. The gold coins are chocolate. Several have bite marks. She has no lips. Nobody asks.'},
+  {id:'gear-teacup-conveyor', room:'gearworks', label:'On the Gearworks teacup conveyor, one cup carries a tiny clockwork mouse, riding round and round. It waves every lap.'},
+  {id:'gear-pell-windup', room:'gearworks', label:'Cogsworthy Pell bowed so politely he wound right down mid-bow. You wound him back up. He thanked you. Twice. Then wound down again.'},
+  {id:'clocks-tuesday-twice', room:'stopped-clocks', label:'In the Hall of Stopped Clocks: a clock showing the same Tuesday twice. Its label: "The Tuesday that happened twice. Nobody noticed. That is the problem."'},
+  {id:'clocks-cuckoo-strike', room:'stopped-clocks', label:'A cuckoo clock whose cuckoo is on strike, holding a tiny picket sign: "FAIR HOURS FOR FAIR BIRDS."'},
+  {id:'duchess-umbrella', room:'village', label:'Gully Brack holding a tiny umbrella over the Duchess on the village pier. It is still raining under it. Only under it.'},
   {id:'grounds-bowing-dummy', room:'practice-grounds', label:'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.'},
   {id:'grounds-boomerang-spell', room:'practice-grounds', label:'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.'},
   {id:'grounds-coach-whistle', room:'practice-grounds', label:'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.'},
@@ -276,7 +284,7 @@ const CAY_EGGS = EGGS.filter(e => e.room === 'cay');
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
 if (GW.Journal) try { GW.Journal.install({ eggs: EGGS, isFound: id => found.has(id),
-  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} try { if (window.GW && GW.Clock) GW.Clock.clear(); } catch (e) {} try { if (window.GW && GW.PirateTreasure) GW.PirateTreasure.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
+  onResetEggs: () => { try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} try { if (window.GW && GW.Clock) GW.Clock.clear(); } catch (e) {} try { if (window.GW && GW.PirateTreasure) GW.PirateTreasure.clear(); } catch (e) {} try { if (window.GW && GW.Gearworks) GW.Gearworks.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
   onResetBestiary: () => { setTimeout(() => location.reload(), 250); } }); } catch (e) { console.warn('journal', e); }
 
 let infoTimer = null;
@@ -400,6 +408,7 @@ class Village extends Phaser.Scene {
     if (GW.Pirate && GW.Pirate.life) try { GW.Pirate.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate life', e); }
     if (GW.Cay) try { GW.Cay.install(this, { getTime: () => this.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
     if (GW.PirateVisit) try { GW.PirateVisit.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('pirate visit', e); }
+    if (GW.DuchessVisit) try { GW.DuchessVisit.install(this, { getTime: () => this.timeOfDay, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('duchess visit', e); }
     if (GW.RimFox) try { GW.RimFox.install(GW.Rim._state(), { eggCount: () => { const ids = EGGS.filter(e => /^rim-/.test(e.id)); return { found: ids.filter(e => found.has(e.id)).length, total: ids.length }; } }); } catch (e) { console.warn('rimfox', e); }
     if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
     // Music, ambience and sound effects (audio module)
@@ -489,6 +498,7 @@ class Village extends Phaser.Scene {
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
+    if (!onIsle && !onRim && !onPir && !onCay && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
     if (GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
     ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
   }
@@ -505,6 +515,7 @@ class Village extends Phaser.Scene {
     if (GW.Pirate && GW.Pirate.life) { try { GW.Pirate.life.update(time, delta); } catch (e) {} }
     if (GW.Cay) { try { GW.Cay.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
+    if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
     this.clockEl.textContent = clockLabel(this.timeOfDay);
     GW.World.setDaylight(this, this.timeOfDay);

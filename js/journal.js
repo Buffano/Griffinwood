@@ -133,10 +133,16 @@
     'study-ladder-shelf': { t: 'The Helpful Ladder', r: ['A ladder that rolls along the shelves.', 'It brings a book nobody wanted.'] },
     'quarters-tiny-crown': { t: 'The Bed\'s Crown', r: ['Where the court sleeps, even the bed is royal.', 'Look at the bedpost.'] },
     'quarters-guard-bear': { t: 'On Duty', r: ['A guard sleeps by the tower stair,', 'and so does his small, brave friend.'] },
-    'cay-headstone-pun': { t: 'Grave-ly Mistaken', r: ['On a foggy isle, the dead have a sense of humour.', 'Read the driftwood stones. Groan.'] },
+    'cay-headstone-pun': { t: 'Signs of Trouble', r: ['On a foggy isle, the signposts have a sense of humour.', 'Read the driftwood boards. Groan.'] },
     'cay-hat-seeks-head': { t: 'Hat Seeks Head', r: ['A hat with no one under it,', 'searching the sand for what it lost.'] },
     'cay-roarick-hides': { t: 'Tactical Position', r: ['The bravest captain on the sea', 'is not hiding behind those barrels. Look at night.'] },
     'hulk-boo-mirror': { t: 'Boo Back', r: ['In the hollow hull, a ghost rehearses.', 'His reflection is better at it.'] },
+    'gear-teacup-conveyor': { t: 'Tea Time, Always', r: ['Beyond the spring, the cups ride in a line.', 'One of them has whiskers. Look twice.'] },
+    'gear-pell-windup': { t: 'Polite to a Fault', r: ['The tinkerer bows to every visitor.', 'Greet him thrice and watch him wind down.'] },
+    'clocks-tuesday-twice': { t: 'The Bell Door', r: ['To reach the stopped clocks, ring the bells:', 'the middle child first, then the baby, then the giant.'] },
+    'clocks-cuckoo-strike': { t: 'Down Tools', r: ['In the hall of still hands, one bird has had enough.', 'Find the cuckoo with a tiny sign.'] },
+    'cellar-chocolate-coins': { t: 'Rich Beyond Measure', r: ['Below the ghost ship, a landlady keeps her savings.', 'Some treasure melts in your hand.'] },
+    'duchess-umbrella': { t: 'A Private Raincloud', r: ['Some mornings, rivals come ashore in Griffinwood.', 'Look under the smallest umbrella.'] },
     'hulk-snoring-chest': { t: 'A Very Long Century', r: ['Inside the ghost ship, something snores.', 'Whatever you do, do not open the lid.'] },
     'rival-duck-figurehead': { t: 'Never Once Dry', r: ['A rival ship with a royal bird on its bow.', 'It is, of course, slightly damp.'] },
     'rival-sock-cannonball': { t: 'Out of Shot', r: ['After the duel, look along the sand', 'for the softest cannonball ever fired.'] },
@@ -269,11 +275,17 @@
     { id: 'study-ladder-shelf', room: 'tower-study', label: 'The library ladder rolls along the shelves on its own and fetches a book nobody asked for. Today: "Ladders, and Why We Love Them".' },
     { id: 'quarters-tiny-crown', room: 'tower-quarters', label: 'A tiny crown on the bedpost of the four-poster in the Tower Quarters. It belongs to the bed.' },
     { id: 'quarters-guard-bear', room: 'tower-quarters', label: 'On the guard\'s cot by the stair: a teddy bear in a matching little helmet. On duty. Very brave.' },
-    { id: 'cay-headstone-pun', room: 'cay', label: 'A driftwood headstone on Mournwhistle Cay: "HERE LIES BARNABY BONES. HE WAS GRAVE-LY MISTAKEN." Wispwell wrote it. He is very proud.' },
+    { id: 'cay-headstone-pun', room: 'cay', label: 'A truly terrible signpost on Mournwhistle Cay: "THIS WAY TO THE BEACH. ALSO THAT WAY. IT IS AN ISLAND." Wispwell painted it. He is very proud.' },
     { id: 'cay-hat-seeks-head', room: 'cay', label: 'A ghostly tricorne drifting about the Cay, peering under rocks. It is looking for its head. It has been looking since Tuesday, 1714.' },
     { id: 'cay-roarick-hides', room: 'cay', label: 'Captain Roarick, crouched behind the barrels on the Cay. "Tactical position. A captain never hides. He... waits. Small."' },
     { id: 'hulk-boo-mirror', room: 'cay-hulk', label: 'Ninefog\'s practice mirror in the Hollow Hulk. He goes "BOO!" The mirror says "BOO!" back. He faints. Every time.' },
     { id: 'hulk-snoring-chest', room: 'cay-hulk', label: 'A sea chest in the Hollow Hulk that snores. Grizelda says not to open it: "He has had a very long century."' },
+    { id: 'cellar-chocolate-coins', room: 'hulk-cellar', label: 'Grizelda\'s treasure hoard in the Sunken Cellar. The gold coins are chocolate. Several have bite marks. She has no lips. Nobody asks.' },
+    { id: 'gear-teacup-conveyor', room: 'gearworks', label: 'On the Gearworks teacup conveyor, one cup carries a tiny clockwork mouse, riding round and round. It waves every lap.' },
+    { id: 'gear-pell-windup', room: 'gearworks', label: 'Cogsworthy Pell bowed so politely he wound right down mid-bow. You wound him back up. He thanked you. Twice. Then wound down again.' },
+    { id: 'clocks-tuesday-twice', room: 'stopped-clocks', label: 'In the Hall of Stopped Clocks: a clock showing the same Tuesday twice. Its label: "The Tuesday that happened twice. Nobody noticed. That is the problem."' },
+    { id: 'clocks-cuckoo-strike', room: 'stopped-clocks', label: 'A cuckoo clock whose cuckoo is on strike, holding a tiny picket sign: "FAIR HOURS FOR FAIR BIRDS."' },
+    { id: 'duchess-umbrella', room: 'village', label: 'Gully Brack holding a tiny umbrella over the Duchess on the village pier. It is still raining under it. Only under it.' },
     { id: 'rival-duck-figurehead', room: 'pirate', label: 'The Duchess\'s figurehead off Saltfang is a duck in a crown. It is soaking wet. It has never once been dry, and has made its peace with that.' },
     { id: 'rival-sock-cannonball', room: 'pirate', label: 'A cannonball made entirely of socks, lying on the Saltfang beach. The Duchess ran out of shot. Nobody has claimed the socks. Nobody wants to.' },
     { id: 'rival-scoreboard', room: 'pirate', label: 'The duel scoreboard on the Saltfang beach, corrected so often the chalk has given up: "TEMPEST: WINNING. DUCHESS: ALSO WINNING."' },
@@ -307,7 +319,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -354,6 +366,9 @@
     { id: 'glass-snail', r: 'Common \u00b7 the Glasshouse', g: 'academy', n: 'Glass Snail', l: 'A snail with a see-through shell, so you can see it has packed a tiny lunch. It climbs the greenhouse panes very slowly, admiring the view.', h: 'On the panes of the Glasshouse.' },
     { id: 'maze-hedgehog', r: 'Uncommon \u00b7 the Hedge Maze', g: 'academy', n: 'Maze-keeper Hedgehog', l: 'Keeps the hedge maze tidy at night and knows every shortcut. Will not tell you any of them. Will tell you about its cousin.', h: 'In the Hedge Maze at night.' },
     { id: 'wisp-crab', r: 'Uncommon \u00b7 Mournwhistle Cay', g: 'cay', n: 'Wisp Crab', l: 'A little crab that carries its own lantern on a stick, patrolling the tide line. It is not scared of ghosts. It is scared of Roarick.', h: 'On the tide line of Mournwhistle Cay.' },
+    { id: 'coin-crab', r: 'Uncommon \u00b7 the Sunken Cellar', g: 'cay', n: 'Coin Crab', l: 'A crab wearing a gold coin as a hat. The coin is chocolate. The crab does not know. Please do not tell it.', h: 'In the puddles of the Sunken Cellar.' },
+    { id: 'tick-beetle', r: 'Uncommon \u00b7 the Gearworks', g: 'clockwork', n: 'Tick Beetle', l: 'A beetle with a little clock face for a shell. It is always four minutes fast and very smug about it.', h: 'Among the cogs of the Gearworks.' },
+    { id: 'cog-moth', r: 'Rare \u00b7 the Hall of Stopped Clocks', g: 'clockwork', n: 'Cog Moth', l: 'A moth with brass gear wings that flutters round clock lamps. It ticks instead of flapping.', h: 'Near the lamps in the Hall of Stopped Clocks.' },
     { id: 'boo-bat', r: 'Rare \u00b7 the Hollow Hulk', g: 'cay', n: 'Boo Bat', l: 'Pippet, a bat that says "boo" in a very small voice. Ninefog is taking lessons.', h: 'On the chandelier inside the Hollow Hulk.' },
     { id: 'lantern-eel', r: 'Rare \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lantern Eel', l: 'Hangs in the dark inside the wrecks with a little light on its head, reading. Please do not tell it how the book ends.', h: 'Diving in the Saltfang wrecks, at night.' },
     { id: 'seahorse-sentry', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Seahorse Sentry', l: 'A seahorse in a tiny admiral\'s hat, on guard since the wrecks sank. Nobody has told it the war is over. Or which war.', h: 'Diving in the Saltfang wrecks, by day.' },
@@ -735,13 +750,22 @@
   ICONS['quarters-tiny-crown'] = paint16(function (a) { a.rect(3,4,2,11,'n'); a.rect(1,13,14,2,'r'); a.rect(2,1,4,2,'y'); a.px(2,0,'y'); a.px(4,0,'y'); a.px(5,0,'y'); a.px(3,1,'r'); });
   ICONS['quarters-guard-bear'] = paint16(function (a) { a.blob(8,10,4,3.6,'o'); a.blob(8,5,3,2.6,'o'); a.px(5,3,'o'); a.px(11,3,'o'); a.rect(5,2,6,2,'s'); a.px(7,5,'k'); a.px(9,5,'k'); a.rect(2,14,12,1,'n'); });
   ICONS['wisp-crab'] = paint16(function (a) { a.blob(7,11,4,2.4,'r'); a.px(3,10,'R'); a.px(11,10,'R'); a.px(6,9,'k'); a.px(8,9,'k'); a.line(10,10,13,3,'n'); a.blob(13,3,1.6,1.6,'H'); a.px(13,3,'Y'); });
+  ICONS['cay-headstone-pun'] = paint16(function (a) { a.rect(0,13,16,3,'E'); a.rect(7,4,2,10,'n'); a.rect(2,4,11,4,'N'); a.rect(12,5,2,2,'N'); a.rect(3,5,7,1,'w'); a.rect(4,9,9,3,'N'); a.rect(5,10,5,1,'w'); });
+  ICONS['coin-crab'] = paint16(function (a) { a.blob(8,11,4,2.4,'r'); a.px(3,10,'R'); a.px(12,10,'R'); a.px(6,9,'k'); a.px(9,9,'k'); a.blob(8,6,3,1.4,'y'); a.px(8,6,'N'); });
+  ICONS['tick-beetle'] = paint16(function (a) { a.blob(8,9,4.4,4.4,'y'); a.blob(8,9,3.4,3.4,'w'); a.line(8,9,8,6,'k'); a.line(8,9,10,9,'k'); a.px(8,3,'k'); a.px(3,12,'k'); a.px(13,12,'k'); });
+  ICONS['cog-moth'] = paint16(function (a) { a.blob(4,7,3,3,'y'); a.blob(12,7,3,3,'y'); a.blob(4,7,1.2,1.2,'N'); a.blob(12,7,1.2,1.2,'N'); a.rect(7,5,2,8,'n'); a.px(6,3,'k'); a.px(9,3,'k'); });
+  ICONS['gear-teacup-conveyor'] = paint16(function (a) { a.rect(0,12,16,2,'k'); a.rect(4,7,7,5,'w'); a.rect(11,8,2,2,'w'); a.blob(7,6,1.6,1.4,'E'); a.px(6,4,'E'); a.px(8,4,'E'); a.px(7,6,'k'); });
+  ICONS['gear-pell-windup'] = paint16(function (a) { a.rect(5,5,6,8,'y'); a.rect(6,2,4,3,'y'); a.px(7,3,'k'); a.px(9,3,'k'); a.rect(11,8,3,1,'N'); a.rect(13,6,1,5,'N'); a.rect(5,13,2,2,'N'); a.rect(9,13,2,2,'N'); });
+  ICONS['clocks-tuesday-twice'] = paint16(function (a) { a.blob(5,8,4,4,'y'); a.blob(5,8,3,3,'w'); a.blob(11,8,4,4,'y'); a.blob(11,8,3,3,'w'); a.line(5,8,5,6,'k'); a.line(11,8,11,6,'k'); a.line(5,8,7,8,'k'); a.line(11,8,13,8,'k'); });
+  ICONS['clocks-cuckoo-strike'] = paint16(function (a) { a.rect(3,3,10,12,'n'); a.rect(2,2,12,2,'N'); a.rect(6,6,4,4,'k'); a.blob(8,8,1.6,1.4,'Y'); a.px(10,8,'r'); a.rect(11,4,1,6,'E'); a.rect(10,3,4,2,'w'); });
+  ICONS['cellar-chocolate-coins'] = paint16(function (a) { a.blob(6,11,3.4,2,'y'); a.blob(10,9,3.4,2,'y'); a.blob(8,6,3.4,2,'y'); a.px(11,8,'n'); a.px(12,9,'n'); a.px(7,5,'N'); });
+  ICONS['duchess-umbrella'] = paint16(function (a) { a.blob(8,5,5,2.6,'P'); a.rect(3,5,11,2,'P'); a.rect(8,7,1,6,'k'); a.px(7,13,'k'); a.px(6,9,'b'); a.px(10,10,'b'); a.px(8,11,'b'); a.px(5,12,'b'); });
   ICONS['boo-bat'] = paint16(function (a) { a.blob(8,8,2.4,3,'P'); a.line(2,5,6,8,'P'); a.line(14,5,10,8,'P'); a.rect(2,5,4,2,'P'); a.rect(10,5,4,2,'P'); a.px(7,7,'Y'); a.px(9,7,'Y'); a.px(8,10,'w'); });
   ICONS['lantern-eel'] = paint16(function (a) { a.line(2,13,6,9,'d'); a.line(6,9,10,11,'d'); a.line(10,11,13,7,'d'); a.blob(13,6,1.6,1.4,'u'); a.px(14,5,'k'); a.line(12,5,11,2,'g'); a.px(11,1,'Y'); a.px(10,1,'e'); });
   ICONS['seahorse-sentry'] = paint16(function (a) { a.blob(8,5,2.4,2,'O'); a.rect(10,5,3,1,'O'); a.blob(8,9,2,3,'O'); a.line(8,12,6,14,'O'); a.px(5,13,'O'); a.rect(6,2,5,2,'B'); a.px(9,1,'y'); a.px(8,4,'k'); });
   ICONS['target-sprite'] = paint16(function (a) { a.blob(8,8,6,6,'w'); a.blob(8,8,4.4,4.4,'r'); a.blob(8,8,3,3,'w'); a.blob(8,8,1.6,1.6,'H'); a.px(7,7,'k'); a.px(9,7,'k'); });
   ICONS['lake-noodle'] = paint16(function (a) { a.rect(0,11,16,5,'b'); a.rect(0,11,16,1,'c'); a.line(6,11,7,4,'t'); a.line(7,11,8,4,'t'); a.blob(9,3,2.4,1.6,'t'); a.px(10,2,'k'); a.px(12,4,'q'); });
   ICONS['dock-frog'] = paint16(function (a) { a.rect(0,12,16,3,'n'); a.rect(0,12,16,1,'E'); a.blob(8,9,4,2.6,'H'); a.blob(6,6,1.4,1.4,'H'); a.blob(10,6,1.4,1.4,'H'); a.px(6,6,'k'); a.px(10,6,'k'); a.rect(7,10,3,1,'T'); });
-  ICONS['cay-headstone-pun'] = paint16(function (a) { a.rect(0,13,16,3,'E'); a.rect(4,3,8,11,'n'); a.rect(5,2,6,1,'n'); a.rect(5,5,6,1,'N'); a.rect(5,7,5,1,'N'); a.rect(5,9,6,1,'N'); a.px(13,4,'H'); });
   ICONS['cay-hat-seeks-head'] = paint16(function (a) { a.rect(3,8,10,2,'P'); a.blob(8,6,4,2.4,'P'); a.px(3,7,'P'); a.px(12,7,'P'); a.px(8,5,'y'); a.px(4,12,'m'); a.px(7,13,'m'); a.px(11,12,'m'); });
   ICONS['cay-roarick-hides'] = paint16(function (a) { a.blob(5,6,3,3,'O'); a.blob(5,6,2,2,'y'); a.px(4,6,'k'); a.rect(6,7,10,8,'n'); a.rect(6,9,10,1,'N'); a.rect(6,12,10,1,'N'); a.px(2,3,'w'); });
   ICONS['hulk-boo-mirror'] = paint16(function (a) { a.rect(3,1,10,14,'y'); a.rect(4,2,8,12,'c'); a.blob(8,8,3,4,'m'); a.px(7,7,'k'); a.px(9,7,'k'); a.blob(8,10,1,1,'k'); });

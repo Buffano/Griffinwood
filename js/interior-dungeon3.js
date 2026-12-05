@@ -28,6 +28,7 @@
   var PEND = { ix: 4.6, iy: 0.3, zTop: 96 };                    // pendulum pivot (right wall alcove)
   var DOORU = 118, DOORW = 48, DOORH = 82;                      // the Mainspring Door (right wall, wall space)
   var LIFTU = 100;                                              // the lift door on the left wall (u0)
+  var HATCHV = 64;                                              // v22: the Gearworks hatch, above the spring in the Mainspring alcove (v of its centre)
   var KX = 22.6, KY = 11.3;                                     // a floor radius r maps to an ellipse KX*r x KY*r on screen
   var BRASS = '#d8a23c', BRASSH = '#f6d878', BRASSD = '#a87020', BRASSX = '#6e4414', COPPER = '#c8683c', COPPERD = '#8a3c24', IVORY = '#f4ecd2';
   var KEY = 'griffinwood-clock-v1';
@@ -154,6 +155,16 @@
     for (sr = 20; sr > 2; sr -= 1.5) for (k = 0; k < 90; k++) { var sa = k * Math.PI / 45, sx = scx + Math.cos(sa) * sr, sy = scy + Math.sin(sa) * sr; WR.F(Math.round(sx), Math.round(sy), 1, 1, WR.D(Math.round(sr / 1.5) & 1 ? '#f2c24a' : '#b0801e')); }
     for (k = 0; k < 40; k++) { var a2 = k * Math.PI / 20; WR.F(Math.round(scx + Math.cos(a2) * 21), Math.round(scy + Math.sin(a2) * 21), 1, 1, WR.D('#5a3a10')); }
     WR.F(scx - 2, scy - 2, 5, 5, WR.D('#3a2410')); WR.F(scx - 1, scy - 1, 3, 3, WR.D('#f6d878'));
+    // v22: a small round brass hatch in the back of the alcove, above the spring (hidden by the door until the dial is right); it opens
+    // on the Gearworks (js/interior-gearworks.js)
+    var hcx = scx, hcy = HATCHV, hx2, hy2;
+    for (hy2 = -11; hy2 <= 11; hy2++) for (hx2 = -11; hx2 <= 11; hx2++) {
+      var hd = Math.sqrt(hx2 * hx2 + hy2 * hy2); if (hd > 10.5) continue;
+      WR.F(hcx + hx2, hcy + hy2, 1, 1, WR.D(hd > 9.5 ? '#3a2410' : hd > 7.5 ? ((hx2 - hy2) < 0 ? BRASSH : BRASS) : hd > 6.6 ? BRASSX : mix('#ffd890', '#a8641c', hd / 7)));
+    }
+    for (k = 0; k < 8; k++) { var ha = k * Math.PI / 4; WR.F(Math.round(hcx + Math.cos(ha) * 8.5), Math.round(hcy + Math.sin(ha) * 8.5), 1, 1, WR.D(BRASSX)); }
+    for (k = 0; k < 24; k++) { var ga = k * Math.PI / 12, gr = (k & 1) ? 3 : 4; WR.F(Math.round(hcx + Math.cos(ga) * gr), Math.round(hcy + Math.sin(ga) * gr), 1, 1, WR.D('#6a3c14')); }
+    WR.F(hcx - 1, hcy - 1, 2, 2, WR.D('#6a3c14')); WR.F(hcx + 8, hcy - 2, 2, 4, WR.D(BRASSH));
     // ---- left wall: a great gear (not turning, deciding) and the brass lift
     wallGear(WL, 72, 56, 15, 12, 0.2, BRASS); wallGear(WL, 41, 80, 7, 8, 0.4, '#8a6428');
     liftDoor(WL, LIFTU);
@@ -568,10 +579,22 @@
         if (ax >= r.x && ax < r.x + r.w && ay >= r.y && ay < r.y + r.h) return { kind: 'static', s: { x: r.x, y: r.y, w: r.w, h: 8, kind: 'parch', stop: true, fn: function () { sc.say(pick(['A tall brass door with a gear for a lock. The gear turns patiently, waiting for the right hour.', 'The Mainspring Door. Shut. Behind it, something large and golden hums to itself, in a time signature of its own.']), r.x + r.w / 2, r.y - 2, 'parch'); } } };
         return null;
       });
+      // v22: the hatch to the Gearworks (above the spring), live once the Mainspring Door is up
+      var hcu = (DOORU + DOORW / 2) / 16, hr = rectOf([P(hcu - 0.7, 0, HATCHV - 11), P(hcu + 0.7, 0, HATCHV - 11), P(hcu - 0.7, 0, HATCHV + 11), P(hcu + 0.7, 0, HATCHV + 11)]);
+      art.hatchR = hr;
+      sc.dyn.unshift(function (ax, ay) {
+        if (!ST.solved || ck.door < 0.85) return null;
+        if (ax >= hr.x && ax < hr.x + hr.w && ay >= hr.y && ay < hr.y + hr.h) return { kind: 'static', s: { x: hr.x, y: hr.y, w: hr.w, h: 6, kind: 'parch', stop: true, fn: function () {
+          var rs = []; try { rs = GW.Interior.rooms(); } catch (e) { rs = []; }
+          if (rs.indexOf('gearworks') >= 0) { if (sc.ambOff) sc.ambOff(); sc.say('The little round hatch squeaks open. A draught smelling of oil and old Tuesdays, and somewhere beyond it, a great deal of cheerful ticking.', hr.x + hr.w / 2, hr.y - 2, 'parch'); sc.gearT = 700; }
+          else sc.say('A small round hatch behind the spring. A draught smelling of oil and old Tuesdays. It will not budge. Yet.', hr.x + hr.w / 2, hr.y - 2, 'parch');
+        } } };
+        return null;
+      });
       if (ST.solved) { ck.door = 1; ck.doorImg.setAlpha(0).setY(-50); }
       if (!ST.solved && sc.sparks && sc.sparks['clock-mainspring']) sc.sparks['clock-mainspring'].setVisible(false);
       setDial(sc);
-      sc.upT = 0; sc.ambOn = true; amb('setRoomAmbience', 'clockwork');
+      sc.upT = 0; sc.gearT = 0; sc.ambOn = true; amb('setRoomAmbience', 'clockwork');
       var ambOff = function () { if (sc.ambOn) { sc.ambOn = false; amb('setRoomAmbience', null); } };
       sc.ambOff = ambOff; try { sc.events.once('shutdown', ambOff); sc.events.once('destroy', ambOff); } catch (e) { /* tick covers it */ }
       sc.stopsFn = function () { return STOPS; };
@@ -580,6 +603,7 @@
       var ck = sc.ck, art = sc.art, i; if (!ck) return;
       if ((sc.closing || sc.upT > 0) && sc.ambOff) sc.ambOff();
       if (sc.upT > 0) { sc.upT -= dt; if (sc.upT <= 0) { sc.upT = 0; try { GW.Interior.go('dungeon-vault'); } catch (e) { /* stays here */ } return; } }
+      if (sc.gearT > 0) { sc.gearT -= dt; if (sc.gearT <= 0) { sc.gearT = 0; try { GW.Interior.go('gearworks'); } catch (e) { /* stays here */ } return; } }   // v22
       ck.t += dt;
       // gears turn
       for (i = 0; i < ck.gears.length; i++) { var gr = ck.gears[i], fr = Math.floor(time / 90 * gr.sp * 0.5 + gr.ph * 3) % gr.n; if (gr.dir < 0) fr = (gr.n - 1 - fr); gr.im.setFrame('g' + ((fr % gr.n + gr.n) % gr.n)); }
