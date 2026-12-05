@@ -201,7 +201,7 @@
     shadowOn(g, 2.7, 2.2, 14, 5); var op = P(2.7, 2.2, 0); R(g, op[0] - 5, op[1] - 3, 10, 3, GOLDD); R(g, op[0] - 2, op[1] - 20, 4, 18, GOLDD); R(g, op[0] - 2, op[1] - 20, 1, 18, GOLD);
     [16, 11, 7].forEach(function (rr) { for (var a3 = 0; a3 < 6.28; a3 += 0.06) R(g, Math.round(op[0] + Math.cos(a3) * rr), Math.round(op[1] - 24 + Math.sin(a3) * rr * 0.45), 1, 1, a3 > 3.14 ? GOLDD : 'rgba(242,196,78,0.55)'); });
     art.orrery = [op[0], op[1] - 24];
-    add({ id: 'orrery', x: op[0] - 18, y: op[1] - 36, w: 36, h: 36, texts: ['The orrery ticks along with the day. The little green planet is called Pebble. Nobody remembers why.', 'Brass worlds on brass arms. The third one wobbles; the archivist says it is "thinking".'], fn: function (sc) { sc.orrSpin = 2500; } });
+    add({ id: 'orrery', x: op[0] - 18, y: op[1] - 36, w: 36, h: 36, texts: ['The orrery ticks along with the day. The little green planet is called Pebble. Nobody remembers why.', 'Brass worlds on brass arms. The third one wobbles; the archivist says it is "thinking".'], fn: function (sc) { sc.orrSpin = 2500; }, first: true });
     // the cursed tome on a chained stand (egg): moss-green with brass teeth on the clasp
     shadowOn(g, 6.7, 6.45, 9, 3); var cp = P(6.7, 6.45, 0); R(g, cp[0] - 4, cp[1] - 14, 8, 14, WOODD); R(g, cp[0] - 7, cp[1] - 16, 14, 3, WOOD);
     [[-8, 5], [8, 5], [-5, 9]].forEach(function (o) { line(g, cp[0] + (o[0] > 0 ? 4 : -4), cp[1] - 15, cp[0] + o[0], cp[1] + o[1] - 4, IRON[0]); R(g, cp[0] + o[0] - 1, cp[1] + o[1] - 5, 3, 2, IRON[1]); });
@@ -243,6 +243,7 @@
     art.boxes = { front: [1.9, 3.95, 3.4, 4.6], deskA: [4.2, 3.75, 6.0, 4.25], deskB: [4.2, 5.55, 6.0, 6.05] };
     L.finishKit(K);
     var PL = mk(12, 3); R(PL.g, 0, 0, 3, 3, '#5aa852'); R(PL.g, 3, 0, 3, 3, '#d86a2a'); R(PL.g, 6, 0, 3, 3, '#7fb0ff'); R(PL.g, 9, 0, 3, 3, '#e8c860'); art.planetTex = PL.c;
+    var SN = mk(5, 5); R(SN.g, 1, 0, 3, 5, '#e8a830'); R(SN.g, 0, 1, 5, 3, '#e8a830'); R(SN.g, 1, 1, 3, 3, '#ffd860'); R(SN.g, 2, 2, 1, 1, '#fff4b8'); art.sunTex = SN.c;   // v22.2: a plain gold sun (it used to borrow the egg-spark sprite and looked like a tappable egg)
     var TM = mk(28, 12);
     for (k = 0; k < 2; k++) { var bx = k * 14; R(TM.g, bx + 1, 2, 12, 9, OUT); R(TM.g, bx + 2, 3, 10, 7, '#4f7a3a'); R(TM.g, bx + 2, 3, 10, 1, '#7aa86a'); R(TM.g, bx + 2, 9, 10, 1, '#efe2c0');
       if (k) { R(TM.g, bx + 2, 0, 10, 3, '#4f7a3a'); R(TM.g, bx + 1, 0, 12, 1, OUT); for (var tt2 = 0; tt2 < 5; tt2++) { R(TM.g, bx + 3 + tt2 * 2, 3, 1, 2, GOLDH); R(TM.g, bx + 3 + tt2 * 2, 8, 1, 1, GOLDH); } }
@@ -295,7 +296,7 @@
       L.S.modalOpen = function () { return !!M.el; }; L.S.modalClose = modalClose;
       sc.events.once('shutdown', function () { modalClose(); });
       Object.keys(art.pieces).forEach(function (k) { cr(sc, T0 + k, art.pieces[k]); });
-      cr(sc, T0 + 'stair', art.stairTex); sc.frames(cr(sc, T0 + 'planet', art.planetTex), 4, 3, 3); sc.frames(cr(sc, T0 + 'tome', art.tomeTex), 2, 14, 12); cr(sc, T0 + 'shard', art.shardTex);
+      cr(sc, T0 + 'stair', art.stairTex); sc.frames(cr(sc, T0 + 'planet', art.planetTex), 4, 3, 3); sc.frames(cr(sc, T0 + 'tome', art.tomeTex), 2, 14, 12); cr(sc, T0 + 'shard', art.shardTex); cr(sc, T0 + 'sun', art.sunTex);
       var dep = function (x, y) { return 100 + (x + y) * 10; };
       sc.pieces = {
         front: A(sc.add.image(0, 0, T0 + 'front').setOrigin(0, 0).setDepth(dep(3.4, 4.6))),
@@ -305,7 +306,7 @@
       A(sc.add.image(0, 0, T0 + 'stair').setOrigin(0, 0).setDepth(2.4));
       sc.boxes = Object.keys(art.boxes).map(function (k) { var b = art.boxes[k]; return { x0: b[0], y0: b[1], x1: b[2], y1: b[3], img: sc.pieces[k] }; });
       sc.planets = [0, 1, 2, 3].map(function (i) { return A(sc.add.image(0, 0, T0 + 'planet', 'f' + i).setDepth(dep(2.7, 2.2) + 1)); });
-      sc.sun = A(sc.add.image(art.orrery[0], art.orrery[1], 'gwi-sparkle', 'f0').setDepth(dep(2.7, 2.2) + 0.9));
+      sc.sun = A(sc.add.image(art.orrery[0], art.orrery[1], T0 + 'sun').setDepth(dep(2.7, 2.2) + 0.9));
       sc.tome = A(sc.add.image(art.tomeAt[0], art.tomeAt[1], T0 + 'tome', 'f0').setOrigin(0.5, 1).setDepth(dep(6.7, 6.45))); sc.tomeT = 0; sc.rattleT = 3000;
       sc.shard = A(sc.add.image(art.shardAt[0], art.shardAt[1], T0 + 'shard').setDepth(dep(2.9, 6.35)));
       sc.orrSpin = 0; sc.orrA = 0;
@@ -329,7 +330,7 @@
       if (sc.orrSpin > 0) sc.orrSpin -= dt;
       sc.orrA += (sc.orrSpin > 0 ? 3 : 0.02) * dt / 1000;
       [16, 11, 7, 16].forEach(function (rr, i) { var a = t * Math.PI * 2 * [1, 3, 7, 0.5][i] + sc.orrA * (i + 1) + i * 1.7; sc.planets[i].setPosition(Math.round(o[0] + Math.cos(a) * rr), Math.round(o[1] + Math.sin(a) * rr * 0.45) - (i === 3 ? 3 : 0)).setDepth(100 + 49 + (Math.sin(a) > 0 ? 1.2 : 0.4)); });
-      sc.sun.setFrame('f' + (Math.floor(time / 400) % 2));
+      sc.sun.setAlpha(0.85 + 0.15 * Math.sin(time / 500));
       sc.shard.y = sc.art.shardAt[1] + Math.sin(time / 500) * 1.5; sc.shard.setAngle ? sc.shard.setAngle(Math.sin(time / 700) * 8) : 0;
       sc.rattleT -= dt; if (sc.rattleT <= 0) { sc.rattleT = 4000 + Math.random() * 5000; sc.tomeT = Math.max(sc.tomeT, 500); }
       if (sc.tomeT > 0) { sc.tomeT -= dt; sc.tome.x = sc.art.tomeAt[0] + (Math.floor(time / 40) % 2 ? 1 : -1); sc.tome.setFrame(sc.tomeT > 700 || Math.floor(time / 120) % 2 ? 'f1' : 'f0'); } else { sc.tome.x = sc.art.tomeAt[0]; sc.tome.setFrame('f0'); }

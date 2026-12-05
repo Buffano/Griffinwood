@@ -20,6 +20,8 @@
   var POST = [4.6, 4.2], PR = 0.17;                                                                   // the perch tree in the middle of the loft
   function night(t) { return t >= 0.84 || t < 0.2; }
   function owlsAwake(t) { return t >= 0.72 || t < 0.26; }
+  function keeperHome(t) { return night(t) || (t >= 0.5 && t < 0.56); }      // v22.3: she is next door in her cottage (bed at night, tea at noon)
+  var CD = { u0: 6, w: 24 };                                                    // v22.3: the cottage door (right wall, back corner)
 
   // ------------------------------------------------------------------ small helpers
   function layer() { var G = L.G(); return mk(G.RW, G.RH); }
@@ -50,7 +52,7 @@
       home: 'ledge', alt: 'peg5', away: function (t) { return (t >= 0.16 && t < 0.30) || (t >= 0.42 && t < 0.60) || (t >= 0.80 && t < 0.95); },
       awayAct: 'Out on his rounds with the village post', lines: ['Hoo! Parcel for the bakery, letter for the mill, gossip for everyone.', 'Bramblequill, courier, first class. Satchel never opened. (Satchel opened once.)', 'Wind from the lake today. I flew sideways for a mile. Very dignified.'] },
     { key: 'pipkin', name: 'Pipkin', role: 'Scops owl (very small)', k: 0.62, body: '#8a7c6c', dark: '#5a4e44', belly: '#c8baa4', face: '#b8a890', eye: '#f6d040', tufts: true, mark: 'streak',
-      home: 'arm34', alt: 'peg1', away: function (t) { return t >= 0.62 && t < 0.67; }, fidget: true,
+      home: 'arm34', alt: 'peg1', away: function (t) { return (t >= 0.62 && t < 0.67) || night(t); }, fidget: true, napHome: 'Curled up in a basket by the keeper\'s hearth',
       awayAct: 'Delivering a very small letter', lines: ['Peep! I am FIERCE. I am a FIERCE owl.', 'I carry the small letters. The VERY important small letters.', 'Grandmother Hoot says I will grow. I have been waiting two winters.'] },
     { key: 'hoot', name: 'Grandmother Hoot', role: 'Eldest owl of the loft', k: 1.45, body: '#8a7e70', dark: '#5e544a', belly: '#d8ccb4', face: '#e4dccc', eye: '#2a2230', tufts: false, mark: 'mottle', specs: true,
       home: 'shelf', alt: null, away: function () { return false; }, sleepy: true,
@@ -59,7 +61,7 @@
       home: 'arm66', alt: 'peg6', away: function (t) { return t >= 0.86 || t < 0.08; },
       awayAct: 'Out delivering by moonlight', lines: ['...', 'I deliver at night. Nobody sees me. That is the point.', 'Midnight post. Silent wings. No signature required.'] },
     { key: 'clementine', name: 'Clementine', role: 'Snowy owl', k: 1.12, body: '#f4f2ea', dark: '#c8c4bc', belly: '#ffffff', face: '#ffffff', eye: '#f2c040', tufts: false, mark: 'fleck',
-      home: 'peg2', alt: 'arm50', away: function (t) { return t >= 0.33 && t < 0.40; },
+      home: 'peg2', alt: 'arm50', away: function (t) { return (t >= 0.33 && t < 0.40) || night(t); }, napHome: 'Dozing on the keeper\'s bedpost',
       awayAct: 'Flying the long route over the lake', lines: ['Hello! Do you like my feathers? I preen for an hour every morning.', 'I flew to the far shore and back before breakfast. Show-off? Me? Yes.', 'Thistledown says I am the prettiest owl in the loft. She says it to everyone.'] }
   ];
   // frames: 0 sit, 1 blink, 2 sleep, 3 ruffle, 4 look, 5..7 fly (up, level, down)
@@ -201,6 +203,11 @@
           Wd.F(win.u0 - 4, win.v0 - 4, win.w + 8, 4, Wd.D('#c8c2d0')); Wd.F(win.u0 - 4, win.v0 - 4, win.w + 8, 1, Wd.D('#e4e0ea'));        // sill
         }
         cut(WR, RWIN, false); cut(WL, LWIN, true);
+        // v22.3: the keeper's cottage door: a stone arch round a round-topped plank door with iron bands and a brass handle
+        for (var kd = -3; kd < CD.w + 3; kd++) { var tcd = archTop({ w: CD.w + 6, v0: 0, h: 51 }, kd + 3); WR.F(CD.u0 + kd, 0, 1, Math.round(tcd), WR.D(kd % 6 === 0 ? '#c8c4d0' : '#b0aabb')); }
+        for (kd = 0; kd < CD.w; kd++) { var tpd = archTop({ w: CD.w, v0: 0, h: 48 }, kd); WR.F(CD.u0 + kd, 0, 1, Math.round(tpd), WR.D(kd % 6 === 3 ? '#4a2c1c' : '#7a4c30')); WR.F(CD.u0 + kd, Math.round(tpd) - 2, 1, 2, WR.D('#9a6a40')); }
+        WR.F(CD.u0, 10, CD.w, 2, WR.D(IRON[1])); WR.F(CD.u0, 30, CD.w, 2, WR.D(IRON[1])); WR.F(CD.u0 + CD.w - 6, 20, 2, 3, GOLD); WR.F(CD.u0 + CD.w - 6, 23, 2, 1, GOLDD);
+        WR.F(CD.u0 + 6, 54, 12, 4, WR.D(WOODX)); WR.F(CD.u0 + 7, 55, 10, 2, WR.D('#e8d8b0')); WR.F(CD.u0 + 9, 55, 1, 2, WR.D('#c8303a')); WR.F(CD.u0 + 12, 55, 3, 1, WR.D('#5a3a2a'));   // a little sign: HOME
         // the stair door: a stone surround
         for (var k = -3; k < 27; k++) { var top = archTop({ w: 30, v0: 0, h: 51 }, k + 3), inner = (k >= 0 && k < 24) ? Math.round(archTop({ w: 24, v0: 0, h: 48 }, k)) : 0; WL.F(DU + k, inner, 1, Math.max(0, Math.round(top) - inner), WL.D(k % 6 === 0 ? '#c8c4d0' : '#b0aabb')); }
       }
@@ -322,6 +329,12 @@
     var rwr = winRect('R', RWIN), lwr = winRect('L', LWIN);
     add({ x: rwr.x, y: rwr.y, w: rwr.w, h: rwr.h - 14, kind: 'parch', fn: function (sc) { sc.say(viewLine(sc.curT, 'R'), rwr.x + rwr.w / 2, rwr.y, 'parch'); }, stop: true });
     add({ x: lwr.x, y: lwr.y, w: lwr.w, h: lwr.h, kind: 'parch', fn: function (sc) { sc.say(viewLine(sc.curT, 'L'), lwr.x + lwr.w / 2, lwr.y, 'parch'); }, stop: true });
+    var cda = CD.u0 / 16, cdb = (CD.u0 + CD.w) / 16, cp0 = W('R', cda, 0, 0), cp1 = W('R', cdb, 0, 0), cpt = W('R', cda, 0, 54);
+    add({ id: 'cottage-door', x: cp0[0] - 2, y: cpt[1] - 2, w: cp1[0] - cp0[0] + 4, h: cp1[1] - cpt[1] + 4, stop: true, fn: function (sc) {
+      var hasHome = true; try { hasHome = !GW.Interior.rooms || GW.Interior.rooms().indexOf('owlery-home') >= 0; } catch (e) { hasHome = true; }
+      sc.say(hasHome ? 'Thistledown\'s cottage. A knitted sign: "HOME. Knock. Then wipe your talons."' : 'The keeper\'s door. It is shut, and smells faintly of toast.', cp0[0] + 14, cpt[1] - 2, 'parch');
+      if (hasHome) { L.sfx('door'); setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === 'owlery') GW.Interior.go('owlery-home'); } catch (e) { /* stays */ } }, 550); }
+    } });
     var dr = W('L', DU / 16 + 0.75, 0, 0); add({ x: dr[0] - 14, y: dr[1] - 56, w: 26, h: 52, texts: ['The stair door. Two hundred and twelve steps down to the castle. Thistledown climbs them twice a day and calls it a stroll.', 'A note on the door: "Owls OUT the window, people OUT the door. Not the other way round."'] });
     // ---- moonlight shafts (night) and the hen, feathers
     var MS = layer(), ms = MS.g;
@@ -363,25 +376,25 @@
       shearInto(Lc, wr.c, false); shearInto(Lc, wl.c, true); return Lc.c;
     }
     out.day = variant('day'); out.dusk = variant('dusk'); out.night = variant('night');
-    var D = mk(G.RW, G.RH), dw = mk(NY * 16, WH);              // the stair door open: a dark stairwell, a few lit steps
-    for (var u = 0; u < 20; u++) { var r = 10, dx = u + 0.5 - r, top = 2 + 44 - r + Math.sqrt(Math.max(0, r * r - dx * dx)), hh = Math.round(top - 2);
-      R(dw.g, DU + 2 + u, WH - 2 - hh, 1, hh, u < 4 ? '#4a2c1c' : mix('#141020', '#3a2a40', u / 20)); }
-    for (var st = 0; st < 4; st++) R(dw.g, DU + 7 + st * 3, WH - 6 - st * 5, 10, 2, mix('#5a4a50', '#8a7a70', st / 4));
-    shearInto(D, dw.c, true); out.door = D.c;
+    var D = mk(G.RW, G.RH), dw = mk(NX * 16, WH);              // v22.3: the cottage door open: warm firelight beyond (the keeper walks through it)
+    for (var u = 0; u < CD.w - 4; u++) { var r = (CD.w - 4) / 2, dx = u + 0.5 - r, top = 2 + 44 - r + Math.sqrt(Math.max(0, r * r - dx * dx)), hh = Math.round(top - 2);
+      R(dw.g, CD.u0 + 2 + u, WH - 2 - hh, 1, hh, u < 4 ? '#4a2c1c' : mix('#5a2e1a', '#e8a860', Math.min(1, u / 18))); }
+    for (var st = 0; st < 3; st++) R(dw.g, CD.u0 + 6 + st * 3, WH - 6 - st * 6, 9, 2, mix('#c88a58', '#f0c888', st / 3));
+    shearInto(D, dw.c, false); out.door = D.c;
     var S2 = mk(G.RW, G.RH); poly(S2.g, [P(2.6, 0, RWIN.v0 + RWIN.h - 6), P(4.4, 0, RWIN.v0 + RWIN.h - 6), P(6.4, 4.6, 0), P(4.8, 5.3, 0)], 'rgba(255,226,160,0.3)'); out.shaft = S2.c;
     return out;
   }
 
   // ------------------------------------------------------------------ the keeper
   var THISTLE = L.prep({ key: 'thistledown', skin: 0xe8c0a0, hair: 0xd8d4cc, dress: 0x4e6a8a, hem: 0x3a4e6a, shawl: 0x7a5a3a, apron: 0xe8dcc0, shoe: 0x3a2a24, kerchief: true, hat: 0x5a7a4a, glasses: true, pin: 0xf2c44e, sprig: 0x9a7ac8, eye: 0x2b1c30 });
-  var H = { door: { x: 0.5, y: 6.65, face: 'left' }, A: { x: 1.6, y: 6.9 }, B: { x: 2.7, y: 5.2 }, Cc: { x: 4.3, y: 6.3 }, D: { x: 6.3, y: 5.1 }, E: { x: 6.2, y: 2.4 }, F: { x: 3.0, y: 2.2 }, Gg: { x: 2.4, y: 3.6 } };
-  var BASE_EDGES = { door: ['A'], A: ['door', 'B', 'Cc'], B: ['A', 'Cc', 'Gg'], Cc: ['A', 'B', 'D'], D: ['Cc', 'E'], E: ['D', 'F'], F: ['E', 'Gg'], Gg: ['F', 'B'] };
+  var H = { door: { x: 1.15, y: 0.85, face: 'up' }, A: { x: 1.6, y: 6.9 }, B: { x: 2.7, y: 5.2 }, Cc: { x: 4.3, y: 6.3 }, D: { x: 6.3, y: 5.1 }, E: { x: 6.2, y: 2.4 }, F: { x: 3.0, y: 2.2 }, Gg: { x: 2.4, y: 3.6 } };
+  var BASE_EDGES = { door: ['F'], A: ['B', 'Cc'], B: ['A', 'Cc', 'Gg'], Cc: ['A', 'B', 'D'], D: ['Cc', 'E'], E: ['D', 'F'], F: ['E', 'Gg', 'door'], Gg: ['F', 'B'] };
   function spots(extra) { var o = {}, k; for (k in H) o[k] = H[k]; for (k in extra) o[k] = extra[k]; return o; }
   function edges(extra) { var o = {}, k; for (k in BASE_EDGES) o[k] = BASE_EDGES[k].slice(); for (k in extra) { o[k] = (o[k] || []).concat(extra[k]); extra[k].forEach(function (n) { o[n] = o[n] || []; if (o[n].indexOf(k) < 0) o[n].push(k); }); } return o; }
   function owlHome(sc, key) { var o = sc && sc.owls && sc.owls.filter(function (w) { return w.O.key === key; })[0]; return o ? o.st !== 'away' : true; }
 
   function owlAct(O, st, t) {
-    if (st === 'away') return O.awayAct;
+    if (st === 'away') return (O.napHome && night(t)) ? O.napHome : O.awayAct;
     if (st === 'fly') return 'Flying across the loft';
     if (O.key === 'hoot') return owlsAwake(t) ? 'Holding court on her shelf' : 'Asleep on her shelf (snoring gently)';
     return owlsAwake(t) ? (O.fidget ? 'Hopping about, wide awake' : 'Wide awake on a perch') : (O.fidget ? 'Pretending to sleep' : 'Dozing on a perch');
@@ -390,7 +403,7 @@
   GW.Interior.addRoom({
     key: 'owlery', geom: GEOM, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 },
     zonePoly: function () { return null; },
-    title: 'The Owlery', sub: 'Old Mother Thistledown\'s loft', subClosed: 'The night shift: owls awake, keeper dozing',
+    title: 'The Owlery', sub: 'Old Mother Thistledown\'s loft', subClosed: 'The night shift: owls awake, keeper tucked up next door',
     paint: paint, overlays: overlays,
     closed: function (sc, t) { return night(t); },
     windowLine: function (t) { return viewLine(t, 'R'); },
@@ -509,8 +522,8 @@
       });
     },
     people: [{
-      name: 'Old Mother Thistledown', role: 'Owl-keeper', look: THISTLE, leaveAct: 'Popping down the stairs', awayAct: 'Down in the castle kitchen',
-      present: function () { return true; },
+      name: 'Old Mother Thistledown', role: 'Owl-keeper', look: THISTLE, leaveAct: 'Slipping through to her cottage', awayAct: 'Next door in her cottage (kettle on)',
+      present: function (t) { return !keeperHome(t); },
       start: function (t) { return night(t) ? 'chair' : 'feed'; },
       spots: spots({
         feed: { x: 5.3, y: 4.5, face: 'up', anim: 'reach', act: 'Feeding the owls on the perch tree', wait: [3200, 3200] },
@@ -543,6 +556,7 @@
       }
     }]
   });
+  GW.OwleryParts = { OWLS: OWLS, owlSheet: owlSheet, OFW: OFW, OFH: OFH, night: night, keeperHome: keeperHome, CD: CD };
   GW.Interior.EGGS.push(
     { id: 'acceptance-letters', room: 'owlery', label: 'A heap of identical sealed letters spilling out of the owlery letter rack, every one addressed to the same person: "You have been accepted. (Again. Please answer.)"' },
     { id: 'angry-hen', room: 'owlery', label: 'A single, very cross hen sitting among the owls under a sign: "Do NOT poke the hen." You poked the hen.' }

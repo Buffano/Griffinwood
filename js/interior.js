@@ -951,7 +951,7 @@
         var a = this.toAP(x, y), ax = a[0], ay = a[1], i, sc = this;
         if (this.cs && this.cs.visible) { var cp = P(this.cat.x, this.cat.y); if (ax > cp[0] - 13 && ax < cp[0] + 13 && ay > cp[1] - 17 && ay < cp[1] + 2) return { kind: 'cat' }; }
         var st0 = this.art.statics || [];  // Easter eggs win over people standing in front of them
-        for (i = 0; i < st0.length; i++) { var r0 = st0[i]; if (r0.egg && ax >= r0.x && ay >= r0.y && ax < r0.x + r0.w && ay < r0.y + r0.h) return { kind: 'static', s: r0 }; }
+        for (i = 0; i < st0.length; i++) { var r0 = st0[i]; if ((r0.egg || r0.first) && ax >= r0.x && ay >= r0.y && ax < r0.x + r0.w && ay < r0.y + r0.h) return { kind: 'static', s: r0 }; }
         for (i = 0; i < this.people.length; i++) {
           var v = this.people[i]; if (v.away || v.alpha < 0.5) continue;
           var vp = P(v.x, v.y, v.z || 0); if (ax > vp[0] - 9 && ax < vp[0] + 9 && ay > vp[1] - 35 && ay < vp[1] && !(this.def.occludes && this.def.occludes(sc, ax, ay, vp))) return { kind: 'person', v: v };
