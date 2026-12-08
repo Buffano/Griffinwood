@@ -88,6 +88,8 @@
 <script src="js/pirate-visit.js"></script>
 <script src="js/duchess-visit.js"></script>
 <script src="js/cay.js"></script>
+<script src="js/northvillage.js"></script>
+<script src="js/northvillage-life.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
 <script src="js/interior-cottage.js"></script>
@@ -346,7 +348,7 @@ function clockLabel(t){
 }
 
 // v23: the loading screen (shown until the first frame is drawn) and a small 'please wait' while an isle is painted for the first time
-function showLoading(on) { const w = document.getElementById('gw-wait'); if (w) w.style.display = on ? 'block' : 'none'; }
+function showLoading(on, text) { const w = document.getElementById('gw-wait'); if (w) { if (on) w.innerHTML = text || 'Rowing ashore&hellip;'; w.style.display = on ? 'block' : 'none'; } }
 function hideBootLoader() { const l = document.getElementById('gw-load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(() => { try { l.remove(); } catch (e) {} }, 700); }
 window.addEventListener('error', () => { const s = document.getElementById('gw-load-s'); if (s) s.textContent = 'Something went wrong. Try reloading the page.'; });
 class Village extends Phaser.Scene {
@@ -434,6 +436,10 @@ class Village extends Phaser.Scene {
         if (GW.Pirate) try { GW.Pirate.install(scene, { getTime: () => scene.timeOfDay, eggs: PIRATE_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate', e); }
         if (GW.Pirate && GW.Pirate.life) try { GW.Pirate.life.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate life', e); }
       } },
+      north: { mod: () => GW.North, build: () => {     // v24: Griffinwood Quay, north of the castle (walk through the side gate or row up from the east dock)
+        if (GW.North) try { GW.North.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('north', e); }
+        if (GW.North && GW.North.life) try { GW.North.life.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('north life', e); }
+      } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
       } },
@@ -445,11 +451,12 @@ class Village extends Phaser.Scene {
       const oEnter = M.enter, oReady = M.ready;
       M.ready = function () { return GW.LazyIsles.built[key] ? oReady.call(M) : true; };
       M.enter = function (o) {
+        if (typeof M.canEnter === 'function' && !M.canEnter(o)) return false;     // v24: e.g. the Quay refuses while you are on an isle
         if (GW.LazyIsles.built[key]) return oEnter.call(M, o);
         const cam = scene.cameras && scene.cameras.main, ferry = GW.Ferry && GW.Ferry.busy && GW.Ferry.busy();
         if (ferry || !cam || !cam.fadeOut || (o && o.fade === false)) { GW.LazyIsles.ensure(key); return oEnter.call(M, o); }
         if (M._lazyPending) return true; M._lazyPending = true;
-        let fired = false; const go = () => { if (fired) return; fired = true; showLoading(true);
+        let fired = false; const go = () => { if (fired) return; fired = true; showLoading(true, key === 'north' ? (o && o.via === 'boat' ? 'Rowing upstream&hellip;' : 'Crossing the drawbridge&hellip;') : null);
           setTimeout(() => { GW.LazyIsles.ensure(key); showLoading(false); M._lazyPending = false; oEnter.call(M, o); }, 40); };
         try { cam.fadeOut(260, 0, 0, 0, (c, p) => { if (p >= 1) go(); }); } catch (e) { go(); }
         setTimeout(go, 600);
@@ -541,14 +548,16 @@ class Village extends Phaser.Scene {
     const onPir = !onRim && GW.Pirate && GW.Pirate.active && GW.Pirate.active();
     const onCay = !onRim && !onPir && GW.Cay && GW.Cay.active && GW.Cay.active();
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
-    const rows = (onIsle || onRim || onPir || onCay) ? [] : GW.Activities.list().filter(p => !p.hidden);
+    const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
+    const rows = (onIsle || onRim || onPir || onCay || onNorth) ? [] : GW.Activities.list().filter(p => !p.hidden);
+    if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
-    if (!onIsle && !onRim && !onPir && !onCay && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
-    if (GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
-    ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
+    if (!onIsle && !onRim && !onPir && !onCay && !onNorth && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
+    if (!onNorth && GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
+    ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}${p.nv ? ' data-nv="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
   }
 
   update(time, delta){
@@ -563,6 +572,7 @@ class Village extends Phaser.Scene {
     if (GW.Pirate) { try { GW.Pirate.update(time, delta); } catch (e) {} }
     if (GW.Pirate && GW.Pirate.life) { try { GW.Pirate.life.update(time, delta); } catch (e) {} }
     if (GW.Cay) { try { GW.Cay.update(time, delta); } catch (e) {} }
+    if (GW.North) { try { GW.North.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
@@ -580,6 +590,7 @@ class Village extends Phaser.Scene {
 
 document.getElementById('peopleList').addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li || !GW.Activities.focus) return;
+  if (li.dataset.nv && GW.North && GW.North.life) { try { GW.North.life.focus(li.dataset.id); const me = GW.North.list().find(p => p.id === li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}`, 6000); } catch (e) {} return; }
   if (li.dataset.rim && GW.Rim) { try { const me = GW.Rim.focus(li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }
   if (li.dataset.pir && GW.Pirate && GW.Pirate.life) { try { const me = GW.Pirate.life.focus(li.dataset.id) || GW.Pirate.life.list().find(p => p.id === li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }
   if (li.dataset.isle && GW.Island && GW.Island.life) { try { GW.Island.life.focus(li.dataset.id); const me = GW.Island.life.list().find(p => p.id === li.dataset.id); if (me) showInfo(`<b>${me.name}</b> · ${me.role}<br>Now: ${me.activity}<br><small>Drag the map to stop following.</small>`, 6000); } catch (e) {} return; }

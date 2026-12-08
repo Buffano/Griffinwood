@@ -407,7 +407,7 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
+  var ROOM_KEYS = { north: 1, dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
@@ -432,6 +432,17 @@
     if (name === 'pirate-cave') {    // v19: drips with echo and a low sea surge
       if (nx.rdrip < horizon) { dungeonDrip(g, nx.rdrip); nx.rdrip += 1.6 + Math.random() * 3; }
       if (nx.snore < horizon) { roomWash(g, nx.snore); nx.snore += 4 + Math.random() * 4; }
+      return;
+    }
+    if (name === 'north') {          // v24: Griffinwood Quay: water lapping on wood, gulls, a far bell by day, crickets at night
+      var nq = 0; try { nq = nightFactor(timeNow()); } catch (e) { nq = 0; }
+      if (nx.rdrip < horizon) { var ol = panner(g.ctx, g.amb, -0.5 + Math.random() * 0.4); noiseHit(g, ol, nx.rdrip, 'lowpass', 380, 0.8, 0.035, 0.5, 0.9, 200); nx.rdrip += 1.4 + Math.random() * 1.8; }
+      if (nx.rcrack < horizon) {
+        if (nq < 0.5) { if (Math.random() < 0.55) { var og2 = panner(g.ctx, g.amb, Math.random() * 1.6 - 0.8); tone(g, og2, nx.rcrack, 'triangle', 1900, 1300, 0.016, 0.01, 0.16); tone(g, og2, nx.rcrack + 0.22, 'triangle', 1800, 1250, 0.012, 0.01, 0.14); } else roomChime(g, nx.rcrack); }
+        else cricket(g, nx.rcrack, nq, 4300);
+        nx.rcrack += nq < 0.5 ? 4 + Math.random() * 5 : 0.8 + Math.random() * 0.4;
+      }
+      if (nx.snore < horizon) { if (Math.random() < 0.5) roomCreak(g, nx.snore); nx.snore += 5 + Math.random() * 5; }
       return;
     }
     if (name === 'cay') {            // v21: foggy wind, a far bell, a creak, and now and then a very small "boo"

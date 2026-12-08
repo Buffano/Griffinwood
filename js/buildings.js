@@ -485,7 +485,25 @@
   // ------------------------------------------------------------------ barracks door (v9): barred iron, shut, plaque "BARRACKS"
   var BARRACKS_GX = 26;
   var FONT3 = { B: ['110', '101', '110', '101', '110'], A: ['010', '101', '111', '101', '101'], R: ['110', '101', '110', '101', '101'],
-    C: ['011', '100', '100', '100', '011'], K: ['101', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'] };
+    C: ['011', '100', '100', '100', '011'], K: ['101', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'],
+    T: ['111', '010', '010', '010', '010'], O: ['010', '101', '101', '101', '010'], H: ['101', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'],
+    Q: ['010', '101', '101', '011', '001'], U: ['101', '101', '101', '101', '011'], Y: ['101', '101', '010', '010', '010'] };
+  // v24: the side gate to Griffinwood Quay, in wing A just west of the Royal Hall gate. A small arched plank door, a lantern,
+  // and a slate plaque "TO THE QUAY". Tap it to walk through to the village north of the castle (GW.North).
+  var SIDEGATE_GX = 16;
+  function sideGate(e, cx) {
+    var p = e.pal, B0 = 6, i, j, q;
+    door(e, cx + 0.5, B0, 21, 38, 7);
+    lantern(e, Math.floor(cx) + 15, B0 + 26, false);
+    e.r(Math.floor(cx) + 13, B0 + 31, 4, 1, '#3a3350');
+    var word = 'TO THE QUAY', w = word.length * 4 + 5, x0 = Math.floor(cx) - Math.floor(w / 2), y0 = B0 + 50, h = 9;
+    e.r(x0 - 1, y0 - 1, w + 2, h + 2, GOLDD); e.r(x0, y0, w, h, '#2e3347'); e.r(x0, y0, w, 1, '#20232f'); e.r(x0 - 1, y0 + h, w + 2, 1, GOLD);
+    for (i = 0; i < word.length; i++) {
+      var gl = FONT3[word.charAt(i)]; if (!gl) continue;
+      for (j = 0; j < 5; j++) for (q = 0; q < 3; q++) if (gl[j].charAt(q) === '1') { e.p(x0 + 3 + i * 4 + q, y0 + h - 2 - j, '#f4e6bf'); e.gp(x0 + 3 + i * 4 + q, y0 + h - 2 - j, '#6a5a38'); }
+    }
+    void p;
+  }
   function barracksDoor(e, cx, rnd) {
     var p = e.pal, IR = ['#2a2d3a', '#3a3f50', '#4d5468', '#69718a'], RIV = '#aab2c6', RUST = '#8a5238', B0 = 4, i, j;
     cx = Math.round(cx) + 0.5;
@@ -689,12 +707,13 @@
     var rnd = rng(11), c0 = P(FACE, FACE, 0);
     var lenA = Math.round((39.5 - FACE) * 16), lenB = Math.round((29.5 - FACE) * 16);
     function exA(gx) { return (gx - FACE) * 16; }
-    var doorA = exA(20), doorB = exA(14), BARR_X = exA(BARRACKS_GX), tA = [9.5, 30.5], tB = [6.5, 22.5];
+    var doorA = exA(20), doorB = exA(14), BARR_X = exA(BARRACKS_GX), GATE_X = exA(SIDEGATE_GX), tA = [9.5, 30.5], tB = [6.5, 22.5];
 
     // --- faces
-    var fa = wingFace(lenA, LIT, false, { start: 38, end: lenA - 26, obs: tA.map(function (t) { return [exA(t), 26]; }).concat([[doorA, 46], [BARR_X, 28]]) }, 3);
+    var fa = wingFace(lenA, LIT, false, { start: 38, end: lenA - 26, obs: tA.map(function (t) { return [exA(t), 26]; }).concat([[doorA, 46], [BARR_X, 28], [GATE_X, 22]]) }, 3);
     frontispiece(fa, doorA, 44, rng(5), true);
     barracksDoor(fa, BARR_X, rng(33));
+    sideGate(fa, GATE_X);
     door(fa, doorA + 0.5, 6, 39, 70, 2);
     rose(fa, doorA + 0.5, 110, 11, 1);
     elWin(fa, doorA + 0.5, WALL_H + 12, 7, 14, 9);
@@ -768,6 +787,7 @@
       var w = 0.95 + (1 - k) * 0.2, out = FACE + 0.62 - k * 0.2;
       isoBox(g, P, BARRACKS_GX - w, FACE, BARRACKS_GX + w, out, 0, (k + 1) * 2, { t: k ? '#e4d2ae' : '#d9c6a2', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });
     });
+    isoBox(g, P, SIDEGATE_GX - 0.8, FACE, SIDEGATE_GX + 0.8, FACE + 0.5, 0, 2, { t: '#ddc9a5', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });   // v24: a worn step at the side gate
     var pr = rng(77);
     function planters(ax, from, to, skip) {
       for (var a = from; a + 2.2 <= to; a += 3.1) {
@@ -776,7 +796,7 @@
         if (ax === 0) planter(g, P, a, FACE + 0.06, b, FACE + 0.5, LIT, pr); else planter(g, P, FACE + 0.06, a, FACE + 0.5, b, SHD, pr);
       }
     }
-    planters(0, 2.4, 38, [[7.8, 11.2], [17.6, 22.4], [24.6, 28.2], [28.8, 32.2]]);
+    planters(0, 2.4, 38, [[7.8, 11.2], [14.6, 17.3], [17.6, 22.4], [24.6, 28.2], [28.8, 32.2]]);
     planters(1, 2.4, 28, [[4.8, 8.2], [12.4, 15.6], [20.8, 24.2]]);
 
     // --- towers (back to front), corner keep last
@@ -1085,11 +1105,18 @@
     if (!hasRoom(name)) return false;
     try { return GW.Interior.go(name) !== false; } catch (e) { if (window.console) console.warn('GW.Interior.go(' + name + ') failed soft:', e); return false; }
   }
+  // v24: the side gate (hit rect = door + plaque; cell in front (15, 1)). Tap walks you through to Griffinwood Quay.
+  var GATE_INFO = { id: 'sidegate', name: 'The side gate', role: 'The way to Griffinwood Quay', activity: 'Open. Mind the geese.', text: 'The road to the Quay is being swept. Try the boat.' };
+  function sideGateHit() { var c = ISO(SIDEGATE_GX, -0.25); return { x0: c.x - 30, x1: c.x + 30, y0: c.y - 128, y1: c.y + 20, cx: c.x, cy: c.y }; }
+  function sideGateAt(wx, wy) { var h = sideGateHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
+  function northReady() { return !!(GW.North && typeof GW.North.enter === 'function' && (typeof GW.North.ready !== 'function' || GW.North.ready())); }
+  function goNorth() { if (!northReady()) return false; try { return GW.North.enter({ via: 'gate' }) !== false; } catch (e) { if (window.console) console.warn('GW.North.enter failed soft:', e); return false; } }
   var ZONES = {
     barracks: { key: 'barracks', info: BARR_INFO, hit: barracksHit, at: barracksAt, label: 'Barracks', st: { n: 0 } },
-    owlery: { key: 'owlery', info: OWL_INFO, hit: owleryHit, at: owleryAt, label: 'Owlery', st: { n: 0 } }
+    owlery: { key: 'owlery', info: OWL_INFO, hit: owleryHit, at: owleryAt, label: 'Owlery', st: { n: 0 } },
+    sidegate: { key: 'sidegate', info: GATE_INFO, hit: sideGateHit, at: sideGateAt, label: 'Side gate', st: { n: 0 }, go: goNorth, hint: function () { return northReady() ? 'Side gate · to Griffinwood Quay' : 'Side gate'; } }
   };
-  function hintOf(z) { return z.label + (hasRoom(z.key) ? ' · tap to enter' : ' · opens soon'); }
+  function hintOf(z) { if (z.hint) return z.hint(); return z.label + (hasRoom(z.key) ? ' · tap to enter' : ' · opens soon'); }
   function zoneSay(scene, opts, z) {
     var h = z.hit(), I = z.info, info = { id: I.id, name: I.name, role: I.role, activity: I.activity, text: I.text }, st = z.st;
     st.n++; opts = opts || {};
@@ -1107,7 +1134,7 @@
     return info;
   }
   function barracksSay(scene, opts) { return zoneSay(scene, opts, ZONES.barracks); }
-  function zoneClick(scene, opts, z) { if (enterRoom(z.key)) { z.st.n++; return 'enter'; } zoneSay(scene, opts, z); return 'line'; }
+  function zoneClick(scene, opts, z) { if (z.go ? z.go() : enterRoom(z.key)) { z.st.n++; return 'enter'; } zoneSay(scene, opts, z); return 'line'; }
   var hov = { z: null, tag: null };
   function setHover(scene, z) {
     if (z === hov.z) return;
@@ -1121,7 +1148,7 @@
         padding: { x: 7, y: 4 }, align: 'center' }).setOrigin(0.5, 1).setDepth(950015);
     } catch (e3) { /* fail soft */ }
   }
-  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; return null; }
+  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; return null; }
   function installZones(scene, opts, res) {
     if (!scene || !scene.input || typeof scene.input.on !== 'function') return;
     var down = null;
@@ -1140,7 +1167,7 @@
       if (p.isDown || inRoom()) { setHover(scene, null); return; }
       var w = world(p); setHover(scene, w ? zoneAt(w.x, w.y) : null);
     });
-    res.barracks = barracksHit(); res.owlery = owleryHit();
+    res.barracks = barracksHit(); res.owlery = owleryHit(); res.sidegate = sideGateHit();
   }
   GW.Buildings = { build: build, setNight: setNight, paint: paintAll, blockedCells: blockedCells,
     BARRACKS: { gx: BARRACKS_GX, gy: 1, cell: { gx: BARRACKS_GX, gy: 1 }, hit: barracksHit, at: barracksAt, say: barracksSay, info: BARR_INFO,
@@ -1148,6 +1175,8 @@
     OWLERY: { gx: -0.56, gy: -0.56, room: 'owlery', window: OWLERY_GEO.window, sill: OWLERY_GEO.sill, ledge: OWLERY_GEO.ledge, perch: OWLERY_GEO.perch,
       lantern: OWLERY_GEO.lantern, foot: OWLERY_GEO.foot, hit: owleryHit, at: owleryAt, info: OWL_INFO,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.owlery); }, open: function () { return enterRoom('owlery'); } },
+    SIDEGATE: { gx: SIDEGATE_GX, gy: 1, cell: { gx: 16, gy: 1 }, hit: sideGateHit, at: sideGateAt, info: GATE_INFO, open: goNorth,
+      say: function (scene, opts) { return zoneSay(scene, opts, ZONES.sidegate); } },
     hasRoom: hasRoom,
     FOOTPRINTS: { shop: { x0: 3, y0: 3, x1: 7, y1: 5 }, cottage: { x0: 33, y0: 17, x1: 36, y1: 20 } } };
 })();
