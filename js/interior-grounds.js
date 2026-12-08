@@ -527,7 +527,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     });
   }
   function pgPaint(cfg) {
-    L.setGeom(PG); if (cfg.art) return cfg.art;
+    L.setGeom(PG); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({ seed: 2121, noWindow: true, door: { none: true, u0: PDOOR.u }, postsR: [], postsL: [], floorFn: pgFloor, wallPaint: pgWall, planks: ['#6aae52', '#5fa356', '#4a8a3a', '#4a8a3a', '#7fc06a'] });
     var g = K.g, gg = K.gg, art = K.art;
     var add = function (s) { if (s.egg) art.statics.unshift(s); else art.statics.push(s); return s; };
@@ -834,7 +834,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     spots.forEach(function (s, i) { var p = P(s[0], s[1], 0), hh = 6 + Math.floor(hsh(i, 9) * 7); R(g, p[0], p[1] - hh, 1, hh, i % 3 ? '#4a8a3a' : '#6aae52'); if (i % 4 === 0) { R(g, p[0] - 1, p[1] - hh - 3, 2, 4, '#7a4a2a'); R(g, p[0], p[1] - hh - 5, 1, 2, '#4a8a3a'); } if (i % 3 === 1) R(g, p[0] + 1, p[1] - hh + 2, 2, 1, '#5fa356'); });
   }
   function slPaint(cfg) {
-    L.setGeom(SL); if (cfg.art) return cfg.art;
+    L.setGeom(SL); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({ seed: 3131, noWindow: true, door: { none: true, u0: LDOOR.u }, postsR: [], postsL: [], floorFn: slFloor, wallPaint: slWall, planks: ['#6aae52', '#5fa356', '#4a8a3a', '#4a8a3a', '#7fc06a'] });
     var g = K.g, gg = K.gg, art = K.art;
     var add = function (s) { if (s.egg) art.statics.unshift(s); else art.statics.push(s); return s; };
@@ -1114,7 +1114,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var nm = P(B.x1, (B.y0 + B.y1) / 2, 3); R(g, nm[0] - 5, nm[1] - 1, 10, 2, '#f4f0e0');
   }
   function bhPaint(cfg) {
-    L.setGeom(BH); if (cfg.art) return cfg.art;
+    L.setGeom(BH); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({ seed: 4141, noWindow: true, door: { none: true, u0: BDOOR.u }, postsR: [], postsL: [], floorFn: bhFloor, wallPaint: bhWall, planks: ['#8a6440', '#7e5a3a', '#4a3020', '#4a3020', '#946c48'] });
     var g = K.g, gg = K.gg, art = K.art;
     var add = function (s) { if (s.egg) art.statics.unshift(s); else art.statics.push(s); return s; };

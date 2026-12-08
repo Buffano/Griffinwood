@@ -284,7 +284,7 @@
   }
   function paintHulk() {
     L.setGeom(GEOM);
-    if (HULK) return HULK;
+    if (HULK && !HULK._freed) return HULK;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       // the inside of the hull: dark curved planks, heavy ribs, green damp, cobwebs
@@ -584,7 +584,7 @@
   }
   function paintCellar() {
     L.setGeom(GEOM2);
-    if (CELLAR) return CELLAR;
+    if (CELLAR && !CELLAR._freed) return CELLAR;
     var G = L.G(), WH = G.WH, i, k;
     function wallPaint(F, D, len, lit, r2) {
       for (var v = 0; v < WH; v += 4) { F(0, v, len, 4, D(['#4a4036', '#433a32', '#52463a'][Math.floor(v / 4) % 3])); F(0, v, len, 1, D('#2a241e')); }

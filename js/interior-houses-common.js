@@ -520,7 +520,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     R(g, c[0] - 9, c[1] - 6, 18, 1, accent); if (stars) { R(g, c[0] - 4, c[1] - 9, 1, 1, '#ffffff'); R(g, c[0] + 3, c[1] - 8, 1, 1, '#ffffff'); }
   }
   function paintCommon(h) {
-    L.setGeom(GEOM); if (h.art) return h.art;
+    L.setGeom(GEOM); if (h.art && !h.art._freed) return h.art;
     var K = L.roomKit({ seed: h.seed, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [], planks: h.planks, plaster: h.plaster, wains: h.wains, rug: h.rug, decor: function (WR, WL, arch) { wallDecorC(h, WR, WL, arch); } });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art, k;
     var add = function (s) { if (s.egg) art.statics.unshift(s); else art.statics.push(s); return s; };

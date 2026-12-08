@@ -48,7 +48,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), WH = G.WH, i, k;
     var K = L.roomKit({
       seed: 2323, noWindow: true, door: { u0: DU },

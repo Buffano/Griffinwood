@@ -245,7 +245,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
 
   // ------------------------------------------------------------------ the room
   function paintCourt(cfg) {
-    L.setGeom(GEOM); if (cfg.art) return cfg.art;
+    L.setGeom(GEOM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: 7410, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [], floorFn: floorFn, wallPaint: wallPaint,
       planks: ['#6aae52', '#5f9f48', '#4a8a3a', '#3f7a34', '#8fcb64']

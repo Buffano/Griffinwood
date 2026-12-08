@@ -128,7 +128,7 @@
   }
   function paintNan() {
     L.setGeom(G_NAN);
-    if (ART_NAN) return ART_NAN;
+    if (ART_NAN && !ART_NAN._freed) return ART_NAN;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, art, i, k, x, y, rs = rng(31);
     function circ(F, cx, cv, r, col) { for (var d = -r; d <= r; d++) { var h = Math.floor(Math.sqrt(r * r - d * d + 0.5)); F(cx + d, cv - h, 1, h * 2 + 1, col); } }
     var K = L.roomKit({
@@ -451,7 +451,7 @@
   }
   function paintBoat() {
     L.setGeom(G_BOAT);
-    if (ART_BOAT) return ART_BOAT;
+    if (ART_BOAT && !ART_BOAT._freed) return ART_BOAT;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, art, i, k, x, y, rs = rng(47);
     function circ(F, cx, cv, r, col) { for (var d = -r; d <= r; d++) { var h = Math.floor(Math.sqrt(r * r - d * d + 0.5)); F(cx + d, cv - h, 1, h * 2 + 1, col); } }
     var K = L.roomKit({
@@ -750,7 +750,7 @@
   function lifeRing() { var c = cvs(22, 22), g = c.g, k, a; disc(g, 11, 11, 10, 10, OUT); disc(g, 11, 11, 9, 9, '#f4ecd8'); disc(g, 11, 11, 5, 5, OUT); disc(g, 11, 11, 4, 4, '#2a1a22'); for (k = 0; k < 4; k++) { a = k * Math.PI / 2 + 0.4; for (var r = 5; r < 10; r++) { disc(g, Math.round(11 + Math.cos(a) * r), Math.round(11 + Math.sin(a) * r), 1, 1, '#d8483f'); disc(g, Math.round(11 + Math.cos(a) * r) + 0, Math.round(11 + Math.sin(a) * r), 1, 1, '#d8483f'); } } R(g, 8, 4, 6, 1, '#ffffff'); return c.c; }
   function paintLH() {
     L.setGeom(G_LH);
-    if (ART_LH) return ART_LH;
+    if (ART_LH && !ART_LH._freed) return ART_LH;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, art, i, k, x, y;
     function circ(F, cx, cv, r, col) { for (var d = -r; d <= r; d++) { var h = Math.floor(Math.sqrt(r * r - d * d + 0.5)); F(cx + d, cv - h, 1, h * 2 + 1, col); } }
     var K = L.roomKit({

@@ -242,7 +242,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   var DESKS = [{ x0: 3.4, y0: 3.0, x1: 4.8, y1: 3.9, sx: 4.1, sy: 4.65 }, { x0: 5.3, y0: 3.0, x1: 6.7, y1: 3.9, sx: 6.0, sy: 4.65 }, { x0: 7.2, y0: 3.0, x1: 8.6, y1: 3.9, sx: 7.9, sy: 4.65 }];
   var TDESK = { x0: 0.45, y0: 0.45, x1: 2.55, y1: 1.45 };
   function paintCharms(cfg) {
-    L.setGeom(GEOM); if (cfg.art) return cfg.art;
+    L.setGeom(GEOM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: 7301, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [],
       planks: ['#c8a070', '#a88050', '#8a6038', '#6a4a2a', '#dcb888'], plaster: [['#f4ead4', '#e6d8b8', '#d0c0a0'], ['#d4c6aa', '#c4b490', '#ac9c78']],
@@ -352,7 +352,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   }
   function bucket(g, cx, cy, col) { disc(g, cx, cy - 1, 6, 3, OUT); R(g, cx - 6, cy - 9, 13, 8, OUT); R(g, cx - 5, cy - 8, 11, 7, col); R(g, cx - 5, cy - 8, 2, 7, mix(col, '#ffffff', 0.3)); R(g, cx - 5, cy - 5, 11, 1, mix(col, '#2a1830', 0.35)); disc(g, cx, cy - 9, 6, 2, '#5a3a22'); disc(g, cx, cy - 9, 5, 1, '#3a6a34'); }
   function paintBeasts(cfg) {
-    L.setGeom(GEOM); if (cfg.art) return cfg.art;
+    L.setGeom(GEOM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: 7302, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [],
       planks: ['#b88250', '#9a663e', '#7a4a2a', '#6a4026', '#d49a62'], plaster: [['#f0e4c6', '#e0d0a8', '#c8b88e'], ['#d0c2a0', '#bcaa82', '#a49468']],

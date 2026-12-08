@@ -143,7 +143,7 @@
   var ART_S = null;
   function paintStudy() {
     L.setGeom(GEOM_S);
-    if (ART_S) return ART_S;
+    if (ART_S && !ART_S._freed) return ART_S;
     var G = L.G(), WH = G.WH, OX = G.OX, OY = G.OY;
     function wp(wall, u, v) { return wall === 'R' ? [OX + u, OY + Math.floor(u / 2) - v] : [OX - 1 - u, OY + Math.floor(u / 2) - v]; }
     function wallRect(wall, u0, u1, v0, v1) {
@@ -345,7 +345,7 @@
   var ART_Q = null;
   function paintQuarters() {
     L.setGeom(GEOM_Q);
-    if (ART_Q) return ART_Q;
+    if (ART_Q && !ART_Q._freed) return ART_Q;
     var G = L.G(), WH = G.WH, OX = G.OX, OY = G.OY;
     function wp(wall, u, v) { return wall === 'R' ? [OX + u, OY + Math.floor(u / 2) - v] : [OX - 1 - u, OY + Math.floor(u / 2) - v]; }
     function wallRect(wall, u0, u1, v0, v1) {

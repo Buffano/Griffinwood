@@ -566,11 +566,12 @@
   }
   function swapWorld() {
     var X = S.cross; if (!X || X.swapped) return; X.swapped = true;
+    var tSwap = now();   // v23: an isle painted for the first time can take a moment; the crossing clock does not count it
     var sc = S.scene, cam = sc && sc.cameras && sc.cameras.main, ok = true;
     if (X.dir === 'out') {
       if (cam) { S.vz = cam.zoom; S.vsx = cam.scrollX; S.vsy = cam.scrollY; if (!S.vb && cam.getBounds) S.vb = safe(function () { var b = cam.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }); }
       var DD = DESTS[X.dest] || DESTS.brinehaven;
-      ok = !!safe(function () { DD.mod().enter(); return true; }, 'enter');
+      ok = !!safe(function () { var M = DD.mod(); return M.enter() !== false || (M.active && M.active()); }, 'enter');   // v23: a refused enter() no longer leaves the ferry 'away' with you still in the village
       if (ok) { S.away = true; S.where = X.dest; if (S.boat) S.boat.setVisible(false); if (S.foam) S.foam.setVisible(false); S.glowBoat && S.glowBoat.setAlpha(0); setHoverClear(); if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: X.dest, name: DD.name, role: DD.role, activity: DD.arrive }); }); }
     } else {
       var BD = DESTS[X.dest] || DESTS.brinehaven;
@@ -581,6 +582,7 @@
       if (typeof S.opts.onInfo === 'function') safe(function () { S.opts.onInfo({ id: 'ferry', name: 'Griffinwood Village', role: 'Back at the south pier', activity: X.dest === 'cay' ? 'The Purring Tempest drops you at the pier and makes for open sea. Briskly.' : 'The Brinehaven Belle is tied up beside you.' }); });
     }
     if (!ok) { X.failed = true; }
+    var spent = now() - tSwap; if (spent > 120) X.t0 += spent;
   }
   function setHoverClear() { S.hoverKind = null; if (S.hover) { safe(function () { S.hover.destroy(); }); S.hover = null; } }
   function restoreVillageCamera() {

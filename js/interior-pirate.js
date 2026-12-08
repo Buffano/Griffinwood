@@ -399,7 +399,7 @@
   }
   function paintDeck() {
     L.setGeom(GEOM_DECK);
-    if (DECK) return DECK;
+    if (DECK && !DECK._freed) return DECK;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       F(0, RAIL, len, WH - RAIL, '#7fb8e8');                                   // the sky band (the overlays paint the real sky in it)
@@ -572,7 +572,7 @@
   }
   function paintCabin() {
     L.setGeom(GEOM_CAB);
-    if (CABIN) return CABIN;
+    if (CABIN && !CABIN._freed) return CABIN;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       F(0, 0, len, WH, D('#5a3420'));
@@ -803,7 +803,7 @@
   }
   function paintTav() {
     L.setGeom(GEOM_TAV);
-    if (TAV) return TAV;
+    if (TAV && !TAV._freed) return TAV;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       var u = 0; while (u < len) { var w = 5 + (r2() * 6 | 0), c = ['#8a6a4a', '#7a5a3e', '#9a7a58', '#6a4e36', '#a08060'][(r2() * 5) | 0]; F(u, 0, w, WH, D(c)); F(u, 0, 1, WH, D('#3a2a1e')); for (var k = 0; k < 3; k++) F(u + 1 + (r2() * (w - 2) | 0), r2() * WH | 0, 1, 4 + (r2() * 8 | 0), D(mix(c, '#2a1a14', 0.3))); u += w; }
@@ -961,7 +961,7 @@
   }
   function paintCave() {
     L.setGeom(GEOM_CAVE);
-    if (CAVE) return CAVE;
+    if (CAVE && !CAVE._freed) return CAVE;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       for (var v = 0; v < WH; v += 2) for (var u = 0; u < len; u += 2) { var n = Math.sin(u * 0.07 + v * 0.045) + Math.sin(u * 0.17 - v * 0.11 + 2) * 0.55 + Math.sin(u * 0.41 + v * 0.29) * 0.25 + r2() * 0.18; F(u, v, 2, 2, D(n > 1.0 ? '#685e72' : n > 0.35 ? '#524a5e' : n > -0.35 ? '#443c50' : n > -1.0 ? '#383242' : '#2c2634')); }
@@ -1100,7 +1100,7 @@
   }
   function paintLies() {
     L.setGeom(GEOM_LIES);
-    if (LIES) return LIES;
+    if (LIES && !LIES._freed) return LIES;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       F(0, 0, len, WH, D('#e8e0d0'));

@@ -103,7 +103,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY;
     var FLAG = ['#8e8a90', '#9c96a0', '#827e88', '#a8a2aa'];
     var K = L.roomKit({

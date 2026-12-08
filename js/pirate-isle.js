@@ -962,7 +962,7 @@
         if (f > lo && f < hi && fbm(u * 3.4 + k * 5.1, v * 3.4 - k * 1.7) > 0.52) IA.P(o.g, x, y, 0xf4fbff, 0.9);
         else if (f > 0.02 && f < 0.1 && fbm(u * 5 + k, v * 5) > 0.4) IA.P(o.g, x, y, 0xffffff, 0.85);
       }
-      S.foam.push(reg(sc.add.image(b.x, b.y, tex('pir-foam-' + k, o.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 5 + k * 0.1)));
+      var ft = IA.trim(o.c); S.foam.push(reg(sc.add.image(b.x + ft.x * 2, b.y + ft.y * 2, tex('pir-foam-' + k, ft.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 5 + k * 0.1)));
     }
   }
 

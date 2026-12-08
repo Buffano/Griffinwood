@@ -210,7 +210,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     return ((seg + Math.floor(d * 6)) & 1) ? '#3c2a6a' : '#34265e';
   }
   function paintRunes(cfg) {
-    L.setGeom(GEOM); if (cfg.art) return cfg.art;
+    L.setGeom(GEOM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: 7311, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [],
       planks: ['#b8946a', '#98744a', '#7a5636', '#5e4028', '#d0aa80'], plaster: [['#ece4d8', '#dcd2c2', '#c6baa6'], ['#cec4b4', '#bcb09c', '#a69a84']],
@@ -301,7 +301,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     if (d > 0.92) return '#c89a5a'; if (d > 0.86) return '#4a2a3a'; return ((Math.floor(ix * 2) + Math.floor(iy * 2)) & 1) ? '#5a6a9a' : '#4e5e8c';
   }
   function paintMusic(cfg) {
-    L.setGeom(GEOM); if (cfg.art) return cfg.art;
+    L.setGeom(GEOM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: 7312, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [],
       planks: ['#c89868', '#a87848', '#8a5a34', '#6a4426', '#dcb080'], plaster: [['#f6e8d4', '#e8d6bc', '#d2bea2'], ['#d8c8ae', '#c6b498', '#ae9c80']],

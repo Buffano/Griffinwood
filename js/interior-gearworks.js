@@ -310,7 +310,7 @@
   }
   function paintGearworks() {
     L.setGeom(GEOM_G);
-    if (ART_G) return ART_G;
+    if (ART_G && !ART_G._freed) return ART_G;
     var G = L.G(), WH = G.WH, i, k;
     function wallPaint(F, D, len, lit, r2) {
       // riveted iron plates, a brass band low down and a brass band under the cap
@@ -838,7 +838,7 @@
   }
   function paintHall() {
     L.setGeom(GEOM_H);
-    if (ART_H) return ART_H;
+    if (ART_H && !ART_H._freed) return ART_H;
     var G = L.G(), i, k;
     var K = L.roomKit({ seed: 3131, noWindow: true, door: { none: true, u0: 400 }, wallPaint: hallWallPaint, postsR: [], postsL: [],
       planks: ['#b88a58', '#a47a4c', '#7e5636', '#5e3e28', '#d4a46e'],

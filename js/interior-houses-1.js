@@ -302,7 +302,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   }
   function paint(cfg) {
     L.setGeom(GEOM);
-    if (cfg.art) return cfg.art;
+    if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({
       seed: cfg.seed, noWindow: true, door: { none: true, u0: DOOR.u }, postsR: [], postsL: [], planks: cfg.planks, plaster: cfg.plaster, wains: cfg.wains, rug: cfg.rug,
       decor: function (WR, WL, arch) { wallDecor(cfg, WR, WL, arch); }

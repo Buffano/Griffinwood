@@ -337,7 +337,7 @@
   }
   function paintDD() {
     L.setGeom(GEOM_DD);
-    if (DD) return DD;
+    if (DD && !DD._freed) return DD;
     var G = L.G(), WH = G.WH, i;
     function wallPaint(F, D, len, lit, r2) {
       F(0, RAIL, len, WH - RAIL, '#7fb8e8');
@@ -686,7 +686,7 @@
   var BOW = null;
   function paintBow() {
     L.setGeom(GEOM_DV);
-    if (BOW) return BOW;
+    if (BOW && !BOW._freed) return BOW;
     var K = L.roomKit({ seed: 333, noWindow: true, door: { none: true, u0: 400 }, floorFn: sandFloor(3), wallPaint: hullWall(BOW_HOLES) });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art, i;
     // the figurehead from behind, lying on the sand where the bow broke: a carved lady pointing left (the wrong left)
@@ -750,7 +750,7 @@
   var STN = null;
   function paintStern() {
     L.setGeom(GEOM_DV);
-    if (STN) return STN;
+    if (STN && !STN._freed) return STN;
     var holes = STERN_WINS.map(function (w) { return { wall: w.wall, u0: w.u0 - (w.shape === 'rect' ? 2 : 0), w: w.w + (w.shape === 'rect' ? 4 : 0), v0: w.v0 - (w.shape === 'rect' ? 2 : 0), h: w.h + (w.shape === 'rect' ? 4 : 0), jag: w.jag, jagB: w.jagB }; });
     var K = L.roomKit({ seed: 444, noWindow: true, door: { none: true, u0: 400 }, floorFn: sandFloor(7), wallPaint: hullWall(holes) });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art, i;

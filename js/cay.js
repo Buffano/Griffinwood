@@ -786,7 +786,7 @@
         var lo = 0.1 + k * 0.16, hi = lo + 0.2;
         if (f > lo && f < hi && fbm(u * 3.4 + k * 5.1, v * 3.4 - k * 1.7) > 0.54) IA.P(o.g, x, y, 0xdce8e0, 0.85);
       }
-      S.foam.push(reg(sc.add.image(b.x, b.y, tex('cay-foam-' + k, o.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 5 + k * 0.1)));
+      var ft = IA.trim(o.c); S.foam.push(reg(sc.add.image(b.x + ft.x * 2, b.y + ft.y * 2, tex('cay-foam-' + k, ft.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 5 + k * 0.1)));
     }
   }
   function buildStructures() {

@@ -406,7 +406,7 @@
   }
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY;
     SPEC = { R: {}, L: {} };
     SPEC.R.noLow = []; SPEC.L.noLow = [2];

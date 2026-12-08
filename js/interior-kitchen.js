@@ -109,7 +109,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY;
     var STONE = ['#9a8e8a', '#a89c96', '#8a7e7c', '#b4a8a0'];
     var K = L.roomKit({

@@ -350,7 +350,7 @@
   var ART = null;
   function paintClock() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, i;
     var K = L.roomKit({ seed: 7733, noWindow: true, door: { none: true, u0: 4 }, floorFn: floorFn, wallPaint: wallPaint, decor: decor });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art, add = function (s) { art.statics.push(s); return s; };

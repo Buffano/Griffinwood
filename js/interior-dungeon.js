@@ -563,7 +563,7 @@
   }
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY;
     var K = L.roomKit({ seed: 8844, noWindow: true, door: { u0: DU }, floorFn: floorFn, wallPaint: wallPaint, decor: decor });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art, i, k, r3 = rng(404);
@@ -954,7 +954,7 @@
   }
   function paintVault() {
     L.setGeom(GEOM_V);
-    if (ART_V) return ART_V;
+    if (ART_V && !ART_V._freed) return ART_V;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, i, k;
     var K = L.roomKit({ seed: 9911, noWindow: true, door: { u0: DUV }, floorFn: vaultFloor, wallPaint: wallPaint, decor: vaultDecor });
     var g = K.g, gg = K.gg, mg = K.mg, art = K.art;

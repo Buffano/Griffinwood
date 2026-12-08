@@ -148,7 +148,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY;
     var K = L.roomKit({
       seed: 1717, noWindow: true, door: { u0: DU },

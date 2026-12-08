@@ -283,8 +283,10 @@
   }
   /* shear-blit an elevation onto a screen-space canvas with exact 2:1 iso slopes.
    * dst X = ox + dx*sx + round(hh*sl),  Y = oy + dy*floor(sx/2) - hh   (hh = row height above base) */
+  var SCR = null;   // v23: one reused scratch canvas (this used to make a full-size throwaway canvas per wall, ~19 Mpx at start-up)
+  function scratch(w, h) { if (!SCR || SCR.w < w || SCR.h < h) SCR = mk(Math.max(w, SCR ? SCR.w : 0), Math.max(h, SCR ? SCR.h : 0)); return SCR; }
   function blit(dst, src, ox, oy, dx, dy, sl, cmin, cmax) {
-    var s = src.g.getImageData(0, 0, src.w, src.h).data, t = mk(dst.w, dst.h), im = t.g.createImageData(dst.w, dst.h), d = im.data;
+    var s = src.g.getImageData(0, 0, src.w, src.h).data, pts = [], x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
     for (var sy = 0; sy < src.h; sy++) {
       var hh = src.h - 1 - sy, sh = sl ? Math.round(hh * sl) : 0;
       for (var sx = 0; sx < src.w; sx++) {
@@ -293,11 +295,14 @@
         if (X < 0 || X >= dst.w || (cmin != null && X < cmin) || (cmax != null && X > cmax)) continue;
         for (var rep = 0; rep < (sl ? 2 : 1); rep++, Y++) {
           if (Y < 0 || Y >= dst.h) continue;
-          var j = (Y * dst.w + X) * 4; d[j] = s[i]; d[j + 1] = s[i + 1]; d[j + 2] = s[i + 2]; d[j + 3] = 255;
+          pts.push(X, Y, i); if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
         }
       }
     }
-    t.g.putImageData(im, 0, 0); dst.g.drawImage(t.c, 0, 0);
+    if (x1 < 0) return;
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, t = scratch(w, h), im = t.g.createImageData(w, h), d = im.data;
+    for (var k = 0; k < pts.length; k += 3) { var j = ((pts[k + 1] - y0) * w + (pts[k] - x0)) * 4, q = pts[k + 2]; d[j] = s[q]; d[j + 1] = s[q + 1]; d[j + 2] = s[q + 2]; d[j + 3] = 255; }
+    t.g.putImageData(im, 0, 0); dst.g.drawImage(t.c, 0, 0, w, h, x0, y0, w, h);
   }
   function blitEl(A, G, halos, e, ox, oy, dx, dy, sl, cmin, cmax) {
     blit(A, e.a, ox, oy, dx, dy, sl, cmin, cmax); blit(G, e.b, ox, oy, dx, dy, sl, cmin, cmax);

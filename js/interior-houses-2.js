@@ -136,7 +136,7 @@
   var ART = {};
   function paintHouse(id) {
     L.setGeom(GEOM);
-    if (ART[id]) return ART[id];
+    if (ART[id] && !ART[id]._freed) return ART[id];
     var H = HOUSES[id], TF = id === 'thornfox';
     var K = L.roomKit({
       seed: TF ? 3131 : 4141, planks: H.planks, plaster: H.plaster, wains: H.wains,

@@ -480,7 +480,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var t = P(0.75, 0.75, 20); disc(g, t[0], t[1], 13, 7, OUT); disc(g, t[0], t[1], 12, 6, '#7a4a2a'); disc(g, t[0], t[1], 10, 5, '#4a7aa0'); R(g, t[0] - 4, t[1] - 2, 5, 1, '#8ab8d8');
   }
   function ghPaint(cfg) {
-    L.setGeom(GH); if (cfg.art) return cfg.art;
+    L.setGeom(GH); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({ seed: 8820, noWindow: true, door: { none: true, u0: GDOOR.u }, postsR: [], postsL: [], floorFn: ghFloor, wallPaint: ghWall,
       planks: ['#c8704a', '#b9633f', '#8e7462', '#8e7462', '#e8a070'] });
     var g = K.g, gg = K.gg, art = K.art;
@@ -718,7 +718,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     [[-14, -32, 1], [2, -27, 0], [-12, -22, 1], [1, -17, 0]].forEach(function (a) { R(g, p[0] + a[0], p[1] + a[1], 13, 5, OUT); R(g, p[0] + a[0] + 1, p[1] + a[1] + 1, 11, 3, '#e0c890'); R(g, p[0] + a[0] + (a[2] ? 0 : 12), p[1] + a[1] + 2, 1, 1, OUT); R(g, p[0] + a[0] + 3, p[1] + a[1] + 2, 6, 1, '#6a4a2a'); });
   }
   function hmPaint(cfg) {
-    L.setGeom(HM); if (cfg.art) return cfg.art;
+    L.setGeom(HM); if (cfg.art && !cfg.art._freed) return cfg.art;
     var K = L.roomKit({ seed: 9931, noWindow: true, door: { none: true, u0: MDOOR.u }, postsR: [], postsL: [], floorFn: hmFloor, wallPaint: hmWall, planks: ['#d8c8a0', '#ccbc94', '#a89a80', '#a89a80', '#e0d2ac'] });
     var g = K.g, gg = K.gg, art = K.art;
     var add = function (s) { if (s.egg) art.statics.unshift(s); else art.statics.push(s); return s; };

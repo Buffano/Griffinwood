@@ -88,6 +88,15 @@
     for (i = 0; i < hit.length; i++) { var k = hit[i] * 4; d[k] = c >> 16 & 255; d[k + 1] = c >> 8 & 255; d[k + 2] = c & 255; d[k + 3] = 255; }
     o.g.putImageData(id, 0, 0);
   }
+  // v23: crop a mostly-empty full-island layer to the box that has pixels in it (same picture, far less memory). Returns { c, x, y }.
+  IA.trim = function (c) {
+    var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1, x, y;
+    for (y = 0; y < h; y++) { var row = y * w * 4; for (x = 0; x < w; x++) if (d[row + x * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 < 0) { x0 = y0 = 0; x1 = y1 = 0; }
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > w * h * 0.8) return { c: c, x: 0, y: 0 };
+    var o = cnv(x1 - x0 + 1, y1 - y0 + 1); o.g.drawImage(c, x0, y0, o.w, o.h, 0, 0, o.w, o.h);
+    return { c: o.c, x: x0, y: y0 };
+  };
   IA.cnv = cnv; IA.R = R; IA.P = P; IA.line = line; IA.outlinePx = outlinePx;
 
   function tone(ramp, i) {

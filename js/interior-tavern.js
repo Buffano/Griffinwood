@@ -71,7 +71,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH;
     var glows = [], add, rs = rng(77), fU = null;
     function circ(F, cx, cv, r, col) { for (var d = -r; d <= r; d++) { var h = Math.floor(Math.sqrt(r * r - d * d + 0.5)); F(cx + d, cv - h, 1, h * 2 + 1, col); } }

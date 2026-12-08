@@ -44,10 +44,20 @@
   #vcard button{margin-top:8px;margin-right:6px;background:#e8b84a;color:#2b2140;border:0;border-radius:5px;padding:4px 10px;font-family:inherit;font-weight:bold;cursor:pointer}
   #vcard button.x{background:#4a3a6e;color:#f7f1e3}
   @media (max-width:600px){ #vcard{bottom:58px;width:min(250px,calc(100vw - 200px));font-size:12px} #vcard canvas{width:52px;height:72px} }
+  #gw-load{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1d1630;transition:opacity .5s}
+  #gw-load.gone{opacity:0;pointer-events:none}
+  #gw-load .t{color:#e8b84a;font-size:22px;letter-spacing:2px}
+  #gw-load .s{font-size:14px;opacity:.8;font-style:italic}
+  #gw-load .bar{width:min(260px,70vw);height:10px;border:2px solid #4a3a6e;border-radius:6px;overflow:hidden;background:#2b2140}
+  #gw-load .bar i{display:block;height:100%;width:35%;background:#e8b84a;border-radius:4px;animation:gwslide 1.1s ease-in-out infinite alternate;will-change:transform}
+  @keyframes gwslide{from{transform:translateX(-30%)}to{transform:translateX(220%)}}
+  #gw-wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;color:#e8b84a;font-size:16px;letter-spacing:1px;font-style:italic}
 </style>
 </head>
 <body>
 <div id="game"></div>
+<div id="gw-load"><div class="t">GRIFFINWOOD VILLAGE</div><div class="bar"><i></i></div><div class="s" id="gw-load-s">Unrolling the map&hellip;</div></div>
+<div id="gw-wait">Rowing ashore&hellip;</div>
 <div id="hud">
   <div class="card"><div id="title">GRIFFINWOOD VILLAGE</div><div id="clock">Morning</div><button id="skip" title="Jump ahead in time">Skip ahead ⏩</button> <button id="season-btn" title="Change the season">Season</button></div>
   <div class="card">Easter eggs: <b id="found">0</b> / <span id="total">0</span></div>
@@ -335,6 +345,10 @@ function clockLabel(t){
   return 'Night';
 }
 
+// v23: the loading screen (shown until the first frame is drawn) and a small 'please wait' while an isle is painted for the first time
+function showLoading(on) { const w = document.getElementById('gw-wait'); if (w) w.style.display = on ? 'block' : 'none'; }
+function hideBootLoader() { const l = document.getElementById('gw-load'); if (!l || l.classList.contains('gone')) return; l.classList.add('gone'); setTimeout(() => { try { l.remove(); } catch (e) {} }, 700); }
+window.addEventListener('error', () => { const s = document.getElementById('gw-load-s'); if (s) s.textContent = 'Something went wrong. Try reloading the page.'; });
 class Village extends Phaser.Scene {
   constructor(){ super('village'); }
 
@@ -404,15 +418,46 @@ class Village extends Phaser.Scene {
 
     if (GW.Festival) try { GW.Festival.install(this, { getTime: () => this.timeOfDay, isComplete: () => found.size >= EGGS.length, total: EGGS.length }); } catch (e) { console.warn('festival', e); }
 
-    if (GW.Island) try { GW.Island.install(this, { getTime: () => this.timeOfDay, eggs: ISLE_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island', e); }
-    if (GW.Island && GW.Island.life) try { GW.Island.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island life', e); }
-    if (GW.Rim) try { GW.Rim.install(this, { getTime: () => this.timeOfDay, eggs: RIM_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('rimeveil', e); }
-    if (GW.Pirate) try { GW.Pirate.install(this, { getTime: () => this.timeOfDay, eggs: PIRATE_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate', e); }
-    if (GW.Pirate && GW.Pirate.life) try { GW.Pirate.life.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate life', e); }
-    if (GW.Cay) try { GW.Cay.install(this, { getTime: () => this.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
+    // v23: the isles are painted the first time you go there, not at start-up (they were most of the load time and memory on iPad).
+    // GW.X.ready() answers true straight away so the ferry and signposts work; GW.X.enter() builds first, behind the black.
+    const scene = this;
+    const LAZY = {
+      island: { mod: () => GW.Island, build: () => {
+        if (GW.Island) try { GW.Island.install(scene, { getTime: () => scene.timeOfDay, eggs: ISLE_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island', e); }
+        if (GW.Island && GW.Island.life) try { GW.Island.life.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('island life', e); }
+      } },
+      rim: { mod: () => GW.Rim, build: () => {
+        if (GW.Rim) try { GW.Rim.install(scene, { getTime: () => scene.timeOfDay, eggs: RIM_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('rimeveil', e); }
+        if (GW.RimFox) try { GW.RimFox.install(GW.Rim._state(), { eggCount: () => { const ids = EGGS.filter(e => /^rim-/.test(e.id)); return { found: ids.filter(e => found.has(e.id)).length, total: ids.length }; } }); } catch (e) { console.warn('rimfox', e); }
+      } },
+      pirate: { mod: () => GW.Pirate, build: () => {
+        if (GW.Pirate) try { GW.Pirate.install(scene, { getTime: () => scene.timeOfDay, eggs: PIRATE_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate', e); }
+        if (GW.Pirate && GW.Pirate.life) try { GW.Pirate.life.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('pirate life', e); }
+      } },
+      cay: { mod: () => GW.Cay, build: () => {
+        if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
+      } },
+    };
+    GW.LazyIsles = { built: {}, ensure(key) { const L = LAZY[key]; if (!L || this.built[key]) return; this.built[key] = true; const t0 = performance.now();
+        try { L.build(); } catch (e) { console.warn('lazy ' + key, e); } this.ms = this.ms || {}; this.ms[key] = Math.round(performance.now() - t0); } };
+    Object.keys(LAZY).forEach(key => {
+      const M = LAZY[key].mod(); if (!M || !M.install) return;
+      const oEnter = M.enter, oReady = M.ready;
+      M.ready = function () { return GW.LazyIsles.built[key] ? oReady.call(M) : true; };
+      M.enter = function (o) {
+        if (GW.LazyIsles.built[key]) return oEnter.call(M, o);
+        const cam = scene.cameras && scene.cameras.main, ferry = GW.Ferry && GW.Ferry.busy && GW.Ferry.busy();
+        if (ferry || !cam || !cam.fadeOut || (o && o.fade === false)) { GW.LazyIsles.ensure(key); return oEnter.call(M, o); }
+        if (M._lazyPending) return true; M._lazyPending = true;
+        let fired = false; const go = () => { if (fired) return; fired = true; showLoading(true);
+          setTimeout(() => { GW.LazyIsles.ensure(key); showLoading(false); M._lazyPending = false; oEnter.call(M, o); }, 40); };
+        try { cam.fadeOut(260, 0, 0, 0, (c, p) => { if (p >= 1) go(); }); } catch (e) { go(); }
+        setTimeout(go, 600);
+        return true;
+      };
+    });
     if (GW.PirateVisit) try { GW.PirateVisit.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('pirate visit', e); }
     if (GW.DuchessVisit) try { GW.DuchessVisit.install(this, { getTime: () => this.timeOfDay, isFound: id => found.has(id), onEgg: (id) => this.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('duchess visit', e); }
-    if (GW.RimFox) try { GW.RimFox.install(GW.Rim._state(), { eggCount: () => { const ids = EGGS.filter(e => /^rim-/.test(e.id)); return { found: ids.filter(e => found.has(e.id)).length, total: ids.length }; } }); } catch (e) { console.warn('rimfox', e); }
     if (GW.Ferry) try { GW.Ferry.install(this, { getTime: () => this.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('ferry', e); }
     // Music, ambience and sound effects (audio module)
     if (GW.Audio) { try { GW.Audio.install({ getTime: () => this.timeOfDay }); } catch (e) { console.warn('audio', e); } }
@@ -507,6 +552,7 @@ class Village extends Phaser.Scene {
   }
 
   update(time, delta){
+    if (!this._gwShown) { this._gwShown = true; setTimeout(hideBootLoader, 60); }
     this.peopleTimer = (this.peopleTimer || 0) - delta;
     if (this.peopleTimer <= 0) { this.peopleTimer = 1000; try { this.refreshPeople(); } catch(e) {} }
     this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1;
@@ -564,7 +610,7 @@ document.getElementById('skip').addEventListener('click', () => {
   head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
 })();
 
-new Phaser.Game({
+const gwGame = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#1d1630',
@@ -573,6 +619,10 @@ new Phaser.Game({
   scene: [Village],
   input: { mouse: { preventDefaultWheel: true } },
 });
+// v23: if the iPad runs out of graphics memory the picture goes black; say so plainly and offer a reload instead of a dead screen
+setTimeout(function () { try { gwGame.canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault();
+  const w = document.getElementById('gw-wait'); if (w) { w.innerHTML = 'The picture ran out of memory. <u>Tap here to reload</u> (your eggs are saved).'; w.style.display = 'block'; w.style.cursor = 'pointer'; w.style.pointerEvents = 'auto'; w.style.background = 'rgba(30,20,55,.92)'; w.style.padding = '14px 18px'; w.style.borderRadius = '8px'; w.style.zIndex = 60; w.onclick = () => location.reload(); }
+}, false); } catch (e) {} }, 0);
 </script>
 </body>
 </html>

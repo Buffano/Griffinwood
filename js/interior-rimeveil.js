@@ -267,7 +267,7 @@
   }
   function paintInn() {
     L.setGeom(GEOM_INN);
-    if (INN) return INN;
+    if (INN && !INN._freed) return INN;
     var G = L.G(), WH = G.WH, i, k;
     function wallPaint(F, D, len, lit, r2) {
       iceWall(F, D, len, r2, WH);
@@ -476,7 +476,7 @@
     var ART = null;
     function paint() {
       L.setGeom(o.geom);
-      if (ART) return ART;
+      if (ART && !ART._freed) return ART;
       var G = L.G(), WH = G.WH;
       var K = L.roomKit({ seed: o.seed, noWindow: true, door: { none: true, u0: 400 }, rug: o.rug,
         planks: o.planks, wallPaint: function (F, D, len, lit, r2) {
@@ -592,7 +592,7 @@
   }
   function paintObs() {
     L.setGeom(GEOM_OBS);
-    if (OBS) return OBS;
+    if (OBS && !OBS._freed) return OBS;
     var G = L.G(), WH = G.WH, i, k;
     function wallPaint(F, D, len, lit, r2) {
       iceWall(F, D, len, r2, WH);

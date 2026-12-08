@@ -235,7 +235,7 @@
   // ------------------------------------------------------------------ the potion shop
   var SHOP_ART = null;
   function paintShopRoom() {
-    if (SHOP_ART) return SHOP_ART;
+    if (SHOP_ART && !SHOP_ART._freed) return SHOP_ART;
     var K = roomKit({ seed: 4242, rug: function (ix, iy) {
       var rx = (ix - 2.9) / 1.35, ry = (iy - 5.25) / 1.0, rd = Math.sqrt(rx * rx + ry * ry); if (rd >= 1) return null;
       var band = rd > 0.88 ? PURD : rd > 0.8 ? GOLD : rd > 0.62 ? '#8a3a5a' : rd > 0.55 ? GOLDD : rd > 0.3 ? '#3f7a78' : rd > 0.2 ? GOLD : '#a84a6a';
@@ -641,7 +641,7 @@
   // ------------------------------------------------------------------ shared small textures: flame, steam, bubble, sparkle, ember, zzz
   var FX = null;
   function paintFX() {
-    if (FX) return FX;
+    if (FX && !FX._freed) return FX;
     var o = {}, k;
     var FL = mk(15, 6);
     for (k = 0; k < 3; k++) { var fx = k * 5 + 2; R(FL.g, fx - 1, 3, 3, 3, '#ffb030'); R(FL.g, fx, 1 + (k === 1 ? 1 : 0), 1, 4, '#fff0a0'); R(FL.g, fx + (k === 2 ? 1 : 0), 0 + (k === 1 ? 1 : 0), 1, 1, '#ffd060'); }
@@ -752,6 +752,18 @@
     return true;
   }
 
+  // v23: give a room's pictures back when you leave it. Its textures go (GPU memory) and its big painted layers are emptied (canvas
+  // memory, which iPad Safari caps); the room module sees art._freed and paints afresh next time. Shared sprites (flame, sparkle...) stay.
+  var KEEP_TEX = { 'gwi-enter': 1, 'gwi-flame': 1, 'gwi-sparkle': 1, 'gwi-steam': 1, 'gwi-bubble': 1, 'gwi-ember': 1, 'gwi-zzz': 1, 'gwi-ui-close': 1 };
+  function zeroCanvas(c) { if (c && c.getContext && c.width) { c.width = 0; c.height = 0; } }
+  function freeRoom(sc) {
+    var tm = sc.textures, keys = tm && tm.list ? Object.keys(tm.list) : [];
+    keys.forEach(function (k) { if (k.indexOf('gwi-') === 0 && !KEEP_TEX[k]) safe(function () { tm.remove(k); }); });
+    var def = sc.def, art = sc.art;
+    if (art && !art._freed) { ['bg', 'glow', 'magic'].forEach(function (k) { if (art[k]) zeroCanvas(art[k].c); }); art._freed = true; }
+    if (def && def._ov) { var ov = def._ov; def._ov = null; Object.keys(ov).forEach(function (k) { zeroCanvas(ov[k]); }); }
+    S.freed = (S.freed || 0) + 1;
+  }
   function open(room) {
     room = room || 'shop';
     if (S.open || !S.village || !S.village.game || !ROOMS[room]) return false;
@@ -841,7 +853,9 @@
         var sc = this, key = (data && data.room) || S.room || 'shop', def = ROOMS[key] || ROOMS[ORDER[0]], T0 = 'gwi-' + def.key + '-';
         setGeom(def.geom);
         S.scene = this; this.def = def; this.fade = 0; this.closing = false; this.age = 0; this.room = []; this.ui = []; this.fx = []; this.bubbles = []; this.dyn = []; this.T0 = T0;
-        var art = def.paint(), ov = def._ov || (def._ov = def.overlays ? def.overlays(art) : paintOverlays(def.view, def.doorU)), fx = paintFX();
+        var art = def.paint();
+        if (art && art._freed) { if (GW.Interior) GW.Interior._stale = (GW.Interior._stale || []).concat(def.key); console.warn('room ' + def.key + ' kept freed art'); }
+        var ov = def._ov || (def._ov = def.overlays ? def.overlays(art) : paintOverlays(def.view, def.doorU)), fx = paintFX();
         this.art = art;
         ['bg', 'glow', 'magic'].forEach(function (k) { crisp(sc, T0 + k, art[k].c); });
         ['day', 'dusk', 'night', 'door', 'shaft'].forEach(function (k) { crisp(sc, T0 + k, ov[k]); });
@@ -899,7 +913,7 @@
         this.input.on('pointermove', function (p) { if (!p.isDown) safe(function () { sc.game.canvas.style.cursor = sc.pick(p.x, p.y) ? 'pointer' : ''; }); });
         this.input.on('pointerup', function (p) { var d = dn; dn = null; if (!d || Math.hypot(p.x - d.x, p.y - d.y) > 12 || sc.age < 250 || sc.closing) return; safe(function () { sc.tap(p.x, p.y); }); });
         if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', function () { close(); });
-        this.events.once('shutdown', function () { safe(function () { sc.scale.off('resize', sc.onResize); }); (sc.bubbles || []).forEach(function (b) { safe(function () { sc.textures.remove(b.key); }); }); sc.bubbles = []; S.scene = null; });
+        this.events.once('shutdown', function () { safe(function () { freeRoom(sc); }); safe(function () { sc.scale.off('resize', sc.onResize); }); (sc.bubbles || []).forEach(function (b) { safe(function () { sc.textures.remove(b.key); }); }); sc.bubbles = []; S.scene = null; });
         this.applyLight(t);
       }
       depthAt(x, y) {            // a point is in front of a box if it is past the box's +ix or +iy side, else behind it

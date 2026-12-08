@@ -24,7 +24,7 @@
 
   var ART = null;
   function paint() {
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var K = L.roomKit({
       seed: 777, door: { u0: 78 },
       planks: ['#c8955a', '#ad7a46', '#8a5a34', '#6e4428', '#e0b078'],

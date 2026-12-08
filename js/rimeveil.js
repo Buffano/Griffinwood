@@ -1084,7 +1084,7 @@
   function buildGround() {
     var sc = S.scene, G = paintGround(), b = G.b, i, o, r = rng(41);
     S.ground = reg(sc.add.image(b.x, b.y, tex('rim-ground', G.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.ground));
-    S.veins = reg(sc.add.image(b.x, b.y, tex('rim-veins', G.glow)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 1).setBlendMode(BM('ADD')).setAlpha(0.5));
+    var vt = IA.trim(G.glow); S.veins = reg(sc.add.image(b.x + vt.x * 2, b.y + vt.y * 2, tex('rim-veins', vt.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.waterfx + 1).setBlendMode(BM('ADD')).setAlpha(0.5));
     S.LM = G.LM; S.gw = G.w; S.gh = G.h;
     // aurora: three slow ribbons laid over the black ice (additive), plus a pale veil
     var cols = [[64, 255, 170], [120, 110, 255], [60, 190, 255]];

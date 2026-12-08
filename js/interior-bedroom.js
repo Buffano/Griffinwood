@@ -104,7 +104,7 @@
   var ART_B = null;
   function paintBed() {
     L.setGeom(GEOM_B);
-    if (ART_B) return ART_B;
+    if (ART_B && !ART_B._freed) return ART_B;
     var G = L.G(), WH = G.WH;
     var K = L.roomKit({
       seed: 1313, noWindow: true, door: { none: true }, postsR: [], postsL: [],
@@ -458,7 +458,7 @@
   }
   function paintGuest() {
     L.setGeom(GEOM_G);
-    if (ART_G) return ART_G;
+    if (ART_G && !ART_G._freed) return ART_G;
     var K = L.roomKit({
       seed: 2121, noWindow: true, door: { none: true }, postsR: [], postsL: [],
       planks: ['#d4a878', '#c0946a', '#9a7048', '#86603c', '#e4be92'],
@@ -689,7 +689,7 @@
   }
   function paintWing() {
     L.setGeom(GEOM_W);
-    if (ART_W) return ART_W;
+    if (ART_W && !ART_W._freed) return ART_W;
     var G = L.G(), WH = G.WH, NXv = G.NX;
     var K = L.roomKit({
       seed: 1414, noWindow: true, door: { none: true },

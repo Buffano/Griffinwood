@@ -64,7 +64,7 @@
   var ART = null;
   function paint() {
     L.setGeom(GEOM);
-    if (ART) return ART;
+    if (ART && !ART._freed) return ART;
     var G = L.G(), NX = G.NX, NY = G.NY, WH = G.WH, OX = G.OX, OY = G.OY, i, j;
     function wp(wall, u, v) { return wall === 'R' ? [OX + u, OY + Math.floor(u / 2) - v] : [OX - 1 - u, OY + Math.floor(u / 2) - v]; }
     function wallRect(wall, u0, u1, v0, v1) {
