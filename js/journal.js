@@ -143,6 +143,10 @@
     'clocks-cuckoo-strike': { t: 'Down Tools', r: ['In the hall of still hands, one bird has had enough.', 'Find the cuckoo with a tiny sign.'] },
     'home-hoot-teapot': { t: 'A Gift, As A Joke', r: ['Behind the owls\' loft there is a door marked HOME.', 'Lift the lid of the teapot. It will have something to say.'] },
     'home-letter-sorter': { t: 'Not For Dragons', r: ['In the keeper\'s cottage, a brass machine sorts the post.', 'Turn the crank and see where your letter lands.'] },
+    'quay-not-sinking': { t: 'Not Sinking', r: ['On the Quay, a laundry tub dreams of the open sea.', 'Give her three good taps and see what she does.'] },
+    'quay-heron-blink': { t: 'Post Haste', r: ['A heron on the Quay has not moved all day.', 'Herons get sleepy when the sun goes down.'] },
+    'quay-cat-in-charge': { t: 'Management', r: ['A house on the Quay is looked after while its owner is away.', 'Knock on the window after dark.'] },
+    'quay-scarecrow-back': { t: 'Wish You Were Here', r: ['The Quay farm is missing someone who keeps the crows away.', 'He comes home when the leaves turn.'] },
     'cellar-chocolate-coins': { t: 'Rich Beyond Measure', r: ['Below the ghost ship, a landlady keeps her savings.', 'Some treasure melts in your hand.'] },
     'duchess-umbrella': { t: 'A Private Raincloud', r: ['Some mornings, rivals come ashore in Griffinwood.', 'Look under the smallest umbrella.'] },
     'hulk-snoring-chest': { t: 'A Very Long Century', r: ['Inside the ghost ship, something snores.', 'Whatever you do, do not open the lid.'] },
@@ -284,6 +288,10 @@
     { id: 'hulk-snoring-chest', room: 'cay-hulk', label: 'A sea chest in the Hollow Hulk that snores. Grizelda says not to open it: "He has had a very long century."' },
     { id: 'home-hoot-teapot', room: 'owlery-home', label: 'An owl-shaped teapot in the keeper\'s cottage that hoots when you lift the lid. A gift from Grandmother Hoot, "as a joke, in an earlier century".' },
     { id: 'home-letter-sorter', room: 'owlery-home', label: 'A brass letter-sorting contraption that drops your letter down a chute marked "NOT FOR DRAGONS". Somewhere, a dragon is relieved.' },
+    { id: 'quay-not-sinking', room: 'north', label: 'HMS Not Sinking, the laundry-tub warship on Griffinwood Quay, setting sail at last. Three taps and she goes. She comes back, too. Mostly.' },
+    { id: 'quay-heron-blink', room: 'north', label: 'The heron on Griffinwood Quay, caught blinking at dusk. It then pretended it was a post all along.' },
+    { id: 'quay-cat-in-charge', room: 'north', label: 'The cat in charge of the shut-up house on Griffinwood Quay, holding up a sign at night: "NO VISITORS".' },
+    { id: 'quay-scarecrow-back', room: 'north', label: 'The Quay\'s scarecrow, back from his holiday in the autumn, wearing a souvenir hat with a seashell on it.' },
     { id: 'cellar-chocolate-coins', room: 'hulk-cellar', label: 'Grizelda\'s treasure hoard in the Sunken Cellar. The gold coins are chocolate. Several have bite marks. She has no lips. Nobody asks.' },
     { id: 'gear-teacup-conveyor', room: 'gearworks', label: 'On the Gearworks teacup conveyor, one cup carries a tiny clockwork mouse, riding round and round. It waves every lap.' },
     { id: 'gear-pell-windup', room: 'gearworks', label: 'Cogsworthy Pell bowed so politely he wound right down mid-bow. You wound him back up. He thanked you. Twice. Then wound down again.' },
@@ -764,6 +772,10 @@
   ICONS['clocks-cuckoo-strike'] = paint16(function (a) { a.rect(3,3,10,12,'n'); a.rect(2,2,12,2,'N'); a.rect(6,6,4,4,'k'); a.blob(8,8,1.6,1.4,'Y'); a.px(10,8,'r'); a.rect(11,4,1,6,'E'); a.rect(10,3,4,2,'w'); });
   ICONS['home-hoot-teapot'] = paint16(function (a) { a.blob(8,9,5,4.5,'u'); a.blob(8,10,3,3,'E'); a.rect(4,3,2,3,'u'); a.rect(10,3,2,3,'u'); a.px(6,7,'y'); a.px(10,7,'y'); a.px(7,7,'k'); a.px(9,7,'k'); a.px(8,9,'O'); a.rect(13,8,2,1,'u'); a.rect(1,8,1,4,'u'); a.rect(7,3,2,1,'d'); });
   ICONS['home-letter-sorter'] = paint16(function (a) { a.rect(2,6,12,8,'n'); a.rect(2,6,12,1,'o'); a.rect(5,2,6,3,'y'); a.rect(6,4,4,2,'o'); a.rect(3,10,2,3,'k'); a.rect(6,10,2,3,'k'); a.rect(9,10,2,3,'k'); a.rect(12,8,2,2,'y'); a.rect(7,1,2,2,'w'); a.px(7,1,'r'); });
+  ICONS['quay-not-sinking'] = paint16(function (a) { a.rect(0,13,16,3,'b'); a.blob(8,11,5,1.6,'n'); a.rect(3,11,11,1,'g'); a.rect(8,1,1,10,'o'); a.rect(9,2,5,6,'w'); a.px(11,4,'c'); a.rect(9,1,3,1,'r'); });
+  ICONS['quay-heron-blink'] = paint16(function (a) { a.rect(7,10,2,6,'N'); a.rect(7,7,1,3,'y'); a.rect(9,7,1,3,'y'); a.blob(8,6,3,2,'g'); a.rect(10,1,1,5,'w'); a.rect(10,1,3,2,'w'); a.rect(13,1,3,1,'o'); a.rect(11,1,2,1,'G'); });
+  ICONS['quay-cat-in-charge'] = paint16(function (a) { a.rect(1,1,14,9,'w'); a.rect(1,1,14,1,'s'); a.rect(3,4,10,2,'R'); a.rect(7,10,2,2,'n'); a.blob(8,13,3,2,'k'); a.px(6,11,'k'); a.px(10,11,'k'); a.px(7,12,'h'); a.px(9,12,'h'); });
+  ICONS['quay-scarecrow-back'] = paint16(function (a) { a.rect(7,8,2,8,'n'); a.rect(2,9,12,1,'N'); a.rect(5,8,6,5,'b'); a.blob(8,5,2.4,2.2,'E'); a.px(7,5,'k'); a.px(9,5,'k'); a.rect(4,2,8,1,'y'); a.rect(6,0,4,2,'Y'); a.px(10,1,'q'); });
   ICONS['cellar-chocolate-coins'] = paint16(function (a) { a.blob(6,11,3.4,2,'y'); a.blob(10,9,3.4,2,'y'); a.blob(8,6,3.4,2,'y'); a.px(11,8,'n'); a.px(12,9,'n'); a.px(7,5,'N'); });
   ICONS['duchess-umbrella'] = paint16(function (a) { a.blob(8,5,5,2.6,'P'); a.rect(3,5,11,2,'P'); a.rect(8,7,1,6,'k'); a.px(7,13,'k'); a.px(6,9,'b'); a.px(10,10,'b'); a.px(8,11,'b'); a.px(5,12,'b'); });
   ICONS['boo-bat'] = paint16(function (a) { a.blob(8,8,2.4,3,'P'); a.line(2,5,6,8,'P'); a.line(14,5,10,8,'P'); a.rect(2,5,4,2,'P'); a.rect(10,5,4,2,'P'); a.px(7,7,'Y'); a.px(9,7,'Y'); a.px(8,10,'w'); });

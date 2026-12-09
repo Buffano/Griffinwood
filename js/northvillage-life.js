@@ -92,10 +92,41 @@
         { x: 4, y: 20, anim: 'wave', face: 'left', dwell: [4000, 6000], act: 'Racing the ducks (losing)' },
         { x: 8, y: 20, face: 'down', dwell: [3000, 5000], act: 'Skipping along the lane' },
         { x: 4, y: 16, face: 'left', dwell: [5000, 7000], act: 'Looking for frogs under the pier' }] } }
+    ,
+    // v25: the farmers, who live in the newest house ('new')
+    { id: 'hollis', name: 'Hollis Brake', role: 'Farmer', home: 'new', speed: 0.85,
+      look: { id: 'hollis', style: 'sun', hat: 0xd8b450, coat: 0x7a5a3a, skin: 0xd09a70, hair: 0x8a5a34, accent: 0x4f86e0, sleeve: 0xe8dcc0, pants: 0x4a5a3a, shoe: 0x4a3020 },
+      inside: function (t) { return inWin(t, 0.78, 0.25); },
+      lines: ['"Rows as straight as a ruler. A ruler someone has sat on, but still."', '"Buttercup gives the best milk on the Quay. She also gives the best looks. Disapproving ones."', '"Captain Barnaby asked to borrow a sheep for luck. I said no. The sheep said nothing. Typical."', '"Up with the sun, down with the sun. The sun and I have an arrangement."'],
+      chatter: ['"Steady, Buttercup."', '"Mind the turnips!"', '"Grow, you lot."'],
+      routes: { day: [
+        { x: 18, y: 12, anim: 'sweep', face: 'left', dwell: [9000, 13000], act: 'Hoeing between the cabbages' },
+        { x: 21, y: 12, anim: 'wave', face: 'down', dwell: [6000, 9000], act: 'Feeding the sheep' },
+        { x: 24, y: 6, anim: 'wave', face: 'right', dwell: [6000, 9000], act: 'Giving Buttercup her hay' },
+        { x: 21, y: 7, face: 'up', dwell: [5000, 7000], act: 'Mending a hinge on the barn door' },
+        { x: 20, y: 17, anim: 'sweep', face: 'down', dwell: [8000, 12000], act: 'Weeding the pumpkin patch' }] } },
+    { id: 'hattie', name: 'Hattie Brake', role: 'The farmer\'s daughter', home: 'new', speed: 1.15,
+      look: { id: 'hattie', style: 'cap', hat: 0x3aa69c, coat: 0xd9483f, skin: 0xe2ac7e, hair: 0xb4581e, accent: 0xecd078, pants: 0x3f6cc0, shoe: 0x6b4126 },
+      inside: function (t) { return inWin(t, 0.75, 0.27); },
+      lines: ['"That hen is called Houdini. She can get out of anything. Except trouble. She goes INTO trouble."', '"I named the sheep. Dad said not to. Now he calls them by their names too. Wool is his favourite."', '"Ottilie says Ser Bram can lift a horse. I asked him. He said he has never tried, which is not a no."', '"When I am older I am going to farm the whole forest. With permission. From the trees."'],
+      chatter: ['"Here, chook chook!"', '"HOUDINI!"', '"One, two, three... wait."'],
+      routes: {
+        day: [
+          { x: 24, y: 9, anim: 'wave', face: 'right', dwell: [8000, 11000], act: 'Feeding the chickens' },
+          { x: 24, y: 11, face: 'right', dwell: [4000, 6000], act: 'Counting hens. Again.' },
+          { x: 23, y: 12, face: 'down', dwell: [6000, 8000], act: 'Telling the sheep about her day' },
+          { x: 18, y: 6, face: 'right', dwell: [5000, 7000], act: 'Fetching water from the well' }],
+        chase: [
+          { x: 24, y: 8, face: 'down', dwell: [1200, 2000], act: 'Chasing Houdini, the escaped hen' },
+          { x: 24, y: 11, face: 'up', dwell: [1200, 2000], act: 'Chasing Houdini, the escaped hen' },
+          { x: 23, y: 10, face: 'right', dwell: [1200, 2000], act: 'Chasing Houdini, the escaped hen' },
+          { x: 24, y: 9, face: 'down', dwell: [1200, 2000], act: 'Chasing Houdini, the escaped hen' }] } }
   ];
+  var CHASE = [0.5, 0.58];
   function routeKey(p, t) {
     if (p.id === 'dunstan') return inWin(t, 0.7, 0.84) ? 'dusk' : inWin(t, 0.84, 0.9) ? 'bridge' : inWin(t, 0.9, 0.04) ? 'night' : 'day';
     if (p.id === 'corwin') return inWin(t, 0.215, 0.235) ? 'dawn' : 'day';
+    if (p.id === 'hattie') return inWin(t, CHASE[0], CHASE[1]) ? 'chase' : 'day';
     return 'day';
   }
   Life.PEOPLE = PEOPLE;
@@ -233,6 +264,78 @@
     } catch (e) { /* fail soft */ }
   }
 
+
+  // ---------- v25: farm animals. They wander inside their pens (never through a fence); at night they walk to the gate and go in.
+  var AW = { sheep: [16, 12], cow: [24, 16], hen: [10, 10] };
+  function animalSheet(kind) {
+    var IA = K.IA, w = AW[kind][0], h = AW[kind][1], o = IA.cnv(w * 2, h), g = o.g, f, x;
+    for (f = 0; f < 2; f++) {
+      x = f * w;
+      if (kind === 'sheep') {
+        IA.R(g, x + 3, 3, 10, 6, 0xf2eee4); IA.R(g, x + 4, 2, 8, 1, 0xffffff); for (var i = 0; i < 5; i++) IA.P(g, x + 4 + i * 2, 3 + (i % 2), 0xd8d2c4);
+        IA.R(g, x + 4, 9, 2, 3, 0x3a3238); IA.R(g, x + 10, 9, 2, 3, 0x3a3238);
+        var hy = f ? 6 : 3; IA.R(g, x + 12, hy, 3, 3, 0x3a3238); IA.P(g, x + 13, hy, 0xf2eee4); IA.P(g, x + 14, hy + 1, 0xffffff);
+      } else if (kind === 'cow') {
+        IA.R(g, x + 3, 4, 15, 7, 0xf4efe6); IA.R(g, x + 6, 5, 4, 3, 0x3a2a24); IA.R(g, x + 13, 7, 3, 3, 0x3a2a24); IA.R(g, x + 3, 4, 15, 1, 0xffffff);
+        IA.R(g, x + 4, 11, 2, 4, 0x5a4a40); IA.R(g, x + 15, 11, 2, 4, 0x5a4a40); IA.R(g, x + 9, 11, 3, 2, 0xf0a8b8); IA.R(g, x + 2, 5, 1, 5, 0x5a4a40);
+        var cy = f ? 7 : 3; IA.R(g, x + 18, cy, 5, 5, 0xf4efe6); IA.R(g, x + 20, cy + 3, 3, 2, 0xf0b8c0); IA.P(g, x + 19, cy + 1, 0x2a2238); IA.P(g, x + 18, cy - 1, 0xe8d8a8); IA.P(g, x + 22, cy - 1, 0xe8d8a8);
+      } else {
+        IA.R(g, x + 2, 3, 6, 5, 0xe8dcc8); IA.R(g, x + 1, 4, 2, 2, 0xd8ccb0); IA.P(g, x + 4, 4, 0xc8b8a0); IA.R(g, x + 3, 8, 1, 2, 0xe0a040); IA.R(g, x + 6, 8, 1, 2, 0xe0a040);
+        var by = f ? 4 : 1; IA.R(g, x + 6, by, 3, 3, 0xe8dcc8); IA.P(g, x + 7, by - 1, 0xd9483f); IA.P(g, x + 9, by + 1, 0xe0a040); IA.P(g, x + 7, by + 1, 0x2a2238);
+      }
+    }
+    IA.outlinePx(o, 0x2e2238);
+    var key = 'nv-ani-' + kind; K.tex(key, o.c); var T = K.scene.textures.get(key);
+    for (f = 0; f < 2; f++) if (!T.has('f' + f)) T.add('f' + f, 0, f * w, 0, w, h);
+    return key;
+  }
+  var ANIMAL_LINES = {
+    sheep: [['Wool. The calm one. She has never once been in a hurry.', 'Wool chews. Wool considers you. Wool approves.'], ['Woollier. Fluffier than Wool, and a little smug about it.', 'Woollier bleats once, as if to say "I know."'], ['Mr. Fleece. He thinks he is in charge. He is not.', 'Mr. Fleece stamps a hoof. Nobody notices.']],
+    cow: [['Buttercup. She looks at you as if you owe her an apple.', 'Mooo. A polite, well-rounded moo.']],
+    hen: [['A brown hen, busy with an important worm.'], ['A white hen, gossiping.'], ['A speckled hen. She is planning something.'], ['Houdini, the speckled hen who can escape from anything.', 'Houdini looks at the fence. The fence looks worried.']]
+  };
+  var ANIMALS = [];
+  function inNight(t) { return t >= 0.8 || t < 0.24; }
+  function makeAnimals() {
+    var F = K.layout.farm, defs = [];
+    ['Wool', 'Woollier', 'Mr. Fleece'].forEach(function (n, i) { defs.push({ kind: 'sheep', name: n, pen: F.sheep, gate: F.sheep.gate, sp: 0.35, lines: ANIMAL_LINES.sheep[i] }); });
+    defs.push({ kind: 'cow', name: 'Buttercup', pen: F.cow, gate: F.cow.gate, sp: 0.22, lines: ANIMAL_LINES.cow[0] });
+    ['Henrietta', 'Dot', 'Pepper', 'Houdini'].forEach(function (n, i) { defs.push({ kind: 'hen', name: n, pen: F.run, gate: F.run.coop, sp: 0.6, lines: ANIMAL_LINES.hen[i], escapee: i === 3 }); });
+    var keys = {};
+    defs.forEach(function (d, i) {
+      var key = keys[d.kind] || (keys[d.kind] = animalSheet(d.kind)), r = d.pen, rr = (function (q) { return function () { q = (q * 9301 + 49297) % 233280; return q / 233280; }; })(i * 77 + 5);
+      var a = { d: d, x: r.x0 + rr() * (r.x1 - r.x0), y: r.y0 + rr() * (r.y1 - r.y0), tx: null, ty: null, wait: rr() * 4000, flip: rr() < 0.5, rnd: rr, alpha: 1, inside: false, graze: 0 };
+      a.img = K.reg(K.scene.add.image(0, 0, key, 'f0').setOrigin(0.5, 1).setScale(2).setVisible(false));
+      a.zone = K.zone('ani-' + i, 0, 0, AW[d.kind][0] * 2 + 8, AW[d.kind][1] * 2 + 8, { label: d.name, pri: 6, act: function () { a.n = (a.n || 0) + 1; K.say(a.img.x, a.img.y - AW[d.kind][1] * 2 - 6, d.lines[(a.n - 1) % d.lines.length]); a.wait = 2500; a.tx = null; } });
+      ANIMALS.push(a);
+    });
+  }
+  function region(a, t) {
+    var r = a.d.pen;
+    if (a.d.escapee && inWin(t, CHASE[0], CHASE[1])) return { x0: 23.7, y0: 8.4, x1: 24.3, y1: 11.4 };   // Houdini, out in the lane between the field and the run
+    return { x0: r.x0 - 0.3, y0: r.y0 - 0.3, x1: r.x1 + 0.3, y1: r.y1 + 0.3 };
+  }
+  function tickAnimal(a, dt, time) {
+    var t = S.t, night = inNight(t), rg = region(a, t);
+    if (night) {                                   // walk to the gate, then go in
+      if (!a.inside) { var gx = a.d.gate[0], gy = a.d.gate[1], dx = gx - a.x, dy = gy - a.y, d = Math.hypot(dx, dy), st = a.d.sp * 1.6 * dt / 1000;
+        if (d > 0.08) { a.x += dx / d * Math.min(st, d); a.y += dy / d * Math.min(st, d); a.flip = (dx - dy) < 0; }
+        else { a.alpha = Math.max(0, a.alpha - dt / 500); if (a.alpha === 0) a.inside = true; } }
+    } else {
+      if (a.inside || a.alpha < 1) { if (a.inside) { a.x = a.d.gate[0]; a.y = a.d.gate[1]; a.inside = false; } a.alpha = Math.min(1, a.alpha + dt / 500); }
+      if (a.x < rg.x0 || a.x > rg.x1 || a.y < rg.y0 || a.y > rg.y1) {                  // (Houdini's escape and return) head for the region first
+        if (a.tx == null || a.tx < rg.x0 || a.tx > rg.x1 || a.ty < rg.y0 || a.ty > rg.y1) { a.tx = (rg.x0 + rg.x1) / 2; a.ty = (rg.y0 + rg.y1) / 2; a.wait = 0; }
+      }
+      if (a.tx == null) { a.wait -= dt; if (a.wait <= 0) { a.tx = rg.x0 + a.rnd() * (rg.x1 - rg.x0); a.ty = rg.y0 + a.rnd() * (rg.y1 - rg.y0); } }
+      else { var ex = a.tx - a.x, ey = a.ty - a.y, dd = Math.hypot(ex, ey), sp = a.d.sp * dt / 1000 * (a.d.escapee && inWin(t, CHASE[0], CHASE[1]) ? 2 : 1);
+        if (dd <= sp) { a.x = a.tx; a.y = a.ty; a.tx = null; a.wait = (a.d.kind === 'hen' ? 800 : 2500) + a.rnd() * 4000; } else { a.x += ex / dd * sp; a.y += ey / dd * sp; a.flip = (ex - ey) < 0; } }
+    }
+    var p = K.iso(a.x, a.y), show = K.S.active && !a.inside;
+    var fr = a.tx == null ? (Math.floor((time + a.x * 900) / (a.d.kind === 'hen' ? 420 : 1300)) % 3 === 0 ? 'f1' : 'f0') : (Math.floor(time / 260) % 2 ? 'f0' : 'f0');
+    a.img.setVisible(show).setPosition(Math.round(p.x), Math.round(p.y + 2)).setDepth(K.depth(a.x, a.y) + 4).setFlipX(a.flip).setAlpha(a.alpha).setFrame(fr);
+    K.moveZone(a.zone, p.x, p.y - AW[a.d.kind][1]); a.zone.off = !show || a.alpha < 0.5;
+  }
+  Life._animals = function () { return ANIMALS; };
   Life.install = function (scene, opts) {
     if (S.installed) return Life;
     if (!North.kit || !North.ready || !North.ready()) { warn('install skipped: GW.North is not ready'); return Life; }
@@ -240,6 +343,7 @@
     if (!K.IA || !K.scene) return Life;
     S.installed = true;
     PEOPLE.forEach(function (p) { safe('person-' + p.id, function () { var a = makeActor(p); a.img.setVisible(false); }); });
+    safe('animals', makeAnimals);
     safe('boatman', function () { var c = S.actors.filter(function (a) { return a.id === 'corwin'; })[0]; if (c) BOATMAN = K.reg(K.scene.add.image(0, 0, c.key, 'idle-down-0').setOrigin(0.5, 1).setScale(2).setVisible(false)); });
     return Life;
   };
@@ -248,6 +352,7 @@
     if (!S.installed) return;
     S.t = tmod(S.getTime ? S.getTime() : 0.3);
     for (var i = 0; i < S.actors.length; i++) { var a = S.actors[i]; safe('tick-' + a.id, function () { tickActor(a, dt, time); }); }
+    for (var j = 0; j < ANIMALS.length; j++) { var an = ANIMALS[j]; safe('animal', function () { tickAnimal(an, dt, time); }); }
   };
   Life.list = function () {
     var t = S.t = tmod(S.getTime ? S.getTime() : S.t);
@@ -257,6 +362,7 @@
       return { id: a.id, name: a.p.name, role: a.p.role, activity: act, here: !home && !boat };
     });
   };
+  Life.isHome = function (id, t) { for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].id === id) return PEOPLE[i].inside(t == null ? S.t : tmod(t)); return false; };
   Life.homeLit = function (house) { var t = S.t; for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].home === house) return PEOPLE[i].inside(t); return false; };
   Life.focus = function (id) {
     var a = S.actors.filter(function (q) { return q.id === id; })[0]; if (!a || !K) return false;

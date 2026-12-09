@@ -71,8 +71,17 @@
     nets: { gx: 4, gy: 10 }, pots: { gx: 4, gy: 17 }, crates: { gx: 4, gy: 21 }, barrels: [[8.6, 21.2]],
     garden: { x0: 14, y0: 8, x1: 17, y1: 11 },
     // trees stand off to the right and toward the front, never between the viewer and the gate, the bridge or the cottages
-    trees: [[22, 4.5, 'oak'], [26, 7, 'linden'], [27.5, 11.5, 'oak'], [23.5, 12.5, 'blossom'], [19.5, 16.5, 'violet'], [25, 18.5, 'linden']],
-    bushes: [[13.5, 7, 'hydrangea'], [13.6, 14.5, 'rose'], [9.2, 8, 'green'], [13.5, 19.5, 'green'], [18, 12, 'lime'], [17, 6, 'rose'], [20, 9, 'hydrangea']],
+    trees: [[29.6, 3.6, 'linden'], [29.8, 8.2, 'oak']],             // beyond the pens, at the right-hand edge
+    bushes: [[13.5, 7, 'hydrangea'], [13.6, 14.5, 'rose'], [9.2, 8, 'green'], [13.5, 19.5, 'green'], [17, 6, 'rose']],
+    // v25: the farm on the open green to the right. Pens and fields are inclusive cell rectangles; animals stay inside their pen.
+    farm: {
+      barn: { x0: 20, y0: 3, nx: 4, ny: 3 },
+      cow: { x0: 25, y0: 3, x1: 27, y1: 6, gate: [25, 6] },
+      run: { x0: 25, y0: 8, x1: 27, y1: 11, gate: [25, 8], coop: [26.7, 8.3] },
+      sheep: { x0: 22, y0: 13, x1: 26, y1: 16, gate: [22, 13] },
+      fields: [{ id: 'f1', x0: 19, y0: 8, x1: 23, y1: 11, crop: 'wheat' }, { id: 'f2', x0: 15, y0: 13, x1: 19, y1: 16, crop: 'cabbage' }, { id: 'f3', x0: 15, y0: 18, x1: 20, y1: 21, crop: 'pumpkin' }, { id: 'f4', x0: 22, y0: 18, x1: 26, y1: 21, crop: 'wheat' }],
+      trough: [25.6, 5.4], cart: [24.2, 7], hay: [[19.2, 4.4], [19.4, 5.4]], scarecrow: [17, 14.5]
+    },
     well: { gx: 19, gy: 6 }, bench: { gx: 9, gy: 14.6 },
     boats: [
       { id: 'home', pier: 4, kind: 'row', ramp: 'teal', side: 1 },       // "To the castle dock" (tap to leave)
@@ -101,6 +110,11 @@
     if (u >= 11.4 && u < 12.6 && v < 5.4) return 2;
     for (var i = 4; i < 7; i++) { var hh = L.houses[i], py = hh.y0 + 2; if (v >= py - 0.45 && v < py + 0.5 && u < hh.x0 + 1.5) return 2; }
     var G = L.garden; if (u >= G.x0 - 0.5 && u < G.x1 + 0.5 && v >= G.y0 - 0.5 && v < G.y1 + 0.5) return 6;
+    var F = L.farm, i2;
+    for (i2 = 0; i2 < F.fields.length; i2++) { var f = F.fields[i2]; if (u >= f.x0 - 0.5 && u < f.x1 + 0.5 && v >= f.y0 - 0.5 && v < f.y1 + 0.5) return 9; }
+    if (u >= F.run.x0 - 0.5 && u < F.run.x1 + 0.5 && v >= F.run.y0 - 0.5 && v < F.run.y1 + 0.5) return 2;
+    if (u >= F.barn.x0 - 0.3 && u < F.barn.x0 + F.barn.nx + 0.3 && v >= F.barn.y0 + F.barn.ny - 0.5 && v < F.barn.y0 + F.barn.ny + 1.2 && Math.abs(u - (F.barn.x0 + 1.5)) < 1.4) return 2;   // the trodden yard in front of the barn doors
+    if (Math.hypot(u - F.trough[0], v - F.trough[1]) < 0.9) return 10;                                                                                          // mud by the trough
     return 0;
   }
   North.groundAt = groundAt;
@@ -123,6 +137,11 @@
     L.barrels.forEach(function (q) { block(q[0], q[1]); });
     block(L.line.gx, L.line.gy0); block(L.line.gx, L.line.gy1); block(L.well.gx, L.well.gy); block(L.bench.gx, L.bench.gy);
     var G = L.garden; for (y = G.y0; y <= G.y1; y++) for (x = G.x0; x <= G.x1; x++) block(x, y);
+    var FM = L.farm;
+    function blockRect(r) { for (y = r.y0; y <= r.y1; y++) for (x = r.x0; x <= r.x1; x++) block(x, y); }
+    blockRect({ x0: FM.barn.x0, y0: FM.barn.y0, x1: FM.barn.x0 + FM.barn.nx - 1, y1: FM.barn.y0 + FM.barn.ny - 1 });
+    blockRect(FM.cow); blockRect(FM.run); blockRect(FM.sheep); FM.fields.forEach(blockRect);
+    block(FM.cart[0], FM.cart[1]); FM.hay.forEach(function (q) { block(q[0], q[1]); });
     function fixed(name, gx, gy, facing) { spots[name] = { gx: gx, gy: gy, facing: facing || 'down' }; }
     fixed('arrival-gate', 12, 4, 'down'); fixed('arrival-dock', 4, 4, 'right'); fixed('bridge-foot', 12, 3, 'up');
     fixed('signpost', 12, 5, 'left'); fixed('quay-north', 4, 20, 'left'); fixed('garden', 13, 9, 'right');
@@ -130,7 +149,7 @@
     L.houses.forEach(function (h) { var d = doorOf(h); fixed('door-' + h.id, d.gx, d.gy, d.face); });
     var bounds = { x: OX - 960, y: -460, w: 2060, h: 1500 };
     // keep-clear: nobody stops within 0.9 cell of a door, the pier steps or the rowboat home (people may pass through)
-    var clear = L.houses.map(function (h) { var d = doorOf(h); return { gx: d.plane.gx, gy: d.plane.gy }; }).concat([{ gx: 2, gy: 4 }, { gx: 4, gy: 4 }, { gx: 12, gy: 2.6 }]);
+    var clear = L.houses.map(function (h) { var d = doorOf(h); return { gx: d.plane.gx, gy: d.plane.gy }; }).concat([{ gx: 2, gy: 4 }, { gx: 4, gy: 4 }, { gx: 12, gy: 2.6 }, { gx: FM.barn.x0 + 1.5, gy: FM.barn.y0 + FM.barn.ny - 0.4 }]);
     PLAN = { blocked: blocked, spots: spots, bounds: bounds, clear: clear };
     return PLAN;
   }
@@ -269,7 +288,16 @@
     nettle: ['The Nettle house. A small boot by the door is full of river water and one very confused tadpole.', 'Chalked on the step: "OTTILIE WAS HERE. ALSO THE DUCKS."'],
     dunstan: ['The lamplighter\'s house. Every window has a candle in it. "Professional pride," says Dunstan.', 'A row of spare wicks drying on the sill, lined up neatly, like small soldiers.'],
     shut: ['A shut-up cottage. A note on the door: "Gone to see my sister. The cat is in charge. Do not argue with the cat."', 'Two green eyes in the window. The cat is in charge. You do not argue.'],
-    'new': ['The newest house on the Quay. The paint is still drying. So is the builder, who fell in the river twice.', 'A brand-new door knocker shaped like a fish. It looks surprised to be a door knocker.'],
+    'new': ['The Brakes\' farmhouse, newest on the Quay. A pair of muddy boots, a pair of smaller muddy boots, and a hen on the step who thinks she lives here.', 'A brand-new door knocker shaped like a fish. Hollis wanted a cow. Hattie won the vote.'],
+    barn: ['The red barn. It smells of hay and something the cow did. The hay loft door is open, and a cat is asleep in it, judging everyone.', 'Painted over the barn doors: "SHUT THE GATE. YES, YOU. YES, THE GOAT TOO." There is no goat. Yet.'],
+    cow: ['Buttercup the cow. She chews thoughtfully and looks at you as if you owe her an apple.', 'Buttercup moos once, politely, the way a cow says good morning.'],
+    sheep: ['Three sheep: Wool, Woollier and Mr. Fleece. They spend the day agreeing with each other.', 'One sheep looks at you, then at the others, and they all decide you are probably fine.'],
+    hens: ['Four hens. One of them is planning something. It is always the speckled one.', 'The hens squabble over a worm. The worm takes the chance to leave.'],
+    field: ['A ploughed field in neat rows. Hollis says the rows are straight. Hattie says they are "farm straight".', 'The furrows run off toward the castle wall, as if the field would like to go and see it.'],
+    trough: ['A water trough. A frog has found it. It is a third, different frog.'],
+    cart: ['A hay cart with one wobbly wheel. It wobbles even when it is standing still.'],
+    holiday: ['A little sign on a post where the scarecrow should be: "GONE ON HOLIDAY. BACK IN THE AUTUMN. MIND THE CROWS."', 'The scarecrow\'s post, empty. A crow sits on it, enjoying the peace.'],
+    scarecrow: ['The scarecrow is back from holiday, wearing a souvenir hat with a seashell on it. The crows are thrilled to see him.'],
     gate: ['The side gate. Warm light, a smell of bread from the castle kitchens, and the courtyard just beyond.', 'Carved over the arch: "MIND YOUR HEAD. MIND YOUR MANNERS. MIND THE GEESE."'],
     hall: ['The back of the Royal Hall gate. Shut tight. The front is far grander; the back has a doorbell nobody rings.', 'Someone has chalked a very small crown on the gate. It is quite good, actually.'],
     wall: ['The castle\'s north wall. Swallows nest in the arrow slits. The guards have stopped arguing with them.'],
@@ -315,6 +343,8 @@
         col = edge ? COB[0] : pickc(COB, 1.8 + (h2(cx, cy) - 0.5) * 2.2 + (u > 6.5 && u < 8.6 ? 0.6 : 0));
       } else if (m === 7) col = (py % 3 === 0) ? COB[1] : COB[4];
       else if (m === 2) { col = pickc(WALK, 2.2 + (fbm(u * 3, v * 3) - 0.5) * 2.4 + (hp - 0.5) * 0.9); if (hp < 0.04) col = WALK[0]; }
+      else if (m === 9) { var fr = (v * 3.0) % 1; col = fr < 0.32 ? SOIL[0] : fr < 0.5 ? SOIL[2] : SOIL[1]; if (hp < 0.05) col = SOIL[2]; }   // v25: ploughed furrows
+      else if (m === 10) { col = hp < 0.5 ? 0x6a4a30 : 0x7a5838; if (hp < 0.06) col = 0x9aa0a8; }
       else if (m === 6) { col = ((Math.floor(v * 3.2) % 2) ? SOIL[1] : SOIL[0]); if (hp < 0.1) col = SOIL[2]; var gq = fbm(u * 5, v * 5); if ((Math.floor(v * 3.2) % 2) && gq > 0.58) col = GR[2 + (hp > 0.5 ? 1 : 0)]; }
       else {
         var gf = fbm(u * 0.6 + 11, v * 0.6 + 2) * 0.7 + fbm(u * 1.9, v * 1.9 + 9) * 0.3, gi = 1.4 + (gf - 0.5) * 3.2;
@@ -586,7 +616,7 @@
     var sid = o.g.createImageData(TW, TH), sd = sid.data;
     for (y = 0; y < TH; y++) for (x = 0; x < TW; x++) {
       var m = G.mat[y * TW + x]; if (m === 3 || m === 4 || m === 8) continue;
-      var hp = h2(x * 3, y * 5), keep = m === 1 || m === 2 || m === 7 ? hp < 0.55 : hp < 0.93;
+      var hp = h2(x * 3, y * 5), keep = m === 1 || m === 2 || m === 7 || m === 10 ? hp < 0.55 : m === 9 ? (hp < 0.8 && ((y + x) % 3)) : hp < 0.93;
       if (!keep) continue;
       var c = hp < 0.08 ? 0xdde6f4 : 0xf4f8ff, q = (y * TW + x) * 4; sd[q] = c >> 16 & 255; sd[q + 1] = c >> 8 & 255; sd[q + 2] = c & 255; sd[q + 3] = 235;
     }
@@ -623,7 +653,7 @@
     L.houses.forEach(function (h) {
       var def = defs[h.id], c = houseCells(h), P = art('house-' + h.id, function () { return IA.house(def); }), Rr = { x0: c.x0, y0: c.y0, x1: c.x0 + c.nx - 1, y1: c.y0 + c.ny - 1 };
       stripsOf('nv-house-' + h.id, P.c, P, c.x0, c.y0, Rr, 1);
-      if (P.glow) S.glows.push({ imgs: stripsOf('nv-house-' + h.id + '-g', P.glow, P, c.x0, c.y0, Rr, 0, { blend: true, fixedDepth: DEPTH.win }), kind: 'win', amp: 0.95, house: h.id });
+      if (P.glow) S.glows.push({ imgs: stripsOf('nv-house-' + h.id + '-g', P.glow, P, c.x0, c.y0, Rr, 1.5, { blend: true }), kind: 'win', amp: 0.95, house: h.id });   // v25: same depth as the house, so people in front cover the window light
       var snow = safe('snow-' + h.id, function () { return snowOf(P, def); });
       if (snow) stripsOf('nv-house-' + h.id + '-s', snow, P, c.x0, c.y0, Rr, 2).forEach(function (im) { S.snow.push(im); });
       shadow(c.x0 + (c.nx - 1) / 2 + 0.55, c.y0 + (c.ny - 1) / 2 + 0.55, (c.nx + c.ny) * 44, (def.wallH + def.roofH) * 1.4);
@@ -710,10 +740,16 @@
     var sp = S.signImg; zone('sign', sp.x, sp.y - 50, 50, 80, { label: 'Signpost · to the castle', pri: 3, act: function (z) { say((z.x0 + z.x1) / 2, z.y0, LINES.sign[0]); setTimeout(function () { bridgeThen(leaveGate); }, 900); } });
     var hb = S.boats.home; if (hb) zone('rowboat', hb.x, hb.y - 14, 90, 50, { label: 'Row back to the castle dock', pri: 4, act: leaveBoat });
     var rsn = S.rowSign; zone('rowsign', rsn.x, rsn.y - 30, 40, 50, { label: 'Row back to the castle dock', pri: 5, act: leaveBoat });
-    L.houses.forEach(function (h) { var at = S.houseAt[h.id]; zone('house-' + h.id, at.x, at.y, h.side === 'w' ? 110 : 150, 110, { label: '', lines: LINES[h.id], pri: 1 }); });
-    zone('tub', S.tub.img.x, S.tub.img.y - 40, 70, 90, { label: 'HMS Not Sinking', lines: LINES.tub, pri: 3 });
+    L.houses.forEach(function (h) {
+      var at = S.houseAt[h.id];
+      zone('house-' + h.id, at.x, at.y, h.side === 'w' ? 110 : 150, 110, { label: '', lines: LINES[h.id], pri: 1, act: h.id === 'shut' ? catTap : null });
+      if (ROOM_OF[h.id]) { var d = doorOf(h).plane, dp = iso(d.gx, d.gy), nm = { corwin: 'Corwin\'s cottage', elsie: 'Elsie\'s cottage', dunstan: 'The lamplighter\'s house' }[h.id];
+        zone('door-' + h.id, dp.x + (h.side === 'w' ? 8 : -6), dp.y - 22, 34, 50, { label: nm + ' · go in', pri: 5, act: function (z) { goRoom(h.id, (z.x0 + z.x1) / 2, z.y0); } }); }
+    });
+    zone('tub', S.tub.img.x, S.tub.img.y - 40, 70, 90, { label: 'HMS Not Sinking', lines: LINES.tub, pri: 3, act: tubTap });
     zone('line', S.lineImg.x - 16, S.lineImg.y - 50, 70, 50, { label: 'Washing line', lines: LINES.laundry, pri: 3 });
-    zone('heron', S.heron.x, S.heron.y - 60, 34, 60, { label: 'Heron', lines: LINES.heron, pri: 3 });
+    zone('heron', S.heron.x, S.heron.y - 60, 34, 60, { label: 'Heron', lines: LINES.heron, pri: 3, act: heronTap });
+    safe('farm-zones', buildFarmZones);
     [['nets', L.nets], ['pots', L.pots], ['crates', L.crates]].forEach(function (q) { var p = iso(q[1].gx, q[1].gy); zone(q[0], p.x, p.y - 18, 50, 44, { lines: LINES[q[0]], pri: 2 }); });
     L.barrels.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('barrel-' + j, p.x, p.y - 16, 34, 40, { lines: LINES.barrel, pri: 2 }); });
     Object.keys(S.boats).forEach(function (k) { if (k === 'home') return; var b = S.boats[k]; b.zone = zone('boat-' + k, b.x, b.y - 14, 90, 46, { lines: b.def.kind === 'sail' ? LINES.sail : LINES.boat, pri: 1 }); });
@@ -726,6 +762,247 @@
     L.piers.forEach(function (r, j) { if (j === 0) return; var p = iso(2, r); zone('pier-' + j, p.x, p.y, 90, 40, { lines: LINES.pier, pri: -1 }); });
     var wa = iso(8, -0.2); zone('wall-1', wa.x, wa.y - 70, 200, 120, { lines: LINES.wall, pri: -1 });
     var wb = iso(23, -0.2); zone('wall-2', wb.x, wb.y - 70, 200, 120, { lines: LINES.wall, pri: -1 });
+  }
+
+
+  // =====================================================================================================
+  // v25: the farm, the fog beyond the wall, the Quay's Easter eggs, and doors into three cottages
+  // =====================================================================================================
+  function artBarn() {
+    var Rm = IA.RAMP, B = L.farm.barn, B0 = -0.47;
+    return IA.house({ nx: B.nx, ny: B.ny, wallH: 34, roofH: 30, ridge: 'a', seed: 21, wall: { ramp: Rm.red, style: 'clap', trim: Rm.plaster }, roof: { ramp: Rm.slate, style: 'shingle' },
+      door: { face: 'L', at: 1.5 - B0, w: 1.25, h: 27, ramp: Rm.wood },
+      wins: [{ face: 'L', at: 1.5 - B0, z: 37, w: 0.5, h: 9 }, { face: 'R', at: 1 - B0, z: 14, w: 0.4, h: 8 }] });
+  }
+  // a fence along a run of cells. dir 'a' runs along gx (constant gy), 'b' along gy. wire: chicken wire instead of rails.
+  function fenceArt(len, dir, wire) {
+    var dxp = dir === 'a' ? 16 : -16, W = Math.abs(dxp) * len + 8, H = len * 8 + 22, o = IA.cnv(W, H), g = o.g, x0 = dir === 'a' ? 4 : W - 4, y0 = 16, i;
+    function at(k) { return [Math.round(x0 + dxp * k), Math.round(y0 + 8 * k)]; }
+    for (i = 0; i <= len * 2; i++) { var p = at(i / 2); if (i % 2 === 0 || !wire) { IA.R(g, p[0] - 1, p[1] - 12, 2, 13, 0x7a4e2c); IA.R(g, p[0] - 1, p[1] - 12, 1, 13, 0xa8743e); IA.R(g, p[0] - 1, p[1] - 13, 2, 1, 0x5a3a22); } }
+    var steps = len * 16;
+    for (i = 0; i <= steps; i++) {
+      var k = i / 16, q = at(k);
+      if (wire) { for (var z = 2; z <= 10; z += 2) IA.P(g, q[0], q[1] - z, ((i + z) % 4 === 0) ? 0xc8ccd4 : 0x9aa0aa); }
+      else { IA.P(g, q[0], q[1] - 9, 0xb48049); IA.P(g, q[0], q[1] - 8, 0x8a5a34); IA.P(g, q[0], q[1] - 4, 0xb48049); IA.P(g, q[0], q[1] - 3, 0x8a5a34); }
+    }
+    return { c: o.c, ax: x0, ay: y0 };
+  }
+  function penFence(name, r, wire, gateAt) {
+    var sc = S.scene, nxs = r.x1 - r.x0 + 1, nys = r.y1 - r.y0 + 1, A = art('fence-a' + nxs + (wire ? 'w' : ''), function () { return fenceArt(nxs, 'a', wire); }), B = art('fence-b' + nys + (wire ? 'w' : ''), function () { return fenceArt(nys, 'b', wire); });
+    function place(P, key, gx, gy, d) { var p = iso(gx, gy); return reg(sc.add.image(p.x, p.y, tex('nv-' + key, P.c)).setOrigin(P.ax / P.c.width, P.ay / P.c.height).setScale(2).setDepth(d)); }
+    var k1 = 'fence-a' + nxs + (wire ? 'w' : ''), k2 = 'fence-b' + nys + (wire ? 'w' : '');
+    place(A, k1, r.x0 - 0.5, r.y0 - 0.5, depth(r.x0, r.y0 - 0.5));                    // back edges
+    place(B, k2, r.x0 - 0.5, r.y0 - 0.5, depth(r.x0 - 0.5, r.y0));
+    place(A, k1, r.x0 - 0.5, r.y1 + 0.5, depth(r.x1 + 0.5, r.y1 + 0.5) + 2);            // front edges, drawn over the animals inside
+    place(B, k2, r.x1 + 0.5, r.y0 - 0.5, depth(r.x1 + 0.5, r.y1 + 0.5) + 2);
+    void gateAt; void name;
+  }
+  function artCoop() {
+    var o = IA.cnv(30, 30), g = o.g;
+    IA.R(g, 5, 14, 20, 12, 0xd8a860); IA.R(g, 5, 14, 20, 2, 0xecc47e); for (var x = 7; x < 25; x += 3) IA.R(g, x, 16, 1, 10, 0xb88848);
+    for (var y = 0; y < 10; y++) IA.R(g, 3 + y, 14 - y, 24 - y * 2, 1, y % 3 ? 0xa0442c : 0xc85a3a);
+    IA.R(g, 13, 19, 5, 7, 0x3a2418); IA.R(g, 11, 26, 9, 1, 0x8a5a34); IA.R(g, 9, 27, 4, 1, 0x8a5a34); IA.R(g, 20, 20, 3, 3, 0xffe6a0);
+    IA.R(g, 6, 26, 2, 4, 0x6b4126); IA.R(g, 22, 26, 2, 4, 0x6b4126);
+    IA.outlinePx(o, 0x2e2238);
+    return { c: o.c, ax: 15, ay: 29 };
+  }
+  function artTrough() { var o = IA.cnv(26, 12), g = o.g; IA.R(g, 2, 3, 22, 6, 0x7a4e2c); IA.R(g, 3, 3, 20, 2, 0x5a9fc6); IA.R(g, 3, 3, 20, 1, 0x8cc6dd); IA.R(g, 2, 8, 22, 1, 0x5a3a22); IA.R(g, 3, 9, 2, 3, 0x5a3a22); IA.R(g, 21, 9, 2, 3, 0x5a3a22); IA.outlinePx(o, 0x2e2238); return { c: o.c, ax: 13, ay: 11 }; }
+  function artCart() {
+    var o = IA.cnv(36, 26), g = o.g;
+    IA.R(g, 6, 10, 22, 7, 0x8f5d36); IA.R(g, 6, 10, 22, 1, 0xb48049); for (var x = 8; x < 28; x += 4) IA.R(g, x, 11, 1, 6, 0x6b4126);
+    for (var i = 0; i < 9; i++) IA.R(g, 7 + (i * 7) % 19, 4 + (i % 3), 6, 7 - (i % 3), i % 2 ? 0xe8cc6a : 0xd8b450);                                 // a heap of hay
+    IA.R(g, 28, 14, 8, 1, 0x6b4126);
+    [[10, 19], [24, 20]].forEach(function (w, j) { for (var y = -4; y <= 4; y++) for (var x2 = -4; x2 <= 4; x2++) { var d = Math.hypot(x2, y); if (d <= 4.4 && d > 3.2) IA.P(g, w[0] + x2, w[1] + y, 0x5a3a22); } IA.P(g, w[0], w[1], 0x3a2418); if (j) IA.R(g, w[0] - 3, w[1] - 1, 7, 1, 0x7a4e2c); });
+    IA.outlinePx(o, 0x2e2238);
+    return { c: o.c, ax: 18, ay: 24 };
+  }
+  function artHay() { var o = IA.cnv(22, 16), g = o.g; IA.R(g, 2, 3, 18, 11, 0xd8b450); IA.R(g, 2, 3, 18, 2, 0xecd078); for (var x = 3; x < 20; x += 3) IA.R(g, x, 5, 1, 8, 0xb8943a); IA.R(g, 2, 7, 18, 1, 0x8a5a34); IA.R(g, 2, 11, 18, 1, 0x8a5a34); IA.outlinePx(o, 0x2e2238); return { c: o.c, ax: 11, ay: 14 }; }
+  function artScarecrow() {
+    var o = IA.cnv(30, 46), g = o.g;
+    IA.R(g, 14, 14, 2, 32, 0x7a4e2c); IA.R(g, 3, 18, 24, 2, 0x8f5d36);                                                             // the post and cross-bar
+    IA.R(g, 8, 17, 14, 13, 0x5a7a9a); IA.R(g, 8, 17, 14, 2, 0x7a9aba); IA.R(g, 13, 21, 4, 3, 0xd9483f);                          // a patched coat
+    IA.R(g, 2, 18, 6, 4, 0x5a7a9a); IA.R(g, 22, 18, 6, 4, 0x5a7a9a); IA.R(g, 1, 20, 2, 3, 0xe8cc6a); IA.R(g, 27, 20, 2, 3, 0xe8cc6a);   // sleeves with straw hands
+    IA.R(g, 10, 6, 10, 10, 0xe8d8a8); IA.R(g, 12, 9, 2, 2, 0x2a2238); IA.R(g, 16, 9, 2, 2, 0x2a2238); IA.R(g, 12, 13, 6, 1, 0x8a5a34);  // a sack face
+    IA.R(g, 7, 4, 16, 3, 0xd8b450); IA.R(g, 10, 0, 10, 5, 0xe0c060); IA.R(g, 10, 3, 10, 1, 0x4f86e0);                             // the souvenir hat
+    IA.R(g, 18, 1, 3, 3, 0xf6d8e0); IA.P(g, 19, 2, 0xf0a8b8);                                                                    // with a seashell on it
+    IA.R(g, 9, 30, 4, 4, 0xe8cc6a); IA.R(g, 17, 30, 4, 4, 0xe8cc6a);
+    IA.outlinePx(o, 0x2e2238);
+    return { c: o.c, ax: 15, ay: 45 };
+  }
+  function artHolidaySign() { var o = IA.cnv(20, 30), g = o.g; IA.R(g, 9, 10, 2, 20, 0x7a4e2c); IA.R(g, 1, 2, 18, 10, 0xd5a566); IA.R(g, 1, 2, 18, 1, 0xf0d28a); for (var x = 3; x < 17; x += 3) { IA.R(g, x, 5, 2, 1, 0x3a2a1c); IA.R(g, x + 1, 8, 1, 1, 0x3a2a1c); } IA.outlinePx(o, 0x2e2238); return { c: o.c, ax: 10, ay: 29 }; }
+  // the crops, one overlay per season, laid over the ploughed fields (winter shows the bare furrows under snow)
+  function cropArt(season) {
+    var F = L.farm.fields, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    F.forEach(function (f) { [[f.x0 - 0.5, f.y0 - 0.5], [f.x1 + 0.5, f.y0 - 0.5], [f.x0 - 0.5, f.y1 + 0.5], [f.x1 + 0.5, f.y1 + 0.5]].forEach(function (c) { var p = iso(c[0], c[1]); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }); });
+    x0 -= 8; y0 -= 30; x1 += 8; y1 += 6;
+    var W = Math.ceil((x1 - x0) / 2), H = Math.ceil((y1 - y0) / 2), o = IA.cnv(W, H), g = o.g, r = IA.rng(season.length * 7 + 3);
+    F.forEach(function (f) {
+      for (var v = f.y0 - 0.4; v <= f.y1 + 0.4; v += 1 / 3) for (var u = f.x0 - 0.38; u <= f.x1 + 0.38; u += 0.25) {
+        var p = iso(u, v + 0.05), px = Math.round((p.x - x0) / 2), py = Math.round((p.y - y0) / 2), j = r();
+        if (season === 'spring') { if (j < 0.7) { IA.P(g, px, py - 1, 0x7cc45c); if (j < 0.35) IA.P(g, px + 1, py - 2, 0x98d568); } continue; }
+        if (f.crop === 'wheat') {
+          var hh = season === 'summer' ? 6 : 8, c1 = season === 'summer' ? 0x6fb04a : 0xe8c058, c2 = season === 'summer' ? 0x98d568 : 0xf6dc88, c3 = season === 'summer' ? 0x4f8a3a : 0xc8963a;
+          IA.R(g, px, py - hh, 1, hh, c1); IA.R(g, px + 1, py - hh + 1, 1, hh - 1, c3); IA.P(g, px, py - hh, c2); IA.P(g, px - 1, py - hh + 1, c2);
+        } else if (f.crop === 'cabbage') {
+          if (j < 0.5) continue;
+          var cb = season === 'summer' ? [0x4f9a4c, 0x7cc45c, 0xa8e07c] : [0x5a8a4c, 0x8ab86a, 0xc0dc98];
+          IA.R(g, px - 2, py - 3, 5, 3, cb[0]); IA.R(g, px - 1, py - 4, 3, 2, cb[1]); IA.P(g, px, py - 3, cb[2]);
+        } else {
+          if (season === 'summer') { IA.R(g, px - 1, py - 2, 3, 2, 0x4f9a4c); if (j < 0.2) IA.P(g, px, py - 3, 0xf6d84a); }
+          else { IA.R(g, px - 1, py - 1, 3, 1, 0x4f7a3c); if (j < 0.33) { IA.R(g, px - 2, py - 4, 5, 4, 0xe07a2a); IA.R(g, px - 1, py - 5, 3, 1, 0xf09a4a); IA.P(g, px, py - 6, 0x5a7a3a); IA.P(g, px - 1, py - 3, 0xb85a1a); } }
+        }
+      }
+    });
+    return { c: o.c, x: x0, y: y0 };
+  }
+  function buildFarm() {
+    var sc = S.scene, F = L.farm, Bn = F.barn;
+    S.crops = {};
+    ['spring', 'summer', 'autumn'].forEach(function (sn) { var C = art('crops-' + sn, function () { return cropArt(sn); }); S.crops[sn] = reg(sc.add.image(C.x, C.y, tex('nv-crops-' + sn, C.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.decal + 3).setVisible(false)); });
+    var P = art('barn', artBarn), Rr = { x0: Bn.x0, y0: Bn.y0, x1: Bn.x0 + Bn.nx - 1, y1: Bn.y0 + Bn.ny - 1 };
+    stripsOf('nv-barn', P.c, P, Bn.x0, Bn.y0, Rr, 1);
+    if (P.glow) S.glows.push({ imgs: stripsOf('nv-barn-g', P.glow, P, Bn.x0, Bn.y0, Rr, 1.5, { blend: true }), kind: 'win', amp: 0.6 });
+    var snow = safe('snow-barn', function () { return snowOf(P, { roof: { ramp: IA.RAMP.slate } }); });
+    if (snow) stripsOf('nv-barn-s', snow, P, Bn.x0, Bn.y0, Rr, 2).forEach(function (im) { S.snow.push(im); });
+    shadow(Bn.x0 + 2, Bn.y0 + 1.5, 260, 110);
+    S.barnAt = iso(Bn.x0 + 1.5, Bn.y0 + 1); S.barnDoor = iso(Bn.x0 + 1.5, Bn.y0 + Bn.ny - 0.5);
+    penFence('cow', F.cow, false); penFence('sheep', F.sheep, false); penFence('run', F.run, true);
+    var co = art('coop', artCoop); S.coop = put('coop', co, F.run.coop[0], F.run.coop[1], 1);
+    var tr = art('trough', artTrough); put('trough', tr, F.trough[0], F.trough[1], 1);
+    var ca = art('cart', artCart); S.cart = put('cart', ca, F.cart[0], F.cart[1], 2); shadow(F.cart[0] + 0.1, F.cart[1], 60, 20);
+    var hy = art('hay', artHay); F.hay.forEach(function (q) { put('hay', hy, q[0], q[1], 2); });
+    var scc = art('scarecrow', artScarecrow), hs = art('holiday', artHolidaySign);
+    S.scarecrow = put('scarecrow', scc, F.scarecrow[0], F.scarecrow[1], 3); S.holiday = put('holiday', hs, F.scarecrow[0], F.scarecrow[1], 3);
+    S.farmSeasonal = true;
+  }
+  // a soft fog over the bare land beyond the castle wall (the top of the Quay screen). Two layers drift slowly against each other.
+  function buildFog() {
+    var sc = S.scene, b = plan().bounds, TW = Math.ceil(b.w / 2), TH = Math.ceil(b.h / 2), X0 = (b.x - OX) / 2, Y0 = (b.y - OY) / 2;
+    S.fog = [];
+    for (var k = 0; k < 2; k++) {
+      var o = IA.cnv(TW, TH), id = o.g.createImageData(TW, TH), d = id.data;
+      for (var py = 0; py < TH; py++) for (var px = 0; px < TW; px++) {
+        var X = X0 + px + 0.5, Y = Y0 + py + 0.5, u = Y / 16 + X / 32, v = Y / 16 - X / 32, beyond = -0.35 - v;
+        if (beyond <= 0) continue;
+        var n = k ? fbm(u * 0.35 + 40, v * 0.9 + 3) : fbm(u * 0.22 + 9, v * 0.5 + 17), a = k ? sstep(0.2, 1.6, beyond) * clamp((n - 0.35) * 1.8, 0, 1) * 0.75 : sstep(0, 2.6, beyond) * (0.62 + n * 0.5);
+        if (a <= 0.01) continue;
+        var q = (py * TW + px) * 4, c = k ? 250 : 238 + Math.round(n * 12); d[q] = c; d[q + 1] = c; d[q + 2] = Math.min(255, c + 4); d[q + 3] = Math.round(clamp(a, 0, 1) * 255);
+      }
+      o.g.putImageData(id, 0, 0);
+      var t = IA.trim(o.c), im = reg(sc.add.image(b.x + t.x * 2, b.y + t.y * 2, tex('nv-fog-' + k, t.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.wall - 3 + k));
+      S.fog.push({ img: im, bx: im.x, by: im.y, k: k });
+    }
+  }
+  function tickFog(time) {
+    if (!S.fog) return;
+    var n = S.night, d = S.dusk, w = S.seasonNow === 'winter';
+    var tint = n > 0.5 ? 0x9aa6c8 : d > 0.4 ? 0xecd6c4 : w ? 0xffffff : 0xf4f2ee, a = clamp(0.95 - 0.3 * n, 0, 1);
+    for (var i = 0; i < S.fog.length; i++) { var f = S.fog[i]; f.img.x = f.bx + (f.k ? Math.sin(time * 0.00011) * 46 : Math.sin(time * 0.00006 + 1) * 14); f.img.setAlpha(f.k ? a * 0.8 : a).setTint(tint); }
+  }
+  // ---- Easter eggs on the Quay (v25): the tub sets sail, the heron blinks at dusk, the cat holds up a sign at night, the scarecrow is back in autumn
+  var EGG_DEF = {
+    'quay-not-sinking': 'HMS Not Sinking, the laundry-tub warship on Griffinwood Quay, setting sail at last. Three taps and she goes. She comes back, too. Mostly.',
+    'quay-heron-blink': 'The heron on Griffinwood Quay, caught blinking at dusk. It then pretended it was a post all along.',
+    'quay-cat-in-charge': 'The cat in charge of the shut-up house on Griffinwood Quay, holding up a sign at night: "NO VISITORS".',
+    'quay-scarecrow-back': 'The Quay\'s scarecrow, back from his holiday in the autumn, wearing a souvenir hat with a seashell on it.'
+  };
+  North.EGGS = Object.keys(EGG_DEF).map(function (id) { return { id: id, room: 'north', label: EGG_DEF[id] }; });
+  function eggIsFound(id) { if (S.opts && typeof S.opts.isFound === 'function') { try { if (S.opts.isFound(id)) return true; } catch (e) { /* ignore */ } } return !!(S.foundSet && S.foundSet[id]); }
+  function eggPos(id) {
+    if (id === 'quay-not-sinking') return { x: S.tub.img.x, y: S.tub.y - 100 };
+    if (id === 'quay-heron-blink') return { x: S.heron.x, y: S.heron.y - 110 };
+    if (id === 'quay-cat-in-charge') { var a = S.houseAt.shut; return { x: a.x - 30, y: a.y - 40 }; }
+    return { x: S.scarecrow.x, y: S.scarecrow.y - 104 };
+  }
+  function eggReady(id) {
+    if (id === 'quay-not-sinking') return true;
+    if (id === 'quay-heron-blink') return S.t > 0.66 && S.t < 0.82;                      // evening dusk only
+    if (id === 'quay-cat-in-charge') return S.night > 0.5;
+    return S.seasonNow === 'autumn';
+  }
+  function buildEggs() {
+    var sc = S.scene, list = Object.keys(EGG_DEF).map(function (id) { var p = eggPos(id); return { id: id, gx: 0, gy: 0, dx: p.x, dy: p.y + 10, found: eggIsFound(id) }; });
+    var stars = null; S.foundSet = S.foundSet || {}; S.eggSpr = {};
+    if (GW.World && GW.World.placeEggs) stars = safe('placeEggs', function () { return GW.World.placeEggs(sc, list); });
+    stars = stars || {};
+    list.forEach(function (e) {
+      var st = stars[e.id];
+      if (!st) { var o = IA.cnv(9, 9); IA.R(o.g, 3, 0, 3, 9, 0x8a5a1c); IA.R(o.g, 0, 3, 9, 3, 0x8a5a1c); IA.R(o.g, 4, 1, 1, 7, 0xf0c24a); IA.R(o.g, 1, 4, 7, 1, 0xf0c24a); IA.R(o.g, 3, 3, 3, 3, 0xfff3c0); st = sc.add.image(e.dx, e.dy - 10, tex('nv-star', o.c)).setScale(2).setDepth(DEPTH.tag - 20); if (e.found) st.setAlpha(0.15); }
+      reg(st); if (st.gwGlow) reg(st.gwGlow); if (st.gwRing) reg(st.gwRing);
+      S.eggSpr[e.id] = st;
+    });
+    // the "NO VISITORS" sign the cat holds up, and the heron's closed eye
+    var cs = art('catsign', function () { var o = IA.cnv(30, 22), g = o.g; IA.R(g, 2, 2, 26, 11, 0xf4e6bf); IA.R(g, 2, 2, 26, 1, 0xffffff); for (var x = 4; x < 26; x += 3) IA.R(g, x, 6, 2, 3, 0x8a2a2a); IA.R(g, 13, 13, 2, 4, 0x8f5d36); IA.R(g, 10, 15, 3, 3, 0x3a3a40); IA.R(g, 15, 15, 3, 3, 0x3a3a40); IA.P(g, 11, 15, 0x7cd85a); IA.P(g, 16, 15, 0x7cd85a); IA.R(g, 9, 17, 10, 4, 0x3a3a40); IA.outlinePx(o, 0x2e2238); return { c: o.c, ax: 15, ay: 21 }; });
+    var ca = iso(10.05, 13.55); S.catBase = ca.y - 18; S.catSign = reg(sc.add.image(ca.x, S.catBase, tex('nv-catsign', cs.c)).setOrigin(0.5, 1).setScale(2).setDepth(depth(10.05, 13.9) + 3).setVisible(false));
+    var ey = art('heronlid', function () { var o = IA.cnv(3, 2); IA.R(o.g, 0, 0, 3, 2, 0xeceff6); IA.R(o.g, 0, 1, 3, 1, 0x8a92a8); return { c: o.c, ax: 1, ay: 1 }; });
+    S.heronLid = reg(sc.add.image(S.heron.x + 6, S.heron.y - 93, tex('nv-heronlid', ey.c)).setScale(2).setDepth(S.heron.depth + 1).setVisible(false));
+    S.tubN = 0; S.sail = 0; S.blink = 0; S.catT = 0;
+  }
+  function gotEgg(id) {
+    var p = eggPos(id);
+    if (S.opts && typeof S.opts.onEgg === 'function') safe('onEgg', function () { S.opts.onEgg(id); });
+    else say(p.x, p.y - 20, EGG_DEF[id]);
+    S.foundSet[id] = true;
+    var st = S.eggSpr && S.eggSpr[id];
+    if (st && GW.World && GW.World.setEggFound) safe('eggFound', function () { GW.World.setEggFound(st, true); }); else if (st && st.setAlpha) st.setAlpha(0.15);
+  }
+  North.markFound = function (id) { if (S.foundSet) S.foundSet[id] = true; };
+  North.resetEggs = function () { S.foundSet = {}; if (S.eggSpr) Object.keys(S.eggSpr).forEach(function (id) { var st = S.eggSpr[id]; if (st && GW.World && GW.World.setEggFound) safe('eggReset', function () { GW.World.setEggFound(st, false); }); else if (st && st.setAlpha) st.setAlpha(1); }); };
+  function tickEggs(time, dt) {
+    if (!S.eggSpr) return;
+    Object.keys(S.eggSpr).forEach(function (id) { var st = S.eggSpr[id], on = S.active && eggReady(id); st.setVisible(on); if (st.gwGlow) st.gwGlow.setVisible(on); if (st.gwRing) st.gwRing.setVisible(on); });
+    // the tub's little voyage: out into the river and home again
+    if (S.sail > 0) {
+      S.sail = Math.max(0, S.sail - dt); var u = 1 - S.sail / 5200, k = Math.sin(u * Math.PI), p = iso(L.tub.gx - 1.9 * k, L.tub.gy + 0.6 * Math.sin(u * Math.PI * 2));
+      S.tub.img.setPosition(p.x, p.y + 6 + Math.round(Math.sin(time * 0.006)) * 2).setFlipX(u > 0.5).setDepth(depth(L.tub.gx - 1.9 * k, L.tub.gy) + 1);
+      if (S.tubFlag) S.tubFlag.setVisible(true).setPosition(S.tub.img.x + (u > 0.5 ? -3 : 3), S.tub.img.y - 92).setFlipX(u > 0.5).setDepth(S.tub.img.depth + 1);
+      if (S.sail === 0) { var h = iso(L.tub.gx, L.tub.gy); S.tub.img.setPosition(h.x, h.y + 6).setFlipX(false).setDepth(depth(L.tub.gx, L.tub.gy) + 1); if (S.tubFlag) S.tubFlag.setVisible(false); }
+    }
+    if (S.blink > 0) { S.blink -= dt; S.heronLid.setVisible(S.active && S.blink > 600 && S.blink < 1100); }
+    if (S.catT > 0) { S.catT -= dt; S.catSign.setVisible(S.active); S.catSign.y = S.catBase - Math.min(12, (4000 - S.catT) / 30); if (S.catT <= 0) S.catSign.setVisible(false); }
+  }
+  function tubTap(z) {
+    S.tubN = (S.tubN || 0) + 1;
+    if (S.sail > 0) return;
+    if (S.tubN < 3) { say((z.x0 + z.x1) / 2, z.y0, S.tubN === 1 ? LINES.tub[0] : 'The bedsheet sail twitches. HMS Not Sinking strains at her rope, like a dog that has heard the word "walk".'); return; }
+    S.tubN = 0; S.sail = 5200;
+    if (!S.tubFlag) { var fl = art('tubflag', function () { var o = IA.cnv(10, 7); IA.R(o.g, 0, 0, 1, 7, 0x5a3a22); IA.R(o.g, 1, 0, 8, 4, 0xd9483f); IA.R(o.g, 3, 1, 3, 2, 0xf6d84a); return { c: o.c, ax: 0, ay: 6 }; }); S.tubFlag = reg(S.scene.add.image(0, 0, tex('nv-tubflag', fl.c)).setOrigin(0, 1).setScale(2)); }
+    say((z.x0 + z.x1) / 2, z.y0, 'HMS Not Sinking slips her rope! Out she goes, flag flying, straight into the river, and straight back again. Not sinking. As advertised.');
+    if (!eggIsFound('quay-not-sinking')) gotEgg('quay-not-sinking');
+  }
+  function heronTap(z) {
+    if (eggReady('quay-heron-blink')) { S.blink = 1700; say((z.x0 + z.x1) / 2, z.y0, 'Blink. The heron blinked. It stares straight ahead as if nothing happened. You both know what you saw.'); if (!eggIsFound('quay-heron-blink')) gotEgg('quay-heron-blink'); return; }
+    S.heronN = (S.heronN || 0) + 1; say((z.x0 + z.x1) / 2, z.y0, LINES.heron[(S.heronN - 1) % LINES.heron.length] + (S.heronN % 3 === 0 ? ' (Herons are said to get sleepy at dusk.)' : ''));
+  }
+  function catTap(z) {
+    if (eggReady('quay-cat-in-charge')) { S.catT = 4000; say((z.x0 + z.x1) / 2, z.y0 - 30, 'A paw appears at the window, holding a little sign: "NO VISITORS". Then the curtain closes. Firmly.'); if (!eggIsFound('quay-cat-in-charge')) gotEgg('quay-cat-in-charge'); return; }
+    say((z.x0 + z.x1) / 2, z.y0, lineOf0(z));
+  }
+  function scareTap(z) {
+    if (S.seasonNow === 'autumn') { say((z.x0 + z.x1) / 2, z.y0, LINES.scarecrow[0]); if (!eggIsFound('quay-scarecrow-back')) gotEgg('quay-scarecrow-back'); return; }
+    S.holN = (S.holN || 0) + 1; say((z.x0 + z.x1) / 2, z.y0, LINES.holiday[(S.holN - 1) % 2]);
+  }
+  function applyFarmSeason(s) {
+    if (!S.crops) return;
+    Object.keys(S.crops).forEach(function (k) { S.crops[k].setVisible(S.active && k === s); });
+    var aut = s === 'autumn'; S.scarecrow.setVisible(S.active && aut); S.holiday.setVisible(S.active && !aut);
+  }
+  // doors into the three cottages that have rooms (js/interior-quay.js)
+  var ROOM_OF = { corwin: 'quay-corwin', elsie: 'quay-elsie', dunstan: 'quay-dunstan' };
+  function goRoom(id, wx, wy) {
+    var key = ROOM_OF[id], can = key && GW.Interior && typeof GW.Interior.go === 'function' && (!GW.Interior.rooms || GW.Interior.rooms().indexOf(key) >= 0);
+    if (can) { try { GW.Interior.go(key); return true; } catch (e) { warn(key, e && e.message); } }
+    say(wx, wy - 30, 'The door is locked. A note says: "Back soon. Probably."'); return false;
+  }
+  North.goRoom = function (id) { return goRoom(id, 0, 0); };
+  function buildFarmZones() {
+    var F = L.farm, b = S.barnAt; zone('barn', b.x, b.y - 70, 220, 160, { label: 'The red barn', lines: LINES.barn, pri: 1 });
+    function pz(id, r, label, lines) { var c = iso((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2); zone(id, c.x, c.y, (r.x1 - r.x0 + r.y1 - r.y0 + 2) * 30, (r.x1 - r.x0 + r.y1 - r.y0 + 2) * 15, { label: label, lines: lines, pri: 0 }); }
+    pz('pen-cow', F.cow, 'Cow paddock', LINES.cow); pz('pen-sheep', F.sheep, 'Sheep pen', LINES.sheep); pz('pen-run', F.run, 'Chicken run', LINES.hens);
+    F.fields.forEach(function (f) { pz('field-' + f.id, f, 'Field', LINES.field); });
+    var tp = iso(F.trough[0], F.trough[1]); zone('trough', tp.x, tp.y - 10, 50, 30, { lines: LINES.trough, pri: 2 });
+    zone('cart', S.cart.x, S.cart.y - 22, 70, 50, { label: 'Hay cart', lines: LINES.cart, pri: 2 });
+    zone('scarecrow', S.scarecrow.x, S.scarecrow.y - 46, 50, 90, { label: 'Scarecrow', pri: 4, act: scareTap });
   }
 
   // ---------- the drawbridge: up at night (t 0.85 to 0.20), down by day; it lowers for you if you want to cross ----------
@@ -752,14 +1029,21 @@
   }
   // Corwin's boat: home at its pier, rows out at dawn (0.235-0.255), away fishing, back before noon (0.455-0.475)
   var OUT_T = [0.235, 0.255], BACK_T = [0.455, 0.475];
+  // v25: the boat backs out west into the open channel (clear of every pier and moored boat), rows down the channel past the
+  // pier ends, and fades out at the far end. Coming home is the same in reverse. dir: +1 = moving right on screen, -1 = left.
+  var CH = -1.5, FAR = 25.5, HX = 1.9, HY = 7.82;
+  function legs(u) {                                    // u 0..1 along the outward trip
+    var a = 0.18;
+    if (u < a) { var k = u / a, e = k * k * (3 - 2 * k); return { gx: HX + (CH - HX) * e, gy: HY + 0.25 * Math.sin(k * Math.PI) }; }
+    var w = (u - a) / (1 - a); return { gx: CH, gy: HY + (FAR - HY) * w };
+  }
   function boatState(t) {
     t = tmod(t);
-    var b = S.boats && S.boats.corwin, hx = 1.9, hy = 7.82, far = 25.5;
-    if (t >= OUT_T[0] && t < OUT_T[1]) { var u = (t - OUT_T[0]) / (OUT_T[1] - OUT_T[0]); return { phase: 'out', gx: hx - 0.3 * Math.sin(u * Math.PI), gy: hy + (far - hy) * u * u, u: u }; }
-    if (t >= OUT_T[1] && t < BACK_T[0]) return { phase: 'away', gx: hx, gy: far };
-    if (t >= BACK_T[0] && t < BACK_T[1]) { var v = (t - BACK_T[0]) / (BACK_T[1] - BACK_T[0]); return { phase: 'in', gx: hx - 0.3 * Math.sin(v * Math.PI), gy: far + (hy - far) * (1 - (1 - v) * (1 - v)), u: v }; }
-    void b;
-    return { phase: 'home', gx: hx, gy: hy };
+    var q;
+    if (t >= OUT_T[0] && t < OUT_T[1]) { var u = (t - OUT_T[0]) / (OUT_T[1] - OUT_T[0]); q = legs(u); return { phase: 'out', gx: q.gx, gy: q.gy, u: u, dir: -1 }; }
+    if (t >= OUT_T[1] && t < BACK_T[0]) return { phase: 'away', gx: CH, gy: FAR, dir: -1 };
+    if (t >= BACK_T[0] && t < BACK_T[1]) { var v = (t - BACK_T[0]) / (BACK_T[1] - BACK_T[0]); q = legs(1 - v); return { phase: 'in', gx: q.gx, gy: q.gy, u: v, dir: 1 }; }
+    return { phase: 'home', gx: HX, gy: HY, dir: 1 };
   }
   North.boatState = function (t) { return boatState(t == null ? S.t : t); };
 
@@ -840,8 +1124,11 @@
     safe('houses', buildHouses);
     safe('quay', buildQuay);
     safe('nature', buildNature);
+    safe('farm', buildFarm);
+    safe('fog', buildFog);
     safe('fx', buildFx);
     safe('zones', buildZones);
+    safe('eggs', buildEggs);
     safe('input', installInput);
     S.buildMs = Date.now() - t0;
     setVisibleAll(false);
@@ -886,6 +1173,8 @@
       if (via === 'boat') cam.centerOn(p.x + 180, p.y + 90); else { var c0 = iso(9.5, 5.5); cam.centerOn(c0.x, c0.y); }
     }
     applyLight(0); applySeason(true); drawBridge(0);
+    [S.catSign, S.heronLid, S.tubFlag].forEach(function (o) { if (o && !(o === S.tubFlag && S.sail > 0)) o.setVisible(false); });
+    if (S.catT > 0) S.catSign.setVisible(true);
     if (North.life && North.life.onEnter) safe('life-enter', function () { North.life.onEnter(via); });
     if (!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen())) amb('north');
     S.ambOn = true;
@@ -948,7 +1237,7 @@
     var win = clamp(n + d * 0.8, 0, 1), gate = clamp(0.3 + n * 0.7 + d * 0.4, 0, 1), home = North.life && North.life.homeLit ? North.life.homeLit : null;
     for (i = 0; i < S.glows.length; i++) {
       var g = S.glows[i], a = (g.kind === 'gate' ? gate : win) * (g.amp || 1);
-      if (g.house && home && g.house !== 'dunstan' && g.house !== 'shut' && g.house !== 'new' && !home(g.house)) a *= 0.35;   // a dim lamp when nobody is home
+      if (g.house && home && g.house !== 'dunstan' && g.house !== 'shut' && !home(g.house)) a *= 0.35;   // a dim lamp when nobody is home
       if (g.house === 'dunstan') a = Math.max(a, 0.25 + 0.3 * d);                                                             // candles in every window
       for (k = 0; k < g.imgs.length; k++) g.imgs[k].setAlpha(a);
     }
@@ -960,6 +1249,7 @@
     S.seasonNow = s;
     var w = s === 'winter';
     for (var i = 0; i < S.snow.length; i++) S.snow[i].setVisible(S.active && w);
+    applyFarmSeason(s);
     var tint = { winter: 0xdde6f2, autumn: 0xffc890, summer: 0xf4ffe0 }[s] || 0xffffff;            // frosted in winter, golden in autumn
     for (i = 0; i < S.leafy.length; i++) { try { if (tint === 0xffffff) S.leafy[i].clearTint(); else S.leafy[i].setTint(tint); } catch (e) { /* gone */ } }
   }
@@ -988,12 +1278,13 @@
         var b = S.boats[k], bob = Math.round(Math.sin(time * 0.0016 + b.ph)) * 2;
         if (k === 'corwin') {
           var st = boatState(S.t), p = iso(st.gx, st.gy), vis = st.phase !== 'away' && st.gy < 24.5;
-          b.img.setVisible(vis).setPosition(p.x, p.y + 10 + bob).setDepth(depth(st.gx, st.gy) + 1).setAlpha(st.gy > 22 ? clamp((24.5 - st.gy) / 2.5, 0, 1) : 1);
+          b.img.setVisible(vis).setFlipX(st.dir < 0).setPosition(p.x, p.y + 10 + bob).setDepth(depth(st.gx, st.gy) + 1).setAlpha(st.gy > 22 ? clamp((24.5 - st.gy) / 2.5, 0, 1) : 1);
           b.cur = { x: p.x, y: p.y + 10 + bob, gx: st.gx, gy: st.gy, phase: st.phase };
           if (b.zone) { moveZone(b.zone, p.x, p.y - 4); b.zone.off = !vis; }
         } else b.img.y = b.y + bob;
       });
-      if (S.tub) S.tub.img.y = S.tub.y + Math.round(Math.sin(time * 0.0019 + 1)) * 2;
+      if (S.tub && !(S.sail > 0)) S.tub.img.y = S.tub.y + Math.round(Math.sin(time * 0.0019 + 1)) * 2;
+      tickFog(time); tickEggs(time, dt);
       // chimney smoke (more at dusk and in the morning)
       var rate = 0.25 + 0.5 * S.dusk + 0.2 * n;
       for (i = 0; i < S.smoke.length; i++) {
