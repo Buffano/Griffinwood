@@ -107,6 +107,7 @@
     if (v > 22.4) return u < 8.6 && v < 22.9 ? 7 : 0;
     if (u < 8.6) return 1;
     if (v < 4.6 && u < 13.7) return 2;
+    if (u >= 26.8 && u < 29.6 && Math.abs(v - 12) < 0.55) return 2;                                          // v26: the track to the forest arch
     if (u >= 11.4 && u < 12.6 && v < 5.4) return 2;
     for (var i = 4; i < 7; i++) { var hh = L.houses[i], py = hh.y0 + 2; if (v >= py - 0.45 && v < py + 0.5 && u < hh.x0 + 1.5) return 2; }
     var G = L.garden; if (u >= G.x0 - 0.5 && u < G.x1 + 0.5 && v >= G.y0 - 0.5 && v < G.y1 + 0.5) return 6;
@@ -147,7 +148,7 @@
     fixed('signpost', 12, 5, 'left'); fixed('quay-north', 4, 20, 'left'); fixed('garden', 13, 9, 'right');
     L.piers.forEach(function (r, i) { fixed('pier-' + i + '-end', 1, r, 'left'); fixed('pier-' + i + '-base', 4, r, 'left'); });
     L.houses.forEach(function (h) { var d = doorOf(h); fixed('door-' + h.id, d.gx, d.gy, d.face); });
-    var bounds = { x: OX - 960, y: -460, w: 2060, h: 1500 };
+    var bounds = { x: OX - 960, y: -460, w: 2240, h: 1620 };
     // keep-clear: nobody stops within 0.9 cell of a door, the pier steps or the rowboat home (people may pass through)
     var clear = L.houses.map(function (h) { var d = doorOf(h); return { gx: d.plane.gx, gy: d.plane.gy }; }).concat([{ gx: 2, gy: 4 }, { gx: 4, gy: 4 }, { gx: 12, gy: 2.6 }, { gx: FM.barn.x0 + 1.5, gy: FM.barn.y0 + FM.barn.ny - 0.4 }]);
     PLAN = { blocked: blocked, spots: spots, bounds: bounds, clear: clear };
@@ -697,6 +698,46 @@
     var sg = art('sign', artSign); S.signImg = put('sign', sg, L.sign.gx, L.sign.gy, 2); shadow(L.sign.gx + 0.1, L.sign.gy, 26, 12);
     void Rm; void i;
   }
+  // v26: the forest's edge along the right-hand side, with one way in under a root arch
+  var ARCH = { gx: 29, gy: 12 };
+  L.forestArch = ARCH;
+  function buildForestEdge() {
+    var F = GW.Forest;
+    if (!F || !F.treeArt) return;
+    var r = IA.rng(261), x, y, i;
+    // a thick band of undergrowth right at the edge, then tall trees set far enough back that they never hide the farm
+    if (WA && WA.bush) for (i = 0; i < 70; i++) {
+      var bx = 28.9 + r() * 2.2, by = 1 + r() * 25;
+      if (Math.abs(by - ARCH.gy) < 1.7) continue;
+      var B = art('forest-bush', function () { return WA.bush('green', 5); });
+      S.leafy.push(put('forest-bush', B, bx, by, 2));
+    }
+    for (x = 30.4; x <= 50; x += 1.15) for (y = -4; y <= 36; y += 1.35) {
+      var gx = x + (r() - 0.5) * 0.7, gy = y + (r() - 0.5) * 0.7, p0 = iso(gx, gy);
+      var bd = plan().bounds;
+      if (p0.x > bd.x + bd.w + 90 || p0.y - 190 > bd.y + bd.h || p0.y < 200 || hidesQuay(p0)) continue;
+      var n = (r() * 3) | 0, T = art('forest-tree' + n, function () { return F.treeArt(31 + n * 17); });
+      var im = put('forest-tree' + n, T, gx, gy, 3).setScale(1.7);
+      if (r() < 0.5) im.setFlipX(true);
+      S.leafy.push(im);
+    }
+    function hidesQuay(p) {
+      var u, v, c;
+      for (u = 4; u <= 28; u += 1) for (v = 1; v <= 22; v += 1) { c = iso(u, v); if (Math.abs(c.x - p.x) < 60 && c.y < p.y && c.y > p.y - 185) return true; }
+      c = iso(ARCH.gx, ARCH.gy);
+      return Math.abs(c.x - p.x) < 100 && p.y > c.y - 20 && p.y - 185 < c.y;
+    }
+    var a = art('forest-arch', F.archArt);
+    put('forest-arch', a, ARCH.gx, ARCH.gy, 4);
+    var p = iso(ARCH.gx, ARCH.gy);
+    zone('forest-arch', p.x, p.y - 50, 96, 110, { label: 'Root arch · into the Old Wood', pri: 6, act: function () { goForest(); } });
+  }
+  function goForest() {
+    if (GW.LazyIsles) GW.LazyIsles.ensure('forest');
+    if (GW.Forest && GW.Forest.enter) GW.Forest.enter();
+  }
+  North._goForest = goForest;
+
   function buildNature() {
     if (!WA) return;
     var r = IA.rng(88);
@@ -1125,6 +1166,7 @@
     safe('quay', buildQuay);
     safe('nature', buildNature);
     safe('farm', buildFarm);
+    safe('forest-edge', buildForestEdge);
     safe('fog', buildFog);
     safe('fx', buildFx);
     safe('zones', buildZones);
@@ -1155,10 +1197,10 @@
   function amb(v) { safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); }); }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
   function onOtherMap() {
-    try { return ['Island', 'Rim', 'Pirate', 'Cay'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
+    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
   }
   function swapIn(via) {
-    var cam = camOf(), b = plan().bounds, a = world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
+    var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26, gy: 12 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
     if (S.active) return;
     S.active = true; S.via = via;
     safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
@@ -1170,7 +1212,7 @@
     if (cam) {
       safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); });
       cam.setBounds(b.x, b.y, b.w, b.h);
-      if (via === 'boat') cam.centerOn(p.x + 180, p.y + 90); else { var c0 = iso(9.5, 5.5); cam.centerOn(c0.x, c0.y); }
+      if (via === 'forest') cam.centerOn(p.x, p.y - 30); else if (via === 'boat') cam.centerOn(p.x + 180, p.y + 90); else { var c0 = iso(9.5, 5.5); cam.centerOn(c0.x, c0.y); }
     }
     applyLight(0); applySeason(true); drawBridge(0);
     [S.catSign, S.heronLid, S.tubFlag].forEach(function (o) { if (o && !(o === S.tubFlag && S.sail > 0)) o.setVisible(false); });
@@ -1178,7 +1220,7 @@
     if (North.life && North.life.onEnter) safe('life-enter', function () { North.life.onEnter(via); });
     if (!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen())) amb('north');
     S.ambOn = true;
-    if (typeof S.opts.onInfo === 'function' && via) safe('info', function () { S.opts.onInfo({ id: 'north', name: 'Griffinwood Quay', role: 'The village north of the castle', activity: via === 'boat' ? 'You row up to the village dock.' : 'You cross the drawbridge.' }); });
+    if (typeof S.opts.onInfo === 'function' && via && via !== 'forest') safe('info', function () { S.opts.onInfo({ id: 'north', name: 'Griffinwood Quay', role: 'The village north of the castle', activity: via === 'boat' ? 'You row up to the village dock.' : 'You cross the drawbridge.' }); });
     fire('enter');
   }
   function swapOut(via) {
@@ -1210,16 +1252,16 @@
   }
   North.enter = function (o) {
     o = o || {};
-    if (!S.ready || S.active || S.moving || onOtherMap()) return false;
-    if (o.via !== 'boat') o.via = 'gate';
+    if (!S.ready || S.active || (S.moving && o.via !== 'forest') || onOtherMap()) return false;
+    if (o.via !== 'boat' && o.via !== 'forest') o.via = 'gate';
     S.moving = true; transition(swapIn, o);
     if (root.setTimeout) root.setTimeout(function () { S.moving = false; }, 800); else S.moving = false;
     return true;
   };
   North.leave = function (o) {
     o = o || {};
-    if (!S.ready || !S.active || S.moving) return false;
-    if (o.via !== 'boat') o.via = 'gate';
+    if (!S.ready || !S.active || (S.moving && o.via !== 'forest')) return false;
+    if (o.via !== 'boat' && o.via !== 'forest') o.via = 'gate';
     S.moving = true; transition(swapOut, o);
     if (root.setTimeout) root.setTimeout(function () { S.moving = false; }, 800); else S.moving = false;
     return true;

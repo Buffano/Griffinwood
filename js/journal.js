@@ -155,6 +155,11 @@
     'rival-scoreboard': { t: 'Also Winning', r: ['Two crews, one piece of chalk,', 'and a score nobody agrees on.'] },
     'duchess-tea-bucket': { t: 'Sea Temperature', r: ['Aboard the damp ship, tea is served', 'in the most seaworthy way possible.'] },
     'dive-octopus-helmet': { t: 'Strange Outfit', r: ['Dive into the bow of a wreck.', 'Someone has moved into the old helmet.'] },
+    'forest-snail-tower': { t: 'Lights On Upstairs', r: ['Something slow in the old wood', 'carries a house. Knock, and see who is in.'] },
+    'forest-sentinel-cap': { t: 'Too Keen', r: ['A very small guard salutes the passers-by.', 'Make him do it three times.'] },
+    'forest-hushling-sneeze': { t: 'Quiet, Please', r: ['It tells you to hush before you speak.', 'Let it say so twice.'] },
+    'forest-stone-nose': { t: 'A Better Question', r: ['A great head lies asleep in the moss.', 'Be rude to the middle of its face.'] },
+    'forest-glade-pool': { t: 'When the Little Lamp Wakes', r: ['After dark, wake the lantern and follow its children,', 'three times over. Then look down into still water.'] },
     'dive-left-boots': { t: 'Forty-One Left Feet', r: ['A sunken cabin, a treasure chest.', 'Its treasure is only half a pair.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
@@ -183,6 +188,11 @@
   };
   // Fallbacks so the journal always lists all 38 even if index.html has not added every egg yet.
   var FALLBACK = [
+    { id: 'forest-snail-tower', room: 'forest', label: 'The Ruinback Snail\'s tiny tower with every window lit and a flag flying. Somebody very small lives up there.' },
+    { id: 'forest-sentinel-cap', room: 'forest', label: 'An Acorn Sentinel who saluted so keenly that his cap fell over his eyes. He is still on duty.' },
+    { id: 'forest-hushling-sneeze', room: 'forest', label: 'A Hushling, mid-sneeze. It had just told you to be quiet.' },
+    { id: 'forest-stone-nose', room: 'forest', label: 'The fallen stone head in the Old Wood, after you booped its nose. It had expected a better question.' },
+    { id: 'forest-glade-pool', room: 'forest', label: 'The still pool in the hidden glade, which shows rather more than what is above it.' },
     { id: 'blue-ocarina', room: 'cottage', label: 'A small blue clay ocarina on the mantel. It still remembers a lullaby or two.' },
     { id: 'big-sleepy-plush', room: 'cottage', label: 'A huge, round, sleepy plush blocking the bedroom corner. It will not move. It never moves.' },
     { id: 'talking-hat', room: 'hall', label: 'A dusty plum felt hat with a darned star patch, slumped on a stool. It mumbles house names when poked.' },
@@ -331,7 +341,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -388,6 +398,10 @@
     { id: 'lake-noodle', r: 'Rare \u00b7 the Student Lake', g: 'grounds', n: 'Lake Noodle', l: 'A very shy, very long-necked lake creature. Only its head ever peeks up, and only when it thinks nobody is looking.', h: 'On the Student Lake, mostly at dusk.' },
     { id: 'dock-frog', r: 'Common \u00b7 the Student Lake', g: 'grounds', n: 'Dock Frog', l: 'Sits at the very end of the dock and judges the rowing. Harshly.', h: 'On the end of the dock, at dusk and after dark.' }
   );
+  CREATURES.push(
+    { id: 'ruinback-snail', r: 'Rare \u00b7 the Old Wood', g: 'forest', n: 'Ruinback Snail', l: 'A great patient snail with a broken tower on its shell. It did not pick up the tower. The tower sat down on it, and neither has had the heart to mention it.', h: 'Crossing the lower part of the Old Wood, very slowly.' },
+    { id: 'acorn-sentinel', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Acorn Sentinel', l: 'Guards a path nobody has told him about, with a leaf-tipped spear and enormous seriousness.', h: 'Standing watch near the way in to the Old Wood.' },
+    { id: 'hushling', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Hushling', l: 'A round little listener with leaves for ears. It insists on silence and is allergic to practically everything.', h: 'Far side of the Old Wood, past the stream.' });
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
   // ------------------------------------------------------------------ pixel icons (16x16, original)
@@ -625,6 +639,14 @@
   ICONS['ember-antler-socks'] = ['................', '.NNNNNNNNNNNNNN.', '.nnnnnnnnnnnnnn.', '..E..E..E..E..E.', 'kyyyrrrRRRwwwkE.', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'kyyyrrrRRRwwwk..', 'krrrwwwyyyOOOk..', 'krrrwwwyyyOOOk..', 'kryywrryRROwwwk.', '.krrrwwwyyyOOOk.', '..kkkkkkkkkkkk..', '................', '................'];
   ICONS['tidewing-bottled-tide'] = ['................', '......knnk......', '......knnk......', '.....kEEEEk.....', '.....kkkkkk.....', '...kwwcccccck...', '...kwwccccuck...', '...kwwccccuck...', '...kwwcccccck...', '...kwwwwwwwwk...', '...kbcccbbbbk...', '...kbwbbbccbk...', '...kbbbbbbbbk...', '...kBBBBBBBBk...', '...kkkkkkkkkk...', '................'];
   ICONS['tidewing-gull-sentry'] = ['................', '................', '.........kkkkk..', '.........kwwwk..', '.........kwkwOOk', '..kkkkkkkkwwwk..', '..kwwwwwwkaaak..', '..ggggwwckk.....', '.GGgggwwcck.....', '.GGgggwwkbk.....', '..kkkkkkkkk.....', '.......yk.......', '.......yk.......', '.......yk.......', '......kykk......', '......kkkk......'];
+  ICONS['ruinback-snail'] = paint16(function (a) { a.blob(7, 10, 4.5, 3.6, 'n'); a.blob(7, 10, 2, 1.6, 'N'); a.rect(1, 13, 13, 2, 'E'); a.rect(5, 2, 4, 5, 'g'); a.px(5, 1, 'g'); a.px(8, 1, 'g'); a.px(6, 4, 'Y'); a.line(13, 12, 13, 8, 'E'); a.px(13, 7, 'k'); });
+  ICONS['acorn-sentinel'] = paint16(function (a) { a.blob(8, 10, 4, 4, 'o'); a.blob(8, 5, 5, 2, 'n'); a.rect(8, 1, 1, 2, 'N'); a.px(6, 9, 'k'); a.px(10, 9, 'k'); a.line(14, 5, 14, 15, 'n'); a.rect(13, 3, 3, 2, 't'); });
+  ICONS['hushling'] = paint16(function (a) { a.blob(2, 6, 2, 4, 't'); a.blob(13, 6, 2, 4, 't'); a.blob(8, 10, 4.4, 4, 'h'); a.px(6, 9, 'k'); a.px(10, 9, 'k'); a.rect(8, 10, 1, 3, 'n'); });
+  ICONS['forest-snail-tower'] = ICONS['ruinback-snail'];
+  ICONS['forest-sentinel-cap'] = ICONS['acorn-sentinel'];
+  ICONS['forest-hushling-sneeze'] = ICONS['hushling'];
+  ICONS['forest-stone-nose'] = paint16(function (a) { a.blob(8, 9, 6, 5, 'g'); a.blob(8, 3, 5, 2, 't'); a.rect(4, 8, 3, 1, 'k'); a.rect(10, 8, 3, 1, 'k'); a.rect(7, 9, 2, 3, 'f'); a.rect(5, 13, 7, 1, 'k'); });
+  ICONS['forest-glade-pool'] = paint16(function (a) { a.blob(8, 10, 6, 3.4, 'b'); a.rect(5, 9, 4, 1, 'c'); a.px(4, 3, 'Y'); a.px(8, 1, 'Y'); a.px(12, 4, 'Y'); a.px(10, 11, 'Y'); });
   ICONS['rime-hart'] = paint16(function (a) {
     a.line(5, 6, 3, 2, 'c'); a.line(3, 2, 2, 0, 'w'); a.line(4, 4, 1, 3, 'c'); a.line(11, 6, 13, 2, 'c'); a.line(13, 2, 14, 0, 'w'); a.line(12, 4, 15, 3, 'c');
     a.blob(8, 10, 3.6, 3.8, 'c'); a.rect(7, 13, 3, 2, 'c'); a.px(8, 14, 'k'); a.px(5, 9, 'k'); a.px(11, 9, 'k'); a.px(8, 7, 'w'); a.px(7, 8, 'w'); a.px(4, 8, 'w'); a.px(12, 8, 'w'); a.px(2, 14, 'w'); a.px(14, 14, 'w');

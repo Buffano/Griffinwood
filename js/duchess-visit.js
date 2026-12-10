@@ -69,7 +69,7 @@
   function RV() { return GW.PirateRival; }
   function away() {
     return !!((GW.Island && GW.Island.active && GW.Island.active()) || (GW.Rim && GW.Rim.active && GW.Rim.active()) || (GW.Pirate && GW.Pirate.active && GW.Pirate.active()) ||
-      (GW.Cay && GW.Cay.active && GW.Cay.active()) || (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()));
+      (GW.Cay && GW.Cay.active && GW.Cay.active()) || (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()));
   }
 
   // ---------------------------------------------------------------- the timeline (all from the time of day)

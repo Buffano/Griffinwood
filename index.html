@@ -90,6 +90,7 @@
 <script src="js/cay.js"></script>
 <script src="js/northvillage.js"></script>
 <script src="js/northvillage-life.js"></script>
+<script src="js/forest.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
 <script src="js/interior-cottage.js"></script>
@@ -293,6 +294,11 @@ const EGGS = [
   {id:'rival-scoreboard', room:'pirate', label:'The duel scoreboard on the Saltfang beach, corrected so often the chalk has given up: "TEMPEST: WINNING. DUCHESS: ALSO WINNING."'},
   {id:'duchess-tea-bucket', room:'duchess-deck', label:'A whole tea set floating in a bucket of seawater on the Duchess\'s deck. "It keeps the tea at sea temperature. The correct temperature. For tea. At sea."'},
   {id:'dive-octopus-helmet', room:'dive-bow', label:'Inside the sunken bow, an octopus has moved into an old brass diving helmet. It peers out at you. You, it seems, are the one in the strange outfit.'},
+  {id:'forest-snail-tower', room:'forest', label:'The Ruinback Snail\'s tiny tower with every window lit and a flag flying. Somebody very small lives up there.'},
+  {id:'forest-sentinel-cap', room:'forest', label:'An Acorn Sentinel who saluted so keenly that his cap fell over his eyes. He is still on duty.'},
+  {id:'forest-hushling-sneeze', room:'forest', label:'A Hushling, mid-sneeze. It had just told you to be quiet.'},
+  {id:'forest-stone-nose', room:'forest', label:'The fallen stone head in the Old Wood, after you booped its nose. It had expected a better question.'},
+  {id:'forest-glade-pool', room:'forest', label:'The still pool in the hidden glade, which shows rather more than what is above it.'},
   {id:'dive-left-boots', room:'dive-stern', label:'A treasure chest in the drowned cabin! Full of left boots. Forty-one of them. Somewhere, a whole crew is hopping.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
@@ -301,11 +307,12 @@ const RIM_EGGS = EGGS.filter(e => e.room === 'rimeveil');
 const PIRATE_EGGS = EGGS.filter(e => e.room === 'pirate');
 const CAY_EGGS = EGGS.filter(e => e.room === 'cay');
 const NORTH_EGGS = EGGS.filter(e => e.room === 'north');   // v25: Griffinwood Quay
+const FOREST_EGGS = EGGS.filter(e => e.room === 'forest'); // v26: the Old Wood
 
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
 if (GW.Journal) try { GW.Journal.install({ eggs: EGGS, isFound: id => found.has(id),
-  onResetEggs: () => { try { if (window.GW && GW.North && GW.North.resetEggs) GW.North.resetEggs(); } catch (e) {} try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} try { if (window.GW && GW.Clock) GW.Clock.clear(); } catch (e) {} try { if (window.GW && GW.PirateTreasure) GW.PirateTreasure.clear(); } catch (e) {} try { if (window.GW && GW.Gearworks) GW.Gearworks.clear(); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
+  onResetEggs: () => { try { if (window.GW && GW.North && GW.North.resetEggs) GW.North.resetEggs(); } catch (e) {} try { localStorage.removeItem('griffinwood-festival-v1'); } catch (e) {} try { if (window.GW && GW.Key) GW.Key.clear(); } catch (e) {} try { if (window.GW && GW.Gate) GW.Gate.clear(); } catch (e) {} try { if (window.GW && GW.Rim) GW.Rim.clear(); } catch (e) {} try { if (window.GW && GW.Clock) GW.Clock.clear(); } catch (e) {} try { if (window.GW && GW.PirateTreasure) GW.PirateTreasure.clear(); } catch (e) {} try { if (window.GW && GW.Gearworks) GW.Gearworks.clear(); } catch (e) {} try { if (window.GW && GW.Forest) GW.Forest.clear(); else localStorage.removeItem('griffinwood-forest-v1'); } catch (e) {} found.clear(); setTimeout(() => location.reload(), 250); },
   onResetBestiary: () => { setTimeout(() => location.reload(), 250); } }); } catch (e) { console.warn('journal', e); }
 
 let infoTimer = null;
@@ -446,13 +453,16 @@ class Village extends Phaser.Scene {
         if (GW.North) try { GW.North.install(scene, { getTime: () => scene.timeOfDay, eggs: NORTH_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('north', e); }
         if (GW.North && GW.North.life) try { GW.North.life.install(scene, { getTime: () => scene.timeOfDay, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000) }); } catch (e) { console.warn('north life', e); }
       } },
+      forest: { mod: () => GW.Forest, build: () => {    // v26: through the root arch on the Quay
+        if (GW.Forest) try { GW.Forest.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('forest', e); }
+      } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
       } },
     };
     GW.LazyIsles = { built: {}, ensure(key) { const L = LAZY[key]; if (!L || this.built[key]) return; this.built[key] = true; const t0 = performance.now();
         try { L.build(); } catch (e) { console.warn('lazy ' + key, e); } this.ms = this.ms || {}; this.ms[key] = Math.round(performance.now() - t0); } };
-    Object.keys(LAZY).forEach(key => {
+    Object.keys(LAZY).filter(key => key !== 'forest').forEach(key => {
       const M = LAZY[key].mod(); if (!M || !M.install) return;
       const oEnter = M.enter, oReady = M.ready;
       M.ready = function () { return GW.LazyIsles.built[key] ? oReady.call(M) : true; };
@@ -555,14 +565,15 @@ class Village extends Phaser.Scene {
     const onCay = !onRim && !onPir && GW.Cay && GW.Cay.active && GW.Cay.active();
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
-    const rows = (onIsle || onRim || onPir || onCay || onNorth) ? [] : GW.Activities.list().filter(p => !p.hidden);
+    const onForest = GW.Forest && GW.Forest.active && GW.Forest.active(); // v26: nobody lives in the Old Wood (yet)
+    const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest) ? [] : GW.Activities.list().filter(p => !p.hidden);
     if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
-    if (!onIsle && !onRim && !onPir && !onCay && !onNorth && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
-    if (!onNorth && GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
+    if (!onIsle && !onRim && !onPir && !onCay && !onNorth && !onForest && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
+    if (!onNorth && !onForest && GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
     ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}${p.nv ? ' data-nv="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
   }
 
@@ -579,6 +590,7 @@ class Village extends Phaser.Scene {
     if (GW.Pirate && GW.Pirate.life) { try { GW.Pirate.life.update(time, delta); } catch (e) {} }
     if (GW.Cay) { try { GW.Cay.update(time, delta); } catch (e) {} }
     if (GW.North) { try { GW.North.update(time, delta); } catch (e) {} }
+    if (GW.Forest) { try { GW.Forest.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }

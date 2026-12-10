@@ -407,7 +407,7 @@
     }
   }
   // v13: simple beds for the new rooms (pantry drips and a cold hum, hearth crackle + clock + kettle, a sea wash with a creak)
-  var ROOM_KEYS = { north: 1, dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
+  var ROOM_KEYS = { forest: 1, north: 1, dungeon: 1, pantry: 1, cottage: 1, boatwright: 1, lighthouse: 1, bedroom: 1, guestroom: 1, staircase: 1, rimeveil: 1, clockwork: 1, 'pirate-ship': 1, 'pirate-tavern': 1, 'pirate-cave': 1, cay: 1, 'cay-hulk': 1, underwater: 1, gearworks: 1, 'stopped-clocks': 1, 'hulk-cellar': 1 };
   function roomChime(g, t) { var out = panner(g.ctx, g.amb, 0); tone(g, out, t, 'sine', 1320, 1318, 0.05, 0.004, 0.9); tone(g, out, t + 0.02, 'sine', 1980, 1976, 0.025, 0.004, 0.7); }
   function roomCreak(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); tone(g, out, t, 'sawtooth', 120 + Math.random() * 60, 70, 0.018, 0.02, 0.35); noiseHit(g, out, t, 'bandpass', 500, 3, 0.012, 0.02, 0.3); }
   function roomWash(g, t) { var out = panner(g.ctx, g.amb, Math.random() * 1 - 0.5); noiseHit(g, out, t, 'lowpass', 500, 0.7, 0.05, 1.4, 2.4, 260); }
@@ -432,6 +432,17 @@
     if (name === 'pirate-cave') {    // v19: drips with echo and a low sea surge
       if (nx.rdrip < horizon) { dungeonDrip(g, nx.rdrip); nx.rdrip += 1.6 + Math.random() * 3; }
       if (nx.snore < horizon) { roomWash(g, nx.snore); nx.snore += 4 + Math.random() * 4; }
+      return;
+    }
+    if (name === 'forest') {         // v26: the Old Wood: slow wind in the leaves, birdsong by day, crickets and a soft chime at night
+      var fq = 0; try { fq = nightFactor(timeNow()); } catch (e) { fq = 0; }
+      if (nx.rdrip < horizon) { var fw = panner(g.ctx, g.amb, Math.random() * 1.2 - 0.6); noiseHit(g, fw, nx.rdrip, 'lowpass', 620, 0.6, 0.03, 1.6, 2.6, 300); nx.rdrip += 2.4 + Math.random() * 2.4; }
+      if (nx.rcrack < horizon) {
+        if (fq < 0.5) { var fb = panner(g.ctx, g.amb, Math.random() * 1.6 - 0.8), fn = 1900 + Math.random() * 900; tone(g, fb, nx.rcrack, 'sine', fn, fn * 1.25, 0.016, 0.01, 0.12); tone(g, fb, nx.rcrack + 0.16, 'sine', fn * 1.1, fn * 0.9, 0.012, 0.01, 0.14); }
+        else cricket(g, nx.rcrack, fq, 4100);
+        nx.rcrack += fq < 0.5 ? 2.5 + Math.random() * 4 : 0.9 + Math.random() * 0.5;
+      }
+      if (nx.snore < horizon) { if (fq > 0.5) roomChime(g, nx.snore); else roomCreak(g, nx.snore); nx.snore += 7 + Math.random() * 7; }
       return;
     }
     if (name === 'north') {          // v24: Griffinwood Quay: water lapping on wood, gulls, a far bell by day, crickets at night
