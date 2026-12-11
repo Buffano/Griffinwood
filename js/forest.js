@@ -10,6 +10,9 @@
  * v27: the sealed door at the back of the glade opens with a firefly key. After dark, tap the door: three fireflies slip out and settle at
  * the stream, the lantern and the pool. Tap them in the order the carvings show (wave, lamp, ring). The door slides aside (storage value
  * 'door') and leads on to the Sunken Garden (js/garden.js, GW.Garden). Forest.pass() goes in, Forest.resume() comes back.
+ * v27.1: polish. Stonework drawn with the voxel caster like the Quay (js/wood-art.js, GW.WoodArt); a second clearing in the south with a
+ * fallen log over the stream, a toadstool ring and a looping path; mixed trees (oak, beech, birch, pine) and undergrowth; creatures redrawn
+ * with idle animations (the Hushling hops about, the Sentinel paces); night glows sit above the night grade; creatures talk for themselves.
  */
 (function () {
   'use strict';
@@ -18,7 +21,7 @@
   var Forest = (GW.Forest = GW.Forest || {});
   var COLS = 22, ROWS = 22, OX = 36000, OY = 0, KEY = 'griffinwood-forest-v1';
   var IA = null;
-  var BOUNDS = { x: OX - 900, y: -320, w: 1800, h: 1340 };
+  var BOUNDS = { x: OX - 900, y: -320, w: 1800, h: 1090 };     // v27.1: no empty band below the wood
   var DEPTH = { ground: -1100, waterfx: -1050, decal: -880, shadow: -450, fx: 600000, shaft: 700000, glow: 900100, tag: 950015 };
 
   function iso(gx, gy) { return { x: (gx - gy) * 32 + OX, y: (gx + gy) * 16 + OY }; }
@@ -44,7 +47,17 @@
     spots: [[13.2, 12], [17.2, 8.6], [8.2, 8.4]],          // where the fireflies gather, in order
     sentinel: { gx: 5.4, gy: 13 },
     hushling: { gx: 18.4, gy: 6.6 },
-    snail: { a: [9.5, 17.5], b: [15.5, 17.8] }
+    snail: { a: [6.6, 16.4], b: [10.2, 16.9] },
+    // v27.1: the southern clearing, and where the creatures wander
+    path2: [[14, 12], [15.6, 14.4], [16.4, 16.8], [15.2, 19.4], [12, 19.6], [8.5, 18.6], [5, 17.4]],
+    clearing: { gx: 16.6, gy: 17.2, r: 2.7 },
+    ring: { gx: 17.8, gy: 16.3, r: 1.2 },
+    logV: 19.55,
+    stumps: [[19.2, 18.9], [11.4, 16.0], [7.4, 19.4]],
+    rocks: [[19.6, 15.0, 1], [14.6, 16.9, 0], [10.2, 20.4, 1], [20.0, 12.6, 0], [3.6, 15.2, 0]],
+    brambles: [[20.4, 17.6], [9.4, 13.6], [17.2, 20.6]],
+    hushSpots: [[18.4, 6.6], [16.9, 8.5], [19.4, 9.3]],
+    sentPace: [[5.4, 13], [6.9, 13.9]]
   };
   Forest.layout = L;
   function streamU(v) { return 13.4 + 1.3 * Math.sin(v / 3.1); }
@@ -161,34 +174,8 @@
   }
   Forest.archArt = function () { IA = IA || GW.IslandArt; return artArch(); };
   // v27: shared pixel-art pieces for the Sunken Garden (js/garden.js)
-  Forest.kit = function () { IA = IA || GW.IslandArt; return { ell: ell, LEAF: LEAF, tree: artTree, pillar: artPillar, stone: artStone, shaft: artShaft, doorOpen: artDoorOpen, head: artHead }; };
-  function artLantern() {
-    var o = IA.cnv(18, 36), g = o.g;
-    IA.R(g, 8, 12, 2, 23, 0x6a4a32); IA.R(g, 5, 34, 8, 2, 0x4a3226);
-    IA.R(g, 4, 3, 10, 11, 0x3a3350); IA.R(g, 5, 4, 8, 9, 0x9fd8c0); IA.R(g, 6, 5, 2, 6, 0xd8fff0); IA.R(g, 3, 2, 12, 2, 0x4a4266); IA.R(g, 8, 0, 2, 2, 0x4a4266);
-    IA.outlinePx(o, 0x202030);
-    return { c: o.c, ax: 9, ay: 35 };
-  }
-  function artRoots() {
-    var o = IA.cnv(78, 48), g = o.g, i, r = IA.rng(19);
-    for (i = 0; i < 13; i++) {
-      var x = 4 + i * 5.7, top = 8 + r() * 12, y;
-      for (y = top; y < 45; y++) IA.R(g, x + Math.sin(y * 0.22 + i) * 3, y, 4, 1, i % 2 ? 0x5a3e2a : 0x4a3226);
-      ell(g, x + 2, top, 5, 3, i % 2 ? 0x3f7a42 : 0x4f8a48);
-    }
-    for (i = 0; i < 4; i++) for (var x2 = 3; x2 < 74; x2++) IA.R(g, x2, 18 + i * 7 + Math.sin(x2 * 0.18 + i * 2) * 3, 1, 3, 0x6a4a32);
-    IA.outlinePx(o, 0x102420);
-    return { c: o.c, ax: 39, ay: 42 };
-  }
-  function artCover() {                                 // the dense canopy that hides the glade until it is opened
-    var o = IA.cnv(150, 96), g = o.g, r = IA.rng(53), i;
-    for (i = 0; i < 70; i++) {
-      var a = r() * 6.283, d = Math.sqrt(r()), x = 75 + Math.cos(a) * d * 56, y = 46 + Math.sin(a) * d * 28, rx = 11 + r() * 9;
-      ell(g, x, y + 3, rx, rx * 0.65, LEAF[0]); ell(g, x, y, rx - 1, rx * 0.65 - 1, LEAF[1 + (i % 2)]); ell(g, x - 3, y - 3, rx * 0.45, rx * 0.25, LEAF[2 + (i % 2)]);
-    }
-    IA.outlinePx(o, 0x102420);
-    return { c: o.c, ax: 75, ay: 48 };
-  }
+  Forest.kit = function () { IA = IA || GW.IslandArt; return { ell: ell, LEAF: LEAF, tree: artTree, pillar: artPillar, stone: artStone, shaft: artShaft, head: artHead }; };
+  function WA() { return GW.WoodArt; }
   function artStone(i) {
     var o = IA.cnv(14, 22), g = o.g, h = 13 + (i % 3) * 3;
     IA.R(g, 3, 20 - h, 8, h, 0x7c8292); IA.R(g, 4, 19 - h, 6, 1, 0x969cac); IA.R(g, 3, 20 - h, 3, h, 0xaeb4c2);
@@ -202,65 +189,6 @@
     IA.R(g, 38, 20, 8, 1, 0x8cc6dd); IA.R(g, 20, 22, 5, 1, 0x8cc6dd);
     IA.outlinePx(o, 0x202636);
     return { c: o.c, ax: 33, ay: 18 };
-  }
-  function artDoor() {
-    var o = IA.cnv(76, 78), g = o.g, i, r = IA.rng(3);
-    ell(g, 38, 32, 30, 28, 0x5c6274); IA.R(g, 8, 32, 61, 42, 0x5c6274);
-    ell(g, 38, 34, 23, 22, 0x3a4052); IA.R(g, 15, 34, 47, 40, 0x3a4052); IA.R(g, 37, 14, 2, 60, 0x232838);
-    for (i = 0; i < 8; i++) { var a = i / 8 * 6.283; IA.R(g, 37 + Math.cos(a) * 11, 40 + Math.sin(a) * 11, 3, 3, 0x7fe0c0); }
-    ell(g, 38, 41, 4, 4, 0x1a2030); IA.R(g, 37, 40, 3, 3, 0xbfffe8);
-    for (i = 0; i < 9; i++) { var x = 5 + i * 8, y; for (y = 4; y < 20 + r() * 34; y++) if (x < 24 || x > 50 || y < 16) IA.R(g, x + Math.sin(y * 0.2 + i) * 3, y, 3, 1, 0x4a3226); }
-    for (i = 0; i < 70; i++) IA.R(g, 8 + r() * 60, 2 + r() * 14, 3, 2, r() < 0.5 ? 0x3f7a42 : 0x4f8a48);
-    IA.outlinePx(o, 0x102420);
-    return { c: o.c, ax: 38, ay: 72 };
-  }
-  function artDoorOpen() {                              // v27: the same stone frame, the slabs slid aside, green-gold light beyond
-    var o = IA.cnv(76, 78), g = o.g, i, r = IA.rng(3), y;
-    ell(g, 38, 32, 30, 28, 0x5c6274); IA.R(g, 8, 32, 61, 42, 0x5c6274);
-    ell(g, 38, 34, 23, 22, 0x1c2a22); IA.R(g, 15, 34, 47, 40, 0x1c2a22);
-    for (y = 14; y < 74; y++) { var k = (y - 14) / 60, w = Math.round(21 * (1 - 0.1 * k)); IA.R(g, 38 - w, y, w * 2, 1, k < 0.25 ? 0x2e4a34 : k < 0.6 ? 0x3c6a3e : 0x58903e); }
-    for (i = 0; i < 5; i++) IA.R(g, 20 + i * 2, 66 + i, 38 - i * 4, 1, 0x7a8294);
-    for (i = 0; i < 3; i++) IA.R(g, 30 + i * 8, 44 + i * 4, 3, 3, i % 2 ? 0xfff0b0 : 0xbfffe8);
-    IA.R(g, 8, 32, 8, 42, 0x4a5062); IA.R(g, 8, 32, 3, 42, 0x7c8292); IA.R(g, 61, 32, 8, 42, 0x3a4052);
-    for (i = 0; i < 8; i++) { var a = i / 8 * 6.283; IA.R(g, 37 + Math.cos(a) * 11, 40 + Math.sin(a) * 11, 3, 3, 0x7fe0c0); }
-    for (i = 0; i < 9; i++) { var x = 5 + i * 8, yy; for (yy = 4; yy < 14 + r() * 14; yy++) if (x < 20 || x > 54 || yy < 12) IA.R(g, x + Math.sin(yy * 0.2 + i) * 3, yy, 3, 1, 0x4a3226); }
-    for (i = 0; i < 70; i++) IA.R(g, 8 + r() * 60, 2 + r() * 14, 3, 2, r() < 0.5 ? 0x3f7a42 : 0x4f8a48);
-    IA.outlinePx(o, 0x102420);
-    return { c: o.c, ax: 38, ay: 72 };
-  }
-  function artSnail(lit) {
-    var o = IA.cnv(40, 40), g = o.g;
-    IA.R(g, 4, 31, 28, 6, 0xc8b890); ell(g, 32, 29, 5, 6, 0xd8c8a0); IA.R(g, 32, 18, 1, 8, 0xc8b890); IA.R(g, 36, 19, 1, 7, 0xc8b890);
-    IA.R(g, 31, 16, 3, 3, 0x2e2238); IA.R(g, 35, 17, 3, 3, 0x2e2238); IA.R(g, 34, 30, 2, 2, 0x2e2238);
-    ell(g, 17, 26, 12, 9, 0x8a5a3a); ell(g, 17, 26, 8, 6, 0xa8743e); ell(g, 18, 26, 4, 3, 0x8a5a3a);
-    IA.R(g, 12, 6, 10, 13, 0x8d92a0); IA.R(g, 12, 6, 3, 13, 0xb4b8c4); IA.R(g, 12, 4, 2, 2, 0x8d92a0); IA.R(g, 16, 4, 2, 2, 0x8d92a0); IA.R(g, 20, 3, 2, 3, 0x8d92a0);
-    IA.R(g, 15, 9, 3, 4, lit ? 0xffe27a : 0x3a4052); IA.R(g, 18, 15, 3, 4, lit ? 0xffd060 : 0x3a4052);
-    if (lit) { IA.R(g, 22, 0, 1, 7, 0x4a3226); IA.R(g, 23, 0, 6, 4, 0xd6453d); }
-    IA.R(g, 11, 18, 12, 2, 0x4f8a48);
-    IA.outlinePx(o, 0x2e2238);
-    return { c: o.c, ax: 20, ay: 37 };
-  }
-  function artSentinel(capDown) {
-    var o = IA.cnv(24, 34), g = o.g;
-    IA.R(g, 8, 29, 3, 4, 0x6a4a32); IA.R(g, 14, 29, 3, 4, 0x6a4a32);
-    ell(g, 12, 21, 7, 9, 0xc88c4a); ell(g, 10, 19, 4, 6, 0xe0aa64);
-    IA.R(g, 8, 19, 2, 2, 0x2e2238); IA.R(g, 14, 19, 2, 2, 0x2e2238); IA.R(g, 11, 23, 3, 1, 0x6a3a22);
-    var cy = capDown ? 18 : 11;
-    ell(g, 12, cy, 9, 5, 0x7a4e2c); ell(g, 11, cy - 1, 6, 3, 0x96643a); IA.R(g, 11, cy - 8, 2, 4, 0x5a3a22); IA.R(g, 6, cy + 2, 13, 1, 0x5a3a22);
-    if (!capDown) { IA.R(g, 18, 15, 2, 6, 0x6a4a32); IA.R(g, 19, 13, 3, 3, 0xe0aa64); }
-    IA.R(g, 3, 14, 1, 17, 0x8a6440); IA.R(g, 2, 10, 3, 5, 0x6aa856);
-    IA.outlinePx(o, 0x2e2238);
-    return { c: o.c, ax: 12, ay: 33 };
-  }
-  function artHushling(sneeze) {
-    var o = IA.cnv(36, 30), g = o.g;
-    ell(g, 7, sneeze ? 18 : 10, 5, 8, 0x4f8a48); ell(g, 29, sneeze ? 18 : 10, 5, 8, 0x4f8a48); IA.R(g, 7, sneeze ? 13 : 5, 1, 10, 0xa8e07c); IA.R(g, 29, sneeze ? 13 : 5, 1, 10, 0xa8e07c);
-    ell(g, 18, 19, 9, 9, 0xd8e8b8); ell(g, 16, 17, 6, 5, 0xeef8d4);
-    if (sneeze) { IA.R(g, 12, 17, 4, 1, 0x2e2238); IA.R(g, 20, 17, 4, 1, 0x2e2238); ell(g, 18, 22, 3, 3, 0x7a3a3a); IA.R(g, 24, 22, 4, 1, 0xdff4ff); IA.R(g, 26, 25, 5, 1, 0xdff4ff); }
-    else { ell(g, 14, 17, 2, 2.5, 0x2e2238); ell(g, 22, 17, 2, 2.5, 0x2e2238); IA.R(g, 13, 16, 1, 1, 0xffffff); IA.R(g, 21, 16, 1, 1, 0xffffff); IA.R(g, 17, 20, 2, 5, 0xc8a878); }
-    IA.R(g, 13, 27, 3, 2, 0x8a9a6a); IA.R(g, 21, 27, 3, 2, 0x8a9a6a);
-    IA.outlinePx(o, 0x2e2238);
-    return { c: o.c, ax: 18, ay: 28 };
   }
   function artShaft() {
     var c = document.createElement('canvas'); c.width = 64; c.height = 256;
@@ -289,8 +217,8 @@
     var G = [0x17402c, 0x205234, 0x2b663a, 0x3a7c3e, 0x549446];
     for (py = 0; py < H; py++) for (px = 0; px < W; px++) {
       var X = X0 + px + 0.5, Y = Y0 + py + 0.5, u = Y / 16 + X / 32, v = Y / 16 - X / 32, hp = IA.h2(px, py);
-      var sd = Math.abs(u - streamU(v)), pd = Math.min(segDist(u, v, L.path), segDist(u, v, L.pathUp));
-      var gd = Math.hypot(u - L.glade.gx, v - L.glade.gy);
+      var sd = Math.abs(u - streamU(v)), pd = Math.min(segDist(u, v, L.path), segDist(u, v, L.pathUp), segDist(u, v, L.path2) + 0.12);
+      var gd = Math.hypot(u - L.glade.gx, v - L.glade.gy), cd = Math.hypot(u - L.clearing.gx, v - L.clearing.gy);
       if (sd < 0.85) {
         col = [0x1c4a5e, 0x245e72, 0x2e7284, 0x3c8a96][clamp(Math.floor(IA.fbm(u * 1.5, v * 0.7) * 5), 0, 3)];
         if (sd > 0.68) col = 0x86c4c0; m = 3;
@@ -299,11 +227,16 @@
       else {
         var gi = 1.6 + (IA.fbm(u * 0.55 + 4, v * 0.55 + 8) - 0.5) * 4.2 + (hp < 0.1 ? 1 : hp < 0.2 ? -1 : 0);
         if (gd < L.glade.r) gi += 1.4;
+        if (cd < L.clearing.r) gi += 1.0 * (1 - cd / L.clearing.r) + 0.4;
+        var de = Math.min(u, v, COLS - u, ROWS - v); if (de < 2) gi -= (2 - de) * 0.9;            // the wood closes in at the edges
         col = G[clamp(Math.round(gi), 0, 4)];
+        var lit = IA.fbm(u * 1.1 + 20, v * 1.1 + 3), lh = IA.h2(px >> 1, (py >> 1) + 7);
+        if (lit > 0.7 && lh < 0.35) col = [0x6a5a2a, 0x7a5a30, 0x5a4a26][(lh * 8.5) | 0];            // drifts of old leaves
         var f = IA.h2(px >> 1, py >> 1);
         if (f < 0.006) col = [0xfff0b0, 0xb694ee, 0xf6adc8, 0xe8f0ff][(hp * 4) | 0];
         else if (f > 0.985) col = hp < 0.5 ? 0x8a6a34 : 0x6a5a2a;
         if (gd < L.glade.r && f < 0.03) col = hp < 0.5 ? 0xbfffe8 : 0xfff0b0;
+        if (cd < L.clearing.r && f < 0.025) col = [0xfff0b0, 0xf6adc8, 0xffffff, 0xb694ee][(hp * 4) | 0];
         m = 0;
       }
       var k = (py * W + px) * 4; d[k] = col >> 16 & 255; d[k + 1] = col >> 8 & 255; d[k + 2] = col & 255; d[k + 3] = 255; mat[py * W + px] = m;
@@ -383,8 +316,8 @@
   }
   function gladeZones() { S.zones.forEach(function (z) { if (z.glade) z.off = !S.open; if (z.id === 'roots' || z.id === 'cover') z.off = S.open; }); }
   // ---------- v27: the firefly key ----------
-  function doorPos() { var p = iso(L.door.gx, L.door.gy); return { x: p.x, y: p.y - 40 }; }
-  function socketPos(i) { var p = iso(L.door.gx, L.door.gy), a = -1.5708 + i * 2.0944; return { x: p.x - 2 + Math.cos(a) * 22, y: p.y - 64 + Math.sin(a) * 22 }; }
+  function doorPos() { var p = iso(L.door.gx, L.door.gy); return { x: p.x, y: p.y - 44 }; }
+  function socketPos(i) { var p = iso(L.door.gx, L.door.gy), q = S.sockets ? S.sockets[i] : { x: (i - 1) * 13, y: (i - 1) * 7 - 110 }; return { x: p.x + q.x, y: p.y + q.y }; }
   function keyTarget(id) {
     var p;
     if (id === 'stream') { p = iso(streamU(6.5), 6.5); return { x: p.x, y: p.y - 34 }; }
@@ -415,6 +348,7 @@
   function openDoor(quiet) {
     S.doorOpen = true; S.key.on = false; saveDoor();
     S.doorImg.setTexture('fo-doorOpen'); S.doorZone.label = 'Open door · into the Sunken Garden';
+    if (S.doorRunes && S.scene.textures.exists('fo-doorOpen-glow')) S.doorRunes.setTexture('fo-doorOpen-glow');
     if (!quiet) { var p = doorPos(); say(p.x, p.y - 50, 'The roots lift, the carvings blaze, and the great door slides aside. Beyond it: green light, and the smell of rain on old stone.'); }
   }
   Forest.pass = function () {
@@ -472,7 +406,7 @@
       if (p.x < BOUNDS.x - 60 || p.x > BOUNDS.x + BOUNDS.w + 60 || p.y < BOUNDS.y - 20 || p.y > BOUNDS.y + BOUNDS.h + 220) continue;
       out.push([gx, gy]);
     }
-    return out.concat([[2.2, 10.6], [10.6, 2.4], [13, 3.4], [3.2, 12.4]]);
+    return out.concat([[2.2, 10.6], [10.6, 2.4], [13, 3.4], [3.2, 12.4], [1.4, 7.6], [15.8, 1.6], [21.2, 4.6]]);
   }
   function hidesPlayfield(p) {
     for (var u = 0.5; u <= COLS - 0.5; u += 1) for (var v = 0.5; v <= ROWS - 0.5; v += 1) {
@@ -481,103 +415,187 @@
     }
     return false;
   }
+  var KINDS = ['oak', 'oak', 'beech', 'birch', 'pine', 'oak', 'beech', 'pine'];
+  function treeArt(r) {
+    var kind = KINDS[(r() * KINDS.length) | 0], v = (r() * 2) | 0, small = r() < 0.35, key = 'tree-' + kind + v + (small ? 's' : '');
+    return { key: key, P: art(key, function () { return WA().tree(kind, 11 + v * 7 + kind.length, small ? 0.82 : 1); }), kind: kind };
+  }
+  function under(key, make, gx, gy, flip) { var im = put(key, art(key, make), gx, gy); if (flip) im.setFlipX(true); S.leafy.push(im); return im; }
+  function underAt(r, gx, gy, lowOnly) {
+    var k = r(), W = WA(), n = (r() * 3) | 0;
+    if (k < 0.36) return under('fern' + n, function () { return W.fern(n + 1); }, gx, gy, r() < 0.5);
+    if (k < 0.56 && !lowOnly) return under('bush' + n, function () { return W.bush(n + 1, n === 2); }, gx, gy, r() < 0.5);
+    if (k < 0.74) return under('flow' + n, function () { return W.flowers(n + 2); }, gx, gy, r() < 0.5);
+    if (k < 0.8) return under('toad' + (n % 2), function () { return W.toadstools(n % 2 + 2); }, gx, gy, r() < 0.5);
+    if (k < 0.86) return under('fern' + n, function () { return W.fern(n + 1); }, gx, gy, r() < 0.5);
+    if (k < 0.94 && !lowOnly) return under('bram' + (n % 2), function () { return W.bramble(n % 2 + 1); }, gx, gy, r() < 0.5);
+    return under('rock' + (n % 2), function () { return W.rock(n + 3, false); }, gx, gy, r() < 0.5);
+  }
   function buildTrees() {
     var r = IA.rng(77);
-    // low ferns along the near edges, where a tall tree would hide things
-    var fern = art('fern', function () {
-      var o = IA.cnv(40, 26), g = o.g;
-      [[-18, 3], [-15, -8], [-8, -15], [0, -19], [8, -15], [15, -8], [18, 3]].forEach(function (f, j) {
-        for (var k = 1; k <= 14; k++) {
-          var t = k / 14, x = 20 + f[0] * t, y = 22 + f[1] * t + (f[1] < 0 ? 5 * t * t : 0), w = Math.round(4 * (1 - t)) + 1;
-          IA.R(g, x - w / 2, y, w, 2, LEAF[2 + (j % 2)]); IA.R(g, x, y, 1, 1, LEAF[4]);
-        }
-      });
-      IA.outlinePx(o, 0x102420);
-      return { c: o.c, ax: 20, ay: 23 };
-    });
-    for (var e = 0; e < 90; e++) {
-      var side = e % 2, along = r() * 26 - 2, off = 21.6 + r() * 4.5, ex = side ? off : along, ey = side ? along : off, fm = put('fern', fern, ex, ey);
-      if (r() < 0.5) fm.setFlipX(true);
-      S.leafy.push(fm);
+    // low growth along the near edges, where a tall tree would hide things
+    for (var e = 0; e < 190; e++) {
+      var side = e % 2, along = r() * 27 - 2.5, off = 21.3 + r() * 5.2, ex = side ? off : along, ey = side ? along : off;
+      underAt(r, ex, ey, false);
     }
+    for (e = 0; e < 40; e++) underAt(r, 19.5 + r() * 6, 19.5 + r() * 6, false);       // the near corner, below the clearing
     treeSpots().forEach(function (t) {
-      var n = (r() * 3) | 0, T = art('tree' + n, function () { return artTree(31 + n * 17); });
-      var im = put('tree' + n, T, t[0], t[1]);
+      var T = treeArt(r), im = put(T.key, T.P, t[0], t[1]);
       if (r() < 0.5) im.setFlipX(true);
       S.leafy.push(im);
-      shadow(t[0] + 0.5, t[1] + 0.2, 150, 60);
+      shadow(t[0] + 0.5, t[1] + 0.2, T.kind === 'pine' ? 110 : 150, T.kind === 'pine' ? 44 : 60);
     });
   }
-  function buildThings() {
-    var sc = S.scene, i, p;
-    L.pillars.forEach(function (q, j) { var P = art('pillar' + j, function () { return artPillar(q[2], q[3]); }); put('pillar' + j, P, q[0], q[1]); shadow(q[0] + 0.2, q[1], 60, 24);
-      var a = iso(q[0], q[1]); zone('pillar-' + j, a.x, a.y - q[2], 40, q[2] * 2, { label: 'Old pillar', pri: 2, lines: ['A broken pillar. Whatever it held up is long gone. It has not been told.', 'Carved letters, worn soft: "...AND PLEASE WIPE YOUR FEET."'] }); });
-    // stepping stones over the stream
-    var st = art('step', function () { var o = IA.cnv(24, 14); ell(o.g, 12, 7, 10, 5, 0x6e7484); ell(o.g, 11, 5, 8, 3, 0x969cac); IA.outlinePx(o, 0x202636); return { c: o.c, ax: 12, ay: 7 }; });
-    for (i = -1; i <= 1; i++) put('step', st, streamU(12) + i * 0.75, 11.9 + i * 0.12, DEPTH.decal);
-    // the arch back to the Quay
-    var A = art('arch', artArch); put('arch', A, L.arch.gx, L.arch.gy);
-    p = iso(L.arch.gx, L.arch.gy);
-    zone('arch', p.x, p.y - 50, 90, 110, { label: 'Root arch · back to the Quay', pri: 5, act: function () { Forest.leave(); } });
-    // lantern
-    var Ln = art('lantern', artLantern); put('lantern', Ln, L.lantern.gx, L.lantern.gy); p = iso(L.lantern.gx, L.lantern.gy);
-    S.lanternGlow = glow(p.x, p.y - 54, 90, 90, '160,255,200');
-    zone('lantern', p.x, p.y - 36, 40, 76, { label: 'Firefly lantern', pri: 5, act: tapLantern });
-    // the fallen stone head
-    var H = art('head', artHead); put('head', H, L.head.gx, L.head.gy); shadow(L.head.gx + 0.3, L.head.gy, 150, 60); p = iso(L.head.gx, L.head.gy);
-    zone('head', p.x, p.y - 52, 100, 64, { label: 'Fallen stone head', pri: 2, lines: ['A great stone head, wearing the forest as a hat. It looks like it is trying to remember a name.', 'The mouth is set in a patient line. It has been waiting to be asked something.'] });
-    zone('nose', p.x, p.y - 28, 22, 28, { label: 'Stony nose', pri: 5, act: function (z) { zsay(z, 'You boop the stone nose. The whole head sighs, "Four hundred years, and THAT is the first thing you do?"'); egg('forest-stone-nose'); } });
-    // the roots across the way, and the canopy over the glade
-    var Rt = art('roots', artRoots); p = iso(L.gate.gx, L.gate.gy);
-    S.roots = [-1, 1].map(function (s) { var im = put('roots', Rt, L.gate.gx + s * 1.1, L.gate.gy - s * 1.1, depth(L.gate.gx, L.gate.gy) + 6); return { img: im, x: im.x }; });
-    zone('roots', p.x, p.y - 24, 200, 62, { label: 'Tangled roots', pri: 3, lines: ['A wall of roots, knotted tight. Something glimmers on the other side.', 'You tug a root. The root tugs back.'] });
-    var C = art('cover', artCover), gp = iso(L.glade.gx, L.glade.gy);
-    S.cover = reg(sc.add.image(gp.x, gp.y - 10, tex('fo-cover', C.c)).setScale(2.6).setDepth(depth(L.gate.gx, L.gate.gy) + 4));
-    zone('cover', gp.x, gp.y - 14, 260, 150, { pri: 2, lines: ['The leaves here grow so thick you cannot see in. Somewhere inside, water drips.'] });
-    // inside the glade
-    var D = art('door', artDoor), dp = iso(L.door.gx, L.door.gy); S.doorImg = put('door', D, L.door.gx, L.door.gy);
-    var D2 = art('doorOpen', artDoorOpen); tex('fo-doorOpen', D2.c);
-    S.doorGlow = glow(dp.x, dp.y - 62, 70, 70, '127,224,192', depth(L.door.gx, L.door.gy) + 2);
-    S.doorZone = zone('door', dp.x, dp.y - 66, 110, 130, { label: 'Sealed stone door', pri: 4, act: doorTap }); S.doorZone.glade = true;
-    var Pl = art('pool', artPool); put('pool', Pl, L.pool.gx, L.pool.gy, DEPTH.decal + 3); p = iso(L.pool.gx, L.pool.gy);
-    zone('pool', p.x, p.y, 120, 60, { label: 'Still pool', pri: 5, act: function (z) { zsay(z, S.night > 0.5 ? 'In the still water: the castle, the Quay, every lit window... and one extra light, deep under the roots.' : 'The pool shows the sky, the leaves, and you. You, it says, have leaf in your hair.'); egg('forest-glade-pool'); } }).glade = true;
-    for (i = 0; i < 8; i++) {
-      var a = i / 8 * 6.283 + 0.4, gx = L.pool.gx + Math.cos(a) * 2.3, gy = L.pool.gy + Math.sin(a) * 2.3;
-      var Sn = art('stone' + (i % 3), function () { return artStone(i % 3); }); put('stone' + (i % 3), Sn, gx, gy);
+  // a scatter of undergrowth inside the wood, kept clear of paths, water and anything you can tap
+  function buildUnder() {
+    var r = IA.rng(515), placed = 0, tries = 0;
+    while (placed < 34 && tries < 900) {
+      tries++;
+      var gx = 0.8 + r() * (COLS - 1.6), gy = 0.8 + r() * (ROWS - 1.6);
+      if (Math.abs(gx - streamU(gy)) < 1.45) continue;
+      if (Math.min(segDist(gx, gy, L.path), segDist(gx, gy, L.pathUp), segDist(gx, gy, L.path2)) < 0.85) continue;
+      if (Math.hypot(gx - L.glade.gx, gy - L.glade.gy) < L.glade.r + 0.8) continue;
+      if (Math.hypot(gx - L.ring.gx, gy - L.ring.gy) < L.ring.r + 0.7) continue;
+      if (segDist(gx, gy, [L.snail.a, L.snail.b]) < 0.9 || segDist(gx, gy, L.sentPace) < 0.9 || segDist(gx, gy, L.hushSpots.concat([L.hushSpots[0]])) < 0.9) continue;
+      var p = iso(gx, gy), hit = false;
+      for (var i = 0; i < S.zones.length && !hit; i++) { var z = S.zones[i]; if (z.id === 'cover' || z.id === 'stream' || z.id === 'stream-2') continue; if (p.x > z.x0 - 30 && p.x < z.x1 + 30 && p.y > z.y0 - 10 && p.y < z.y1 + 40) hit = true; }
+      if (hit) continue;
+      if (r() < 0.55) under('fern' + (placed % 3), function () { return WA().fern(placed % 3 + 1); }, gx, gy, r() < 0.5); else underAt(r, gx, gy, true);
+      placed++;
     }
   }
-  function creature(id, P0, P1, gx, gy) {
-    var k0 = 'fo-' + id + '-0', k1 = 'fo-' + id + '-1', im = put(id + '-0', P0, gx, gy);
-    tex(k1, P1.c); shadow(gx + 0.15, gy, 56, 22);
-    return { img: im, k0: k0, k1: k1, n: 0, t: 0, x: im.x, y: im.y };
+  function buildThings() {
+    var sc = S.scene, i, p, W = WA();
+    var PL = [['Old pillar', ['A broken pillar. Whatever it held up is long gone. It has not been told.', 'Carved letters, worn soft: "...AND PLEASE WIPE YOUR FEET."', 'Moss has climbed halfway up. It is resting before the second half.']],
+      ['Old pillar', ['A pillar with a bird\'s nest on top. The bird considers it a penthouse.', 'Someone has carved "K + T" into it, very small, a very long time ago.']],
+      ['Old pillar', ['It leans a little. It has been leaning a little for three hundred years.', 'Knock on it and it knocks back. Probably a woodpecker. Probably.']],
+      ['Old pillar', ['The tallest pillar left. It still holds up a small piece of sky, if you squint.', 'Ivy has written something round its middle. Ivy has terrible handwriting.']]];
+    L.pillars.forEach(function (q, j) { var hgt = Math.round(q[2] * 0.72), P = art('pillar' + j, function () { return W.pillar(hgt, !!q[3], 3 + j * 5); }); put('pillar' + j, P, q[0], q[1]); shadow(q[0] + 0.2, q[1], 60, 24);
+      var a = iso(q[0], q[1]); zone('pillar-' + j, a.x, a.y - hgt, 40, hgt * 2, { label: PL[j % 4][0], pri: 2, lines: PL[j % 4][1] }); });
+    // stepping stones over the stream
+    var st = art('step', function () { var o = IA.cnv(26, 15); WA().orb(o.g, 13, 8, 11, 5, [0x4a4e5e, 0x6e7484, 0x969cac, 0xb4b8c4]); IA.R(o.g, 6, 5, 4, 1, 0x4f8a48); IA.outlinePx(o, 0x1e1a2c); return { c: o.c, ax: 13, ay: 8 }; });
+    for (i = -1; i <= 1; i++) put('step', st, streamU(12) + i * 0.75, 11.9 + i * 0.12, DEPTH.decal);
+    // the arch back to the Quay
+    var A = art('arch', W.trailGate); put('arch', A, L.arch.gx, L.arch.gy); shadow(L.arch.gx + 0.2, L.arch.gy, 110, 40);   // v27.1: the same trail gateway as on the Quay side
+    p = iso(L.arch.gx, L.arch.gy);
+    S.archLamp = glow(p.x + A.lamp.x * 2, p.y + A.lamp.y * 2, 60, 60, '255,210,130', DEPTH.glow - 20);
+    S.archPool = pool(p.x, p.y + 6, 150, 64, '255,200,120');
+    zone('arch', p.x, p.y - 46, 110, 112, { label: 'Woodland trail · back to the Quay', pri: 5, act: function () { Forest.leave(); } });
+    // lantern
+    var Ln = art('lantern', W.lantern); put('lantern', Ln, L.lantern.gx, L.lantern.gy); p = iso(L.lantern.gx, L.lantern.gy);
+    S.lanternGlow = glow(p.x, p.y - 74, 96, 96, '160,255,200');
+    S.lanternPool = pool(p.x, p.y + 4, 150, 64, '150,255,200');
+    zone('lantern', p.x, p.y - 44, 40, 88, { label: 'Firefly lantern', pri: 5, act: tapLantern });
+    // the fallen stone head
+    var H = art('head', artHead); put('head', H, L.head.gx, L.head.gy); shadow(L.head.gx + 0.3, L.head.gy, 150, 60); p = iso(L.head.gx, L.head.gy);
+    zone('head', p.x, p.y - 52, 100, 64, { label: 'Fallen stone head', pri: 2, lines: ['A great stone head, wearing the forest as a hat. It looks like it is trying to remember a name.', '"Mmm," says the head, very slowly. That is the whole sentence. It took all morning.', 'The mouth is set in a patient line. It has been waiting to be asked something.'] });
+    zone('nose', p.x, p.y - 28, 22, 28, { label: 'Stony nose', pri: 5, act: function (z) { zsay(z, 'You boop the stone nose. The whole head sighs, "Four hundred years, and THAT is the first thing you do?"'); egg('forest-stone-nose'); } });
+    // the roots across the way, and the thicket over the glade
+    p = iso(L.gate.gx, L.gate.gy);
+    S.roots = [-1, 1].map(function (s2) { var Rt = art('roots' + s2, function () { return W.roots(s2); }), im = put('roots' + s2, Rt, L.gate.gx, L.gate.gy, depth(L.gate.gx, L.gate.gy) + 6); return { img: im, x: im.x }; });
+    zone('roots', p.x, p.y - 40, 200, 90, { label: 'Tangled roots', pri: 3, lines: ['A wall of roots, knotted tight. Something glimmers on the other side.', 'You tug a root. The root tugs back.', 'The roots creak, as if they are waiting for a light to say the word.'] });
+    var C = art('cover', W.thicket), gp = iso(L.glade.gx, L.glade.gy);
+    S.cover = reg(sc.add.image(gp.x, gp.y, tex('fo-cover', C.c)).setOrigin(C.ax / C.c.width, C.ay / C.c.height).setScale(2).setDepth(depth(L.gate.gx, L.gate.gy) + 4));
+    zone('cover', gp.x, gp.y - 40, 260, 170, { pri: 2, lines: ['The leaves here grow so thick you cannot see in. Somewhere inside, water drips.', 'A briar catches your sleeve and lets go, as if it was only checking who you were.'] });
+    // inside the glade: the sealed door (voxel stonework, its carvings glow after dark)
+    var D = art('door', function () { return W.door(false); }), dp = iso(L.door.gx, L.door.gy); S.doorImg = put('door', D, L.door.gx, L.door.gy);
+    var D2 = art('doorOpen', function () { return W.door(true); }); tex('fo-doorOpen', D2.c);
+    S.sockets = D.sockets;
+    if (D.glow) { tex('fo-door-glow', D.glow); if (D2.glow) tex('fo-doorOpen-glow', D2.glow);
+      S.doorRunes = reg(sc.add.image(dp.x, dp.y, 'fo-door-glow').setOrigin(D.ax / D.c.width, D.ay / D.c.height).setScale(2).setBlendMode(BM('ADD')).setDepth(DEPTH.glow - 40)); }
+    S.doorGlow = glow(dp.x, dp.y - 52, 90, 90, '127,224,192', DEPTH.glow - 30);
+    S.doorPool = pool(dp.x + 20, dp.y + 14, 160, 70, '127,224,192');
+    S.doorZone = zone('door', dp.x, dp.y - 60, 120, 132, { label: 'Sealed stone door', pri: 4, act: doorTap }); S.doorZone.glade = true;
+    var Pl = art('pool', artPool); put('pool', Pl, L.pool.gx, L.pool.gy, DEPTH.decal + 3); p = iso(L.pool.gx, L.pool.gy);
+    zone('pool', p.x, p.y, 120, 60, { label: 'Still pool', pri: 5, act: function (z) { zsay(z, S.night > 0.5 ? 'In the still water: the castle, the Quay, every lit window... and one extra light, deep under the roots.' : 'The pool shows the sky, the leaves, and you. You, it says, have leaf in your hair.'); egg('forest-glade-pool'); } }).glade = true;
+    S.runes = [];
+    for (i = 0; i < 8; i++) {
+      var a2 = i / 8 * 6.283 + 0.4, gx = L.pool.gx + Math.cos(a2) * 2.3, gy = L.pool.gy + Math.sin(a2) * 2.3, k = i % 4;
+      var Sn = art('stone' + k, function () { return IA.stone({ seed: 5 + k * 3, h: 15 + (k % 3) * 4, w: 0.15, d: 0.11, rune: k % 2 === 0, glyph: k * 3, broken: k === 3 ? 1 : 0 }); });
+      var sim = put('stone' + k, Sn, gx, gy);
+      if (Sn.glow) { tex('fo-stone' + k + '-glow', Sn.glow); S.runes.push(reg(sc.add.image(sim.x, sim.y, 'fo-stone' + k + '-glow').setOrigin(Sn.ax / Sn.c.width, Sn.ay / Sn.c.height).setScale(2).setBlendMode(BM('ADD')).setDepth(DEPTH.glow - 40))); }
+    }
+    // the southern clearing: a fallen log over the stream, a toadstool ring, stumps, rocks and brambles
+    var lv = L.logV, Lg = art('log', function () { return W.log(2.6); }); p = iso(streamU(lv), lv); put('log', Lg, streamU(lv), lv); shadow(streamU(lv), lv + 0.25, 150, 40);
+    zone('log', p.x, p.y - 12, 120, 44, { label: 'Fallen log', pri: 3, lines: ['A fallen log, doing its best as a bridge. It is very proud of this job.', 'Moss on top, mushrooms underneath, and a beetle walking across with somewhere to be.', 'Carved in the bark: "BRIDGE (UNOFFICIAL)."'] });
+    for (i = 0; i < 9; i++) {
+      var a3 = i / 9 * 6.283, rx = L.ring.gx + Math.cos(a3) * L.ring.r, ry = L.ring.gy + Math.sin(a3) * L.ring.r, n = i % 2;
+      put('ring' + n, art('ring' + n, function () { return W.toadstools(n ? 4 : 2); }), rx, ry);
+    }
+    p = iso(L.ring.gx, L.ring.gy);
+    S.ringGlow = glow(p.x, p.y - 6, 120, 60, '200,170,255', DEPTH.glow - 60);
+    zone('ring', p.x, p.y - 8, 110, 56, { label: 'Toadstool ring', pri: 3, lines: ['A perfect ring of toadstools. Step inside and you hear, very faintly, a tiny brass band tuning up.', 'Nobody planted this ring. It planted itself, in a circle, on purpose.', 'At night the grass inside glows softly. Something small has a dance floor here.'] });
+    L.stumps.forEach(function (q, j) { put('stump' + (j % 2), art('stump' + (j % 2), function () { return W.stump(j % 2 + 3); }), q[0], q[1]); shadow(q[0] + 0.1, q[1], 60, 22); var a4 = iso(q[0], q[1]);
+      zone('stump-' + j, a4.x, a4.y - 18, 52, 40, { label: j === 0 ? 'Old stump' : '', pri: 2, lines: j === 0 ? ['Count the rings: one, two, three... you lose count at a hundred and something. So did the tree.', 'A good stump for sitting on. A notch is worn smooth where many someones have sat.'] : ['A mossy stump. Ants are holding a meeting on it. You are not on the agenda.'] }); });
+    L.rocks.forEach(function (q, j) { put('rk' + j, art('rk' + j, function () { return W.rock(9 + j, !!q[2]); }), q[0], q[1]); });
+    L.brambles.forEach(function (q, j) { var im = put('bramble' + (j % 2), art('bramble' + (j % 2), function () { return W.bramble(j + 4); }), q[0], q[1]); S.leafy.push(im); });
   }
-  function pose(c, alt, ms) { c.img.setTexture(alt ? c.k1 : c.k0); c.t = alt ? ms || 2600 : 0; }
+  // ---------- creatures: idle frames, a pose for taps, some wander ----------
+  function frames(id, set) {
+    var keys = {};
+    Object.keys(set.frames).forEach(function (k) { keys[k] = set.frames[k].map(function (P, i) { var key = 'fo-' + id + '-' + k + i; tex(key, P.c); return key; }); });
+    var P0 = set.frames.idle[0]; return { keys: keys, ox: P0.ax / P0.c.width, oy: P0.ay / P0.c.height };
+  }
+  function creature(id, set, gx, gy, sh) {
+    var F = frames(id, set), p = iso(gx, gy);
+    var im = reg(S.scene.add.image(p.x, p.y, F.keys.idle[0]).setOrigin(F.ox, F.oy).setScale(2).setDepth(depth(gx, gy) + 1));
+    var c = { img: im, keys: F.keys, n: 0, t: 0, fi: 0, ft: 0, gx: gx, gy: gy, x: p.x, y: p.y, moving: false, alt: 'alt', speed: 0 };
+    c.shadow = sh === false ? null : shadow(gx + 0.15, gy, 56, 22);
+    return c;
+  }
+  function pose(c, alt, ms, name) { c.t = alt ? ms || 2600 : 0; c.alt = name || 'alt'; c.fi = 0; c.ft = 0; showFrame(c); }
+  function setOf(c) { if (c.t > 0 && c.keys[c.alt]) return c.alt; if (c.moving && c.keys.walk) return 'walk'; return 'idle'; }
+  function showFrame(c) { var set = c.keys[setOf(c)]; c.img.setTexture(set[c.fi % set.length]); }
+  var RATE = { idle: 520, walk: 160, alt: 300, salute: 400 };
+  function animate(c, dt, slow) {
+    var s0 = setOf(c);
+    c.ft += dt; if (c.ft > (RATE[s0] || 400) * (slow || 1)) { c.ft = 0; c.fi++; }
+    if (c.t > 0) { c.t -= dt; if (c.t <= 0) { c.t = 0; c.fi = 0; } }
+    showFrame(c);
+  }
+  function place(c, gx, gy, dy) {
+    var p = iso(gx, gy); c.gx = gx; c.gy = gy; c.x = p.x; c.y = p.y;
+    c.img.setPosition(p.x, p.y + (dy || 0)).setDepth(depth(gx, gy) + 1);
+    if (c.shadow) c.shadow.setPosition(p.x, p.y);
+    if (c.zone) moveZone(c.zone, p.x, p.y - c.zh);
+  }
+  function cyc(arr, z) { var t = arr[z.n % arr.length]; z.n++; return t; }
+  var SNAIL_LINES = ['"Good afternoon. Do mind the tower. It is very old, and I am very slow."', '"Thirty-one rooms, and every one of them is a broom cupboard. A snail-sized broom cupboard."',
+    '"I am moving house. I have been moving house for nine years. It is going well."', '"Someone tiny lives upstairs. They pay the rent in compliments."'];
+  var SENT_A = ['"Halt! Who goes... oh. Carry on." He salutes smartly.', '"Password? No? Correct! There is no password. Very good."', '"Nothing gets past me. Except snails. And breezes. And most things, really."', '"Six whole autumns I have guarded this path. I fell off the tree for it."'];
+  var SENT_B = ['He salutes again, even harder. The cap wobbles.', '"Report: all quiet. Too quiet. No, normal quiet. Carry on."', '"Stand back. I am being vigilant." He squints at a leaf.', '"If anyone asks, I was not asleep. I was resting my eyes. On duty."'];
+  var HUSH = ['"Shhh!" says the Hushling, though you have not said a word.', '"Shh. The trees are thinking." It points up. The trees do look thoughtful.', '"Shhhh. Your footsteps are very loud. Have you tried floating?"', '"Shh! Shh. ...Sorry. That one was for a beetle."'];
   function buildCreatures() {
-    var sn = creature('snail', artSnail(false), artSnail(true), L.snail.a[0], L.snail.a[1]);
-    S.snail = sn; sn.u = 0; sn.dir = 1; sn.shadow = S.objs[S.objs.length - 1];
-    sn.zone = zone('snail', sn.x, sn.y - 34, 80, 76, { label: 'Ruinback Snail', pri: 5, act: function (z) {
+    var W = WA();
+    var sn = creature('snail', W.snail(), L.snail.a[0], L.snail.a[1]);
+    S.snail = sn; sn.u = 0; sn.dir = 1; sn.zh = 40; sn.lines = { n: 0 };
+    sn.zone = zone('snail', sn.x, sn.y - 40, 86, 80, { label: 'Ruinback Snail', pri: 5, act: function (z) {
       pose(sn, true, 6000); sight('ruinback-snail'); egg('forest-snail-tower');
-      zsay(z, 'Little windows light up and a flag pops out of the tower. Somebody tiny in there is celebrating.'); } });
-    var se = creature('sentinel', artSentinel(false), artSentinel(true), L.sentinel.gx, L.sentinel.gy); S.sentinel = se;
-    zone('sentinel', se.x, se.y - 30, 50, 70, { label: 'Acorn Sentinel', pri: 5, act: function (z) {
+      zsay(z, sn.lines.n === 0 ? 'Little windows light up and a flag pops out of the tower. Somebody tiny in there is celebrating.' : SNAIL_LINES[(sn.lines.n - 1) % SNAIL_LINES.length]); sn.lines.n++; } });
+    var se = creature('sentinel', W.sentinel(), L.sentPace[0][0], L.sentPace[0][1]); S.sentinel = se; se.zh = 36; se.leg = 0; se.u = 0; se.wait = 3000; se.sa = { n: 0 }; se.sb = { n: 0 };
+    se.zone = zone('sentinel', se.x, se.y - 36, 54, 80, { label: 'Acorn Sentinel', pri: 5, act: function (z) {
       sight('acorn-sentinel');
-      if (se.t > 0) return;
-      se.n++;
+      if (se.t > 0 && se.alt === 'alt') return;
+      se.n++; se.moving = false; se.wait = Math.max(se.wait, 2600);
       if (se.n % 3 === 0) { pose(se, true, 3600); egg('forest-sentinel-cap'); zsay(z, 'A third salute, far too keen. His cap drops over his eyes. He carries on saluting a tree.'); }
-      else zsay(z, se.n % 3 === 1 ? '"Halt! Who goes... oh. Carry on." He salutes smartly.' : 'He salutes again, even harder. The cap wobbles.'); } });
-    var hu = creature('hushling', artHushling(false), artHushling(true), L.hushling.gx, L.hushling.gy); S.hushling = hu;
-    zone('hushling', hu.x, hu.y - 24, 70, 56, { label: 'Hushling', pri: 5, act: function (z) {
+      else { pose(se, true, 1200, 'salute'); zsay(z, se.n % 3 === 1 ? cyc(SENT_A, se.sa) : cyc(SENT_B, se.sb)); } } });
+    var hu = creature('hushling', W.hushling(), L.hushSpots[0][0], L.hushSpots[0][1]); S.hushling = hu; hu.zh = 28; hu.leg = 0; hu.u = 0; hu.wait = 4000; hu.sh = { n: 0 };
+    hu.zone = zone('hushling', hu.x, hu.y - 28, 72, 60, { label: 'Hushling', pri: 5, act: function (z) {
       sight('hushling');
-      hu.n++;
-      if (hu.n % 2 === 1) zsay(z, '"Shhh!" says the Hushling, though you have not said a word.');
+      hu.n++; hu.wait = Math.max(hu.wait, 2500);
+      if (hu.n % 2 === 1) zsay(z, cyc(HUSH, hu.sh));
       else { pose(hu, true, 2200); egg('forest-hushling-sneeze'); zsay(z, '"Shhhh... hh... HHCHOO!" Every bird in the forest turns to look. It blames you.'); } } });
+  }
+  function pool(x, y, w, h, rgb) {                    // a soft pool of light on the ground, shown after dark (above the night grade)
+    var key = radial('fo-pool-' + rgb.replace(/,/g, '-'), 128, [[0, 'rgba(' + rgb + ',0.55)'], [0.5, 'rgba(' + rgb + ',0.2)'], [1, 'rgba(' + rgb + ',0)']]);
+    return reg(S.scene.add.image(x, y, key).setDisplaySize(w, h).setBlendMode(BM('ADD')).setDepth(DEPTH.glow - 80).setAlpha(0));
   }
   function buildFx() {
     var sc = S.scene, r = IA.rng(5), i, p;
     var sh = tex('fo-shaft', art('shaft', artShaft));
     S.shafts = [[6, 15], [11, 9], [15, 14], [8, 6], [18, 9]].map(function (q) { var a = iso(q[0], q[1]); return reg(sc.add.image(a.x, a.y - 150, sh).setDisplaySize(70, 360).setAngle(22).setBlendMode(BM('ADD')).setDepth(DEPTH.shaft)); });
     S.moss = [];
-    for (i = 0; i < 46; i++) { p = iso(1 + r() * 20, 1 + r() * 20); S.moss.push({ img: glow(p.x, p.y, 12 + r() * 14, 8 + r() * 8, r() < 0.6 ? '110,255,200' : '150,170,255', DEPTH.decal + 4), ph: r() * 6.283 }); }
+    for (i = 0; i < 46; i++) { var mg = 1 + r() * 20, mv = 1 + r() * 20; if (Math.abs(mg - streamU(mv)) < 1) continue; p = iso(mg, mv); S.moss.push({ img: glow(p.x, p.y, 12 + r() * 14, 8 + r() * 8, r() < 0.6 ? '110,255,200' : '150,170,255', DEPTH.glow - 70), ph: r() * 6.283 }); }   // v27.1: above the night grade, so it really glows
     S.motes = [];
     for (i = 0; i < 26; i++) { p = iso(r() * 22, r() * 22); S.motes.push({ img: glow(p.x, p.y - 20 - r() * 60, 8, 8, '255,240,150'), x: p.x, y: p.y - 20 - r() * 60, ph: r() * 6.283, sp: 0.0004 + r() * 0.0006 }); }
     var h = swarmHome(), F = S.swarm = { x: h.x, y: h.y, t: 1, from: h, to: h, bits: [] };
@@ -593,8 +611,8 @@
     });
   }
   function buildZones() {
-    var p = iso(streamU(17), 17); zone('stream', p.x, p.y, 120, 60, { label: 'Stream', lines: ['The stream is cold, clear and in no hurry whatsoever.', 'A leaf boat goes past with a snail-sized captain. No, probably just a leaf.'] });
-    p = iso(streamU(5), 5); zone('stream-2', p.x, p.y, 100, 60, { label: 'Stream', lines: ['The water hums the same tune as the river on the Quay, but slower.'] });
+    var p = iso(streamU(16), 16); zone('stream', p.x, p.y, 120, 60, { label: 'Stream', lines: ['The stream is cold, clear and in no hurry whatsoever.', 'A leaf boat goes past with a snail-sized captain. No, probably just a leaf.', 'A fish looks up at you, decides you are not a fly, and looks away.'] });
+    p = iso(streamU(5), 5); zone('stream-2', p.x, p.y, 100, 60, { label: 'Stream', lines: ['The water hums the same tune as the river on the Quay, but slower.', 'It runs off under the roots, towards the glade. It knows the way in.'] });
   }
 
   // ---------- input ----------
@@ -623,7 +641,7 @@
     S.installed = true; S.scene = scene; S.opts = opts || {};
     S.getTime = S.opts.getTime || function () { return scene.timeOfDay != null ? scene.timeOfDay : 0.3; };
     S.objs = []; S.zones = []; S.leafy = []; S.snow = []; ART = {}; S.stage = -1; S.open = false; S.opening = 0; S.doorOpen = false;
-    safe('ground', buildGround); safe('trees', buildTrees); safe('things', buildThings); safe('creatures', buildCreatures); safe('fx', buildFx); safe('zones', buildZones);
+    safe('ground', buildGround); safe('trees', buildTrees); safe('things', buildThings); safe('creatures', buildCreatures); safe('fx', buildFx); safe('zones', buildZones); safe('under', buildUnder);
     safe('input', installInput);
     if (openSaved()) { S.open = true; S.opening = 1; }
     if (doorSaved()) safe('door', function () { openDoor(true); });
@@ -744,14 +762,35 @@
       // the glade opening
       if (S.open && S.opening < 1) S.opening = Math.min(1, S.opening + dt / 2400);
       applyGlade();
+      // light pools, carvings and runes after dark
+      var nk = sstep(0.35, 0.8, n);
+      S.archLamp.setAlpha(0.2 + 0.7 * nk); S.archPool.setAlpha(nk * 0.7);
+      S.lanternPool.setAlpha(!out ? nk * (0.75 + 0.1 * Math.sin(time * 0.003)) : nk * 0.25);
+      S.doorPool.setAlpha(S.open ? nk * (S.doorOpen ? 0.9 : 0.5) : 0);
+      var go = S.open ? clamp(S.opening, 0, 1) : 0;
+      if (S.doorRunes) S.doorRunes.setAlpha(go * (S.key.on ? 0.95 : S.doorOpen ? 0.7 * nk + 0.15 : 0.12 + 0.75 * nk * (0.8 + 0.2 * Math.sin(time * 0.002))));
+      S.runes.forEach(function (rg, j) { rg.setAlpha(go * (0.05 + nk * (0.7 + 0.25 * Math.sin(time * 0.0017 + j)))); });
+      S.ringGlow.setAlpha(nk * (0.35 + 0.15 * Math.sin(time * 0.0021)));
       // creatures
       var sn = S.snail;
       sn.u += sn.dir * dt / 60000; if (sn.u > 1) { sn.u = 1; sn.dir = -1; } if (sn.u < 0) { sn.u = 0; sn.dir = 1; }
-      var gx = L.snail.a[0] + (L.snail.b[0] - L.snail.a[0]) * sn.u, gy = L.snail.a[1] + (L.snail.b[1] - L.snail.a[1]) * sn.u, p = iso(gx, gy);
-      sn.img.setPosition(p.x, p.y).setDepth(depth(gx, gy) + 1).setFlipX(sn.dir < 0); sn.shadow.setPosition(p.x, p.y); moveZone(sn.zone, p.x, p.y - 34);
-      [sn, S.sentinel, S.hushling].forEach(function (c) { if (c.t > 0) { c.t -= dt; if (c.t <= 0) pose(c, false); } });
-      S.hushling.img.y = S.hushling.y + Math.round(Math.sin(time * 0.002)) * 2;
+      place(sn, L.snail.a[0] + (L.snail.b[0] - L.snail.a[0]) * sn.u, L.snail.a[1] + (L.snail.b[1] - L.snail.a[1]) * sn.u); sn.img.setFlipX(sn.dir < 0);
+      animate(sn, dt, 1.4);
+      walkBetween(S.sentinel, L.sentPace, dt, 0.00042, 2600 + 2000 * Math.random());
+      animate(S.sentinel, dt);
+      walkBetween(S.hushling, L.hushSpots, dt, 0.0009, 2800 + 3000 * Math.random(), true);
+      animate(S.hushling, dt);
     });
   };
+  // stroll from one spot to the next, pause, carry on; hop = a little bounce on the way
+  function walkBetween(c, spots, dt, speed, pause, hop) {
+    if (c.t > 0) { c.moving = false; return; }
+    if (!c.moving) { c.wait -= dt; if (c.wait <= 0) { c.moving = true; c.u = 0; c.from = spots[c.leg]; c.leg = (c.leg + 1) % spots.length; c.to = spots[c.leg]; c.img.setFlipX(iso(c.to[0], c.to[1]).x < iso(c.from[0], c.from[1]).x); } return; }
+    var len = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]) || 1;
+    c.u = Math.min(1, c.u + dt * speed / len);
+    var k = c.u, gx = c.from[0] + (c.to[0] - c.from[0]) * k, gy = c.from[1] + (c.to[1] - c.from[1]) * k;
+    place(c, gx, gy, hop ? -Math.abs(Math.sin(k * len * 4.5)) * 8 : 0);
+    if (c.u >= 1) { c.moving = false; c.wait = pause; c.fi = 0; }
+  }
   Forest._state = function () { return S; };
 })();

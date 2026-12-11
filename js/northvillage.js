@@ -107,7 +107,7 @@
     if (v > 22.4) return u < 8.6 && v < 22.9 ? 7 : 0;
     if (u < 8.6) return 1;
     if (v < 4.6 && u < 13.7) return 2;
-    if (u >= 26.8 && u < 29.6 && Math.abs(v - 12) < 0.55) return 2;                                          // v26: the track to the forest arch
+    if (trailAt(u, v)) return 2;                                                                               // v27.1: the lane and trail to the Old Wood
     if (u >= 11.4 && u < 12.6 && v < 5.4) return 2;
     for (var i = 4; i < 7; i++) { var hh = L.houses[i], py = hh.y0 + 2; if (v >= py - 0.45 && v < py + 0.5 && u < hh.x0 + 1.5) return 2; }
     var G = L.garden; if (u >= G.x0 - 0.5 && u < G.x1 + 0.5 && v >= G.y0 - 0.5 && v < G.y1 + 0.5) return 6;
@@ -119,6 +119,16 @@
     return 0;
   }
   North.groundAt = groundAt;
+  // v27.1: a farm lane between the sheep pen and the wheat field, bending off to the trailhead in the corner of the wood
+  var TRAIL = [[20.6, 17], [26.9, 17.05], [27.7, 18.3], [28.3, 19.9], [29.1, 20.9], [31, 21.3]];
+  function trailAt(u, v) {
+    var best = 9;
+    for (var i = 0; i + 1 < TRAIL.length; i++) {
+      var A = TRAIL[i], B = TRAIL[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], k = clamp(((u - A[0]) * dx + (v - A[1]) * dy) / (dx * dx + dy * dy), 0, 1);
+      var d = Math.hypot(u - A[0] - dx * k, v - A[1] - dy * k); if (d < best) best = d;
+    }
+    return best < 0.36 + (fbm(u * 3, v * 3) - 0.5) * 0.18;
+  }
 
   var PLAN = null;
   function plan() {
@@ -698,8 +708,9 @@
     var sg = art('sign', artSign); S.signImg = put('sign', sg, L.sign.gx, L.sign.gy, 2); shadow(L.sign.gx + 0.1, L.sign.gy, 26, 12);
     void Rm; void i;
   }
-  // v26: the forest's edge along the right-hand side, with one way in under a root arch
-  var ARCH = { gx: 29, gy: 12 };
+  // v26: the forest's edge along the right-hand side. v27.1: the way in is a trailhead in the near corner, past the wheat field,
+  // where nothing on the farm stands behind it (it used to be a root arch that hid the chicken run)
+  var ARCH = { gx: 29.1, gy: 20.9 };
   L.forestArch = ARCH;
   function buildForestEdge() {
     var F = GW.Forest;
@@ -727,10 +738,15 @@
       c = iso(ARCH.gx, ARCH.gy);
       return Math.abs(c.x - p.x) < 100 && p.y > c.y - 20 && p.y - 185 < c.y;
     }
-    var a = art('forest-arch', F.archArt);
-    put('forest-arch', a, ARCH.gx, ARCH.gy, 4);
-    var p = iso(ARCH.gx, ARCH.gy);
-    zone('forest-arch', p.x, p.y - 50, 96, 110, { label: 'Root arch · into the Old Wood', pri: 6, act: function () { goForest(); } });
+    var WD = GW.WoodArt, p = iso(ARCH.gx, ARCH.gy);
+    if (WD && WD.trailGate) {
+      var a = art('trail-gate', WD.trailGate); put('trail-gate', a, ARCH.gx, ARCH.gy, 4); shadow(ARCH.gx + 0.2, ARCH.gy, 110, 40);
+      light(p.x + a.lamp.x * 2, p.y + a.lamp.y * 2, p.y + 6, 150, 2.3);
+      var sg = art('trail-sign', WD.signpost); put('trail-sign', sg, 27.6, 16.25, 2);
+      var sp = iso(27.6, 16.25);
+      zone('trail-sign', sp.x, sp.y - 50, 50, 84, { label: 'Signpost', pri: 3, lines: ['The signpost has three arms. One says "THE OLD WOOD". One says "MIND THE ROOTS". One just says "OOH".', 'Someone has carved a tiny snail under the arms. It is wearing a tower.'] });
+    } else { var a0 = art('forest-arch', F.archArt); put('forest-arch', a0, ARCH.gx, ARCH.gy, 4); }
+    zone('forest-arch', p.x, p.y - 46, 110, 112, { label: 'Woodland trail · into the Old Wood', pri: 6, act: function () { goForest(); } });
   }
   function goForest() {
     if (GW.LazyIsles) GW.LazyIsles.ensure('forest');
@@ -1201,7 +1217,7 @@
     try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
   }
   function swapIn(via) {
-    var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26, gy: 12 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
+    var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26.6, gy: 18.6 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
     if (S.active) return;
     S.active = true; S.via = via;
     safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
