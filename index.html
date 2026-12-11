@@ -91,6 +91,7 @@
 <script src="js/northvillage.js"></script>
 <script src="js/northvillage-life.js"></script>
 <script src="js/forest.js"></script>
+<script src="js/garden.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
 <script src="js/interior-cottage.js"></script>
@@ -278,6 +279,16 @@ const EGGS = [
   {id:'quay-heron-blink', room:'north', label:'The heron on Griffinwood Quay, caught blinking at dusk. It then pretended it was a post all along.'},
   {id:'quay-cat-in-charge', room:'north', label:'The cat in charge of the shut-up house on Griffinwood Quay, holding up a sign at night: "NO VISITORS".'},
   {id:'quay-scarecrow-back', room:'north', label:'The Quay\'s scarecrow, back from his holiday in the autumn, wearing a souvenir hat with a seashell on it.'},
+  {id:'garden-warden-trim', room:'sunken', label:'The Moss Warden, trimmed into a perfect cube, blushing bright pink. It had not realised it was a hedge.'},
+  {id:'garden-newt-splash', room:'sunken', label:'The Fountain Newt, mid-dive, as the dry old fountain springs back to life around it.'},
+  {id:'garden-moth-lost', room:'sunken', label:'The Lantern Moth, halfway to the buried hall, spinning in a small circle. It has forgotten where it was going.'},
+  {id:'garden-statue-hat', room:'sunken', label:'The stone gardener\'s mossy hat, with a nest in it and a very small bird glaring out.'},
+  {id:'garden-hall-doormat', room:'sunken', label:'A doormat poking out of the earth in front of the buried hall. It says WELCOME, and, smaller, PLEASE DIG.'},
+  {id:'garden-fountain-wish', room:'sunken', label:'The full fountain, at night, with the moonlight wearing your face a tiny crown.'},
+  {id:'quay-maudie-fish-window', room:'quay-maudie', label:'Maudie\'s half-mended net, with a gap in it shaped exactly like a fish. She says it is a window.'},
+  {id:'quay-nettle-map', room:'quay-nettle', label:'Ottilie\'s map, PLACES I WILL GO, with HERE BE DUCKS written across the middle in enormous letters.'},
+  {id:'quay-brake-houdini-poster', room:'quay-brake', label:'A hand-drawn wanted poster for a hen named Houdini. The reward is one cuddle.'},
+  {id:'quay-cat-treaty', room:'quay-cat', label:'The treaty between the cat and the mice. Clause one: the cat is in charge. Clause two: see clause one.'},
   {id:'gear-teacup-conveyor', room:'gearworks', label:'On the Gearworks teacup conveyor, one cup carries a tiny clockwork mouse, riding round and round. It waves every lap.'},
   {id:'gear-pell-windup', room:'gearworks', label:'Cogsworthy Pell bowed so politely he wound right down mid-bow. You wound him back up. He thanked you. Twice. Then wound down again.'},
   {id:'clocks-tuesday-twice', room:'stopped-clocks', label:'In the Hall of Stopped Clocks: a clock showing the same Tuesday twice. Its label: "The Tuesday that happened twice. Nobody noticed. That is the problem."'},
@@ -308,6 +319,7 @@ const PIRATE_EGGS = EGGS.filter(e => e.room === 'pirate');
 const CAY_EGGS = EGGS.filter(e => e.room === 'cay');
 const NORTH_EGGS = EGGS.filter(e => e.room === 'north');   // v25: Griffinwood Quay
 const FOREST_EGGS = EGGS.filter(e => e.room === 'forest'); // v26: the Old Wood
+const GARDEN_EGGS = EGGS.filter(e => e.room === 'sunken'); // v27: the Sunken Garden
 
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem(EGG_KEY) || '[]')); } catch(e) {}
@@ -455,6 +467,7 @@ class Village extends Phaser.Scene {
       } },
       forest: { mod: () => GW.Forest, build: () => {    // v26: through the root arch on the Quay
         if (GW.Forest) try { GW.Forest.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('forest', e); }
+        if (GW.Garden) try { GW.Garden.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('garden', e); }
       } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
@@ -565,7 +578,7 @@ class Village extends Phaser.Scene {
     const onCay = !onRim && !onPir && GW.Cay && GW.Cay.active && GW.Cay.active();
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
-    const onForest = GW.Forest && GW.Forest.active && GW.Forest.active(); // v26: nobody lives in the Old Wood (yet)
+    const onForest = (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()); // v26/v27: nobody lives in the Old Wood or the Sunken Garden (yet)
     const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest) ? [] : GW.Activities.list().filter(p => !p.hidden);
     if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
@@ -591,6 +604,7 @@ class Village extends Phaser.Scene {
     if (GW.Cay) { try { GW.Cay.update(time, delta); } catch (e) {} }
     if (GW.North) { try { GW.North.update(time, delta); } catch (e) {} }
     if (GW.Forest) { try { GW.Forest.update(time, delta); } catch (e) {} }
+    if (GW.Garden) { try { GW.Garden.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }

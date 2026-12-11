@@ -160,6 +160,16 @@
     'forest-hushling-sneeze': { t: 'Quiet, Please', r: ['It tells you to hush before you speak.', 'Let it say so twice.'] },
     'forest-stone-nose': { t: 'A Better Question', r: ['A great head lies asleep in the moss.', 'Be rude to the middle of its face.'] },
     'forest-glade-pool': { t: 'When the Little Lamp Wakes', r: ['After dark, wake the lantern and follow its children,', 'three times over. Then look down into still water.'] },
+    'garden-warden-trim': { t: 'Neat as a Pin', r: ['A caretaker with shears tidies itself in the old garden.', 'Watch it three times. On the third, it notices you.'] },
+    'garden-newt-splash': { t: 'Ask Properly', r: ['A little diver sits by a fountain with no water.', 'Ask after dark, and the water will follow.'] },
+    'garden-moth-lost': { t: 'Where Was I Going?', r: ['A moth with a lantern will lead you somewhere.', 'Follow it once more. It will not remember where.'] },
+    'garden-statue-hat': { t: 'A Hat Within a Hat', r: ['A stone gardener wears moss for a hat.', 'Something small lives in it, and wants you gone.'] },
+    'garden-hall-doormat': { t: 'Please Dig', r: ['A great hall is buried to its windows,', 'and still keeps a doormat out for visitors.'] },
+    'garden-fountain-wish': { t: 'Moonlit Face', r: ['Fill the fountain after dark,', 'then look in. Look kind.'] },
+    'quay-maudie-fish-window': { t: 'A Window for Fish', r: ['In the net-mender\'s loft, a net has a hole.', 'It is not a hole. Ask what it is.'] },
+    'quay-nettle-map': { t: 'Here Be Ducks', r: ['A small girl has drawn the whole world.', 'Read the biggest words, right in the middle.'] },
+    'quay-brake-houdini-poster': { t: 'One Cuddle', r: ['On a farmhouse wall, a hen is wanted.', 'The reward is very small, and very warm.'] },
+    'quay-cat-treaty': { t: 'Clause Two', r: ['The cat lets you in, once you have caught it at night.', 'Find the agreement on the wall. Read clause two.'] },
     'dive-left-boots': { t: 'Forty-One Left Feet', r: ['A sunken cabin, a treasure chest.', 'Its treasure is only half a pair.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
@@ -193,6 +203,16 @@
     { id: 'forest-hushling-sneeze', room: 'forest', label: 'A Hushling, mid-sneeze. It had just told you to be quiet.' },
     { id: 'forest-stone-nose', room: 'forest', label: 'The fallen stone head in the Old Wood, after you booped its nose. It had expected a better question.' },
     { id: 'forest-glade-pool', room: 'forest', label: 'The still pool in the hidden glade, which shows rather more than what is above it.' },
+    { id: 'garden-warden-trim', room: 'sunken', label: 'The Moss Warden, trimmed into a perfect cube, blushing bright pink. It had not realised it was a hedge.' },
+    { id: 'garden-newt-splash', room: 'sunken', label: 'The Fountain Newt, mid-dive, as the dry old fountain springs back to life around it.' },
+    { id: 'garden-moth-lost', room: 'sunken', label: 'The Lantern Moth, halfway to the buried hall, spinning in a small circle. It has forgotten where it was going.' },
+    { id: 'garden-statue-hat', room: 'sunken', label: 'The stone gardener\'s mossy hat, with a nest in it and a very small bird glaring out.' },
+    { id: 'garden-hall-doormat', room: 'sunken', label: 'A doormat poking out of the earth in front of the buried hall. It says WELCOME, and, smaller, PLEASE DIG.' },
+    { id: 'garden-fountain-wish', room: 'sunken', label: 'The full fountain, at night, with the moonlight wearing your face a tiny crown.' },
+    { id: 'quay-maudie-fish-window', room: 'quay-maudie', label: 'Maudie\'s half-mended net, with a gap in it shaped exactly like a fish. She says it is a window.' },
+    { id: 'quay-nettle-map', room: 'quay-nettle', label: 'Ottilie\'s map, PLACES I WILL GO, with HERE BE DUCKS written across the middle in enormous letters.' },
+    { id: 'quay-brake-houdini-poster', room: 'quay-brake', label: 'A hand-drawn wanted poster for a hen named Houdini. The reward is one cuddle.' },
+    { id: 'quay-cat-treaty', room: 'quay-cat', label: 'The treaty between the cat and the mice. Clause one: the cat is in charge. Clause two: see clause one.' },
     { id: 'blue-ocarina', room: 'cottage', label: 'A small blue clay ocarina on the mantel. It still remembers a lullaby or two.' },
     { id: 'big-sleepy-plush', room: 'cottage', label: 'A huge, round, sleepy plush blocking the bedroom corner. It will not move. It never moves.' },
     { id: 'talking-hat', room: 'hall', label: 'A dusty plum felt hat with a darned star patch, slumped on a stool. It mumbles house names when poked.' },
@@ -341,7 +361,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -401,7 +421,10 @@
   CREATURES.push(
     { id: 'ruinback-snail', r: 'Rare \u00b7 the Old Wood', g: 'forest', n: 'Ruinback Snail', l: 'A great patient snail with a broken tower on its shell. It did not pick up the tower. The tower sat down on it, and neither has had the heart to mention it.', h: 'Crossing the lower part of the Old Wood, very slowly.' },
     { id: 'acorn-sentinel', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Acorn Sentinel', l: 'Guards a path nobody has told him about, with a leaf-tipped spear and enormous seriousness.', h: 'Standing watch near the way in to the Old Wood.' },
-    { id: 'hushling', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Hushling', l: 'A round little listener with leaves for ears. It insists on silence and is allergic to practically everything.', h: 'Far side of the Old Wood, past the stream.' });
+    { id: 'hushling', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Hushling', l: 'A round little listener with leaves for ears. It insists on silence and is allergic to practically everything.', h: 'Far side of the Old Wood, past the stream.' },
+    { id: 'moss-warden', r: 'Uncommon \u00b7 the Sunken Garden', g: 'sunken', n: 'Moss Warden', l: 'A hedge-shaped caretaker with a very serious pair of shears. It spends every day trimming itself, and has no idea it is the hedge.', h: 'Among the old hedges of the Sunken Garden.' },
+    { id: 'fountain-newt', r: 'Common \u00b7 the Sunken Garden', g: 'sunken', n: 'Fountain Newt', l: 'A tiny diver who believes the dry fountain is entirely his own. After dark, he is quite right.', h: 'On the rim of the old fountain.' },
+    { id: 'lantern-moth', r: 'Rare \u00b7 the Sunken Garden', g: 'sunken', n: 'Lantern Moth', l: 'Carries a small glowing lamp and will happily lead you anywhere, right up until it forgets where.', h: 'Drifting over the old paving of the Sunken Garden.' });
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
   // ------------------------------------------------------------------ pixel icons (16x16, original)
@@ -647,6 +670,19 @@
   ICONS['forest-hushling-sneeze'] = ICONS['hushling'];
   ICONS['forest-stone-nose'] = paint16(function (a) { a.blob(8, 9, 6, 5, 'g'); a.blob(8, 3, 5, 2, 't'); a.rect(4, 8, 3, 1, 'k'); a.rect(10, 8, 3, 1, 'k'); a.rect(7, 9, 2, 3, 'f'); a.rect(5, 13, 7, 1, 'k'); });
   ICONS['forest-glade-pool'] = paint16(function (a) { a.blob(8, 10, 6, 3.4, 'b'); a.rect(5, 9, 4, 1, 'c'); a.px(4, 3, 'Y'); a.px(8, 1, 'Y'); a.px(12, 4, 'Y'); a.px(10, 11, 'Y'); });
+  ICONS['moss-warden'] = paint16(function (a) { a.blob(8, 9, 5.5, 5.5, 't'); a.blob(8, 8, 4, 3.6, 'h'); a.rect(5, 7, 2, 2, 'w'); a.rect(9, 7, 2, 2, 'w'); a.px(6, 8, 'k'); a.px(10, 8, 'k'); a.rect(6, 11, 4, 1, 'k'); a.rect(13, 4, 1, 8, 'g'); a.rect(12, 3, 3, 1, 'g'); });
+  ICONS['fountain-newt'] = paint16(function (a) { a.blob(7, 11, 5.5, 2.6, 'G'); a.blob(7, 11.4, 4, 1.6, 'O'); a.blob(12, 9, 2.6, 2.2, 'G'); a.px(13, 8, 'w'); a.px(13, 9, 'k'); a.rect(2, 13, 4, 1, 'G'); a.px(4, 4, 'c'); a.px(8, 3, 'c'); a.px(11, 5, 'c'); });
+  ICONS['lantern-moth'] = paint16(function (a) { a.blob(4, 5, 3.4, 3, 'p'); a.blob(12, 5, 3.4, 3, 'p'); a.blob(4, 5, 2, 1.6, 'e'); a.blob(12, 5, 2, 1.6, 'e'); a.rect(7, 4, 2, 6, 'G'); a.rect(6, 10, 4, 4, 'k'); a.rect(7, 11, 2, 2, 'Y'); a.px(7, 2, 'g'); a.px(9, 2, 'g'); });
+  ICONS['garden-warden-trim'] = ICONS['moss-warden'];
+  ICONS['garden-newt-splash'] = ICONS['fountain-newt'];
+  ICONS['garden-moth-lost'] = ICONS['lantern-moth'];
+  ICONS['garden-statue-hat'] = paint16(function (a) { a.blob(8, 4, 6, 2.6, 't'); a.blob(8, 3, 4, 1.6, 'h'); a.blob(11, 3, 2, 1.4, 'n'); a.px(11, 2, 'w'); a.blob(8, 8, 3, 2.6, 'g'); a.rect(5, 11, 6, 4, 'g'); a.rect(5, 11, 2, 4, 's'); a.px(7, 8, 'k'); a.px(9, 8, 'k'); });
+  ICONS['garden-hall-doormat'] = paint16(function (a) { a.rect(2, 9, 12, 5, 'k'); a.rect(3, 9, 10, 4, 'n'); a.rect(3, 9, 10, 1, 'y'); for (var x = 4; x < 12; x += 2) a.rect(x, 11, 1, 2, 'E'); a.rect(1, 13, 14, 2, 'N'); a.px(3, 6, 't'); a.px(12, 7, 't'); });
+  ICONS['garden-fountain-wish'] = paint16(function (a) { a.blob(8, 12, 7, 2.6, 'g'); a.blob(8, 12, 5.4, 1.6, 'b'); a.rect(7, 4, 2, 8, 'g'); a.rect(5, 5, 6, 1, 'g'); a.px(8, 2, 'c'); a.px(6, 3, 'c'); a.px(10, 3, 'c'); a.px(8, 0, 'Y'); a.px(12, 1, 'Y'); });
+  ICONS['quay-maudie-fish-window'] = paint16(function (a) { a.rect(1, 2, 14, 12, 'k'); a.rect(2, 3, 12, 10, 'E'); for (var i = 3; i < 13; i += 3) { a.rect(i, 3, 1, 10, 'n'); a.rect(2, i, 12, 1, 'n'); } a.blob(8, 8, 3.6, 2, 'c'); a.rect(11, 7, 2, 2, 'c'); a.px(6, 7, 'k'); });
+  ICONS['quay-nettle-map'] = paint16(function (a) { a.rect(1, 2, 14, 12, 'k'); a.rect(2, 3, 12, 10, 'E'); a.rect(3, 5, 4, 3, 'b'); a.rect(9, 9, 4, 3, 't'); a.rect(5, 10, 3, 1, 'n'); a.rect(10, 4, 3, 1, 'r'); a.blob(11, 6, 1.4, 1.2, 'y'); a.px(12, 6, 'O'); });
+  ICONS['quay-brake-houdini-poster'] = paint16(function (a) { a.rect(3, 1, 10, 14, 'k'); a.rect(4, 2, 8, 12, 'E'); a.rect(5, 3, 6, 1, 'R'); a.blob(8, 8, 2.6, 2.4, 'w'); a.px(10, 8, 'O'); a.px(9, 7, 'k'); a.rect(5, 12, 6, 1, 'n'); a.px(7, 5, 'r'); });
+  ICONS['quay-cat-treaty'] = paint16(function (a) { a.rect(2, 1, 12, 14, 'k'); a.rect(3, 2, 10, 12, 'E'); for (var i = 3; i < 10; i += 2) a.rect(4, i, 8, 1, 'n'); a.blob(9, 12, 1.6, 1.2, 'O'); a.px(7, 12, 'k'); a.px(5, 12, 'k'); a.px(6, 11, 'k'); });
   ICONS['rime-hart'] = paint16(function (a) {
     a.line(5, 6, 3, 2, 'c'); a.line(3, 2, 2, 0, 'w'); a.line(4, 4, 1, 3, 'c'); a.line(11, 6, 13, 2, 'c'); a.line(13, 2, 14, 0, 'w'); a.line(12, 4, 15, 3, 'c');
     a.blob(8, 10, 3.6, 3.8, 'c'); a.rect(7, 13, 3, 2, 'c'); a.px(8, 14, 'k'); a.px(5, 9, 'k'); a.px(11, 9, 'k'); a.px(8, 7, 'w'); a.px(7, 8, 'w'); a.px(4, 8, 'w'); a.px(12, 8, 'w'); a.px(2, 14, 'w'); a.px(14, 14, 'w');

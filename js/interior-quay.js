@@ -1,10 +1,11 @@
-/* Griffinwood Village - js/interior-quay.js (v25)
+/* Griffinwood Village - js/interior-quay.js (v25, v27)
  * Three cottages on Griffinwood Quay (js/northvillage.js), opened from their front doors on the Quay map:
  *   'quay-corwin'   Corwin Tupper's fisherman's cottage: nets on the ceiling, a mounted "big one" (a boot), oilskins, a stove and kettle, a tide chart.
  *   'quay-elsie'    Elsie Bilberry's laundry cottage: washtubs, a mangle, a clothes line of sheets, a basket of odd socks, a pot of tea.
  *   'quay-dunstan'  Dunstan Kettering's lamplighter's house: a candle in the window, rows of spare wicks, the drawbridge key, a wall clock, an armchair.
+ *   v27: 'quay-maudie' (net loft), 'quay-nettle' (Ottilie's), 'quay-brake' (Hollis and Hattie's farmhouse), 'quay-cat' (the cat's shut-up house, opened after the NO VISITORS egg).
  * Each owner is in when the Quay map has them at home (GW.North.life.isHome), so nobody is in two places at once.
- * No Easter eggs in these rooms this round. Ambience reuses 'cottage'. All art, names and jokes are original.
+ * Eggs (v27): quay-maudie-fish-window, quay-nettle-map, quay-brake-houdini-poster, quay-cat-treaty. Ambience reuses 'cottage'. All art, names and jokes are original.
  */
 (function () {
   'use strict';
@@ -342,5 +343,320 @@
         arrive: ['Home. Lamps out, bridge down, cocoa on.'], leave: ['Off to sweep the road. The road likes to be swept.']
       }
     }]
+  });
+  // =====================================================================================================
+  // v27: the other four houses. Maudie's, the Nettles', the Brakes' and the cat's shut-up house.
+  // =====================================================================================================
+  function tableOf(g, T, top, lf, rf) {
+    shadowOn(g, (T.x0 + T.x1) / 2 + 0.1, (T.y0 + T.y1) / 2 + 0.1, 22, 7);
+    [[T.x0 + 0.1, T.y0 + 0.1], [T.x1 - 0.2, T.y0 + 0.1], [T.x0 + 0.1, T.y1 - 0.2], [T.x1 - 0.2, T.y1 - 0.2]].forEach(function (q) { box(g, q[0], q[1], q[0] + 0.1, q[1] + 0.1, 0, 13, '#8a5a34', '#7a4c2a', '#5e3a22'); });
+    box(g, T.x0, T.y0, T.x1, T.y1, 13, 16, top || '#c89a64', lf || '#a8744a', rf || '#8a5a34');
+  }
+  function ovalRug(cx, cy, rx, ry, cols) { return function (ix, iy) { var d = Math.pow((ix - cx) / rx, 2) + Math.pow((iy - cy) / ry, 2); if (d > 1) return null; return cols[d > 0.75 ? 0 : d > 0.5 ? 1 : d > 0.25 ? 2 : 3]; }; }
+
+  // ---- Maudie's net loft ----
+  var MD = { BED: { x0: 0.05, y0: 0.3, x1: 1.3, y1: 1.9 }, FRAME: { x0: 2.3, y0: 0.08, x1: 4.3, y1: 0.5 }, TABLE: { x0: 3.2, y0: 2.5, x1: 4.1, y1: 3.3 }, BASKET: [5.3, 1.7] };
+  var ART_M = null;
+  function paintMaudie() {
+    L.setGeom(GEOM);
+    if (ART_M && !ART_M._freed) return ART_M;
+    var K = L.roomKit({
+      seed: 9191, door: { u0: DU },
+      planks: ['#c09a6a', '#a8825a', '#8a6644', '#7a5838', '#d8b27e'],
+      plaster: [['#dfe6d8', '#d0dac8', '#b8c4ae'], ['#b8c4ae', '#a8b49e', '#94a088']],
+      wains: { base: '#7a4a38', panel: '#8a5a46', hi: '#b08068', lo: '#4a2a20', rail: '#d8b8a0', mid: '#7a4a38' },
+      rug: ovalRug(2.9, 3.9, 1.5, 0.8, ['#7a4a38', '#d8b8a0', '#6a8ab0', '#d8b8a0']),
+      decor: function (WR, WL) {
+        // a washing line of cork floats on the right wall
+        for (var i = 0; i < 6; i++) { WR.F(10 + i * 13, 46, 7, 7, WR.D(i % 2 ? '#e0b070' : '#d9483f')); WR.F(10 + i * 13, 46, 7, 2, WR.D('#fff0c8')); WR.F(13 + i * 13, 42, 1, 4, WR.D('#6a5a4a')); }
+        WR.F(8, 42, 80, 1, WR.D('#6a5a4a'));
+        // a framed rosette on the left wall: "NET OF THE YEAR (SECOND)"
+        WL.F(8, 40, 26, 20, WL.D('#7a4c2a')); WL.F(9, 41, 24, 18, WL.D('#f4ead0')); WL.F(14, 44, 14, 2, '#c8b890'); WL.F(14, 48, 14, 1, '#c8b890'); WL.F(18, 50, 6, 6, '#d9483f'); WL.F(19, 51, 4, 4, '#f4e08a'); WL.F(16, 56, 3, 3, '#d9483f'); WL.F(23, 56, 3, 3, '#d9483f');
+        hooks(WL, [[DU - 14, function (F, u) { F.F(u - 4, 36, 10, 18, F.D('#d8d4d0')); F.F(u - 4, 36, 10, 2, F.D('#b8b4b0')); }]]);
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+    var bz = bed(g, MD.BED, ['#6a7a9a', '#d8d4d0', '#d9483f', '#d8d4d0']);
+    add({ x: bz.x, y: bz.y, w: bz.w, h: bz.h, texts: ['A neat bed with a quilt stitched in net-knot patterns. Maudie says it is the only thing she has ever finished.', 'Under the pillow: a needle, a spare needle, and a third needle in case the other two have a plan.'] });
+    // the net frame: two posts, a top rail and a net with a gap
+    var F0 = MD.FRAME; shadowOn(g, 3.3, 0.45, 26, 5);
+    box(g, F0.x0, F0.y0, F0.x0 + 0.12, F0.y1, 0, 50, '#8a5a34', '#7a4c2a', '#5e3a22'); box(g, F0.x1 - 0.12, F0.y0, F0.x1, F0.y1, 0, 50, '#8a5a34', '#7a4c2a', '#5e3a22');
+    box(g, F0.x0, F0.y0, F0.x1, F0.y1, 44, 50, '#a8744a', '#8a5a34', '#6e4426');
+    for (i = 0; i <= 14; i++) { var nx = F0.x0 + 0.14 + (F0.x1 - F0.x0 - 0.28) * i / 14, a = P(nx, F0.y1, 44), b = P(nx, F0.y1, 14 + (i % 3) * 2); line(g, a[0], a[1], b[0], b[1], '#e0d0a8'); }
+    for (i = 0; i < 5; i++) { var a2 = P(F0.x0 + 0.14, F0.y1, 40 - i * 6), b2 = P(F0.x1 - 0.14, F0.y1, 40 - i * 6 + (i % 2 ? -2 : 2)); line(g, a2[0], a2[1], b2[0], b2[1], '#c8b890'); }
+    var hole = P(3.3, F0.y1, 30); ell(g, hole[0], hole[1], 6, 3, '#3a2a20'); ell(g, hole[0], hole[1], 5, 2, '#bcd4c4'); R(g, hole[0] + 5, hole[1] - 1, 3, 3, '#3a2a20');   // a gap shaped like a fish
+    art.eggs['quay-maudie-fish-window'] = { sx: hole[0] + 8, sy: hole[1] - 8 };
+    var fz = boxRect(F0.x0, F0.y0, F0.x1, F0.y1, 0, 52, 2);
+    add({ x: fz.x, y: fz.y, w: fz.w, h: hole[1] - fz.y - 8, texts: ['A half-mended net on its frame. Maudie says she can do forty knots a minute, "when no one is watching".', 'Every knot has a name. This one is Gerald.'] });
+    add({ x: hole[0] - 12, y: hole[1] - 8, w: 24, h: 16, egg: 'quay-maudie-fish-window', text: 'A gap in the net, exactly the shape of a fish. "That is a window," says Maudie. "The fish like a view."' });
+    // the tea table with a tray and a drying fish
+    var T = MD.TABLE; tableOf(g, T, '#e0c08c', '#bc966c', '#9a7450');
+    var tp = P(3.65, 2.9, 16); R(g, tp[0] - 11, tp[1] - 3, 22, 3, '#8a5a34'); ell(g, tp[0] - 4, tp[1] - 7, 5, 4, OUT); ell(g, tp[0] - 4, tp[1] - 7, 4, 3, '#6a8ab0'); R(g, tp[0] - 1, tp[1] - 9, 4, 1, '#6a8ab0'); ell(g, tp[0] + 7, tp[1] - 5, 4, 2, '#d8d4d0');
+    art.teaAt = [tp[0] - 4, tp[1] - 12];
+    var tz = boxRect(T.x0, T.y0, T.x1, T.y1, 0, 20, 2); add({ x: tz.x, y: tz.y, w: tz.w, h: tz.h, texts: ['A tea tray with one mug, one sugar bowl and a saucer of crumbs. Nobody has been fed the crumbs. Nobody admits who ate the cake.', 'On the saucer, a dried herring, hanging by a thread. Maudie says it is there "for the smell of the sea". Everyone has stopped asking.'] });
+    var fh = P(3.65, 3.0, 40); line(g, fh[0], fh[1] - 20, fh[0], fh[1], '#6a5a4a'); ell(g, fh[0], fh[1] + 4, 7, 3, OUT); ell(g, fh[0], fh[1] + 4, 6, 2, '#b8bcc4'); R(g, fh[0] + 6, fh[1] + 2, 4, 5, '#b8bcc4'); R(g, fh[0] - 4, fh[1] + 3, 2, 1, '#2a2638');
+    // a basket of cork floats
+    var bq = P(MD.BASKET[0], MD.BASKET[1], 0); shadowOn(g, MD.BASKET[0], MD.BASKET[1], 12, 4);
+    ell(g, bq[0], bq[1] - 6, 12, 6, OUT); ell(g, bq[0], bq[1] - 6, 11, 5, '#b8883a'); for (i = 0; i < 6; i++) { ell(g, bq[0] - 8 + i * 3.4, bq[1] - 11 - (i % 2) * 2, 3, 3, i % 2 ? '#e0b070' : '#d9483f'); R(g, bq[0] - 9 + i * 3.4, bq[1] - 12 - (i % 2) * 2, 2, 1, '#fff0c8'); }
+    add({ x: bq[0] - 14, y: bq[1] - 22, w: 28, h: 24, texts: ['A basket of cork floats, sorted by mood. Red for bold, brown for sulking, and one with a face on it.'] });
+    // a rack of needles and a spool on the left wall, as a tall stool by the frame
+    var st = P(3.3, 1.5, 0); ell(g, st[0], st[1] - 9, 7, 3, OUT); ell(g, st[0], st[1] - 9, 6, 2, '#c89a64'); R(g, st[0] - 4, st[1] - 8, 1, 8, '#7a4c2a'); R(g, st[0] + 3, st[1] - 8, 1, 8, '#7a4c2a');
+    var rz = W('R', 14 / 16, 0, 49); add({ x: rz[0] - 4, y: rz[1] - 18, w: 76, h: 30, texts: ['Cork floats on a washing line, all swaying slightly. They are not listening. They are just buoyant.'] });
+    var cz = W('L', 1.3, 0, 50); add({ x: cz[0] - 20, y: cz[1] - 20, w: 40, h: 34, texts: ['A framed rosette: "NET OF THE YEAR (SECOND)". First place went to a net that was, strictly speaking, a hammock.'] });
+    exitDoor(add, 'quay-maudie', 'Back out to the Quay. Mind the loose knots.');
+    halo(gg, tp[0], tp[1] - 20, 40, '#ffc070', 0.3);
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_M = art; return art;
+  }
+
+  // ---- The Nettles' house (Ottilie's) ----
+  var NT = { BED: { x0: 0.05, y0: 0.3, x1: 1.2, y1: 1.8 }, SWING: [3.7, 1.8], BOOT: [5.3, 3.6] };
+  var ART_N = null;
+  function paintNettle() {
+    L.setGeom(GEOM);
+    if (ART_N && !ART_N._freed) return ART_N;
+    var K = L.roomKit({
+      seed: 4141, door: { u0: DU },
+      planks: ['#d0a870', '#b88c58', '#98703e', '#845c30', '#e0bc84'],
+      plaster: [['#cfe4e0', '#bcd8d4', '#a0c4c0'], ['#a0c4c0', '#90b4b0', '#7ca09c']],
+      wains: { base: '#c8643c', panel: '#d8784c', hi: '#f0a070', lo: '#8a3a22', rail: '#f8d0b0', mid: '#c8643c' },
+      rug: function (ix, iy) { if (ix < 2.0 || ix > 5.0 || iy < 2.9 || iy > 4.7) return null; var d = Math.hypot(ix - 3.5, iy - 3.8); return d > 1.1 ? '#ecd078' : d > 0.7 ? '#4f86e0' : d > 0.3 ? '#f6adc8' : '#ecd078'; },
+      decor: function (WR, WL) {
+        // a shelf of sandcastles on the right wall
+        WR.F(10, 52, 44, 2, WR.D(WOODD));
+        for (var i = 0; i < 4; i++) { var x = 12 + i * 10; WR.F(x, 44, 7, 8, WR.D('#e8d0a0')); WR.F(x, 42, 2, 2, WR.D('#e8d0a0')); WR.F(x + 3, 42, 2, 2, WR.D('#e8d0a0')); WR.F(x + 2, 47, 3, 5, WR.D('#b89860')); }
+        WR.F(54, 36, 1, 1, WR.D('#d9483f'));
+        // Ottilie's map: PLACES I WILL GO
+        WL.F(7, 40, 30, 24, WL.D('#7a4c2a')); WL.F(8, 41, 28, 22, WL.D('#f4ead0')); WL.F(10, 43, 14, 1, '#6a5a4a');
+        WL.F(10, 48, 6, 4, '#4f86e0'); WL.F(18, 50, 8, 6, '#3aa69c'); WL.F(28, 46, 4, 4, '#d9483f'); WL.F(14, 58, 18, 1, '#c8b890'); WL.F(24, 54, 6, 2, '#f2c232');
+        hooks(WL, [[DU - 14, function (F, u) { F.F(u - 3, 38, 9, 14, F.D('#d9483f')); F.F(u - 3, 38, 9, 3, F.D('#ecd078')); }]]);
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+    var bz = bed(g, NT.BED, ['#ecd078', '#3aa69c', '#d9483f', '#ecd078']);
+    add({ x: bz.x, y: bz.y, w: bz.w, h: bz.h, texts: ['A small bed with the world\'s tidiest pile of stuffed ducks along the wall. They are sorted by importance.', 'The pillow has been drawn on, in chalk, with a tiny crown. "THE QUEEN OF THE QUAY," it says.'] });
+    // the rope swing from a ceiling beam
+    var sw = NT.SWING, top = P(sw[0], sw[1], 98), seat = P(sw[0], sw[1], 22);
+    R(g, top[0] - 14, top[1] - 2, 28, 3, '#6e4426'); line(g, top[0] - 5, top[1], seat[0] - 5, seat[1], '#c8b890'); line(g, top[0] + 5, top[1], seat[0] + 5, seat[1], '#c8b890');
+    R(g, seat[0] - 9, seat[1], 18, 3, OUT); R(g, seat[0] - 8, seat[1], 16, 2, '#a87444'); R(g, seat[0] - 8, seat[1], 16, 1, '#c89a64');
+    shadowOn(g, sw[0], sw[1], 12, 4);
+    art.swingAt = [seat[0], seat[1]];
+    add({ x: seat[0] - 12, y: top[1], w: 24, h: seat[1] - top[1] + 6, texts: ['A rope swing hung from the beam, indoors. Ottilie says the ceiling "is not a rule". The beam has not been consulted.', 'It creaks. It has been creaking since the day it was hung. It enjoys it.'] });
+    // the floor: toy boats on the rug and a boot with a tadpole
+    [[2.9, 3.6, '#d9483f'], [3.8, 4.2, '#4f86e0'], [4.4, 3.4, '#f2c232']].forEach(function (b0) { var p = P(b0[0], b0[1], 0); R(g, p[0] - 6, p[1] - 4, 12, 4, OUT); R(g, p[0] - 5, p[1] - 4, 10, 3, b0[2]); line(g, p[0], p[1] - 4, p[0], p[1] - 10, '#6a5a4a'); R(g, p[0], p[1] - 10, 4, 4, '#f4f0e8'); });
+    add({ x: P(2.7, 3.0, 0)[0] - 4, y: P(2.7, 3.0, 0)[1] - 8, w: 110, h: 60, texts: ['A fleet of toy boats on the rug, in a hopeless battle with the cat\'s tail. The red one is named after Corwin.', 'The little yellow boat is "HMS Also Not Sinking". There is some friendly rivalry with the tub outside.'] });
+    var bt = P(NT.BOOT[0], NT.BOOT[1], 0); shadowOn(g, NT.BOOT[0], NT.BOOT[1], 10, 4);
+    R(g, bt[0] - 6, bt[1] - 13, 9, 13, OUT); R(g, bt[0] - 5, bt[1] - 12, 7, 12, '#a87444'); R(g, bt[0] - 6, bt[1] - 3, 15, 4, OUT); R(g, bt[0] - 5, bt[1] - 2, 13, 3, '#a87444'); R(g, bt[0] - 5, bt[1] - 13, 7, 2, '#8cc6dd'); R(g, bt[0] - 3, bt[1] - 13, 2, 1, '#2a4a2a');
+    add({ x: bt[0] - 10, y: bt[1] - 18, w: 22, h: 22, texts: ['A small boot full of river water and one very confused tadpole. It has been named Admiral.', 'The tadpole looks up. Hopes. Looks away.'] });
+    // the map and the sandcastle shelf
+    var mp = W('L', 1.35, 0, 52); art.eggs['quay-nettle-map'] = { sx: mp[0] + 18, sy: mp[1] - 14 };
+    add({ x: mp[0] - 22, y: mp[1] - 20, w: 44, h: 38, egg: 'quay-nettle-map', text: 'Ottilie\'s map, "PLACES I WILL GO". In the middle, in huge letters: "HERE BE DUCKS". She has been there. They were not impressed.' });
+    var sh = W('R', 2.0, 0, 50); add({ x: sh[0] - 20, y: sh[1] - 18, w: 80, h: 28, texts: ['A shelf of sandcastles, each with a tiny flag. One has a moat, which turned out to be a puddle and a bucket and a mistake.'] });
+    exitDoor(add, 'quay-nettle', 'Back out to the Quay. Mind the duck on the step.');
+    halo(gg, seat[0], seat[1] - 20, 40, '#ffc070', 0.3);
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_N = art; return art;
+  }
+
+  // ---- The Brakes' farmhouse ----
+  var BR = { BED: { x0: 0.05, y0: 0.3, x1: 1.3, y1: 1.9 }, RANGE: { x0: 2.3, y0: 0, x1: 3.5, y1: 0.7 }, TABLE: { x0: 3.0, y0: 2.4, x1: 4.2, y1: 3.3 }, CHAIR: { x0: 5.0, y0: 2.4, x1: 5.9, y1: 3.3 } };
+  var ART_B = null;
+  function paintBrake() {
+    L.setGeom(GEOM);
+    if (ART_B && !ART_B._freed) return ART_B;
+    var K = L.roomKit({
+      seed: 6161, door: { u0: DU },
+      planks: ['#c49a62', '#a87e48', '#8a6234', '#744e28', '#dcb078'],
+      plaster: [['#f0e4c8', '#e6d8b8', '#cfc09c'], ['#cfc09c', '#bfb08c', '#a89a78']],
+      wains: { base: '#5a7a4a', panel: '#6a8a58', hi: '#92b27a', lo: '#3a5230', rail: '#c0d8a8', mid: '#5a7a4a' },
+      rug: ovalRug(2.6, 4.0, 1.3, 0.8, ['#5a7a4a', '#e8dcc0', '#c8643c', '#e8dcc0']),
+      decor: function (WR, WL) {
+        // a chart of the animals' names, in rows of coloured dots and dashes
+        WR.F(10, 40, 26, 24, WR.D('#7a4c2a')); WR.F(11, 41, 24, 22, WR.D('#f4ead0'));
+        ['#d8d4d0', '#e0c060', '#d9483f', '#8a5a34', '#3aa69c'].forEach(function (c, i) { WR.F(14, 44 + i * 4, 3, 2, c); WR.F(19, 44 + i * 4, 13 - (i % 3) * 2, 1, '#6a5a4a'); });
+        // a wanted poster for a hen
+        WR.F(64, 42, 18, 24, WR.D('#e8d0a0')); WR.F(65, 43, 16, 22, WR.D('#f4e4b8')); WR.F(66, 45, 14, 2, '#6a2a22'); WR.F(70, 49, 6, 6, '#f4f0e8'); WR.F(75, 50, 2, 1, '#e0a030'); WR.F(72, 51, 1, 1, '#2a2638'); WR.F(67, 58, 12, 1, '#6a5a4a'); WR.F(67, 60, 10, 1, '#6a5a4a');
+        hooks(WL, [[DU - 20, function (F, u) { F.F(u - 3, 38, 9, 12, F.D('#7a5a3a')); F.F(u - 4, 36, 11, 3, F.D('#d8b450')); }], [DU - 8, function (F, u) { F.F(u - 3, 38, 7, 10, F.D('#3aa69c')); }]]);
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+    var bz = bed(g, BR.BED, ['#5a7a4a', '#e8dcc0', '#c8643c', '#e8dcc0']);
+    add({ x: bz.x, y: bz.y, w: bz.w, h: bz.h, texts: ['Hollis\'s bed. A pitchfork leans beside it, because "you never know".', 'There is hay in the pillow. Hollis insists it is "country stuffing".'] });
+    // the range with a stew pot
+    var S0 = BR.RANGE; shadowOn(g, 2.9, 0.75, 22, 6); box(g, S0.x0, S0.y0, S0.x1, S0.y1, 0, 26, '#4a4458', '#3a3448', '#2a2638');
+    var fd = P(2.9, S0.y1, 8); R(g, fd[0] - 7, fd[1] - 8, 14, 7, '#1a1218'); R(g, fd[0] - 5, fd[1] - 6, 10, 4, '#e8702a'); R(g, fd[0] - 3, fd[1] - 5, 6, 2, '#ffd060'); halo(gg, fd[0], fd[1] - 4, 36, '#ff9a40', 0.5);
+    var pp = P(2.9, 0.35, 26); ell(g, pp[0], pp[1] - 6, 7, 5, OUT); ell(g, pp[0], pp[1] - 6, 6, 4, '#7a7488'); ell(g, pp[0], pp[1] - 8, 5, 2, '#c8803a'); art.kettleAt = [pp[0], pp[1] - 14];
+    var pipe = P(2.9, 0.25, 26); R(g, pipe[0] - 2, pipe[1] - 70, 5, 70, '#3a3448'); R(g, pipe[0] - 2, pipe[1] - 70, 1, 70, '#5a5468');
+    var sz = boxRect(S0.x0, S0.y0, S0.x1, S0.y1, 0, 30, 2); add({ x: sz.x, y: sz.y, w: sz.w, h: sz.h, texts: ['A black range with a stew that is always "nearly ready". It has been nearly ready since breakfast.', 'A handwritten note: "STIR ME. LOVE, THE STEW."'] });
+    // the table with bowls and a ledger
+    var T = BR.TABLE; tableOf(g, T, '#c89a64', '#a8744a', '#8a5a34');
+    var tp = P(3.6, 2.85, 16); ell(g, tp[0] - 7, tp[1] - 2, 5, 2, '#f4f0e8'); ell(g, tp[0] + 2, tp[1] - 2, 5, 2, '#f4f0e8'); R(g, tp[0] + 8, tp[1] - 5, 9, 5, '#6a2a3a'); R(g, tp[0] + 9, tp[1] - 4, 7, 3, '#f4ead0');
+    var tz = boxRect(T.x0, T.y0, T.x1, T.y1, 0, 20, 2); add({ x: tz.x, y: tz.y, w: tz.w, h: tz.h, texts: ['A scrubbed table with two bowls and a farm ledger. "SHEEP: 3. COW: 1. HENS: 3 AND A HALF."', 'A line in the ledger is crossed out: "Houdini: escaped (again). Reward for return: one cuddle."'] });
+    // the hay chair: a chair stuffed with hay
+    var C = BR.CHAIR; shadowOn(g, 5.45, 2.9, 20, 7);
+    box(g, C.x0, C.y0 - 0.1, C.x1, C.y0 + 0.1, 0, 30, '#e0c060', '#c8a640', '#a88a2c'); box(g, C.x0 - 0.1, C.y0, C.x0 + 0.1, C.y1, 0, 17, '#e0c060', '#c8a640', '#a88a2c'); box(g, C.x1 - 0.1, C.y0, C.x1 + 0.1, C.y1, 0, 17, '#e0c060', '#c8a640', '#a88a2c'); box(g, C.x0 + 0.1, C.y0 + 0.1, C.x1 - 0.1, C.y1, 0, 10, '#f0d878', '#d8b850', '#b89a38');
+    var hc = P(5.45, 2.9, 30); for (i = 0; i < 8; i++) R(g, hc[0] - 9 + i * 2.5, hc[1] - 6 - (i % 3) * 2, 1, 5, '#f0d878');
+    var cz = boxRect(C.x0 - 0.1, C.y0 - 0.1, C.x1 + 0.1, C.y1, 0, 32, 2); add({ x: cz.x, y: cz.y, w: cz.w, h: cz.h, texts: ['A hay chair. Hattie\'s idea. It is more comfortable than it looks, and it looks like a haystack.', 'It rustles every time you look at it. Possibly a hen is in there. Possibly Houdini.'] });
+    // boots by the door
+    var bk = P(0.5, 4.3, 0); shadowOn(g, 0.5, 4.3, 12, 4);
+    [[0, '#4a3020'], [9, '#4a3020'], [20, '#6b4126']].forEach(function (b0, j) { R(g, bk[0] - 4 + b0[0], bk[1] - (j === 2 ? 8 : 12), j === 2 ? 6 : 8, j === 2 ? 8 : 12, OUT); R(g, bk[0] - 3 + b0[0], bk[1] - (j === 2 ? 7 : 11), j === 2 ? 4 : 6, j === 2 ? 7 : 11, b0[1]); R(g, bk[0] - 3 + b0[0], bk[1] - 2, j === 2 ? 4 : 6, 2, '#2a1810'); });
+    add({ x: bk[0] - 8, y: bk[1] - 18, w: 34, h: 22, texts: ['A pair of muddy boots, a smaller pair of muddy boots, and a hen\'s boot. The hen has a boot. She is very proud.'] });
+    var ch = W('R', 22 / 16, 0, 52); add({ x: ch[0] - 18, y: ch[1] - 18, w: 36, h: 32, kind: 'parch', texts: ['A chart of the animals\' names. Wool, Woollier, Mr. Fleece. Buttercup. Henrietta, Dot, Pepper. And "HOUDINI", underlined three times.'] });
+    var po = W('R', 72 / 16, 0, 53); art.eggs['quay-brake-houdini-poster'] = { sx: po[0] + 14, sy: po[1] - 20 };
+    add({ x: po[0] - 14, y: po[1] - 22, w: 28, h: 44, egg: 'quay-brake-houdini-poster', text: 'A hand-drawn wanted poster. "WANTED: HOUDINI. Last seen: everywhere. Answers to: nothing. Reward: one (1) cuddle."' });
+    exitDoor(add, 'quay-brake', 'Back out to the Quay. A hen takes your place on the mat.');
+    halo(gg, tp[0], tp[1] - 20, 40, '#ffc070', 0.3);
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_B = art; return art;
+  }
+
+  // ---- The cat's shut-up house ----
+  var ART_K = null;
+  function paintCat() {
+    L.setGeom(GEOM);
+    if (ART_K && !ART_K._freed) return ART_K;
+    var K = L.roomKit({
+      seed: 1717, door: { u0: DU },
+      planks: ['#9a8aa8', '#827294', '#6a5c7c', '#5a4c6c', '#b4a4c0'],
+      plaster: [['#dcd4e4', '#cfc6da', '#b8aec6'], ['#b8aec6', '#a89eb6', '#948aa4']],
+      wains: { base: '#3a2a4a', panel: '#4a3a5c', hi: '#7a6a8c', lo: '#241a30', rail: '#b0a0c8', mid: '#3a2a4a' },
+      rug: ovalRug(3.7, 2.4, 1.4, 1.0, ['#7a2a3a', '#c8a050', '#7a2a3a', '#e8dcc0']),
+      decor: function (WR, WL) {
+        // a visitor log with a very short tally
+        WR.F(10, 40, 28, 24, WR.D('#4a3a2a')); WR.F(11, 41, 26, 22, WR.D('#f4ead0')); WR.F(13, 43, 20, 2, '#6a2a22'); WR.F(13, 48, 18, 1, '#8a7a6a'); WR.F(13, 52, 18, 1, '#8a7a6a'); WR.F(13, 56, 8, 1, '#8a7a6a'); WR.F(24, 55, 8, 4, '#c0392b');
+        // the Treaty, on the left wall
+        WL.F(7, 38, 30, 28, WL.D('#7a4c2a')); WL.F(8, 39, 28, 26, WL.D('#f0e0b0')); [43, 47, 51, 55].forEach(function (v) { WL.F(11, v, 22, 1, '#6a5a4a'); }); WL.F(26, 58, 6, 4, '#3a2a30'); WL.F(14, 59, 2, 2, '#3a2a30'); WL.F(17, 59, 2, 2, '#3a2a30'); WL.F(20, 59, 2, 2, '#3a2a30');
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+    // the throne: a velvet cushion on a stool, and the cat
+    var T0 = { x0: 3.2, y0: 1.7, x1: 4.3, y1: 2.8 }; shadowOn(g, 3.75, 2.3, 24, 8);
+    box(g, T0.x0 + 0.1, T0.y0 + 0.1, T0.x1 - 0.1, T0.y1 - 0.1, 0, 14, '#6a4a30', '#5a3a24', '#4a2c1c'); box(g, T0.x0, T0.y0, T0.x1, T0.y1, 14, 22, '#c0392b', '#9a2a22', '#7a1c18');
+    var cp = P(3.75, 2.25, 22); R(g, cp[0] - 15, cp[1] - 1, 30, 1, '#f2c232');
+    ell(g, cp[0], cp[1] - 12, 11, 12, OUT); ell(g, cp[0], cp[1] - 12, 10, 11, '#d88a3c'); ell(g, cp[0], cp[1] - 8, 6, 7, '#f2dcb0'); R(g, cp[0] - 8, cp[1] - 14, 2, 8, '#a8602a'); R(g, cp[0] + 6, cp[1] - 14, 2, 8, '#a8602a'); R(g, cp[0] - 3, cp[1] - 21, 6, 1, '#a8602a');
+    ell(g, cp[0] - 1, cp[1] - 25, 8, 7, OUT); ell(g, cp[0] - 1, cp[1] - 25, 7, 6, '#d88a3c'); R(g, cp[0] - 8, cp[1] - 33, 4, 5, OUT); R(g, cp[0] - 7, cp[1] - 32, 2, 4, '#d88a3c'); R(g, cp[0] + 3, cp[1] - 33, 4, 5, OUT); R(g, cp[0] + 4, cp[1] - 32, 2, 4, '#d88a3c');
+    R(g, cp[0] - 5, cp[1] - 27, 3, 2, '#7ad07a'); R(g, cp[0] + 1, cp[1] - 27, 3, 2, '#7ad07a'); R(g, cp[0] - 4, cp[1] - 27, 1, 2, '#1a1218'); R(g, cp[0] + 2, cp[1] - 27, 1, 2, '#1a1218'); R(g, cp[0] - 2, cp[1] - 23, 2, 1, '#e0707a');
+    R(g, cp[0] - 5, cp[1] - 37, 11, 5, '#f2c232'); R(g, cp[0] - 5, cp[1] - 37, 2, 2, '#f2c232'); R(g, cp[0] - 1, cp[1] - 38, 2, 2, '#f2c232'); R(g, cp[0] + 4, cp[1] - 37, 2, 2, '#f2c232');   // a paper crown
+    line(g, cp[0] + 10, cp[1] - 4, cp[0] + 18, cp[1] - 12, '#d88a3c'); line(g, cp[0] + 18, cp[1] - 12, cp[0] + 16, cp[1] - 22, '#d88a3c');
+    art.catAt = [cp[0], cp[1] - 25];
+    var tz = boxRect(T0.x0, T0.y0, T0.x1, T0.y1, 0, 44, 6);
+    add({ x: tz.x, y: tz.y, w: tz.w, h: tz.h, texts: ['The cat is in charge. It looks at you the way a cat looks at a very small bureaucrat.', 'A slow blink. This is, from a cat, a signed permit. You may stay for ten minutes.', 'The paper crown is on straight. Do not mention the crown.'] });
+    // the mouse council: a thimble-sized table with tiny stools
+    var mt = P(1.7, 0.7, 0); shadowOn(g, 1.7, 0.7, 9, 3);
+    R(g, mt[0] - 7, mt[1] - 9, 14, 3, OUT); R(g, mt[0] - 6, mt[1] - 9, 12, 2, '#c89a64'); R(g, mt[0] - 5, mt[1] - 6, 2, 6, '#7a4c2a'); R(g, mt[0] + 4, mt[1] - 6, 2, 6, '#7a4c2a');
+    [[-9, '#c8c4d0'], [10, '#8a7a6a'], [0, '#e8dcc0']].forEach(function (m, j) { var mx = mt[0] + m[0], my = mt[1] - (j === 2 ? 14 : 3); ell(g, mx, my, 3, 2, OUT); ell(g, mx, my, 2, 1, m[1]); R(g, mx + (j === 0 ? -3 : 2), my - 3, 2, 2, m[1]); });
+    add({ x: mt[0] - 18, y: mt[1] - 20, w: 36, h: 24, texts: ['The mouse council meets here, in a quorum of three. The cat attends "as an observer". The mice have stopped asking it to leave.', 'The agenda is, in teeny letters: "1. The cat. 2. The cat\'s opinion. 3. Cheese."'] });
+    // a food bowl and a scratching post
+    var fb = P(5.4, 3.6, 0); shadowOn(g, 5.4, 3.6, 10, 3); ell(g, fb[0], fb[1] - 3, 8, 3, OUT); ell(g, fb[0], fb[1] - 3, 7, 2, '#8cc6dd'); R(g, fb[0] - 3, fb[1] - 5, 6, 1, '#f4f0e8'); R(g, fb[0] - 2, fb[1] - 4, 4, 1, '#8a92a8');
+    add({ x: fb[0] - 10, y: fb[1] - 10, w: 20, h: 14, texts: ['A bowl with "THE CAT" painted on the side. Underneath, smaller: "(NOT A VISITOR)."'] });
+    var sp = P(0.9, 4.4, 0); shadowOn(g, 0.9, 4.4, 9, 3); R(g, sp[0] - 5, sp[1] - 3, 10, 3, OUT); R(g, sp[0] - 4, sp[1] - 3, 8, 2, '#6a4a30'); R(g, sp[0] - 3, sp[1] - 26, 6, 24, OUT); R(g, sp[0] - 2, sp[1] - 25, 4, 22, '#c8a870'); for (i = 0; i < 9; i++) R(g, sp[0] - 2, sp[1] - 24 + i * 2.5, 4, 1, '#a88850');
+    add({ x: sp[0] - 8, y: sp[1] - 28, w: 16, h: 32, texts: ['A scratching post, shredded to the shape of a small and angry hurricane.'] });
+    // the visitor log and the treaty
+    var lg = W('R', 24 / 16, 0, 52); add({ x: lg[0] - 18, y: lg[1] - 18, w: 36, h: 32, texts: ['The visitor log. "TODAY: 0. YESTERDAY: 0. THE DAY BEFORE: 0. (A CAT-SHAPED EXCEPTION: 1)." You are number one. Not zero.'] });
+    var tr = W('L', 1.4, 0, 52); art.eggs['quay-cat-treaty'] = { sx: tr[0] + 22, sy: tr[1] - 22 };
+    add({ x: tr[0] - 24, y: tr[1] - 24, w: 48, h: 44, egg: 'quay-cat-treaty', text: 'A treaty. "Clause 1: the cat is in charge. Clause 2: see clause 1." It is signed with one big paw print and, smaller, seven mouse paws.' });
+    exitDoor(add, 'quay-cat', 'Back out to the Quay. The door shuts itself. Firmly.');
+    halo(gg, cp[0], cp[1] - 20, 44, '#ffc070', 0.25);
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_K = art; return art;
+  }
+
+  // ---- people for the four houses ----
+  var MAUDIE = looks({ key: 'q-maudie', skin: 0xe8b890, hair: 0xd8d4d0, dress: 0x6a7a9a, hem: 0x4a5a7a, shawl: 0xd9483f, hat: 0x8a6a4a, glasses: true });
+  var OTTILIE = looks({ key: 'q-ottilie', skin: 0xe2ac7e, hair: 0x5a3a24, dress: 0xecd078, hem: 0xc8a840, shawl: 0xd9483f, hat: 0xd9483f, short: true });
+  var HOLLIS = looks({ key: 'q-hollis', skin: 0xd09a70, hair: 0x8a5a34, dress: 0x7a5a3a, hem: 0x5a3a22, shawl: 0x4f86e0, hat: 0xd8b450, beard: 0x8a5a34, wide: true });
+  var HATTIE = looks({ key: 'q-hattie', skin: 0xe2ac7e, hair: 0xb4581e, dress: 0xd9483f, hem: 0xa03a30, shawl: 0x3aa69c, hat: 0x3aa69c, short: true });
+  room({
+    key: 'quay-maudie', title: 'Maudie\'s Cottage', sub: 'A net-mender\'s loft on the Quay', subClosed: 'Empty. The nets are waiting.', paint: paintMaudie,
+    closed: function (sc, t) { return !home('maudie', t); },
+    windowLine: function () { return 'Through the window: the river, and a net on the pier that is gently mending itself. Maudie says it is not. It is.'; },
+    people: [{
+      name: 'Maudie Marl', role: 'Net-mender', look: MAUDIE, leaveAct: 'Heading out to the nets', awayAct: 'Out on the pier with her nets',
+      present: function (t) { return home('maudie', t); }, start: function (t) { return nightOf(t) ? 'bed' : 'frame'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.4, y: 3.9, face: 'down', act: 'Looking for her other needle', wait: [600, 900] },
+        frame: { x: 3.3, y: 1.15, face: 'up', anim: 'weave', act: 'Mending a net, one knot at a time', wait: [8000, 12000] },
+        table: { x: 3.65, y: 3.75, face: 'up', anim: 'sit', act: 'Having tea and not mentioning the cake', wait: [7000, 10000] },
+        floats: { x: 5.0, y: 2.4, face: 'right', anim: 'reach', act: 'Sorting floats by mood', wait: [4000, 6000] },
+        bed: { x: 1.75, y: 1.1, face: 'left', anim: 'sit', act: 'Asleep, dreaming of a perfect knot', wait: [12000, 18000] } },
+      edges: { door: ['mid'], mid: ['door', 'frame', 'table', 'floats', 'bed'], frame: ['mid', 'floats'], table: ['mid'], floats: ['mid', 'frame'], bed: ['mid'] },
+      next: function (at, t) { if (nightOf(t)) return 'bed'; var pool = ['frame', 'frame', 'table', 'floats'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        frame: ['Over, under, through. Gerald is a tricky one.'], table: ['Tea. And a crumb. For purposes unknown.'], floats: ['Red is for bold. Brown is for sulking. This one is for me.'],
+        bed: ['Zzz... forty knots a minute... forty-one...'], mid: ['Mind the net. It bites.'],
+        click: ['Come in, come in, mind the nets. They have opinions.', 'Corwin brings me the holes. I mend them. The fish are rather cross about the whole arrangement.'],
+        arrive: ['Home. Nets mended, fish insulted.'], leave: ['Off to the pier. The nets will not mend themselves. (They try.)']
+      }
+    }]
+  });
+  room({
+    key: 'quay-nettle', title: 'The Nettles\' House', sub: 'Ottilie\'s home on the Quay', subClosed: 'Empty. The swing is still swinging.', paint: paintNettle,
+    closed: function (sc, t) { return !home('ottilie', t); },
+    windowLine: function () { return 'Through the window: a duck on the step, looking in. It is a regular. It has a cushion.'; },
+    build: function (sc) { ambience(sc, 'cottage'); sc.steam = 1200; sc.zz = 1600; },
+    people: [{
+      name: 'Ottilie Nettle', role: 'A child of the Quay', look: OTTILIE, leaveAct: 'Off to see the ducks', awayAct: 'Out on the Quay, with the ducks',
+      present: function (t) { return home('ottilie', t); }, start: function (t) { return nightOf(t) ? 'bed' : 'swing'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.4, y: 4.2, face: 'down', act: 'Hopping about', wait: [500, 800] },
+        swing: { x: 3.7, y: 2.4, face: 'up', anim: 'sit', act: 'Swinging, loudly, indoors', wait: [7000, 10000] },
+        boats: { x: 3.5, y: 3.8, face: 'down', anim: 'reach', act: 'Commanding the toy fleet', wait: [6000, 9000] },
+        map: { x: 1.9, y: 1.7, face: 'left', anim: 'read', act: 'Adding "more ducks" to her map', wait: [5000, 7000] },
+        bed: { x: 1.75, y: 1.0, face: 'left', anim: 'sit', act: 'Asleep, with her ducks sorted by importance', wait: [12000, 18000] } },
+      edges: { door: ['mid'], mid: ['door', 'swing', 'boats', 'map', 'bed'], swing: ['mid'], boats: ['mid'], map: ['mid', 'bed'], bed: ['mid', 'map'] },
+      next: function (at, t) { if (nightOf(t)) return 'bed'; var pool = ['swing', 'boats', 'map'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        swing: ['Higher! Higher! The ceiling is only a suggestion!'], boats: ['Fire! No, not at Corwin. At the cat. No. At the sofa.'], map: ['"Here be ducks." Also "here be more ducks." Also "ducks, probably."'],
+        bed: ['Zzz... ducks... in a line... zzz.'], mid: ['I am a pirate. Also a queen. Also a duck.'],
+        click: ['Hello! Do you like ducks? Say yes. Say yes.', 'Mum says I am not allowed to swing on the beam. The beam says it is fine.'],
+        arrive: ['Home! Is it tea yet? It is always tea.'], leave: ['Off to see the ducks! Back for tea. Probably.']
+      }
+    }]
+  });
+  room({
+    key: 'quay-brake', title: 'The Brakes\' Farmhouse', sub: 'Hollis and Hattie\'s, on the Quay', subClosed: 'Empty. The stew is nearly ready.', paint: paintBrake,
+    closed: function (sc, t) { return !home('hollis', t) && !home('hattie', t); },
+    windowLine: function () { return 'Through the window: the barn, the pens, and a hen sitting on the fence looking back at the house. It is Houdini. She is plotting.'; },
+    people: [{
+      name: 'Hollis Brake', role: 'Farmer', look: HOLLIS, leaveAct: 'Heading out to the farm', awayAct: 'Out on the farm',
+      present: function (t) { return home('hollis', t); }, start: function (t) { return nightOf(t) ? 'bed' : 'range'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.2, y: 3.9, face: 'down', act: 'Looking for his other boot', wait: [600, 900] },
+        range: { x: 2.9, y: 1.3, face: 'up', anim: 'brew', act: 'Stirring a stew that is nearly ready', wait: [7000, 10000] },
+        table: { x: 3.6, y: 3.7, face: 'up', anim: 'sit', act: 'Counting hens (again)', wait: [7000, 10000] },
+        boots: { x: 1.0, y: 4.0, face: 'down', anim: 'reach', act: 'Choosing the correct muddy boots', wait: [4000, 5000] },
+        bed: { x: 1.8, y: 1.1, face: 'left', anim: 'sit', act: 'Asleep, with a pitchfork nearby, just in case', wait: [12000, 18000] } },
+      edges: { door: ['mid'], mid: ['door', 'range', 'table', 'boots', 'bed'], range: ['mid'], table: ['mid'], boots: ['mid'], bed: ['mid'] },
+      next: function (at, t) { if (nightOf(t)) return 'bed'; var pool = ['range', 'table', 'boots'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        range: ['Stir, stir. It is nearly ready. It has been nearly ready since breakfast.'], table: ['Three hens, and a half. The half is Houdini. Nobody knows which half.'], boots: ['Muddy. Muddier. The muddy one.'],
+        bed: ['Zzz... sheep... one, two... Woollier, jump the fence... zzz.'], mid: ['Mind the hay. It is everywhere. It is a lifestyle.'],
+        click: ['Come in, come in. Do not sit on the hay chair. Hattie says it is hers, and it is.', 'I wanted a cow on the door knocker. Hattie won the vote. A fish. A FISH. On a farm.'],
+        arrive: ['In from the farm. The cow is happy. The hens are not. They are never.'], leave: ['Off to the farm. If a hen is in the house, it is not my hen.']
+      }
+    }, {
+      name: 'Hattie Brake', role: 'The farmer\'s daughter', look: HATTIE, leaveAct: 'Off to feed the chickens', awayAct: 'Out on the farm, chasing Houdini',
+      present: function (t) { return home('hattie', t); }, start: function (t) { return nightOf(t) ? 'chair' : 'table'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.5, y: 4.3, face: 'down', act: 'Looking for Houdini', wait: [500, 800] },
+        table: { x: 3.6, y: 2.0, face: 'down', anim: 'read', act: 'Writing a plan to farm the whole forest, with permission from the trees', wait: [8000, 12000] },
+        chair: { x: 5.45, y: 3.5, face: 'up', anim: 'sit', act: 'Sitting in her hay chair, keeping watch for Houdini', wait: [10000, 14000] },
+        chart: { x: 2.0, y: 0.9, face: 'up', anim: 'reach', act: 'Updating the animals\' name chart', wait: [4000, 5000] } },
+      edges: { door: ['mid'], mid: ['door', 'table', 'chair', 'chart'], table: ['mid'], chair: ['mid'], chart: ['mid', 'table'] },
+      next: function (at, t) { if (nightOf(t)) return 'chair'; var pool = ['table', 'chair', 'chart'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        table: ['Chapter one: ask the trees nicely. Chapter two: bring a biscuit.'], chair: ['Quiet. If Houdini comes back, she will try to sit here. She will fail.'], chart: ['Wool. Woollier. Mr. Fleece. Buttercup. Henrietta. Dot. Pepper. Houdini. Houdini?'],
+        mid: ['Have you seen a very smug hen?'],
+        click: ['Hi! I named all the animals. Even the ones that bite.', 'One day I will farm the whole forest. With permission from the trees. I am writing to them.'],
+        arrive: ['In for lunch. Houdini is on the roof. Do not look.'], leave: ['Off to find Houdini. And feed the others. Mostly find Houdini.']
+      }
+    }]
+  });
+  room({
+    key: 'quay-cat', title: 'The Cat\'s House', sub: 'A shut-up cottage, in new management', subClosed: 'Closed. The cat is in a meeting.', paint: paintCat,
+    closed: function () { return false; },
+    windowLine: function () { return 'Through the window: the Quay, very small, as seen by someone who owns it.'; },
+    build: function (sc) { ambience(sc, 'cottage'); sc.steam = 1200; sc.zz = 1600; },
+    people: []
   });
 })();

@@ -6,8 +6,10 @@
  * API: install(scene, { getTime, isFound(id), onEgg(id), onSight(id), onInfo(info) }), update(time, delta),
  *      enter() (from the Quay) / leave() (back to the Quay) / active() / ready()
  * The hidden glade: after dark, wake the firefly lantern and tap the swarm where it gathers, three times. The roots part and the
- * glade stays open (localStorage 'griffinwood-forest-v1'; "Reset Easter eggs" closes it). The sealed door at the back is only a
- * tease for a later version.
+ * glade stays open (localStorage 'griffinwood-forest-v1' = 'open'; "Reset Easter eggs" closes it).
+ * v27: the sealed door at the back of the glade opens with a firefly key. After dark, tap the door: three fireflies slip out and settle at
+ * the stream, the lantern and the pool. Tap them in the order the carvings show (wave, lamp, ring). The door slides aside (storage value
+ * 'door') and leads on to the Sunken Garden (js/garden.js, GW.Garden). Forest.pass() goes in, Forest.resume() comes back.
  */
 (function () {
   'use strict';
@@ -27,6 +29,7 @@
   function safe(name, fn) { try { return fn(); } catch (e) { warn(name, e && e.message ? e.message : e); return null; } }
 
   var L = {
+    keyOrder: ['stream', 'lantern', 'pool'],               // v27: the carvings: a wave, a lamp, a ring
     arch: { gx: 2, gy: 17 },
     // winding dirt path (cell points): arch -> lantern -> stepping stones -> stone head
     path: [[2, 17], [5, 15.5], [7, 13], [8.5, 11.5], [11, 11.5], [14, 12], [16.5, 12.5]],
@@ -50,10 +53,13 @@
   Forest.active = function () { return !!S.active; };
   Forest.ready = function () { return !!S.ready; };
 
-  function openSaved() { try { return localStorage.getItem(KEY) === 'open'; } catch (e) { return false; } }
-  function saveOpen() { try { localStorage.setItem(KEY, 'open'); } catch (e) { /* private mode */ } }
-  Forest.clear = function () { try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ } S.open = false; };
+  function openSaved() { try { var v = localStorage.getItem(KEY); return v === 'open' || v === 'door'; } catch (e) { return false; } }
+  function doorSaved() { try { return localStorage.getItem(KEY) === 'door'; } catch (e) { return false; } }
+  function saveOpen() { try { if (localStorage.getItem(KEY) !== 'door') localStorage.setItem(KEY, 'open'); } catch (e) { /* private mode */ } }
+  function saveDoor() { try { localStorage.setItem(KEY, 'door'); } catch (e) { /* private mode */ } }
+  Forest.clear = function () { try { localStorage.removeItem(KEY); } catch (e) { /* private mode */ } S.open = false; S.doorOpen = false; };
   Forest.isOpen = function () { return !!S.open; };
+  Forest.doorOpen = function () { return !!S.doorOpen; };
 
   // ---------- drawing helpers ----------
   function reg(o) { S.objs.push(o); return o; }
@@ -154,6 +160,8 @@
     return { c: o.c, ax: 35, ay: 66 };
   }
   Forest.archArt = function () { IA = IA || GW.IslandArt; return artArch(); };
+  // v27: shared pixel-art pieces for the Sunken Garden (js/garden.js)
+  Forest.kit = function () { IA = IA || GW.IslandArt; return { ell: ell, LEAF: LEAF, tree: artTree, pillar: artPillar, stone: artStone, shaft: artShaft, doorOpen: artDoorOpen, head: artHead }; };
   function artLantern() {
     var o = IA.cnv(18, 36), g = o.g;
     IA.R(g, 8, 12, 2, 23, 0x6a4a32); IA.R(g, 5, 34, 8, 2, 0x4a3226);
@@ -202,6 +210,20 @@
     for (i = 0; i < 8; i++) { var a = i / 8 * 6.283; IA.R(g, 37 + Math.cos(a) * 11, 40 + Math.sin(a) * 11, 3, 3, 0x7fe0c0); }
     ell(g, 38, 41, 4, 4, 0x1a2030); IA.R(g, 37, 40, 3, 3, 0xbfffe8);
     for (i = 0; i < 9; i++) { var x = 5 + i * 8, y; for (y = 4; y < 20 + r() * 34; y++) if (x < 24 || x > 50 || y < 16) IA.R(g, x + Math.sin(y * 0.2 + i) * 3, y, 3, 1, 0x4a3226); }
+    for (i = 0; i < 70; i++) IA.R(g, 8 + r() * 60, 2 + r() * 14, 3, 2, r() < 0.5 ? 0x3f7a42 : 0x4f8a48);
+    IA.outlinePx(o, 0x102420);
+    return { c: o.c, ax: 38, ay: 72 };
+  }
+  function artDoorOpen() {                              // v27: the same stone frame, the slabs slid aside, green-gold light beyond
+    var o = IA.cnv(76, 78), g = o.g, i, r = IA.rng(3), y;
+    ell(g, 38, 32, 30, 28, 0x5c6274); IA.R(g, 8, 32, 61, 42, 0x5c6274);
+    ell(g, 38, 34, 23, 22, 0x1c2a22); IA.R(g, 15, 34, 47, 40, 0x1c2a22);
+    for (y = 14; y < 74; y++) { var k = (y - 14) / 60, w = Math.round(21 * (1 - 0.1 * k)); IA.R(g, 38 - w, y, w * 2, 1, k < 0.25 ? 0x2e4a34 : k < 0.6 ? 0x3c6a3e : 0x58903e); }
+    for (i = 0; i < 5; i++) IA.R(g, 20 + i * 2, 66 + i, 38 - i * 4, 1, 0x7a8294);
+    for (i = 0; i < 3; i++) IA.R(g, 30 + i * 8, 44 + i * 4, 3, 3, i % 2 ? 0xfff0b0 : 0xbfffe8);
+    IA.R(g, 8, 32, 8, 42, 0x4a5062); IA.R(g, 8, 32, 3, 42, 0x7c8292); IA.R(g, 61, 32, 8, 42, 0x3a4052);
+    for (i = 0; i < 8; i++) { var a = i / 8 * 6.283; IA.R(g, 37 + Math.cos(a) * 11, 40 + Math.sin(a) * 11, 3, 3, 0x7fe0c0); }
+    for (i = 0; i < 9; i++) { var x = 5 + i * 8, yy; for (yy = 4; yy < 14 + r() * 14; yy++) if (x < 20 || x > 54 || yy < 12) IA.R(g, x + Math.sin(yy * 0.2 + i) * 3, yy, 3, 1, 0x4a3226); }
     for (i = 0; i < 70; i++) IA.R(g, 8 + r() * 60, 2 + r() * 14, 3, 2, r() < 0.5 ? 0x3f7a42 : 0x4f8a48);
     IA.outlinePx(o, 0x102420);
     return { c: o.c, ax: 38, ay: 72 };
@@ -360,6 +382,59 @@
     gladeZones();
   }
   function gladeZones() { S.zones.forEach(function (z) { if (z.glade) z.off = !S.open; if (z.id === 'roots' || z.id === 'cover') z.off = S.open; }); }
+  // ---------- v27: the firefly key ----------
+  function doorPos() { var p = iso(L.door.gx, L.door.gy); return { x: p.x, y: p.y - 40 }; }
+  function socketPos(i) { var p = iso(L.door.gx, L.door.gy), a = -1.5708 + i * 2.0944; return { x: p.x - 2 + Math.cos(a) * 22, y: p.y - 64 + Math.sin(a) * 22 }; }
+  function keyTarget(id) {
+    var p;
+    if (id === 'stream') { p = iso(streamU(6.5), 6.5); return { x: p.x, y: p.y - 34 }; }
+    if (id === 'lantern') { return swarmHome(); }
+    p = iso(L.pool.gx + 1.6, L.pool.gy + 1.6); return { x: p.x, y: p.y - 26 };
+  }
+  function doorTap(z) {
+    if (S.doorOpen) { if (!Forest.pass()) zsay(z, 'The way on is open, but the air beyond is still settling. Try again in a moment.'); return; }
+    if (S.night <= 0.5) return zsay(z, 'Carvings cover the stone: a wave, a lamp, a ring. By day they are only carvings. They look as though they would glow in the dark.');
+    if (S.key.on) return zsay(z, 'Three lights are waiting out there. Tap them in the carvings\' order: the wave, the lamp, the ring.');
+    startKey(); zsay(z, 'The carvings glow: a wave, a lamp, a ring. Three fireflies slip out of the cracks and drift away. Follow them, in that order.');
+  }
+  function launchBit(b, i) { var d = doorPos(); b.x = d.x; b.y = d.y; b.from = { x: d.x, y: d.y }; b.to = keyTarget(b.id); b.t = 0; b.done = false; b.home = false; }
+  function startKey() { var K = S.key; K.on = true; K.step = 0; K.wait = 0; K.bits.forEach(launchBit); }
+  function stopKey() { var K = S.key; K.on = false; K.step = 0; K.wait = 0; K.bits.forEach(function (b) { b.done = false; }); }
+  function keyTap(id) {
+    var K = S.key, b = K.bits.filter(function (q) { return q.id === id; })[0];
+    if (!K.on || !b || b.t < 1 || b.done || K.wait !== 0 || K.step >= 3) return;
+    if (L.keyOrder[K.step] === id) {
+      b.done = true; b.from = { x: b.x, y: b.y }; b.to = socketPos(K.step); b.t = 0; K.step++;
+      safe('sfx', function () { if (GW.Audio && GW.Audio.sfx) GW.Audio.sfx('egg'); });
+      if (K.step >= 3) K.wait = -1; else say(b.x, b.y - 22, K.step === 1 ? 'It settles into the first socket with a tiny click. Two to go.' : 'Second socket, lit. One more.');
+    } else {
+      say(b.x, b.y - 22, 'The fireflies giggle and flicker back to the door. Wave, then lamp, then ring: try that order.');
+      K.wait = 1700; K.bits.forEach(function (q) { q.from = { x: q.x, y: q.y }; q.to = doorPos(); q.t = 0; q.done = false; });
+    }
+  }
+  function openDoor(quiet) {
+    S.doorOpen = true; S.key.on = false; saveDoor();
+    S.doorImg.setTexture('fo-doorOpen'); S.doorZone.label = 'Open door · into the Sunken Garden';
+    if (!quiet) { var p = doorPos(); say(p.x, p.y - 50, 'The roots lift, the carvings blaze, and the great door slides aside. Beyond it: green light, and the smell of rain on old stone.'); }
+  }
+  Forest.pass = function () {
+    if (!S.ready || !S.active || S.moving || !S.doorOpen || !GW.Garden || !GW.Garden.ready || !GW.Garden.ready()) return false;
+    transition(function () {
+      S.active = false; setHover(null);
+      if (S.tip) { safe('tip', function () { S.tip.destroy(); }); S.tip = null; }
+      setVisibleAll(false); moveGrade(false); amb(null);
+      safe('garden', function () { GW.Garden.enter({ fade: false }); });
+    });
+    return true;
+  };
+  Forest.resume = function () {                                            // back from the garden, through the open door
+    if (!S.ready || S.active) return false;
+    var cam = S.scene.cameras.main, a = iso(L.door.gx + 2.6, L.door.gy + 2.6);
+    S.active = true; setVisibleAll(true); dayState(); moveGrade(true);
+    cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); cam.centerOn(a.x, a.y - 20);
+    S.stage = -1; applySeason(); applyGlade(); amb('forest');
+    return true;
+  };
   function applyGlade() {
     var k = S.open ? clamp(S.opening, 0, 1) : 0;
     S.cover.setAlpha(1 - k).setVisible(S.active && k < 1);
@@ -460,9 +535,10 @@
     S.cover = reg(sc.add.image(gp.x, gp.y - 10, tex('fo-cover', C.c)).setScale(2.6).setDepth(depth(L.gate.gx, L.gate.gy) + 4));
     zone('cover', gp.x, gp.y - 14, 260, 150, { pri: 2, lines: ['The leaves here grow so thick you cannot see in. Somewhere inside, water drips.'] });
     // inside the glade
-    var D = art('door', artDoor), dp = iso(L.door.gx, L.door.gy); put('door', D, L.door.gx, L.door.gy);
+    var D = art('door', artDoor), dp = iso(L.door.gx, L.door.gy); S.doorImg = put('door', D, L.door.gx, L.door.gy);
+    var D2 = art('doorOpen', artDoorOpen); tex('fo-doorOpen', D2.c);
     S.doorGlow = glow(dp.x, dp.y - 62, 70, 70, '127,224,192', depth(L.door.gx, L.door.gy) + 2);
-    zone('door', dp.x, dp.y - 66, 110, 130, { label: 'Sealed stone door', pri: 4, lines: ['A door older than the castle, held shut by roots. A voice, very faint: "Not yet. Come back when the wood is deeper."', 'The ring of runes glows, then loses its nerve. Whatever lies past here is for another day.'] }).glade = true;
+    S.doorZone = zone('door', dp.x, dp.y - 66, 110, 130, { label: 'Sealed stone door', pri: 4, act: doorTap }); S.doorZone.glade = true;
     var Pl = art('pool', artPool); put('pool', Pl, L.pool.gx, L.pool.gy, DEPTH.decal + 3); p = iso(L.pool.gx, L.pool.gy);
     zone('pool', p.x, p.y, 120, 60, { label: 'Still pool', pri: 5, act: function (z) { zsay(z, S.night > 0.5 ? 'In the still water: the castle, the Quay, every lit window... and one extra light, deep under the roots.' : 'The pool shows the sky, the leaves, and you. You, it says, have leaf in your hair.'); egg('forest-glade-pool'); } }).glade = true;
     for (i = 0; i < 8; i++) {
@@ -508,6 +584,13 @@
     F.halo = glow(h.x, h.y, 80, 70, '230,255,120', DEPTH.glow + 1);
     for (i = 0; i < 11; i++) F.bits.push(glow(h.x, h.y, 11, 11, '255,250,170', DEPTH.glow + 2));
     F.zone = zone('swarm', h.x, h.y, 76, 66, { label: 'Fireflies', pri: 6, act: tapSwarm }); F.zone.off = true;
+    var d = doorPos(), K = S.key = { on: false, step: 0, wait: 0, bits: [] };
+    L.keyOrder.forEach(function (id) {
+      var b = { id: id, x: d.x, y: d.y, from: d, to: d, t: 1, done: false, ph: Math.random() * 6 };
+      b.halo = glow(d.x, d.y, 54, 54, '150,255,200', DEPTH.glow + 1); b.dot = glow(d.x, d.y, 16, 16, '255,250,170', DEPTH.glow + 3);
+      b.zone = zone('kfly-' + id, d.x, d.y, 60, 56, { label: 'Firefly', pri: 7, act: function () { keyTap(id); } }); b.zone.off = true;
+      K.bits.push(b);
+    });
   }
   function buildZones() {
     var p = iso(streamU(17), 17); zone('stream', p.x, p.y, 120, 60, { label: 'Stream', lines: ['The stream is cold, clear and in no hurry whatsoever.', 'A leaf boat goes past with a snail-sized captain. No, probably just a leaf.'] });
@@ -539,10 +622,11 @@
     if (!scene || !scene.add || !IA) { warn('install skipped'); return Forest; }
     S.installed = true; S.scene = scene; S.opts = opts || {};
     S.getTime = S.opts.getTime || function () { return scene.timeOfDay != null ? scene.timeOfDay : 0.3; };
-    S.objs = []; S.zones = []; S.leafy = []; S.snow = []; ART = {}; S.stage = -1; S.open = false; S.opening = 0;
+    S.objs = []; S.zones = []; S.leafy = []; S.snow = []; ART = {}; S.stage = -1; S.open = false; S.opening = 0; S.doorOpen = false;
     safe('ground', buildGround); safe('trees', buildTrees); safe('things', buildThings); safe('creatures', buildCreatures); safe('fx', buildFx); safe('zones', buildZones);
     safe('input', installInput);
     if (openSaved()) { S.open = true; S.opening = 1; }
+    if (doorSaved()) safe('door', function () { openDoor(true); });
     gladeZones();
     setVisibleAll(false);
     S.ready = true;
@@ -613,6 +697,19 @@
     transition(swapOut); return true;
   };
 
+  function updateKey(time, dt, n) {
+    var K = S.key;
+    if (K.on && n <= 0.5) stopKey();                                      // dawn sends the key fireflies home
+    if (K.wait > 0) { K.wait -= dt; if (K.wait <= 0) { K.wait = 0; K.bits.forEach(launchBit); K.step = 0; } }
+    if (K.wait === -1) { var allIn = K.bits.every(function (b) { return b.t >= 1; }); if (allIn) { K.wait = 0; openDoor(false); } }
+    K.bits.forEach(function (b, j) {
+      var vis = K.on || (S.doorOpen && b.done);
+      if (K.on) { b.t = Math.min(1, b.t + dt / 1700); var k = b.t * b.t * (3 - 2 * b.t); b.x = b.from.x + (b.to.x - b.from.x) * k; b.y = b.from.y + (b.to.y - b.from.y) * k - Math.sin(k * Math.PI) * 26; }
+      var wob = b.done ? 0 : 1, px = b.x + Math.cos(time * 0.003 + b.ph) * 5 * wob, py = b.y + Math.sin(time * 0.0041 + b.ph) * 4 * wob;
+      b.dot.setPosition(px, py).setAlpha(vis ? 0.95 : 0); b.halo.setPosition(px, py).setAlpha(vis ? (b.done ? 0.7 : 0.4 + 0.15 * Math.sin(time * 0.005 + j)) : 0);
+      b.zone.off = !(K.on && b.t >= 1 && !b.done && K.wait === 0); moveZone(b.zone, b.x, b.y);
+    });
+  }
   Forest.update = function (time, delta) {
     if (!S.ready || !S.active) return;
     safe('update', function () {
@@ -626,7 +723,8 @@
         m.img.setPosition(m.x + Math.sin(time * m.sp + m.ph) * 34, m.y + Math.cos(time * m.sp * 1.7 + m.ph) * 18)
           .setAlpha((n + 0.5 * S.dusk) * Math.max(0, Math.sin(time * 0.002 + m.ph * 3)) * 0.8);
       });
-      S.doorGlow.setAlpha(S.open ? 0.25 + 0.3 * n + 0.12 * Math.sin(time * 0.002) : 0);
+      S.doorGlow.setAlpha(S.doorOpen ? 0.4 + 0.25 * n + 0.1 * Math.sin(time * 0.002) : S.open ? 0.25 + 0.3 * n + 0.12 * Math.sin(time * 0.002) : 0);
+      updateKey(time, dt, n);
       // dawn sends an unfinished swarm home
       if (n <= 0.5 && S.stage >= 0) S.stage = -1;
       var out = S.stage >= 0;

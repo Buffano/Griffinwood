@@ -784,7 +784,7 @@
     L.houses.forEach(function (h) {
       var at = S.houseAt[h.id];
       zone('house-' + h.id, at.x, at.y, h.side === 'w' ? 110 : 150, 110, { label: '', lines: LINES[h.id], pri: 1, act: h.id === 'shut' ? catTap : null });
-      if (ROOM_OF[h.id]) { var d = doorOf(h).plane, dp = iso(d.gx, d.gy), nm = { corwin: 'Corwin\'s cottage', elsie: 'Elsie\'s cottage', dunstan: 'The lamplighter\'s house' }[h.id];
+      if (ROOM_OF[h.id]) { var d = doorOf(h).plane, dp = iso(d.gx, d.gy), nm = { corwin: 'Corwin\'s cottage', elsie: 'Elsie\'s cottage', dunstan: 'The lamplighter\'s house', maudie: 'Maudie\'s cottage', nettle: 'The Nettles\' house', 'new': 'The Brakes\' farmhouse', shut: 'The cat\'s house' }[h.id];
         zone('door-' + h.id, dp.x + (h.side === 'w' ? 8 : -6), dp.y - 22, 34, 50, { label: nm + ' · go in', pri: 5, act: function (z) { goRoom(h.id, (z.x0 + z.x1) / 2, z.y0); } }); }
     });
     zone('tub', S.tub.img.x, S.tub.img.y - 40, 70, 90, { label: 'HMS Not Sinking', lines: LINES.tub, pri: 3, act: tubTap });
@@ -1028,9 +1028,10 @@
     Object.keys(S.crops).forEach(function (k) { S.crops[k].setVisible(S.active && k === s); });
     var aut = s === 'autumn'; S.scarecrow.setVisible(S.active && aut); S.holiday.setVisible(S.active && !aut);
   }
-  // doors into the three cottages that have rooms (js/interior-quay.js)
-  var ROOM_OF = { corwin: 'quay-corwin', elsie: 'quay-elsie', dunstan: 'quay-dunstan' };
+  // doors into the cottages that have rooms (js/interior-quay.js); the cat's house opens only once its night egg has been found
+  var ROOM_OF = { corwin: 'quay-corwin', elsie: 'quay-elsie', dunstan: 'quay-dunstan', maudie: 'quay-maudie', nettle: 'quay-nettle', 'new': 'quay-brake', shut: 'quay-cat' };   // v27: all seven houses
   function goRoom(id, wx, wy) {
+    if (id === 'shut' && !eggIsFound('quay-cat-in-charge')) { say(wx, wy - 30, 'The door will not budge. A paw-printed note: "NO VISITORS. (The cat sits up late. Ask at the window, after dark.)"'); return false; }
     var key = ROOM_OF[id], can = key && GW.Interior && typeof GW.Interior.go === 'function' && (!GW.Interior.rooms || GW.Interior.rooms().indexOf(key) >= 0);
     if (can) { try { GW.Interior.go(key); return true; } catch (e) { warn(key, e && e.message); } }
     say(wx, wy - 30, 'The door is locked. A note says: "Back soon. Probably."'); return false;
@@ -1197,7 +1198,7 @@
   function amb(v) { safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); }); }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
   function onOtherMap() {
-    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
+    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
   }
   function swapIn(via) {
     var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26, gy: 12 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
