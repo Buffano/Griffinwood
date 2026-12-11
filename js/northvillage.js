@@ -748,11 +748,14 @@
       zone('trail-sign', sp.x, sp.y - 50, 50, 84, { label: 'Signpost', pri: 3, lines: ['The signpost has four arms. "THE OLD WOOD". "APPLECROSS HILL". "MIND THE ROOTS". And one that just says "OOH".', 'Someone has carved a tiny snail under the arms. It is wearing a tower.'] });
     } else { var a0 = art('forest-arch', F.archArt); put('forest-arch', a0, ARCH.gx, ARCH.gy, 4); }
     zone('forest-arch', p.x, p.y - 46, 110, 112, { label: 'Woodland trail · into the Old Wood', pri: 6, act: function () { goForest(); } });
-    // v28: the field gate at the end of the cart track, the way to Applecross Hill (only flat fields stand behind it)
+    // v28: the way to Applecross Hill at the end of the cart track (only flat fields stand behind it). v28.1: an apple cart, not a field gate
     var OAr = GW.OrchardArt;
-    if (OAr && OAr.fieldGate) { var fg = art('orchard-gate', function () { return OAr.fieldGate(false); }); put('orchard-gate', fg, ORCH.gx, ORCH.gy, 4); }
+    if (OAr && OAr.appleCart) {
+      var ac = art('apple-cart', function () { return OAr.appleCart(false, false); }), acw = art('apple-cart-w', function () { return OAr.appleCart(false, true); });
+      tex('nv-apple-cart-w', acw.c); S.appleCart = put('apple-cart', ac, ORCH.gx, ORCH.gy, 4); shadow(ORCH.gx + 0.1, ORCH.gy + 0.3, 90, 34);
+    }
     var og = iso(ORCH.gx, ORCH.gy);
-    zone('orchard-gate', og.x, og.y - 22, 96, 66, { label: 'Field gate · to Applecross Hill', pri: 6, act: function () { goOrchard(); } });
+    zone('orchard-gate', og.x, og.y - 30, 100, 72, { label: 'Apple cart · to Applecross Hill', pri: 6, act: function () { goOrchard(); } });
   }
   var ORCH = { gx: 21, gy: 22.1 };
   L.orchardGate = ORCH;
@@ -1323,6 +1326,7 @@
     var w = s === 'winter';
     for (var i = 0; i < S.snow.length; i++) S.snow[i].setVisible(S.active && w);
     applyFarmSeason(s);
+    if (S.appleCart) S.appleCart.setTexture(w ? 'nv-apple-cart-w' : 'nv-apple-cart');
     var tint = { winter: 0xdde6f2, autumn: 0xffc890, summer: 0xf4ffe0 }[s] || 0xffffff;            // frosted in winter, golden in autumn
     for (i = 0; i < S.leafy.length; i++) { try { if (tint === 0xffffff) S.leafy[i].clearTint(); else S.leafy[i].setTint(tint); } catch (e) { /* gone */ } }
   }

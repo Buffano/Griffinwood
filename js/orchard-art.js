@@ -305,4 +305,47 @@
       });
     });
   };
+  // v28.1: an apple cart, heaped with apples, standing where the field gates were (the way between the Quay and the hill).
+  // The cart runs along b (shafts towards +b); alongA turns it to run along a. snow = a white dusting on top (winter).
+  OA.appleCart = function (alongA, snow) {
+    ia(); return once('cart' + !!alongA + !!snow, function () {
+      function heap(a, b) { var k = 1 - (a * a) / 0.19 - (b * b) / 0.34; return k <= 0 ? -1 : 20 + 10 * Math.sqrt(k); }
+      function wheelR(b, z) { return Math.hypot((b + 0.05) * 16, z - 9); }
+      function solid(a0, b0, z) {
+        var a = alongA ? b0 : a0, b = alongA ? a0 : b0;
+        if (z < 0) return 0;
+        if (Math.abs(Math.abs(a) - 0.5) < 0.05 && wheelR(b, z) < 9) return 5;                            // wheels
+        if (Math.abs(a) < 0.48 && Math.abs(b) < 0.62) {
+          if (z >= 10 && z < 12) return 1;                                                                // floor
+          if (z >= 12 && z < 20 && (Math.abs(a) > 0.42 || Math.abs(b) > 0.56)) return 2;                  // sides
+          var hz = heap(a, b); if (z >= 12 && z < hz) return 3;                                           // the heap
+        }
+        if (z >= 9 && z < 11 && b > 0.6 && b < 1.5 && Math.abs(Math.abs(a) - 0.22) < 0.05) return 1;     // shafts
+        if (z < 10 && Math.abs(b + 0.5) < 0.05 && Math.abs(a) < 0.08) return 1;                           // a prop leg at the back
+        return 0;
+      }
+      function color(a0, b0, z, face, m, top) {
+        var a = alongA ? b0 : a0, b = alongA ? a0 : b0, hx = Math.floor((a0 - b0) * 16), hy = Math.floor((a0 + b0) * 8 - z);
+        if (m === 3) return snow && top ? 0xdfe8f2 : 0x7a1a1c;                                           // shade between the apples
+        if (m === 5) { var r = wheelR(b, z), ang = Math.atan2(z - 9, (b + 0.05) * 16); if (r > 7.2) return sh(IA.RAMP.wood, face, 0.5, hx, hy); if (r < 2) return sh(IA.RAMP.iron, face, 0.5, hx, hy); return Math.abs(Math.sin(ang * 3)) < 0.22 ? sh(IA.RAMP.wood, face, 0.1, hx, hy) : sh(IA.RAMP.wood, face, -1.4, hx, hy); }
+        if (m === 2 && face !== 'T' && z === 15) return 0x45281a;
+        return sh(IA.RAMP.wood, top ? 'T' : face, (m === 1 ? -0.2 : 0.3) + (z % 3 === 0 ? -0.5 : 0) + (h2(hx, z) - 0.5) * 0.4, hx, hy);
+      }
+      var o = IA.vox(alongA ? { a0: -0.7, a1: 1.6, b0: -0.75, b1: 0.75, zmax: 34, solid: solid, color: color, outline: OUT }
+                            : { a0: -0.75, a1: 0.75, b0: -0.7, b1: 1.6, zmax: 34, solid: solid, color: color, outline: OUT });
+      var g = o.c.getContext('2d'), r2 = IA.rng(31), list = [], a, b;
+      for (a = -0.38; a <= 0.38; a += 0.11) for (b = -0.52; b <= 0.52; b += 0.11) { var hz = heap(a, b); if (hz < 0) continue; var aa = alongA ? b : a, bb = alongA ? a : b; list.push([o.ax + (aa - bb) * 16 + (r2() - 0.5), o.ay + (aa + bb) * 8 - hz + 1, aa + bb]); }
+      list.sort(function (p, q) { return p[2] - q[2]; });
+      list.forEach(function (p, k) {
+        var green = r2() < 0.14, ramp = green ? [0x4a6a1a, 0x78a02a, 0xa8cc48, 0xd4ec7a] : [0x6a1418, 0xa82a26, 0xd84a3a, 0xf47a5a];
+        WA.orb(g, p[0], p[1], 2.1, 1.9, ramp); if (r2() < 0.3) P(g, Math.round(p[0]), Math.round(p[1]) - 2, 0x45281a);
+        if (snow && r2() < 0.6) { P(g, Math.round(p[0]), Math.round(p[1]) - 2, 0xf4f8ff); P(g, Math.round(p[0]) - 1, Math.round(p[1]) - 2, 0xe8f0fa); }
+      });
+      // a chalk slate hung on the side: an apple and an arrow
+      var sx = o.ax + (alongA ? 6 : -10), sy = o.ay - 15;
+      R(g, sx - 6, sy - 4, 12, 7, 0x2a2a30); R(g, sx - 5, sy - 3, 10, 5, 0x3a4040); P(g, sx - 3, sy - 1, 0xd84a3a); P(g, sx - 3, sy, 0xd84a3a); R(g, sx - 1, sy, 4, 1, 0xf4f0e8); P(g, sx + 2, sy - 1, 0xf4f0e8); P(g, sx + 2, sy + 1, 0xf4f0e8);
+      o.top = { x: 0, y: -34 };
+      return o;
+    });
+  };
 })();

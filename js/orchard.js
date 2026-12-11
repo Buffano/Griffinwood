@@ -1,5 +1,5 @@
 /* Griffinwood Village - js/orchard.js  (v28)  Applecross Hill: the orchard and the windmill, beyond the Quay farm
- * A small map drawn far off in the same Phaser scene (world x offset +48000). Reached through the field gate at the bottom of the Quay farm
+ * A small map drawn far off in the same Phaser scene (world x offset +48000). Reached by the apple cart at the bottom of the Quay farm (v28.1; it was a field gate)
  * (js/northvillage.js) and left the same way. Its pictures are painted the first time you go, behind the fade.
  * Plain browser script; attaches GW.Orchard. Needs js/island-art.js, js/wood-art.js, js/orchard-art.js. All art, names and jokes are original.
  *
@@ -31,7 +31,7 @@
   var L = {
     mill: { gx: 6, gy: 5 },
     lever: { gx: 7.55, gy: 6.65 },
-    gate: { gx: 11, gy: 19.4 },
+    gate: { gx: 11, gy: 19.1 },
     path: [[11, 19.6], [10.6, 16], [9, 12.5], [7.4, 9.6], [6.2, 7.6]],
     toPond: [[9.6, 13.9], [7.2, 15.6]], toBeds: [[10.7, 17.3], [13.1, 15.8]], toStile: [[8.4, 11.4], [13.9, 12.1]],
     pond: { gx: 4.2, gy: 14.4 }, bench: { gx: 6.4, gy: 17.6 },
@@ -268,9 +268,10 @@
     var pp = iso(L.pond.gx, L.pond.gy); zone('pond', pp.x, pp.y, 200, 90, { label: 'Duck pond', pri: 2, lines: ['A round pond with lily pads. A duck is asleep on one leg, on a lily pad, which is ambitious.', 'In the water: the windmill, upside down, turning the other way. Mabel says that one grinds pepper.', 'A frog says something rude and dives in before you can answer.'] });
     put('bench', OA.bench(), L.bench.gx, L.bench.gy); shadow(L.bench.gx, L.bench.gy, 60, 20);
     var bnp = iso(L.bench.gx, L.bench.gy); zone('bench', bnp.x, bnp.y - 14, 56, 36, { label: 'Bench', pri: 2, lines: ['A bench facing the pond. A little plaque: "FOR MABEL\'S FEET, WHICH HAVE EARNED IT."', 'From here you can see the whole hill, the windmill, and the Quay\'s chimneys beyond the trees.'] });
-    // the field gate back to the Quay
-    put('gate', OA.fieldGate(true), L.gate.gx, L.gate.gy); var gp = iso(L.gate.gx, L.gate.gy);
-    zone('gate', gp.x, gp.y - 20, 90, 64, { label: 'Field gate · back to the Quay', pri: 5, act: function () { Orchard.leave(); } });
+    // the apple cart back to the Quay (v28.1: it was a field gate)
+    S.cart = put('cart', OA.appleCart(false, false), L.gate.gx, L.gate.gy); tex('or-cart-w', OA.appleCart(false, true).c); shadow(L.gate.gx + 0.1, L.gate.gy + 0.3, 90, 34);
+    var gp = iso(L.gate.gx, L.gate.gy);
+    zone('gate', gp.x, gp.y - 30, 100, 72, { label: 'Apple cart · back to the Quay', pri: 5, act: function () { Orchard.leave(); } });
     // sacks of flour by the mill steps
     put('sacks', OA.sacks(), L.mill.gx - 1.0, L.mill.gy + 2.0); var skp = iso(L.mill.gx - 1.0, L.mill.gy + 2.0);
     zone('sacks', skp.x, skp.y - 16, 46, 34, { label: 'Flour sacks', pri: 3, lines: ['Sacks of flour stamped with a red apple. One has a small dent in it shaped exactly like a sitting cat.', 'Mabel stacks them by size, then by mood. The bottom one is grumpy.'] });
@@ -573,6 +574,7 @@
     S.leafy.forEach(function (o) { if (tint === 0xffffff) o.clearTint(); else o.setTint(tint); });
     S.trees.forEach(function (t) { t.img.setTexture(t.keys[si].k); t.wind.setVisible(S.active && s === 'autumn'); });
     S.beds.forEach(function (b) { b.img.setTexture(b.keys[si].k); });
+    if (S.cart) S.cart.setTexture(s === 'winter' ? 'or-cart-w' : 'or-cart');
     S.autumn.forEach(function (o, j) { o.setVisible(S.active && (s === 'autumn' || (j === 0 && s === 'summer'))); });
     S.basketZone.off = s !== 'autumn';
   }
@@ -585,7 +587,7 @@
     setVisibleAll(true); dayState(); moveGrade(true);
     cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); cam.centerOn(a.x, a.y - 20);
     applySeason(); amb('north');
-    if (S.opts.onInfo) S.opts.onInfo({ id: 'orchard', name: 'Applecross Hill', role: 'The orchard and the windmill, beyond the Quay farm', activity: 'You swing the field gate open. Apple trees, a duck pond, and an old windmill on the hilltop.' });
+    if (S.opts.onInfo) S.opts.onInfo({ id: 'orchard', name: 'Applecross Hill', role: 'The orchard and the windmill, beyond the Quay farm', activity: 'You follow the apple cart up the track. Apple trees, a duck pond, and an old windmill on the hilltop.' });
   }
   function swapOut() {
     if (!S.active) return;
