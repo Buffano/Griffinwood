@@ -107,7 +107,8 @@
     if (v > 22.4) return u < 8.6 && v < 22.9 ? 7 : 0;
     if (u < 8.6) return 1;
     if (v < 4.6 && u < 13.7) return 2;
-    if (trailAt(u, v)) return 2;                                                                               // v27.1: the lane and trail to the Old Wood
+    if (trailAt(u, v)) return 2;
+    if (Math.abs(u - 21 - Math.sin(v * 1.3) * 0.08) < 0.34 && v > 16.7 && v <= 22.4) return 2;                       // v28: the cart track to Applecross Hill                                                                               // v27.1: the lane and trail to the Old Wood
     if (u >= 11.4 && u < 12.6 && v < 5.4) return 2;
     for (var i = 4; i < 7; i++) { var hh = L.houses[i], py = hh.y0 + 2; if (v >= py - 0.45 && v < py + 0.5 && u < hh.x0 + 1.5) return 2; }
     var G = L.garden; if (u >= G.x0 - 0.5 && u < G.x1 + 0.5 && v >= G.y0 - 0.5 && v < G.y1 + 0.5) return 6;
@@ -744,10 +745,22 @@
       light(p.x + a.lamp.x * 2, p.y + a.lamp.y * 2, p.y + 6, 150, 2.3);
       var sg = art('trail-sign', WD.signpost); put('trail-sign', sg, 27.6, 16.25, 2);
       var sp = iso(27.6, 16.25);
-      zone('trail-sign', sp.x, sp.y - 50, 50, 84, { label: 'Signpost', pri: 3, lines: ['The signpost has three arms. One says "THE OLD WOOD". One says "MIND THE ROOTS". One just says "OOH".', 'Someone has carved a tiny snail under the arms. It is wearing a tower.'] });
+      zone('trail-sign', sp.x, sp.y - 50, 50, 84, { label: 'Signpost', pri: 3, lines: ['The signpost has four arms. "THE OLD WOOD". "APPLECROSS HILL". "MIND THE ROOTS". And one that just says "OOH".', 'Someone has carved a tiny snail under the arms. It is wearing a tower.'] });
     } else { var a0 = art('forest-arch', F.archArt); put('forest-arch', a0, ARCH.gx, ARCH.gy, 4); }
     zone('forest-arch', p.x, p.y - 46, 110, 112, { label: 'Woodland trail · into the Old Wood', pri: 6, act: function () { goForest(); } });
+    // v28: the field gate at the end of the cart track, the way to Applecross Hill (only flat fields stand behind it)
+    var OAr = GW.OrchardArt;
+    if (OAr && OAr.fieldGate) { var fg = art('orchard-gate', function () { return OAr.fieldGate(false); }); put('orchard-gate', fg, ORCH.gx, ORCH.gy, 4); }
+    var og = iso(ORCH.gx, ORCH.gy);
+    zone('orchard-gate', og.x, og.y - 22, 96, 66, { label: 'Field gate · to Applecross Hill', pri: 6, act: function () { goOrchard(); } });
   }
+  var ORCH = { gx: 21, gy: 22.1 };
+  L.orchardGate = ORCH;
+  function goOrchard() {
+    if (GW.LazyIsles) GW.LazyIsles.ensure('orchard');
+    if (GW.Orchard && GW.Orchard.enter) GW.Orchard.enter();
+  }
+  North._goOrchard = goOrchard;
   function goForest() {
     if (GW.LazyIsles) GW.LazyIsles.ensure('forest');
     if (GW.Forest && GW.Forest.enter) GW.Forest.enter();
@@ -1214,10 +1227,10 @@
   function amb(v) { safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); }); }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
   function onOtherMap() {
-    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
+    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden', 'Orchard'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
   }
   function swapIn(via) {
-    var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26.6, gy: 18.6 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
+    var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26.6, gy: 18.6 } : via === 'orchard' ? { gx: 21, gy: 19.6 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);
     if (S.active) return;
     S.active = true; S.via = via;
     safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
@@ -1229,7 +1242,7 @@
     if (cam) {
       safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); });
       cam.setBounds(b.x, b.y, b.w, b.h);
-      if (via === 'forest') cam.centerOn(p.x, p.y - 30); else if (via === 'boat') cam.centerOn(p.x + 180, p.y + 90); else { var c0 = iso(9.5, 5.5); cam.centerOn(c0.x, c0.y); }
+      if (SIDE[via]) cam.centerOn(p.x, p.y - 30); else if (via === 'boat') cam.centerOn(p.x + 180, p.y + 90); else { var c0 = iso(9.5, 5.5); cam.centerOn(c0.x, c0.y); }
     }
     applyLight(0); applySeason(true); drawBridge(0);
     [S.catSign, S.heronLid, S.tubFlag].forEach(function (o) { if (o && !(o === S.tubFlag && S.sail > 0)) o.setVisible(false); });
@@ -1237,7 +1250,7 @@
     if (North.life && North.life.onEnter) safe('life-enter', function () { North.life.onEnter(via); });
     if (!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen())) amb('north');
     S.ambOn = true;
-    if (typeof S.opts.onInfo === 'function' && via && via !== 'forest') safe('info', function () { S.opts.onInfo({ id: 'north', name: 'Griffinwood Quay', role: 'The village north of the castle', activity: via === 'boat' ? 'You row up to the village dock.' : 'You cross the drawbridge.' }); });
+    if (typeof S.opts.onInfo === 'function' && via && !SIDE[via]) safe('info', function () { S.opts.onInfo({ id: 'north', name: 'Griffinwood Quay', role: 'The village north of the castle', activity: via === 'boat' ? 'You row up to the village dock.' : 'You cross the drawbridge.' }); });
     fire('enter');
   }
   function swapOut(via) {
@@ -1267,18 +1280,19 @@
     if (root.setTimeout) root.setTimeout(go, (o.fadeOut || 300) + 220);
     return true;
   }
+  var SIDE = { forest: 1, orchard: 1 };                 // v28: ways off the Quay on foot through the farm (the Old Wood, Applecross Hill)
   North.enter = function (o) {
     o = o || {};
-    if (!S.ready || S.active || (S.moving && o.via !== 'forest') || onOtherMap()) return false;
-    if (o.via !== 'boat' && o.via !== 'forest') o.via = 'gate';
+    if (!S.ready || S.active || (S.moving && !SIDE[o.via]) || onOtherMap()) return false;
+    if (o.via !== 'boat' && !SIDE[o.via]) o.via = 'gate';
     S.moving = true; transition(swapIn, o);
     if (root.setTimeout) root.setTimeout(function () { S.moving = false; }, 800); else S.moving = false;
     return true;
   };
   North.leave = function (o) {
     o = o || {};
-    if (!S.ready || !S.active || (S.moving && o.via !== 'forest')) return false;
-    if (o.via !== 'boat' && o.via !== 'forest') o.via = 'gate';
+    if (!S.ready || !S.active || (S.moving && !SIDE[o.via])) return false;
+    if (o.via !== 'boat' && !SIDE[o.via]) o.via = 'gate';
     S.moving = true; transition(swapOut, o);
     if (root.setTimeout) root.setTimeout(function () { S.moving = false; }, 800); else S.moving = false;
     return true;

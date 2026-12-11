@@ -823,8 +823,8 @@
     ia();
     return once('signpost', function () {
       var o = IA.cnv(40, 52), g = o.g, i;
-      R(g, 18, 12, 4, 38, 0x6b4126); R(g, 18, 12, 2, 38, 0x8f5d36); R(g, 15, 48, 10, 3, 0x45281a);
-      for (i = 0; i < 3; i++) { var yy = 10 + i * 9, w = 22 - i * 3, dir = i % 2 ? -1 : 1, x0 = dir > 0 ? 20 : 20 - w;
+      R(g, 18, 6, 4, 44, 0x6b4126); R(g, 18, 12, 2, 38, 0x8f5d36); R(g, 15, 48, 10, 3, 0x45281a);
+      for (i = 0; i < 4; i++) { var yy = 4 + i * 8, w = 22 - i * 2, dir = i % 2 ? -1 : 1, x0 = dir > 0 ? 20 : 20 - w;
         for (var t = 0; t < 6; t++) for (var xx = 0; xx < w; xx++) { var tip = dir > 0 ? xx - (w - 4) : 3 - xx; if (tip > 0 && Math.abs(t - 2.5) > 3 - tip) continue; P(g, x0 + xx, yy + t, t === 0 ? 0xf0dcb0 : t === 5 ? 0x8f5d36 : 0xc89a5c); }
         for (xx = 3; xx < w - 5; xx += 3) P(g, x0 + xx + (dir > 0 ? 0 : 2), yy + 2 + (xx % 2), 0x4a2e1c); }
       R(g, 14, 44, 3, 4, 0x4f8a48); R(g, 23, 45, 4, 3, 0x6aa856); P(g, 12, 43, 0xf6adc8);

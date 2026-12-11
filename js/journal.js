@@ -169,6 +169,12 @@
     'quay-maudie-fish-window': { t: 'A Window for Fish', r: ['In the net-mender\'s loft, a net has a hole.', 'It is not a hole. Ask what it is.'] },
     'quay-nettle-map': { t: 'Here Be Ducks', r: ['A small girl has drawn the whole world.', 'Read the biggest words, right in the middle.'] },
     'quay-brake-houdini-poster': { t: 'One Cuddle', r: ['On a farmhouse wall, a hen is wanted.', 'The reward is very small, and very warm.'] },
+    'mill-sails-turn': { t: 'Catch the Wind', r: ['A sleeper in the gears, four sails bare.', 'Wake one, dress all, and wait for the seeds to fly.'] },
+    'orchard-blossom-swirl': { t: 'Old Pippin\'s Secret', r: ['The oldest tree on the hill keeps quiet all year.', 'Touch it when it blooms, and it will show you its heart.'] },
+    'crow-polished-apple': { t: 'Returned with Interest', r: ['A thief in black, with an eye for apples.', 'Ask it three times, and it gives one back, shining.'] },
+    'hare-shadow-race': { t: 'Racing the Sails', r: ['When the mill turns and the sun goes low,', 'someone long-eared runs rings round the shadows.'] },
+    'harvest-moon': { t: 'Once a Year', r: ['On an autumn night, look up over the hill.', 'Something big, round and orange is sitting on it.'] },
+    'mill-cake-not-a-lie': { t: 'Not a Lie', r: ['In the miller\'s kitchen, a book of recipes.', 'One page makes a promise about cake.'] },
     'quay-cat-treaty': { t: 'Clause Two', r: ['The cat lets you in, once you have caught it at night.', 'Find the agreement on the wall. Read clause two.'] },
     'dive-left-boots': { t: 'Forty-One Left Feet', r: ['A sunken cabin, a treasure chest.', 'Its treasure is only half a pair.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
@@ -212,6 +218,12 @@
     { id: 'quay-maudie-fish-window', room: 'quay-maudie', label: 'Maudie\'s half-mended net, with a gap in it shaped exactly like a fish. She says it is a window.' },
     { id: 'quay-nettle-map', room: 'quay-nettle', label: 'Ottilie\'s map, PLACES I WILL GO, with HERE BE DUCKS written across the middle in enormous letters.' },
     { id: 'quay-brake-houdini-poster', room: 'quay-brake', label: 'A hand-drawn wanted poster for a hen named Houdini. The reward is one cuddle.' },
+    { id: 'mill-sails-turn', room: 'hill', label: 'Applecross Mill, turning again: dormouse woken, four sails set, and the brake let off just as the breeze came.' },
+    { id: 'orchard-blossom-swirl', room: 'hill', label: 'Old Pippin\'s spring blossom, swirling round you and settling into a big pink heart on the grass.' },
+    { id: 'crow-polished-apple', room: 'hill', label: 'An apple from the Scrumping Crow, polished so bright you can see yourself in it, wearing a tiny crown.' },
+    { id: 'hare-shadow-race', room: 'hill', label: 'The Hill Hare racing the shadows of the windmill sails at dusk. By its own count, it is winning.' },
+    { id: 'harvest-moon', room: 'hill', label: 'A huge orange harvest moon sitting right on top of Applecross Hill, on an autumn night.' },
+    { id: 'mill-cake-not-a-lie', room: 'mill', label: 'Mabel\'s recipe book: THE CAKE IS NOT A LIE. (It is in the oven.)' },
     { id: 'quay-cat-treaty', room: 'quay-cat', label: 'The treaty between the cat and the mice. Clause one: the cat is in charge. Clause two: see clause one.' },
     { id: 'blue-ocarina', room: 'cottage', label: 'A small blue clay ocarina on the mantel. It still remembers a lullaby or two.' },
     { id: 'big-sleepy-plush', room: 'cottage', label: 'A huge, round, sleepy plush blocking the bedroom corner. It will not move. It never moves.' },
@@ -361,7 +373,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -424,7 +436,10 @@
     { id: 'hushling', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Hushling', l: 'A round little listener with leaves for ears. It insists on silence and is allergic to practically everything.', h: 'Far side of the Old Wood, past the stream.' },
     { id: 'moss-warden', r: 'Uncommon \u00b7 the Sunken Garden', g: 'sunken', n: 'Moss Warden', l: 'A hedge-shaped caretaker with a very serious pair of shears. It spends every day trimming itself, and has no idea it is the hedge.', h: 'Among the old hedges of the Sunken Garden.' },
     { id: 'fountain-newt', r: 'Common \u00b7 the Sunken Garden', g: 'sunken', n: 'Fountain Newt', l: 'A tiny diver who believes the dry fountain is entirely his own. After dark, he is quite right.', h: 'On the rim of the old fountain.' },
-    { id: 'lantern-moth', r: 'Rare \u00b7 the Sunken Garden', g: 'sunken', n: 'Lantern Moth', l: 'Carries a small glowing lamp and will happily lead you anywhere, right up until it forgets where.', h: 'Drifting over the old paving of the Sunken Garden.' });
+    { id: 'lantern-moth', r: 'Rare \u00b7 the Sunken Garden', g: 'sunken', n: 'Lantern Moth', l: 'Carries a small glowing lamp and will happily lead you anywhere, right up until it forgets where.', h: 'Drifting over the old paving of the Sunken Garden.' },
+    { id: 'orchard-dormouse', r: 'Uncommon \u00b7 Applecross Hill', g: 'hill', n: 'Orchard Dormouse', l: 'A round, sleepy mouse with a tail like a feather duster. It once slept so soundly in the windmill gears that the whole mill stopped. Now it reviews a different apple tree every day.', h: 'In the windmill\'s gears, or asleep under an apple tree.' },
+    { id: 'scrumping-crow', r: 'Common \u00b7 Applecross Hill', g: 'hill', n: 'Scrumping Crow', l: 'Steals apples on principle and returns them out of politeness, usually polished. Has never once admitted to anything.', h: 'Hopping along the orchard fence.' },
+    { id: 'hill-hare', r: 'Rare \u00b7 Applecross Hill', g: 'hill', n: 'Hill Hare', l: 'Fast, proud and slightly ridiculous. Spends every evening racing the shadows of the windmill sails, and keeps its own score.', h: 'In the meadow below the windmill; at dusk, round the mill.' });
   var CBYID = {}; CREATURES.forEach(function (c) { CBYID[c.id] = c; });
 
   // ------------------------------------------------------------------ pixel icons (16x16, original)
@@ -682,6 +697,15 @@
   ICONS['quay-maudie-fish-window'] = paint16(function (a) { a.rect(1, 2, 14, 12, 'k'); a.rect(2, 3, 12, 10, 'E'); for (var i = 3; i < 13; i += 3) { a.rect(i, 3, 1, 10, 'n'); a.rect(2, i, 12, 1, 'n'); } a.blob(8, 8, 3.6, 2, 'c'); a.rect(11, 7, 2, 2, 'c'); a.px(6, 7, 'k'); });
   ICONS['quay-nettle-map'] = paint16(function (a) { a.rect(1, 2, 14, 12, 'k'); a.rect(2, 3, 12, 10, 'E'); a.rect(3, 5, 4, 3, 'b'); a.rect(9, 9, 4, 3, 't'); a.rect(5, 10, 3, 1, 'n'); a.rect(10, 4, 3, 1, 'r'); a.blob(11, 6, 1.4, 1.2, 'y'); a.px(12, 6, 'O'); });
   ICONS['quay-brake-houdini-poster'] = paint16(function (a) { a.rect(3, 1, 10, 14, 'k'); a.rect(4, 2, 8, 12, 'E'); a.rect(5, 3, 6, 1, 'R'); a.blob(8, 8, 2.6, 2.4, 'w'); a.px(10, 8, 'O'); a.px(9, 7, 'k'); a.rect(5, 12, 6, 1, 'n'); a.px(7, 5, 'r'); });
+  ICONS['orchard-dormouse'] = paint16(function (a) { a.blob(9, 10, 5.5, 4.2, 'n'); a.blob(13, 9, 3, 3, 'o'); a.blob(5, 8, 2.4, 2.4, 'n'); a.px(4, 8, 'k'); a.px(5, 10, 'q'); a.rect(10, 13, 2, 1, 'N'); a.px(12, 6, 'Y'); a.px(13, 5, 'Y'); });
+  ICONS['scrumping-crow'] = paint16(function (a) { a.blob(7, 9, 5, 3.6, 'P'); a.blob(11, 6, 3, 2.6, 'P'); a.rect(13, 6, 3, 1, 'S'); a.px(11, 5, 'w'); a.rect(1, 8, 3, 2, 'P'); a.rect(6, 12, 1, 3, 'S'); a.rect(9, 12, 1, 3, 'S'); a.blob(14, 10, 1.6, 1.6, 'r'); });
+  ICONS['hill-hare'] = paint16(function (a) { a.blob(7, 11, 5, 3.4, 's'); a.blob(12, 7, 2.6, 2.4, 's'); a.rect(10, 1, 2, 5, 'S'); a.rect(13, 2, 2, 4, 'S'); a.px(12, 7, 'k'); a.blob(2, 10, 1.4, 1.4, 'w'); a.rect(5, 14, 6, 1, 'S'); });
+  ICONS['mill-sails-turn'] = paint16(function (a) { a.rect(5, 7, 6, 7, 'E'); a.rect(5, 5, 6, 2, 'B'); a.rect(7, 11, 2, 3, 'n'); a.line(8, 6, 1, 0, 'n'); a.line(8, 6, 15, 0, 'n'); a.line(8, 6, 1, 12, 'n'); a.line(8, 6, 15, 12, 'n'); a.px(2, 1, 'w'); a.px(14, 1, 'w'); a.px(2, 11, 'w'); a.px(14, 11, 'w'); a.blob(8, 6, 1, 1, 'N'); });
+  ICONS['orchard-blossom-swirl'] = paint16(function (a) { a.blob(5, 6, 3, 3, 'q'); a.blob(11, 6, 3, 3, 'q'); for (var i = 0; i < 6; i++) a.rect(3 + i, 8 + i, 11 - i * 2, 1, 'q'); a.px(4, 5, 'w'); a.px(10, 5, 'w'); a.px(13, 12, 'Q'); a.px(2, 13, 'Q'); });
+  ICONS['crow-polished-apple'] = paint16(function (a) { a.blob(8, 9, 5.4, 5, 'r'); a.blob(6, 7, 1.6, 1.4, 'w'); a.rect(8, 2, 1, 3, 'N'); a.blob(10, 3, 2, 1, 't'); a.px(7, 6, 'Y'); a.px(5, 6, 'y'); a.px(9, 6, 'y'); });
+  ICONS['hare-shadow-race'] = paint16(function (a) { a.line(1, 14, 12, 3, 'G'); a.line(2, 14, 13, 3, 'G'); a.blob(9, 10, 4, 2.4, 's'); a.blob(13, 8, 2, 1.8, 's'); a.rect(12, 3, 1, 4, 'S'); a.rect(14, 4, 1, 3, 'S'); a.px(13, 8, 'k'); });
+  ICONS['harvest-moon'] = paint16(function (a) { a.blob(8, 7, 6, 6, 'O'); a.blob(6, 5, 1.4, 1.2, 'i'); a.blob(10, 9, 1.6, 1.4, 'i'); a.rect(0, 13, 16, 3, 'T'); a.blob(3, 12, 2, 1.6, 't'); a.blob(13, 12, 2, 1.6, 't'); });
+  ICONS['mill-cake-not-a-lie'] = paint16(function (a) { a.rect(2, 8, 12, 6, 'E'); a.rect(2, 7, 12, 2, 'w'); a.rect(2, 10, 12, 1, 'q'); a.rect(7, 3, 1, 4, 'e'); a.px(7, 2, 'Y'); a.blob(11, 5, 1.2, 1.2, 'r'); a.rect(1, 14, 14, 1, 'g'); });
   ICONS['quay-cat-treaty'] = paint16(function (a) { a.rect(2, 1, 12, 14, 'k'); a.rect(3, 2, 10, 12, 'E'); for (var i = 3; i < 10; i += 2) a.rect(4, i, 8, 1, 'n'); a.blob(9, 12, 1.6, 1.2, 'O'); a.px(7, 12, 'k'); a.px(5, 12, 'k'); a.px(6, 11, 'k'); });
   ICONS['rime-hart'] = paint16(function (a) {
     a.line(5, 6, 3, 2, 'c'); a.line(3, 2, 2, 0, 'w'); a.line(4, 4, 1, 3, 'c'); a.line(11, 6, 13, 2, 'c'); a.line(13, 2, 14, 0, 'w'); a.line(12, 4, 15, 3, 'c');

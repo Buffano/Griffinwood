@@ -3,6 +3,7 @@
  *   'quay-corwin'   Corwin Tupper's fisherman's cottage: nets on the ceiling, a mounted "big one" (a boot), oilskins, a stove and kettle, a tide chart.
  *   'quay-elsie'    Elsie Bilberry's laundry cottage: washtubs, a mangle, a clothes line of sheets, a basket of odd socks, a pot of tea.
  *   'quay-dunstan'  Dunstan Kettering's lamplighter's house: a candle in the window, rows of spare wicks, the drawbridge key, a wall clock, an armchair.
+ *   v28: 'mill' (Mabel Hopkirk's windmill on Applecross Hill, js/orchard.js; egg mill-cake-not-a-lie; the great gear turns once the windmill runs).
  *   v27: 'quay-maudie' (net loft), 'quay-nettle' (Ottilie's), 'quay-brake' (Hollis and Hattie's farmhouse), 'quay-cat' (the cat's shut-up house, opened after the NO VISITORS egg).
  * Each owner is in when the Quay map has them at home (GW.North.life.isHome), so nobody is in two places at once.
  * Eggs (v27): quay-maudie-fish-window, quay-nettle-map, quay-brake-houdini-poster, quay-cat-treaty. Ambience reuses 'cottage'. All art, names and jokes are original.
@@ -33,7 +34,7 @@
   function ambience(sc, key) {
     function amb(v) { try { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); } catch (e) { /* audio is optional */ } }
     sc.ambOn = true; amb(key);
-    var off = function () { if (sc.ambOn) { sc.ambOn = false; amb(null); } if (GW.North && GW.North.active && GW.North.active()) amb('north'); };
+    var off = function () { if (sc.ambOn) { sc.ambOn = false; amb(null); } if ((GW.North && GW.North.active && GW.North.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active())) amb('north'); };
     sc.ambOff = off; try { sc.events.once('shutdown', off); sc.events.once('destroy', off); } catch (e) { /* the tick covers it */ }
   }
   function home(id, t) { try { if (GW.North && GW.North.life && GW.North.life.isHome) return !!GW.North.life.isHome(id, t); } catch (e) { /* fall back */ } return false; }
@@ -658,5 +659,114 @@
     windowLine: function () { return 'Through the window: the Quay, very small, as seen by someone who owns it.'; },
     build: function (sc) { ambience(sc, 'cottage'); sc.steam = 1200; sc.zz = 1600; },
     people: []
+  });
+  // =====================================================================================================
+  // v28: the mill on Applecross Hill (Mabel Hopkirk). Opened from the mill door in js/orchard.js when she is home.
+  // =====================================================================================================
+  var ML = { BED: { x0: 0.05, y0: 0.25, x1: 1.25, y1: 1.7 }, STONES: [4.35, 1.25], OVEN: { x0: 5.2, y0: 2.6, x1: 5.95, y1: 3.6 }, TABLE: { x0: 2.5, y0: 2.6, x1: 3.5, y1: 3.4 }, SACKS: [1.7, 3.9] };
+  var ART_ML = null;
+  function millHome(t) { try { if (GW.Orchard && GW.Orchard.isHome) return !!GW.Orchard.isHome(t); } catch (e) { /* fall back */ } return false; }
+  function millOn() { try { return !!(GW.Orchard && GW.Orchard.millRunning && GW.Orchard.millRunning()); } catch (e) { return false; } }
+  function paintMill() {
+    L.setGeom(GEOM);
+    if (ART_ML && !ART_ML._freed) return ART_ML;
+    var K = L.roomKit({
+      seed: 2828, door: { u0: DU },
+      planks: ['#d8c09a', '#c0a67e', '#a08660', '#8a7050', '#ead4ae'],
+      plaster: [['#f0ead8', '#e4dcc4', '#ccc2a8'], ['#ccc2a8', '#bcb298', '#a89e84']],
+      wains: { base: '#8a6a48', panel: '#9a7a56', hi: '#c8a47c', lo: '#5a4430', rail: '#ead4ae', mid: '#8a6a48' },
+      rug: ovalRug(3.0, 4.0, 1.4, 0.75, ['#b05a3a', '#ead4ae', '#6a8a4a', '#ead4ae']),
+      decor: function (WR, WL) {
+        // a shelf of jars on the left wall, a string of dried apple rings, a framed drawing of the mill
+        WL.F(40, 50, 40, 2, WL.D(WOODD));
+        for (var i = 0; i < 6; i++) { WL.F(42 + i * 6, 43, 4, 7, WL.D(i % 2 ? '#e0b070' : '#d9483f')); WL.F(42 + i * 6, 43, 4, 1, WL.D('#f4ecd8')); }
+        for (i = 0; i < 9; i++) { WL.F(8 + i * 3, 56 - (i % 2), 3, 3, WL.D('#f0d48a')); WL.F(9 + i * 3, 57 - (i % 2), 1, 1, WL.D('#c8a050')); }
+        WL.F(8, 30, 22, 18, WL.D('#7a4c2a')); WL.F(9, 31, 20, 16, WL.D('#f4ead0')); WL.F(15, 36, 8, 9, '#e4dcc4'); WL.F(14, 34, 10, 2, '#566790'); WL.F(18, 33, 1, 3, '#6b4126'); WL.F(11, 36, 16, 1, '#8f5d36'); WL.F(18, 30, 1, 12, '#8f5d36');
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+    // her bunk up a little ladder
+    var bz = bed(g, ML.BED, ['#b05a3a', '#ead4ae', '#6a8a4a', '#ead4ae']);
+    var lp0 = P(1.35, 1.3, 0); for (i = 0; i < 6; i++) { R(g, lp0[0] - 4, lp0[1] - 6 - i * 6, 9, 1, '#8f5d36'); } R(g, lp0[0] - 5, lp0[1] - 40, 1, 40, '#6b4126'); R(g, lp0[0] + 4, lp0[1] - 40, 1, 40, '#6b4126');
+    add({ x: bz.x, y: bz.y, w: bz.w + 10, h: bz.h, texts: ['Mabel\'s bunk, up a short ladder, with a patchwork quilt the colours of apples and flour.', 'A note pinned to the pillow: "DO NOT WAKE BEFORE THE WINDMILL. (SHE IS NOT A MORNING MILL.)"'] });
+    // the millstones in their wooden tun, fed by a hopper, and the great gear on the wall
+    var st = ML.STONES; shadowOn(g, st[0], st[1] + 0.2, 30, 10);
+    box(g, st[0] - 0.75, st[1] - 0.55, st[0] + 0.75, st[1] + 0.55, 0, 16, '#a8744a', '#8a5a34', '#6e4426');
+    var sc0 = P(st[0], st[1], 16); ell(g, sc0[0], sc0[1], 24, 11, OUT); ell(g, sc0[0], sc0[1], 23, 10, '#8d92a0'); ell(g, sc0[0], sc0[1] - 1, 20, 8, '#a6acba');
+    for (i = 0; i < 8; i++) { var a = i / 8 * 6.283; line(g, sc0[0], sc0[1], Math.round(sc0[0] + Math.cos(a) * 19), Math.round(sc0[1] + Math.sin(a) * 7), '#7c8292'); }
+    ell(g, sc0[0], sc0[1], 4, 2, '#3a3e4c'); ell(g, sc0[0] + 10, sc0[1] + 4, 6, 2, '#f4ecd8');
+    var hp = P(st[0], st[1], 34); poly(g, [[hp[0] - 10, hp[1] - 10], [hp[0] + 10, hp[1] - 10], [hp[0] + 3, hp[1] + 2], [hp[0] - 3, hp[1] + 2]], '#8a5a34'); R(g, hp[0] - 10, hp[1] - 11, 20, 2, '#6e4426');
+    R(g, hp[0] - 1, hp[1] + 2, 2, 12, '#e8dcc0');
+    var gw = W('R', 4.4, 0, 54); art.gearAt = [gw[0], gw[1]];
+    if (!millOn()) drawGear(g, gw[0], gw[1], 0);
+    add({ x: sc0[0] - 30, y: hp[1] - 14, w: 60, h: sc0[1] - hp[1] + 26, texts: millOn() ? ['The millstones rumble round, turning grain into flour with a sound like a very large cat purring.', 'Flour sifts down into a sack below. The whole floor hums through your shoes.'] : ['The millstones sit still under a dusting of old flour. "When she turns," says Mabel, "you feel it in your teeth."', 'A hopper of grain waits above the stones, patient as a held breath.'] });
+    add({ x: gw[0] - 26, y: gw[1] - 26, w: 52, h: 52, texts: ['The great wooden gear, cogs as big as your hand. "Mind your fingers," says a sign. "And your scarf. And your hair. And Dave."', 'Every cog has a tiny name carved on it. One just says "SPARE".'] });
+    // the oven and the table with the recipe book
+    var O = ML.OVEN; box(g, O.x0, O.y0, O.x1, O.y1, 0, 34, '#c8643c', '#a84a2a', '#8a3a22');
+    var od = P(O.x0, (O.y0 + O.y1) / 2, 14); ell(g, od[0] - 1, od[1], 7, 9, OUT); ell(g, od[0] - 1, od[1], 6, 8, '#2a1a14'); ell(g, od[0] - 1, od[1] + 3, 4, 3, '#f28a3a'); ell(g, od[0] - 1, od[1] + 3, 2, 2, '#ffd890');
+    halo(gg, od[0], od[1], 34, '#ff9a4a', 0.4);
+    var oz = boxRect(O.x0, O.y0, O.x1, O.y1, 0, 36, 2); add({ x: oz.x, y: oz.y, w: oz.w, h: oz.h, texts: ['A brick bread oven, warm all day. It smells of apples, cinnamon and something you suspect is a cake.', 'Something in the oven is rising. Mabel says not to open the door "or it will be embarrassed".'] });
+    var T = ML.TABLE; tableOf(g, T, '#e0c08c', '#bc966c', '#9a7450');
+    var bk = P(3.0, 3.0, 17); R(g, bk[0] - 9, bk[1] - 5, 18, 7, OUT); R(g, bk[0] - 8, bk[1] - 4, 8, 5, '#f4ecd8'); R(g, bk[0] + 1, bk[1] - 4, 7, 5, '#f4ecd8'); R(g, bk[0], bk[1] - 4, 1, 5, '#b05a3a');
+    for (i = 0; i < 3; i++) { R(g, bk[0] - 7, bk[1] - 3 + i * 1.5, 6, 1, '#a89a80'); R(g, bk[0] + 2, bk[1] - 3 + i * 1.5, 5, 1, '#a89a80'); }
+    var ap = P(3.35, 2.75, 17); ell(g, ap[0], ap[1] - 2, 3, 3, OUT); ell(g, ap[0], ap[1] - 2, 2, 2, '#d84a3a');
+    art.eggs['mill-cake-not-a-lie'] = { sx: bk[0] + 10, sy: bk[1] - 10 };
+    var tz = boxRect(T.x0, T.y0, T.x1, T.y1, 0, 20, 2); add({ x: tz.x, y: tz.y, w: tz.w, h: bk[1] - tz.y - 6, texts: ['A kitchen table with one apple on it, polished. You suspect a crow.', 'A rolling pin, a jug of milk, and a cat-shaped dent in the flour.'] });
+    add({ x: bk[0] - 12, y: bk[1] - 8, w: 24, h: 14, egg: 'mill-cake-not-a-lie', text: 'Mabel\'s recipe book, open at a page in big underlined letters: "THE CAKE IS NOT A LIE." And underneath, smaller: "(It is in the oven. Wait.)"' });
+    // sacks of flour with a cat asleep on top
+    var sk = P(ML.SACKS[0], ML.SACKS[1], 0); shadowOn(g, ML.SACKS[0], ML.SACKS[1], 20, 6);
+    ell(g, sk[0] - 6, sk[1] - 9, 11, 10, OUT); ell(g, sk[0] - 6, sk[1] - 9, 10, 9, '#e0d4b8'); ell(g, sk[0] + 8, sk[1] - 7, 9, 8, OUT); ell(g, sk[0] + 8, sk[1] - 7, 8, 7, '#ece2c8'); R(g, sk[0] - 9, sk[1] - 10, 6, 4, '#d84a3a');
+    ell(g, sk[0] - 4, sk[1] - 20, 8, 4, OUT); ell(g, sk[0] - 4, sk[1] - 20, 7, 3, '#f4ecd8'); ell(g, sk[0] + 2, sk[1] - 22, 3, 3, OUT); ell(g, sk[0] + 2, sk[1] - 22, 2, 2, '#f4ecd8'); R(g, sk[0] + 1, sk[1] - 26, 1, 2, '#f4ecd8'); R(g, sk[0] + 3, sk[1] - 26, 1, 2, '#f4ecd8'); R(g, sk[0] - 11, sk[1] - 19, 3, 1, '#e0d4b8');
+    art.catAt = [sk[0] - 2, sk[1] - 24];
+    add({ x: sk[0] - 20, y: sk[1] - 30, w: 40, h: 32, texts: ['A white cat asleep on the flour sacks. Or a grey cat, very well floured. Nobody knows any more.', 'The cat opens one eye. It has decided you may stay, provisionally.'] });
+    exitDoor(add, 'mill', 'Back out onto the hill. Mind the steps, they are steep and a bit floury.');
+    halo(gg, sc0[0], sc0[1] - 20, 50, '#ffe0a0', 0.22);
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_ML = art; return art;
+  }
+  function drawGear(g, x, y, rot) {
+    var i, a;
+    for (i = 0; i < 12; i++) { a = rot + i / 12 * 6.283; var cx = Math.round(x + Math.cos(a) * 21), cy = Math.round(y + Math.sin(a) * 21); R(g, cx - 2, cy - 2, 5, 5, '#5e3a24'); }
+    ell(g, x, y, 20, 20, OUT); ell(g, x, y, 19, 19, '#8a5a34'); ell(g, x, y, 14, 14, '#a8744a');
+    for (i = 0; i < 4; i++) { a = rot + i / 4 * 6.283; line(g, x, y, Math.round(x + Math.cos(a) * 15), Math.round(y + Math.sin(a) * 15), '#5e3a24'); }
+    ell(g, x, y, 4, 4, OUT); ell(g, x, y, 3, 3, '#58507c');
+  }
+  var MABEL = looks({ key: 'm-mabel', skin: 0xf0c4a0, hair: 0x9a5a34, dress: 0x8a9ab8, hem: 0x5a6a88, shawl: 0xb05a3a, apron: 0xfaf6ec, hat: 0xfaf6ec, kerchief: true });
+  room({
+    key: 'mill', title: 'Applecross Mill', sub: 'Mabel Hopkirk\'s windmill', subClosed: 'Empty. The cat is in charge.', paint: paintMill,
+    closed: function (sc, t) { return !millHome(t); },
+    windowLine: function () { return millOn() ? 'Through the little window: a sail sweeps past, then another, then another. It is very hard to look away.' : 'Through the little window: a bare sail, standing still, and an orchard full of apples.'; },
+    after: function (sc, art) {
+      if (!millOn() || !art.gearAt) return;
+      try {
+        if (!sc.textures.exists('gwi-mill-gear')) { var c = mk(48, 48); drawGear(c.g, 24, 24, 0); sc.textures.addCanvas('gwi-mill-gear', c.c); }
+        sc.millGear = sc.A(sc.add.image(art.gearAt[0], art.gearAt[1], 'gwi-mill-gear').setDepth(3));
+      } catch (e) { sc.millGear = null; }
+    },
+    tick: function (sc, dt, t) {
+      if (sc.closing && sc.ambOff) sc.ambOff();
+      var art = sc.art, kp = sc.people && sc.people[0];
+      if (sc.millGear) { try { sc.millGear.rotation += dt * 0.0012; } catch (e) { sc.millGear = null; } }
+      if (art && millOn() && art.gearAt) { sc.flour = (sc.flour || 0) - dt; if (sc.flour <= 0) { sc.flour = 700 + Math.random() * 700; var q0 = P(ML.STONES[0], ML.STONES[1], 18); sc.puff(q0[0] - 8 + Math.random() * 16, q0[1], 'gwi-steam', -14, 1500, 5240); } }
+      if (kp && !kp.path.length && kp.at === 'bed' && kp.alpha > 0.5) { sc.zz -= dt; if (sc.zz <= 0) { sc.zz = 2300; var q = P(kp.x, kp.y); sc.puff(q[0] + 7, q[1] - 34, 'gwi-zzz', -9, 2400, 5260); } }
+    },
+    people: [{
+      name: 'Mabel Hopkirk', role: 'Miller', look: MABEL, leaveAct: 'Heading out to the orchard', awayAct: 'Out on the hill: the orchard, her garden or the bench by the pond',
+      present: function (t) { return millHome(t); }, start: function (t) { return nightOf(t) ? 'bed' : 'stones'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.4, y: 3.9, face: 'down', act: 'Dusting the flour off everything, including herself', wait: [600, 900] },
+        stones: { x: 4.3, y: 2.25, face: 'up', anim: 'reach', act: 'Checking the millstones', wait: [7000, 10000] },
+        oven: { x: 4.6, y: 3.2, face: 'right', anim: 'reach', act: 'Peeking at whatever is in the oven', wait: [4000, 6000] },
+        book: { x: 2.95, y: 3.9, face: 'up', anim: 'sit', act: 'Reading her recipe book', wait: [6000, 9000] },
+        bed: { x: 1.65, y: 1.0, face: 'left', anim: 'sit', act: 'Asleep upstairs, dreaming of cake', wait: [12000, 18000] } },
+      edges: { door: ['mid'], mid: ['door', 'stones', 'oven', 'book', 'bed'], stones: ['mid', 'oven'], oven: ['mid', 'stones'], book: ['mid'], bed: ['mid'] },
+      next: function (at, t) { if (nightOf(t)) return 'bed'; var pool = ['stones', 'stones', 'oven', 'book'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        stones: [millOn() ? 'Listen to her purr. Best sound on the hill.' : 'Still as a stone. Well. She is a stone.'], oven: ['Not yet. Not yet. Nearly. Not yet.'], book: ['Two eggs, one apple, and a pinch of patience.'],
+        bed: ['Zzz... more flour... less cat... zzz.'], mid: ['Mind the cat. Mind the flour. Mind the other cat. There is no other cat. Probably.'],
+        click: ['Come in, pet! Wipe your feet. Or don\'t, it\'s all flour in here anyway.', 'The windmill is a stubborn old horse. You have to talk to her nicely. And sometimes wake the mouse.'],
+        arrive: ['Home! Kettle on, cat off the table.'], leave: ['Off to the orchard. The apples will not pick themselves. The crow tries, mind.']
+      }
+    }]
   });
 })();

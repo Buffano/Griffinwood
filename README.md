@@ -4,5 +4,5 @@ A web-based 2D pixel-art isometric village full of Easter eggs. Phaser 3.80.1 (l
 
 - `index.html` plus `js/*.js`: the whole game
 - `docs/`: the version specs
-- Versions v14 to v27.1 (see commit history) mark each released version
+- Versions v14 to v28 (see commit history) mark each released version
 - Pushing to `main` deploys to GitHub Pages (Settings > Pages > Source: GitHub Actions)

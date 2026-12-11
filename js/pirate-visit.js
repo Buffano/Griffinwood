@@ -29,7 +29,7 @@
   function safe(tag, fn, d) { try { return fn(); } catch (e) { if (root.console) console.warn('[GW.PirateVisit] ' + tag, e && e.message); return d; } }
   function iso(gx, gy) { return GW.iso ? GW.iso(gx, gy) : { x: (gx - gy) * 32, y: (gx + gy) * 16 }; }
   function away() {
-    return !!((GW.Island && GW.Island.active && GW.Island.active()) || (GW.Rim && GW.Rim.active && GW.Rim.active()) || (GW.Pirate && GW.Pirate.active && GW.Pirate.active()) || (GW.Cay && GW.Cay.active && GW.Cay.active()) || (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) ||
+    return !!((GW.Island && GW.Island.active && GW.Island.active()) || (GW.Rim && GW.Rim.active && GW.Rim.active()) || (GW.Pirate && GW.Pirate.active && GW.Pirate.active()) || (GW.Cay && GW.Cay.active && GW.Cay.active()) || (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active()) ||
       (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()));
   }
 
