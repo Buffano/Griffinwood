@@ -298,4 +298,42 @@
       return { frames: { walk: fr } };
     });
   };
+  // ---- v31.1 beasts ----
+  // the Ledge Wyrmling: a tiny copper dragon that naps in the sun on the canyon rim. nap (2, breathing), awake (1), smoke ring (1), tucked (1, wing over its head in a storm)
+  MA.wyrmling = function () {
+    ia(); return once('wyrmling', function () {
+      var CU = [0x6a3018, 0x9a4a24, 0xc86a34, 0xe89050];
+      function fr(kind, f) {
+        var o = IA.cnv(34, 24), g = o.g, br = kind === 'nap' ? f : 0, i;
+        for (i = 0; i < 10; i++) R(g, 2 + i, 18 - Math.round(Math.sin(i / 10 * Math.PI) * 2), 2, 2, CU[1]);           // tail curled round
+        disc(g, 16, 16 - br, 8, 5, CU[2]); disc(g, 15, 15 - br, 6, 3, CU[3]); for (i = 0; i < 5; i++) P(g, 11 + i * 2, 11 - br, CU[0]);   // body, back ridges
+        var up = kind === 'nap' || kind === 'tuck' ? 0 : 4, hx = 25, hy = 16 - up;
+        disc(g, hx, hy, 4, 3, CU[2]); R(g, hx + 3, hy, 3, 2, CU[2]); P(g, hx + 5, hy, CU[0]);
+        if (kind === 'nap' || kind === 'tuck') R(g, hx - 1, hy - 1, 3, 1, 0x3a1a10); else { P(g, hx, hy - 1, 0xf0e060); P(g, hx + 1, hy - 1, 0x1a1210); }
+        R(g, hx - 2, hy - 5, 1, 3, CU[0]); R(g, hx + 1, hy - 5, 1, 3, CU[0]);                                            // little horns
+        if (kind === 'tuck') { for (i = 0; i < 9; i++) R(g, 16 + i, 8 + Math.abs(i - 4), 1, 9 - Math.abs(i - 4), i % 2 ? 0xb85a2a : 0xd87a3a); }
+        else { for (i = 0; i < 6; i++) R(g, 12 + i, 8 + Math.abs(i - 3) - br, 1, 4, i % 2 ? 0xb85a2a : 0xd87a3a); }   // folded wing
+        if (kind === 'ring') { for (i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2; P(g, 30 + Math.cos(a) * 3, 6 + Math.sin(a) * 3, 0xd8d8e0); } }
+        if (kind === 'nap' && f) { R(g, 31, 6, 2, 1, 0xe8e0ff); }
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 16, ay: 21 };
+      }
+      return { frames: { nap: [fr('nap', 0), fr('nap', 1)], awake: [fr('awake', 0)], ring: [fr('ring', 0)], tuck: [fr('tuck', 0)] } };
+    });
+  };
+  // the Dust Bunny: a bunny-shaped puff of red dust that rolls along behind the dust devils. roll (3), sit (1)
+  MA.dustBunny = function () {
+    ia(); return once('dustbunny', function () {
+      function fr(k) {
+        var o = IA.cnv(22, 20), g = o.g, i, r = IA.rng(31 + k);
+        var sit = k === 3, cx = 11, cy = sit ? 13 : 12;
+        disc(g, cx, cy, 6, 5, 0xd8a070); disc(g, cx - 1, cy - 1, 4, 3, 0xe8c090);
+        R(g, cx + (sit ? 0 : 2) - 2, cy - 10, 2, 6, 0xd8a070); R(g, cx + (sit ? 0 : 2) + 1, cy - 9, 2, 5, 0xe8c090);              // ears
+        P(g, cx + 3, cy - 2, 0x3a1a10);
+        for (i = 0; i < 14; i++) P(g, cx - 8 + r() * 16, cy - 6 + r() * 12, r() < 0.5 ? 0xe8c090 : 0xc88a5a);                   // drifting specks
+        if (!sit) for (i = 0; i < 6; i++) P(g, 2 + i + k, 16 + (i % 2), 0xd8a070);
+        return { c: o.c, ax: 11, ay: 18 };
+      }
+      return { frames: { roll: [fr(0), fr(1), fr(2)], sit: [fr(3)] } };
+    });
+  };
 })();

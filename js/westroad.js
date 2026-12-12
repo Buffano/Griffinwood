@@ -9,7 +9,7 @@
  * People: Wendell Pell (road crew of one, 0.27-0.74), Pim Everything (the peddler; walks the road by day, camps by the fort fire at night),
  *   The Sorry Lot (Ned, Ludo, Small Margaret: polite bandits who hide behind bushes far smaller than they are), Tibbs the postal rider
  *   (rides through twice a day), Sergeant Hobb Tally (on the watchtower by day).
- * Creatures (Bestiary group 'westroad'): mossback-tortoise, fern-fox, signpost-sparrow.
+ * Creatures (Bestiary group 'westroad'): mossback-tortoise, fern-fox, signpost-sparrow; v31.1: gorse-hare, pebble-newt.
  * Eggs: pell-lunch, pim-jar-of-air, sorry-lot-biscuit, fernfox-fold, mossback-scarecrow (and fort-ledger-names, in the guardhouse room).
  */
 (function () {
@@ -44,6 +44,7 @@
     ferns: [[7.6, 8.6], [14.8, 13.2], [21.8, 11.8], [4.4, 11.0]],
     hide: [[8.4, 16.0], [6.2, 10.4], [2.9, 12.3]],               // all west of the creek (they will not get their feet wet)
     tortoise: [[20.6, 11.8], [23.0, 10.7], [25.4, 9.1], [23.0, 10.7]],
+    hare: [[22.6, 14.8], [24.8, 13.6], [19.8, 15.8]], newt: { gx: 10.85, gy: 13.6 },   // v31.1 beasts
     perches: [{ at: 'mile', gx: 24.6, gy: 4.0, z: 28 }, { at: 'sign', gx: 26.6, gy: 2.4, z: 46 }, { at: 'barrier', gx: 1.5, gy: 15.25, z: 44 }]
   };
   Road.layout = L;
@@ -208,7 +209,7 @@
   function clearOf(gx, gy, rr) {
     if (segDist(gx, gy, ROAD) < 1.3 + rr || segDist(gx, gy, CREEK) < 0.9 + rr || inFort(gx, gy, 1.0 + rr) || segDist(gx, gy, L.fortPath) < 0.9) return false;
     var spots = [[L.campfire.gx, L.campfire.gy, 1.6], [L.bench.gx, L.bench.gy, 1], [L.milestone.gx, L.milestone.gy, 1.2], [L.signpost.gx, L.signpost.gy, 1.2], [L.barrier.gx, L.barrier.gy, 1.6], [L.notice.gx, L.notice.gy, 1], [L.rail.gx, L.rail.gy, 1], [L.trough.gx, L.trough.gy, 1]]
-      .concat(L.ferns.map(function (f) { return [f[0], f[1], 1.0]; })).concat(L.hide.map(function (h) { return [h[0], h[1], 1.4]; })).concat(L.tortoise.map(function (t) { return [t[0], t[1], 0.9]; }));
+      .concat(L.ferns.map(function (f) { return [f[0], f[1], 1.0]; })).concat(L.hide.map(function (h) { return [h[0], h[1], 1.4]; })).concat(L.tortoise.map(function (t) { return [t[0], t[1], 0.9]; })).concat(L.hare.map(function (h) { return [h[0], h[1], 0.9]; }));
     return !spots.some(function (s) { return Math.hypot(gx - s[0], gy - s[1]) < s[2] + rr; });
   }
   function hidesPlayfield(p, tall) {                          // would a tree here stand in front of the walkable map?
@@ -610,7 +611,7 @@
   }
   function creature(id, set, gx, gy) {
     var F = frames(id, set), p = iso(gx, gy);
-    var im = reg(S.scene.add.image(p.x, p.y, (F.keys.idle || F.keys.walk)[0]).setOrigin(F.ox, F.oy).setScale(2).setDepth(depth(gx, gy) + 1));
+    var im = reg(S.scene.add.image(p.x, p.y, (F.keys.idle || F.keys.walk || F.keys[Object.keys(F.keys)[0]])[0]).setOrigin(F.ox, F.oy).setScale(2).setDepth(depth(gx, gy) + 1));
     return { img: im, keys: F.keys, n: 0, t: 0, fi: 0, ft: 0, gx: gx, gy: gy, leg: 0, u: 0, wait: 3000, moving: false };
   }
   function place(c, gx, gy, dy) { var p = iso(gx, gy); c.gx = gx; c.gy = gy; c.img.setPosition(p.x, p.y + (dy || 0)).setDepth(depth(gx, gy) + 1); if (c.zone) moveZone(c.zone, p.x, p.y - c.zh); }
@@ -647,7 +648,22 @@
     // the sparrow
     var spw = S.sparrow = creature('sparrow', WR.sparrow(), L.perches[0].gx, L.perches[0].gy); spw.zh = 10; spw.at = 0; spw.wait = 6000; spw.fly = 0;
     spw.zone = zone('sparrow', 0, 0, 30, 24, { label: 'Signpost Sparrow', pri: 7, act: function (z) { sight('signpost-sparrow'); zsay(z, cyc(SPARROW_LINES, z)); } });
+    // v31.1: the Gorse Hare, bounding between three gorse bushes in the south-east
+    if (WR.hare) {
+      var hr = S.hare = creature('hare', WR.hare(), L.hare[0][0], L.hare[0][1]); hr.zh = 20; hr.wait = 5000;
+      hr.zone = zone('hare', 0, 0, 40, 32, { label: 'Gorse Hare', pri: 7, act: function (z) { sight('gorse-hare'); hr.wait = Math.max(hr.wait, 3000); zsay(z, cyc(HARE_LINES, z)); } });
+      place(hr, L.hare[0][0], L.hare[0][1]);
+    }
+    // v31.1: the Pebble Newt, sunning on a stone in the creek; tap and it slips into the water
+    if (WR.newt) {
+      var NW = WR.newt(), nt = S.newt = creature('newt', { frames: { idle: NW.frames.idle } }, L.newt.gx, L.newt.gy); nt.zh = 12; nt.dive = 0;
+      var np = iso(L.newt.gx, L.newt.gy); S.newtRipple = reg(S.scene.add.image(np.x, np.y, tex('wr-newt-ripple', NW.ripple.c)).setOrigin(0.5, 0.67).setScale(2).setDepth(depth(L.newt.gx, L.newt.gy)).setAlpha(0));
+      nt.zone = zone('newt', 0, 0, 40, 26, { label: 'Pebble Newt', pri: 7, act: function (z) { sight('pebble-newt'); if (nt.dive > 0) { zsay(z, 'Just a ripple on the creek. The newt is under there somewhere, being a pebble.'); return; } nt.dive = 4200; zsay(z, cyc(NEWT_LINES, z)); } });
+      place(nt, L.newt.gx, L.newt.gy);
+    }
   }
+  var HARE_LINES = ['A hare with ears like two gorse leaves, one with a yellow flower caught on it. A Gorse Hare. It sits so still in the gorse that the bees land on it.', 'The Gorse Hare thumps once, and is three bushes away before you hear the thump.', 'The Gorse Hare looks at you along its nose. It has decided you are probably a bush. A slow one.'];
+  var NEWT_LINES = ['A little orange newt with blue spots, sunning on a stone in the creek. A Pebble Newt. You lean closer, and it slips into the water without a splash.', 'The Pebble Newt vanishes into the creek. A moment later, one of the pebbles on the creek bed blinks at you.'];
   function puff(x, y) { safe('zz', function () { var t = S.scene.add.text(x, y, 'z', { fontFamily: 'Georgia, serif', fontSize: '14px', color: '#e8e0ff' }).setDepth(DEPTH.tag - 5); S.puffs.push({ t: t, life: 2400, x: x, y: y }); }); }
   function tickCreatures(dt, time) {
     var tt = S.tort; walkBetween(tt, L.tortoise, dt, 0.00022, 6000);
@@ -655,6 +671,14 @@
     // the fox, when found
     if (S.foxT > 0) { S.foxT -= dt; var f = S.ferns[S.foxAt], p = iso(f.gx, f.gy), k = Math.min(1, S.foxT / 600, (4200 - S.foxT) / 400); S.fox.setPosition(p.x + 6, p.y + 2).setDepth(depth(f.gx, f.gy) + 2).setAlpha(clamp(k, 0, 1)).setVisible(S.active); f.img.setAlpha(1 - clamp(k, 0, 1)); }
     else { S.fox.setAlpha(0); S.ferns.forEach(function (fe) { fe.img.setAlpha(1); }); }
+    // v31.1: the hare (bounds between gorse bushes) and the newt (dives, then climbs back onto its stone)
+    if (S.hare) { var hr = S.hare; walkBetween(hr, L.hare, dt, 0.0016, 9000 + Math.random() * 4000); hr.img.setTexture(hr.moving ? hr.keys.run[Math.floor(time / 110) % 3] : hr.keys.sit[0]); }
+    if (S.newt) {
+      var nt = S.newt; if (nt.dive > 0) nt.dive -= dt;
+      var under = nt.dive > 600 && nt.dive < 3800, na = nt.dive > 0 ? (under ? 0 : nt.dive >= 3800 ? (nt.dive - 3800) / 400 : 1 - nt.dive / 600) : 1;
+      nt.img.setAlpha(clamp(na, 0, 1)).setTexture(nt.keys.idle[Math.floor(time / 2200) % 7 === 0 ? 1 : 0]);
+      S.newtRipple.setAlpha(nt.dive > 0 ? clamp(Math.sin(nt.dive / 4200 * Math.PI), 0, 0.8) : 0).setScale(2 + (nt.dive > 0 ? (4200 - nt.dive) / 3000 : 0)).setVisible(S.active);
+    }
     // the sparrow: perches, then flies to the next perch; landing on the signpost turns its arms round
     var sw = S.sparrow, P0 = L.perches[sw.at];
     if (sw.fly > 0) {
@@ -678,7 +702,7 @@
     sc.input.on('pointerdown', function (p) { down = pinch() ? null : { x: p.x, y: p.y }; });
     sc.input.on('pointerup', function (p, over) {
       var d = down; down = null;
-      if (!S.active || S.moving || !d || pinch() || blocked() || Math.hypot(p.x - d.x, p.y - d.y) > 10 || (over && over.length)) return;
+      if (!S.active || S.moving || (GW.RoadTrip && GW.RoadTrip.busy) || !d || pinch() || blocked() || Math.hypot(p.x - d.x, p.y - d.y) > 10 || (over && over.length)) return;
       var w = wp(p), z = zoneAtPoint(w.x, w.y);
       if (!z) return;
       setHover(null); safe('zone-' + z.id, function () { runZone(z); });

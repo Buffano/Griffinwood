@@ -303,4 +303,35 @@
       return { frames: { roll: roll, sit: [{ c: s.c, ax: 10, ay: 17 }] } };
     });
   };
+  // ---- v31.1 beasts ----
+  // the Stake Owl: a small burrowing owl that lives in a hole by a road stake. hole (empty), peek (2: just the head, bobbing), out (standing)
+  SA.stakeOwl = function () {
+    ia(); return once('stakeowl', function () {
+      function base(g) { disc(g, 12, 19, 7, 2, 0x6a5034); disc(g, 12, 19, 5, 1, 0x2a1c12); }
+      function owl(g, up, bob) {
+        var y0 = 19 - up;
+        if (up > 8) { disc(g, 12, y0 + 5, 5, 6, 0xa8845a); disc(g, 12, y0 + 7, 3, 4, 0xe8d8b8); R(g, 9, y0 + 11, 2, 3, 0xc8a050); R(g, 14, y0 + 11, 2, 3, 0xc8a050); }
+        disc(g, 12, y0 - 1 + bob, 5, 4, 0xa8845a); disc(g, 10, y0 - 1 + bob, 2, 2, 0xf4f0e8); disc(g, 14, y0 - 1 + bob, 2, 2, 0xf4f0e8);
+        P(g, 10, y0 - 1 + bob, 0xf0c030); P(g, 14, y0 - 1 + bob, 0xf0c030); P(g, 12, y0 + 1 + bob, 0xd8a040); R(g, 8, y0 - 5 + bob, 8, 1, 0x8a6a44);
+      }
+      function mk(fn) { var o = IA.cnv(24, 24), g = o.g; base(g); fn(g); IA.outlinePx(o, OUT); return { c: o.c, ax: 12, ay: 21 }; }
+      return { frames: { hole: [mk(function () {})], peek: [mk(function (g) { owl(g, 3, 0); }), mk(function (g) { owl(g, 3, -1); })], out: [mk(function (g) { owl(g, 12, 0); })] } };
+    });
+  };
+  // the Jackalope: a desert hare with small branching antlers; seen only at dusk. bounding (3) and sitting up (1)
+  SA.jackalope = function () {
+    ia(); return once('jackalope', function () {
+      function fr(k) {
+        var o = IA.cnv(30, 30), g = o.g, up = [0, 4, 2, 0][k], st = [3, -1, 1, 0][k], i;
+        if (k === 3) { disc(g, 14, 22, 5, 6, 0xb89a72); disc(g, 15, 15, 4, 4, 0xc8aa80); disc(g, 9, 24, 2, 2, 0xf4f0e8); }
+        else { disc(g, 13, 22 - up, 8, 4, 0xb89a72); disc(g, 21, 19 - up, 4, 3, 0xc8aa80); disc(g, 5, 21 - up, 2, 2, 0xf4f0e8); R(g, 6 - st, 25 - up, 6, 2, 0x9a7a52); R(g, 18 + st, 24 - up, 4, 2, 0x9a7a52); }
+        var hx = k === 3 ? 15 : 21, hy = k === 3 ? 15 : 19 - up;
+        P(g, hx + 1, hy - 1, 0x1a1210); R(g, hx - 2, hy - 7, 2, 5, 0xc8aa80); R(g, hx + 1, hy - 7, 2, 5, 0xb89a72);       // long ears
+        for (i = 0; i < 6; i++) { P(g, hx - 3 - (i >> 1), hy - 3 - i, 0xe8dcc0); P(g, hx + 4 + (i >> 1), hy - 3 - i, 0xe8dcc0); }   // antlers
+        P(g, hx - 6, hy - 6, 0xe8dcc0); P(g, hx + 7, hy - 6, 0xe8dcc0); P(g, hx - 4, hy - 9, 0xe8dcc0); P(g, hx + 5, hy - 9, 0xe8dcc0);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 14, ay: 28 };
+      }
+      return { frames: { run: [fr(0), fr(1), fr(2)], sit: [fr(3)] } };
+    });
+  };
 })();

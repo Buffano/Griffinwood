@@ -9,8 +9,8 @@
  * The wild herd (five horses, no tack) grazes, gallops across the flats now and then, and drinks at the ranch trough at dusk;
  *   it is never inside the corral, and on every third day it is away on the Mesas (GW.RoadTrip.herdMap).
  * The Dune Drifters: three bandits leading three horses that are on strike (placards: NO HAY NO WAY). They walk. Slowly.
- * Creatures (Bestiary group 'westroad'): sand-whale, mirage-moth, tumble-hog.
- * Eggs: cactus-hat, drifters-strike, sandwhale-breach, mirage-water, resting-stake (and dustspur-weather-names, in the stable).
+ * Creatures (Bestiary group 'westroad'): sand-whale, mirage-moth, tumble-hog; v31.1: stake-owl, jackalope.
+ * Eggs (v31.1 adds stake-owl-peek, jackalope-dusk): cactus-hat, drifters-strike, sandwhale-breach, mirage-water, resting-stake (and dustspur-weather-names, in the stable).
  */
 (function () {
   'use strict';
@@ -116,7 +116,7 @@
       var sx = a[0] - nx * 0.95, sy = a[1] - ny * 0.95;
       if (Math.abs(s - 2.65) < 0.3) { S.restStake = { gx: sx, gy: sy }; continue; }
       if (inCorral(sx, sy, 0.6) || K.segDist(sx, sy, L.ranchPath) < 0.5) continue;
-      S.stakes.push(K.put('stake' + ((s * 10) | 0) % 5, SA.stake(false, (s * 10) | 0), sx, sy));
+      S.stakes.push(K.put('stake' + ((s * 10) | 0) % 5, SA.stake(false, (s * 10) | 0), sx, sy)); (S.stakePos = S.stakePos || []).push([sx, sy, s]);
     }
     if (S.restStake) {
       var rs = S.restStake; S.restUp = false;
@@ -132,6 +132,7 @@
     var sp0 = K.iso(18.6, 7.2); K.zone('stakes', sp0.x, sp0.y - 18, 60, 30, { lines: STAKE_LINES, pri: 1 });
     // the ranch
     buildRanch(K);
+    buildBeasts(K);
     // the cactus in the hat (egg) and the Mirage-Moth that lives round it
     S.cactusKeys = [K.tex('fl-cactus0', SA.cactus(false).c), K.tex('fl-cactus1', SA.cactus(true).c)];
     S.cactusImg = K.put('cactus0', SA.cactus(false), L.cactus.gx, L.cactus.gy); S.cactusN = 0; S.leafy.push(S.cactusImg);
@@ -396,10 +397,41 @@
     }
   }
 
+  // ---------- v31.1 beasts: the Stake Owl and the Jackalope ----------
+  var OWL_LINES = ['A small round owl pops up out of a hole by a road stake. A Stake Owl. It lives here. The stake is its front door.', 'The Stake Owl looks at you with enormous yellow eyes, then at the stake, then at you, as if to say: the stake is mine, thank you.'];
+  var JACK_PATH = [[26.0, 16.4], [21.0, 17.2], [15.5, 17.0], [21.0, 17.2]];
+  function buildBeasts(K) {
+    var S = K.S, SA = GW.SallowArt; if (!SA.stakeOwl) return;
+    var pos = S.stakePos || [], st = pos.filter(function (p) { return p[2] > 3.0 && p[2] < 5.0; })[0] || pos[(pos.length / 2) | 0] || [16.0, 8.0, 3.5];
+    var OW = SA.stakeOwl(), ow = S.owl = K.creature('owl', OW, st[0] + 0.35, st[1] + 0.25); ow.zh = 24; ow.taps = 0; ow.ph = 0;
+    ow.zone = K.zone('owl', 0, 0, 36, 34, { label: 'A hole by a stake', pri: 7, act: function (z) {
+      if (ow.state === 'hole') { K.zsay(z, 'A neat round hole at the foot of a road stake. Something lives down there. Something is listening.'); return; }
+      K.sight('stake-owl'); ow.taps++; ow.hold = 3000;
+      if (ow.taps % 3 === 0) { K.zsay(z, 'The Stake Owl bobs its head at you: once, twice, three times. Hello, hello, hello. You bob back. It seems very satisfied with the conversation.'); K.egg('stake-owl-peek'); }
+      else K.zsay(z, OWL_LINES[(ow.taps - 1) % OWL_LINES.length]);
+    } });
+    K.place(ow, st[0] + 0.35, st[1] + 0.25);
+    var JK = SA.jackalope(), jk = S.jack = K.creature('jack', JK, JACK_PATH[0][0], JACK_PATH[0][1]); jk.zh = 26; jk.wait = 3000;
+    jk.zone = K.zone('jackalope', 0, 0, 44, 40, { label: 'Jackalope', pri: 7, act: function (z) { K.sight('jackalope'); jk.wait = Math.max(jk.wait, 2500); jk.moving = false; K.zsay(z, 'A hare with antlers. Little branching antlers, like a sprig of dry thorn. A Jackalope, out at dusk, the only time anyone sees one. It looks at you as if YOU are the strange one.'); K.egg('jackalope-dusk'); } });
+  }
+  function tickBeasts(K, dt, time) {
+    var S = K.S, ow = S.owl, jk = S.jack; if (!ow) return;
+    // the owl: in its hole, then peeking, then standing out (out all night); it stays up while you talk to it
+    var night = win(S.t, 0.80, 0.24), cyc = (time % 18000) / 18000;
+    if (ow.hold > 0) ow.hold -= dt;
+    ow.state = night || ow.hold > 0 ? 'out' : cyc < 0.45 ? 'hole' : cyc < 0.78 ? 'peek' : 'out';
+    ow.img.setTexture(ow.state === 'hole' ? ow.keys.hole[0] : ow.state === 'peek' ? ow.keys.peek[Math.floor(time / 500) % 2] : ow.keys.out[0]);
+    ow.zone.label = ow.state === 'hole' ? 'A hole by a stake' : 'Stake Owl';
+    // the jackalope: only at dusk, bounding along the far south edge
+    var dusk = win(S.t, 0.68, 0.80), a = dusk ? clamp(Math.min(U.tm(S.t) - 0.68, 0.80 - U.tm(S.t)) / 0.012, 0, 1) : 0;
+    if (dusk) { K.walkBetween(jk, JACK_PATH, dt, 0.0018, 4000 + Math.random() * 3000); jk.img.setTexture(jk.moving ? jk.keys.run[Math.floor(time / 100) % 3] : jk.keys.sit[0]); }
+    jk.img.setAlpha(a).setVisible(S.active && a > 0.01); jk.zone.off = a < 0.5;
+  }
+
   // ---------- tick, ambient, list ----------
   function tick(K, dt, time) {
     var S = K.S, nk = K.sstep(0.35, 0.8, S.night);
-    tickPeople(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickDrifters(K, dt, time); tickCreatures(K, dt, time);
+    tickPeople(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickDrifters(K, dt, time); tickCreatures(K, dt, time); tickBeasts(K, dt, time);
     S.pump.setTexture(S.pumpKeys[Math.floor(time / 180) % 4]);
     var lit = nk > 0.15 || S.dusk > 0.4 || (K.pimHere() && win(S.t, 0.82, 0.25));
     S.fireImg.setTexture(S.fire[lit ? 1 + (Math.floor(time / 140) % 3) : 0]);
@@ -412,7 +444,7 @@
     else S.wash.setTint(0xfff6e0).setAlpha(0.10 * Math.pow(noon, 3)).setBlendMode(K.BM('ADD'));
   }
   function seasonFn(K, s) { var S = K.S; if (S.stakes) S.stakes.forEach(function (st) { if (s === 'winter') st.setTint(0xe8eef8); else st.clearTint(); }); }
-  function clear(K) { var S = K.S; S.cactusN = 0; if (S.dr) { S.dr.taps = 0; S.dr.strike = 0; } }
+  function clear(K) { var S = K.S; S.cactusN = 0; if (S.owl) S.owl.taps = 0; if (S.dr) { S.dr.taps = 0; S.dr.strike = 0; } }
   function list(K) {
     var S = K.S, out = [];
     if (S.corliss) out.push({ id: 'corliss', name: 'Corliss Dunn', role: 'Rancher, Dustspur Ranch', activity: S.corliss.act });

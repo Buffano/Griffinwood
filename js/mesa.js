@@ -9,7 +9,7 @@
  * Kettle Rock Waystation: Auntie Sabra Vell's painted caravan and awning (room 'kettle-rock-caravan', js/interior-caravan.js).
  * The Echo Gang: two bandits on the canyon floor who shout demands up at you; the echo comes back politer each time.
  * West end: a stone arch, gate shut ("the Duchess hasn't finished the welcome banner").
- * Creatures (Bestiary group 'westroad'): stormhorn-goat, kite-lizard, thunder-snail. The wild herd grazes here every third day.
+ * Creatures (Bestiary group 'westroad'): stormhorn-goat, kite-lizard, thunder-snail; v31.1: ledge-wyrmling, dust-bunny. The wild herd grazes here every third day.
  * Eggs: echo-politeness, goat-cloud, rope-bridge-middle, sabra-opinions, welcome-banner (and velmarrow-rain-jar, in the caravan).
  */
 (function () {
@@ -27,7 +27,7 @@
     arch: { gx: 2.4, gy: 13.0 }, sign: { gx: 26.4, gy: 2.2 }, switchSign: { gx: 25.6, gy: 6.9 },
     goatRock: { gx: 21.2, gy: 2.4, h: 40 }, lizA: { gx: 9.6, gy: 3.6, h: 30 }, lizB: { gx: 18.6, gy: 11.4, h: 26 }, snailRock: { gx: 24.2, gy: 11.0 },
     meadow: [22.2, 13.4], pool: { gx: 20.2, gy: 15.2 },
-    echo: [[15.2, 12.3], [15.7, 13.1]],
+    echo: [[15.2, 12.3], [15.7, 13.1]], wyrm: { gx: 11.1, gy: 6.5 },   // v31.1: the wyrmling's ledge
     velmarrow: [-5.5, 8.5]
   };
   function chasmX(v) { for (var i = 0; i + 1 < CHASM.length; i++) { var a = CHASM[i], b = CHASM[i + 1]; if (v <= b[1]) { var k = clamp((v - a[1]) / (b[1] - a[1]), 0, 1); return a[0] + (b[0] - a[0]) * k; } } return CHASM[CHASM.length - 1][0]; }
@@ -122,7 +122,7 @@
     // scenery: rocks and grass tufts on the plateau (off the road, the canyon and the waystation)
     var r = K.IA.rng(6606), placed = [];
     var reserved = [[6.4, 6.6, 2.4], [8.3, 7.6, 1.2], [L.arch.gx, L.arch.gy + 0.8, 1.6], [L.sign.gx, L.sign.gy, 1.2], [L.switchSign.gx, L.switchSign.gy, 1.0], [L.goatRock.gx + 0.45, L.goatRock.gy + 0.4, 1.3],
-      [L.lizA.gx + 0.45, L.lizA.gy + 0.4, 1.2], [L.lizB.gx + 0.45, L.lizB.gy + 0.4, 1.2], [L.snailRock.gx, L.snailRock.gy, 1.4], [L.meadow[0], L.meadow[1], 2.8], [L.pool.gx, L.pool.gy, 1.2], [5.6, 8.4, 1.0], [24.0, 4.3, 0.8], [5.9, 11.6, 0.8], [19.4, 8.9, 0.8], [9.2, 9.3, 0.8], [7.0, 8.1, 0.8]];
+      [L.lizA.gx + 0.45, L.lizA.gy + 0.4, 1.2], [L.lizB.gx + 0.45, L.lizB.gy + 0.4, 1.2], [L.snailRock.gx, L.snailRock.gy, 1.4], [L.meadow[0], L.meadow[1], 2.8], [L.pool.gx, L.pool.gy, 1.2], [5.6, 8.4, 1.0], [24.0, 4.3, 0.8], [5.9, 11.6, 0.8], [19.4, 8.9, 0.8], [9.2, 9.3, 0.8], [7.0, 8.1, 0.8], [L.wyrm.gx, L.wyrm.gy, 1.0]];
     function free(gx, gy, rr) {
       if (K.segDist(gx, gy, ROAD) < 1.0 + rr || Math.abs(gx - chasmX(gy)) < HWID + 0.6 + rr) return false;
       if (K.segDist(gx, gy, [[5.6, 8.6], [7.0, 9.8], K.roadAt(7.2)]) < 0.7 + rr || K.segDist(gx, gy, [[6.8, 7.0], [7.0, 8.1], [8.8, 8.3], [9.2, 9.3]]) < 0.6 + rr) return false;   // Pim's way to camp, Sabra's yard
@@ -157,7 +157,7 @@
     } });
     // Kettle Rock Waystation
     buildWaystation(K);
-    buildPeople(K); buildHerd(K); buildEcho(K); buildCreatures(K); buildWeather(K);
+    buildPeople(K); buildHerd(K); buildEcho(K); buildCreatures(K); buildWeather(K); buildBeasts(K);
   }
   function safe(fn) { try { fn(); } catch (e) { /* optional */ } }
 
@@ -391,17 +391,42 @@
     else S.wash.setAlpha(0);
   }
 
+  // ---------- v31.1 beasts: the Ledge Wyrmling and the Dust Bunny ----------
+  var WYRM_LINES = ['A tiny copper dragon, no bigger than a cat, asleep in the sun on the canyon rim. A Ledge Wyrmling. Its sides go in and out. Every so often a wisp of smoke comes out of its nose.', 'The Ledge Wyrmling opens one golden eye, looks at you, decides you are not the sun, and closes it again.'];
+  function buildBeasts(K) {
+    var S = K.S, MA = GW.MesaArt; if (!MA.wyrmling) return;
+    var WY = MA.wyrmling(), wy = S.wyrm = K.creature('wyrm', { frames: WY.frames }, L.wyrm.gx, L.wyrm.gy); wy.zh = 18; wy.taps = 0; wy.awake = 0;
+    wy.zone = K.zone('wyrmling', 0, 0, 50, 32, { label: 'Ledge Wyrmling', pri: 7, act: function (z) {
+      K.sight('ledge-wyrmling'); wy.taps++;
+      if (S.storm > 0.3) { K.zsay(z, 'The Ledge Wyrmling has its wing pulled over its head against the rain. A small, cross voice from under the wing: "mrrp."'); return; }
+      if (wy.taps % 3 === 0) { wy.awake = 2600; wy.ring = 1; var p = K.iso(L.wyrm.gx, L.wyrm.gy); K.puff(p.x + 30, p.y - 44, 'o', '#e0e0ea'); K.zsay(z, 'The Ledge Wyrmling lifts its head, takes a deep breath, and puffs out a perfect smoke ring. It drifts up over the canyon, wobbling. The wyrmling watches it go, extremely proud, then goes back to sleep.'); K.egg('wyrmling-smoke-ring'); }
+      else { wy.awake = 2200; wy.ring = 0; K.zsay(z, WYRM_LINES[(wy.taps - 1) % WYRM_LINES.length]); }
+    } });
+    K.place(wy, L.wyrm.gx, L.wyrm.gy);
+    var DB = MA.dustBunny(), db = S.bunny = K.creature('bunny', { frames: DB.frames }, 24, 3); db.zh = 16;
+    db.zone = K.zone('dustbunny', 0, 0, 34, 30, { label: 'A puff of dust?', pri: 7, act: function (z) { K.sight('dust-bunny'); K.zsay(z, 'A little puff of red dust, rolling along behind the dust devil. It stops. It has ears. It is a Dust Bunny, and it is made entirely of mesa. It sneezes, and is briefly two Dust Bunnies.'); } });
+  }
+  function tickBeasts(K, dt, time) {
+    var S = K.S, wy = S.wyrm, db = S.bunny; if (!wy) return;
+    if (wy.awake > 0) wy.awake -= dt;
+    var tex = S.storm > 0.3 ? wy.keys.tuck[0] : wy.awake > 0 ? (wy.ring && wy.awake < 1800 ? wy.keys.ring[0] : wy.keys.awake[0]) : wy.keys.nap[Math.floor(time / 1100) % 2];
+    wy.img.setTexture(tex);
+    // the dust bunny follows the first dust devil, a little behind it; hidden in a storm (like the devils)
+    var d = S.devils && S.devils[0], calm = S.storm < 0.2;
+    if (d) { var u = Math.max(0, d.u - 0.03), gx = 26 - u * 8, gy = 1.5 + u * 5 + Math.sin(u * 20) * 0.4 + 0.5; K.place(db, gx, gy); db.img.setTexture(db.keys.roll[Math.floor(time / 120) % 3]).setAlpha(d.img.alpha).setVisible(S.active && calm); db.zone.off = !calm || d.img.alpha < 0.4; }
+  }
+
   // ---------- tick, list ----------
   function tick(K, dt, time) {
     var S = K.S, nk = K.sstep(0.35, 0.8, S.night);
     tickWeather(K, dt, time);
-    tickSabra(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickEcho(K, dt, time); tickCreatures(K, dt, time);
+    tickSabra(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickEcho(K, dt, time); tickCreatures(K, dt, time); tickBeasts(K, dt, time);
     S.kettleImg.setTexture(S.kettle[Math.floor(time / 150) % 3]);
     S.kettleGlow.setAlpha((0.25 + 0.1 * Math.sin(time * 0.01)) * Math.max(0.3, nk)); S.kettlePool.setAlpha(0.6 * nk);
     S.caravanGlow.setAlpha(!sabraOut(S.t) ? 0.3 + 0.6 * nk : 0.12 * nk);
     S.steam -= dt; if (S.steam <= 0) { S.steam = 2400; var kp = K.iso(L.kettle.gx, L.kettle.gy); K.puff(kp.x + 8, kp.y - 40, '~', '#f0f0f8'); }
   }
-  function clear(K) { var S = K.S; S.archN = 0; S.echoN = 0; if (S.sabra) S.sabra.taps = 0; }
+  function clear(K) { var S = K.S; S.archN = 0; if (S.wyrm) S.wyrm.taps = 0; S.echoN = 0; if (S.sabra) S.sabra.taps = 0; }
   function list(K) {
     var S = K.S, out = [];
     if (S.sabra) out.push({ id: 'sabra', name: 'Auntie Sabra Vell', role: 'Keeper of Kettle Rock Waystation', activity: S.sabra.act });

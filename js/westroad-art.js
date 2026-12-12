@@ -368,4 +368,37 @@
       return { frames: { idle: [fr[0]], walk: fr } };
     });
   };
+  // ---- v31.1 beasts ----
+  // the Gorse Hare: ears like two gorse leaves; bounding (3 frames) and sitting up (1)
+  WR.hare = function () {
+    ia(); return once('hare', function () {
+      function fr(k) {
+        var o = IA.cnv(28, 24), g = o.g, up = [0, 4, 2, 0][k], st = [3, -1, 1, 0][k];
+        if (k === 3) { disc(g, 14, 16, 5, 6, 0x9a7a52); disc(g, 15, 9, 4, 4, 0xa8885e); R(g, 12, 20, 6, 2, 0x8a6a44); disc(g, 9, 18, 2, 2, 0xf4f0e8); }
+        else { disc(g, 13, 16 - up, 8, 4, 0x9a7a52); disc(g, 12, 15 - up, 6, 2, 0xb0906a); disc(g, 21, 13 - up, 4, 3, 0xa8885e); disc(g, 5, 15 - up, 2, 2, 0xf4f0e8);
+          R(g, 6 - st, 19 - up, 6, 2, 0x7a5a3a); R(g, 18 + st, 18 - up, 4, 2, 0x7a5a3a); }
+        var hx = k === 3 ? 15 : 21, hy = k === 3 ? 9 : 13 - up;
+        P(g, hx + 1, hy - 1, 0x1a1210); P(g, hx + 3, hy, 0xd88a8a);
+        for (var i = 0; i < 7; i++) { R(g, hx - 2 + Math.round(i * 0.15), hy - 3 - i, 2, 1, 0x58883c); R(g, hx + Math.round(i * 0.35), hy - 3 - i, 2, 1, 0x7aa44a); }   // leaf ears
+        P(g, hx - 1, hy - 10, 0xf0cc30);                                                                                                   // a gorse flower caught on one ear
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 14, ay: 22 };
+      }
+      return { frames: { run: [fr(0), fr(1), fr(2)], sit: [fr(3)] } };
+    });
+  };
+  // the Pebble Newt: orange with blue spots, sunning on a creek stone; blinks (2 frames); the stone and a ripple ring
+  WR.newt = function () {
+    ia(); return once('newt', function () {
+      var fr = [0, 1].map(function (f) {
+        var o = IA.cnv(26, 14), g = o.g;
+        disc(g, 13, 10, 9, 3, 0x7a7a84); disc(g, 12, 9, 7, 2, 0x9a9aa4);
+        R(g, 6, 6, 12, 3, 0xe0782a); R(g, 7, 6, 10, 1, 0xf0a050); R(g, 17, 5, 4, 3, 0xe0782a); IA.line(g, 6, 7, 2, 9, 0xe0782a);
+        P(g, 9, 7, 0x3a6ab8); P(g, 13, 7, 0x3a6ab8); P(g, 16, 6, 0x3a6ab8);
+        R(g, 8, 9, 1, 2, 0xc8602a); R(g, 15, 9, 1, 2, 0xc8602a); P(g, 19, 5, f ? 0xe0782a : 0x1a1210); if (f) R(g, 21, 7, 2, 1, 0xd84a6a);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 12 };
+      });
+      var r = IA.cnv(26, 12), rg = r.g; for (var i = 0; i < 28; i++) { var a = i / 28 * Math.PI * 2; P(rg, 13 + Math.cos(a) * 10, 6 + Math.sin(a) * 4, 0xd8f0f8); }
+      return { frames: { idle: fr }, ripple: { c: r.c, ax: 13, ay: 8 } };
+    });
+  };
 })();
