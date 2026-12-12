@@ -1,0 +1,556 @@
+/* Griffinwood Village - js/roadtrip.js  (v31)  The road to Velmarrow, shared by every road map
+ * GW.RoadTrip holds what the road maps have in common:
+ *   - the order of the maps (Thistledown Way = GW.Road, the Sallow Flats = GW.Flats, the Rumbleback Mesas = GW.Mesa)
+ *   - hop(from, 'west'|'east'): leave one road map and walk into the next, behind a fade with a travel card ("Day 2: ...")
+ *   - the cross-map schedule, so nobody is on two maps at once: Pim Everything works one map a day (pimMap), Tibbs rides
+ *     the whole road and back (tibbs(map, t)), and the wild horse herd grazes the Flats or the Mesas (herdMap)
+ *   - homeVB: the village camera bounds, kept when you first step through the West Gate, restored when you go home
+ *   - kit(cfg): a road map engine (ground, zones, tips, walkers, creatures, Pim and Tibbs, enter/leave) that GW.Flats and
+ *     GW.Mesa are built from. Thistledown Way (js/westroad.js, v30) keeps its own engine and uses the schedule and hop().
+ * Plain browser script. Needs js/island-art.js, js/wood-art.js, js/westroad-art.js. Fails soft everywhere. All original.
+ */
+(function () {
+  'use strict';
+  var root = typeof window !== 'undefined' ? window : globalThis;
+  var GW = (root.GW = root.GW || {});
+  var RT = (GW.RoadTrip = GW.RoadTrip || {});
+  var ORDER = RT.ORDER = ['Road', 'Flats', 'Mesa'];
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function sstep(a, b, x) { var k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
+  function tm(t) { return ((t % 1) + 1) % 1; }
+  function win(t, a, b) { t = tm(t); return a <= b ? t >= a && t < b : t >= a || t < b; }
+  function warn() { if (root.console) console.warn.apply(console, ['[GW.RoadTrip]'].concat([].slice.call(arguments))); }
+  function safe(name, fn) { try { return fn(); } catch (e) { warn(name, e && e.message ? e.message : e); return null; } }
+  RT._u = { clamp: clamp, sstep: sstep, tm: tm, win: win, safe: safe };
+
+  // ---------- the cross-map schedule ----------
+  RT.pimMap = function (day) { return ORDER[((day | 0) % 3 + 3) % 3]; };                       // Pim works one map a day: Road, Flats, Mesa, Road...
+  RT.herdMap = function (day) { return ((day | 0) % 3 + 3) % 3 === 2 ? 'Mesa' : 'Flats'; };     // the herd is on the Flats, except every third day
+  var TIBBS = { Road: { w: [0.26, 0.34], e: [0.74, 0.82] }, Flats: { w: [0.34, 0.42], e: [0.66, 0.74] }, Mesa: { w: [0.42, 0.50], e: [0.58, 0.66] } };
+  RT.TIBBS = TIBBS;
+  RT.tibbs = function (map, t) {                     // { dir: -1 riding west (east end to west end), +1 riding east; k: 0..1 along the map } or null
+    var s = TIBBS[map]; if (!s) return null; t = tm(t);
+    if (t >= s.w[0] && t < s.w[1]) return { dir: -1, k: (t - s.w[0]) / (s.w[1] - s.w[0]) };
+    if (t >= s.e[0] && t < s.e[1]) return { dir: 1, k: (t - s.e[0]) / (s.e[1] - s.e[0]) };
+    return null;
+  };
+  RT.tibbsWhere = function (t) {                     // where Tibbs is right now, for the villager lists
+    for (var i = 0; i < ORDER.length; i++) if (RT.tibbs(ORDER[i], t)) return ORDER[i];
+    t = tm(t); return t >= 0.50 && t < 0.58 ? 'Velmarrow' : 'Griffinwood';
+  };
+  RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
+  RT.LOOK = {
+    pim: { id: 'pim', style: 'beret', hat: 0x8a2a4a, coat: 0x3a6a5a, skin: 0xd8a07a, hair: 0x9a9aa4, accent: 0xf0cc30, sleeve: 0xd8c8a8, pants: 0x5a4a3a, shoe: 0x3a2a20 },
+    tibbs: { id: 'tibbs', style: 'cap', hat: 0x6a3a1a, coat: 0x2f5a8a, skin: 0xe8b890, hair: 0x8a4a20, accent: 0xc8a060, sleeve: 0x2f5a8a, pants: 0x2a3a5a, shoe: 0x2a1c14 }
+  };
+
+  // ---------- the maps and moving between them ----------
+  RT.maps = RT.maps || {};
+  RT.register = function (name, mod) { RT.maps[name] = mod; };
+  function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
+  RT.mod = mod;
+  RT.current = function () { for (var i = 0; i < ORDER.length; i++) { var m = mod(ORDER[i]); if (m && m.active && m.active()) return ORDER[i]; } return null; };
+  RT.onRoad = function () { return !!RT.current(); };
+  var CARDS = {
+    'Road>Flats': ['Day 2 · The Sallow Flats', 'The sun is enormous out here.'],
+    'Flats>Mesa': ['Day 3 · The Rumbleback Mesas', 'The ground starts arguing with the sky.'],
+    'Mesa>Flats': ['Back across the Sallow Flats', 'The road home is shorter. It knows the way.'],
+    'Flats>Road': ['Back to Thistledown Way', 'Trees again. They look pleased to see you.']
+  };
+  RT.CARDS = CARDS;
+  RT.lastCard = null;
+  RT.card = function (title, line) {
+    RT.lastCard = title + ' / ' + line;
+    if (typeof document === 'undefined' || !document.body) return;
+    safe('card', function () {
+      var d = RT._cardEl;
+      if (!d) {
+        d = RT._cardEl = document.createElement('div');
+        d.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:9000;opacity:0;transition:opacity .45s;font-family:Georgia,serif;text-align:center;padding:0 24px';
+        d.innerHTML = '<div style="color:#f0c860;font-size:26px;letter-spacing:1px"></div><div style="color:#f3e3bb;font-size:17px;margin-top:10px;font-style:italic"></div>';
+        document.body.appendChild(d);
+      }
+      d.children[0].textContent = title; d.children[1].textContent = line;
+      d.style.opacity = '1';
+      clearTimeout(RT._cardT); RT._cardT = setTimeout(function () { d.style.opacity = '0'; }, 1500);
+    });
+  };
+  function sceneOf() { var m = mod('Road'); try { return (m && m._state && m._state().scene) || RT.scene || null; } catch (e) { return RT.scene || null; } }
+  RT.busy = false;
+  RT.hop = function (from, dir) {                    // walk off one road map into the next
+    var i = ORDER.indexOf(from), to = ORDER[i + (dir === 'west' ? 1 : -1)], A = mod(from), B = mod(to);
+    if (RT.busy || !A || !B || !B.enter) return false;
+    if (B.ready && !B.ready()) return false;
+    var sc = sceneOf(), cam = sc && sc.cameras && sc.cameras.main, done = false, card = CARDS[from + '>' + to];
+    RT.busy = true;
+    function swap() {
+      if (done) return; done = true;
+      safe('hop-leave', function () { A.leave({ fade: false, hop: true }); });
+      safe('hop-enter', function () { B.enter({ fade: false, hop: true, from: dir === 'west' ? 'east' : 'west' }); });
+      if (card) RT.card(card[0], card[1]);
+      root.setTimeout(function () { safe('fadeIn', function () { if (cam && cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); RT.busy = false; }, card ? 1300 : 200);
+    }
+    if (!cam || !cam.fadeOut) { swap(); return true; }
+    safe('fadeOut', function () { cam.fadeOut(300, 0, 0, 0, function (c, pr) { if (pr >= 1) swap(); }); });
+    root.setTimeout(swap, 520);
+    return true;
+  };
+  RT.homeView = function (cam) {                     // back in front of the West Gate, with the village bounds
+    if (!cam) return;
+    var vb = RT.homeVB || { x: -1056, y: -480, w: 2432, h: 1680 };
+    cam.setBounds(vb.x, vb.y, vb.w, vb.h); cam.centerOn((-0.25 - 19) * 32 + 70, (19 - 0.25) * 16 + 40);
+  };
+
+  // =====================================================================================================================
+  // kit(cfg): a road map engine. cfg = { name, OX, COLS, ROWS, ROAD, prefix, title, role, blurb, amb, rumour,
+  //   ground(K, u, v, px, py, hp) -> [color, mask]   (mask 1 = path/feature, 2 = no snow)
+  //   build(K), tick(K, dt, time), list(K) -> [rows], lift(K, gx, gy) -> px, season(K, s), ambient(K), clear(K),
+  //   snow: 0..1 (how much frost in winter), start: { east: [gx, gy], west: [gx, gy] } }
+  // =====================================================================================================================
+  RT.kit = function (cfg) {
+    var M = {}, IA = null, WA = null, WR = null;
+    var OX = cfg.OX, OY = 0, COLS = cfg.COLS || 28, ROWS = cfg.ROWS || 18, ROAD = cfg.ROAD, PF = cfg.prefix + '-';
+    var BOUNDS = cfg.BOUNDS || { x: OX - 720, y: -320, w: 1760, h: 1220 };
+    var DEPTH = { ground: -1100, snow: -1099, shadow: -450, pool: 900020, glow: 900100, tint: 900005, tag: 950015 };
+    var S = { active: false, ready: false, opts: {}, night: 0, dusk: 0, t: 0.3, objs: [], zones: [] };
+    var K = { S: S, M: M, cfg: cfg, OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, BOUNDS: BOUNDS, DEPTH: DEPTH, clamp: clamp, sstep: sstep, tm: tm, win: win, safe: safe, RT: RT };
+    M.active = function () { return !!S.active; };
+    M.ready = function () { return !!S.ready; };
+    M._state = function () { return S; };
+    M._K = K;
+
+    function iso(gx, gy) { return { x: (gx - gy) * 32 + OX, y: (gx + gy) * 16 + OY }; }
+    function depth(gx, gy) { return (gx + gy) * 10; }
+    function lift(gx, gy) { return cfg.lift ? cfg.lift(K, gx, gy) || 0 : 0; }
+    K.iso = iso; K.depth = depth; K.lift = lift;
+    function reg(o) { S.objs.push(o); return o; }
+    function BM(n) { return (root.Phaser && Phaser.BlendModes && Phaser.BlendModes[n]) || 0; }
+    function tex(key, canvas) {
+      var sc = S.scene;
+      if (!sc.textures.exists(key)) { sc.textures.addCanvas(key, canvas); safe('filter', function () { sc.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); }); }
+      return key;
+    }
+    function putAt(key, P, x, y, d) { return reg(S.scene.add.image(x, y, tex(PF + key, P.c)).setOrigin(P.ax / P.c.width, P.ay / P.c.height).setScale(2).setDepth(d)); }
+    function put(key, P, gx, gy, d) { var p = iso(gx, gy); return putAt(key, P, p.x, p.y, d == null ? depth(gx, gy) + 1 : d); }
+    function radial(key, size, stops) {
+      if (S.scene.textures.exists(key)) return key;
+      var c = document.createElement('canvas'); c.width = c.height = size;
+      var g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+      g.fillStyle = gr; g.fillRect(0, 0, size, size);
+      S.scene.textures.addCanvas(key, c);
+      return key;
+    }
+    function glow(x, y, w, h, rgb, d) {
+      var key = radial('rt-glow-' + rgb.replace(/,/g, '-'), 64, [[0, 'rgba(' + rgb + ',0.9)'], [0.45, 'rgba(' + rgb + ',0.35)'], [1, 'rgba(' + rgb + ',0)']]);
+      return reg(S.scene.add.image(x, y, key).setDisplaySize(w, h).setBlendMode(BM('ADD')).setDepth(d == null ? DEPTH.glow : d));
+    }
+    function pool(x, y, w, h, rgb) {
+      var key = radial('rt-pool-' + rgb.replace(/,/g, '-'), 128, [[0, 'rgba(' + rgb + ',0.55)'], [0.5, 'rgba(' + rgb + ',0.2)'], [1, 'rgba(' + rgb + ',0)']]);
+      return reg(S.scene.add.image(x, y, key).setDisplaySize(w, h).setBlendMode(BM('ADD')).setDepth(DEPTH.pool).setAlpha(0));
+    }
+    function shadow(gx, gy, w, h) {
+      var key = radial('rt-shadow', 96, [[0, 'rgba(24,14,10,0.55)'], [0.6, 'rgba(24,14,10,0.28)'], [1, 'rgba(24,14,10,0)']]);
+      var p = iso(gx, gy); return reg(S.scene.add.image(p.x, p.y, key).setDisplaySize(w, h || w * 0.45).setDepth(DEPTH.shadow));
+    }
+    function segDist(u, v, pts) {
+      var best = 99;
+      for (var i = 0; i + 1 < pts.length; i++) {
+        var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], k = clamp(((u - a[0]) * dx + (v - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        var d = Math.hypot(u - a[0] - dx * k, v - a[1] - dy * k); if (d < best) best = d;
+      }
+      return best;
+    }
+    function roadAt(s) { s = clamp(s, 0, ROAD.length - 1); var i = Math.min(ROAD.length - 2, Math.floor(s)), k = s - i, a = ROAD[i], b = ROAD[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+    function nearestS(x, y) { var best = 0, bd = 99; for (var s = 0; s <= ROAD.length - 1; s += 0.1) { var p = roadAt(s), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = s; } } return best; }
+    Object.assign(K, { reg: reg, BM: BM, tex: tex, put: put, putAt: putAt, radial: radial, glow: glow, pool: pool, shadow: shadow, segDist: segDist, roadAt: roadAt, nearestS: nearestS });
+
+    // ---------- ground ----------
+    function paintGround() {
+      var W = BOUNDS.w / 2, H = BOUNDS.h / 2, o = IA.cnv(W, H), id = o.g.createImageData(W, H), d = id.data, mask = new Uint8Array(W * H);
+      var X0 = (BOUNDS.x - OX) / 2, Y0 = (BOUNDS.y - OY) / 2, px, py;
+      K.gw = W; K.gh = H;
+      for (py = 0; py < H; py++) for (px = 0; px < W; px++) {
+        var X = X0 + px + 0.5, Y = Y0 + py + 0.5, u = Y / 16 + X / 32, v = Y / 16 - X / 32, hp = IA.h2(px, py);
+        var r = cfg.ground(K, u, v, px, py, hp), col = r[0], m = r[1] || 0;
+        var k = (py * W + px) * 4; d[k] = col >> 16 & 255; d[k + 1] = col >> 8 & 255; d[k + 2] = col & 255; d[k + 3] = 255; mask[py * W + px] = m;
+      }
+      o.g.putImageData(id, 0, 0);
+      return { c: o.c, mask: mask, w: W, h: H };
+    }
+    function buildGround() {
+      var G = K.G = paintGround(), sc = S.scene;
+      reg(sc.add.image(BOUNDS.x, BOUNDS.y, tex(PF + 'ground', G.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.ground));
+      var w = IA.cnv(G.w, G.h), id = w.g.createImageData(G.w, G.h), d = id.data, dens = cfg.snow == null ? 0.5 : cfg.snow;
+      for (var y = 0; y < G.h; y++) for (var x = 0; x < G.w; x++) {
+        var m = G.mask[y * G.w + x]; if (m === 2) continue;
+        if (IA.h2(x * 3, y * 5) > (m ? 0.55 : 0.88) * dens) continue;
+        var q = (y * G.w + x) * 4; d[q] = 232; d[q + 1] = 240; d[q + 2] = 248; d[q + 3] = 255;
+      }
+      w.g.putImageData(id, 0, 0);
+      S.snow.push(reg(sc.add.image(BOUNDS.x, BOUNDS.y, tex(PF + 'snow', w.c)).setOrigin(0, 0).setScale(2).setDepth(DEPTH.snow)));
+      // a colour wash over the whole map (cfg.ambient sets it: the Flats go white at noon and blue at night)
+      var wc = IA.cnv(4, 4); IA.R(wc.g, 0, 0, 4, 4, 0xffffff);
+      S.wash = reg(sc.add.image(BOUNDS.x, BOUNDS.y, tex('rt-white', wc.c)).setOrigin(0, 0).setDisplaySize(BOUNDS.w, BOUNDS.h).setDepth(DEPTH.tint).setAlpha(0));
+    }
+
+    // ---------- zones and tips ----------
+    function zone(id, x, y, w, h, o) {
+      o = o || {};
+      var z = { id: id, x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2, area: w * h, label: o.label || '', lines: o.lines || [], act: o.act || null, pri: o.pri || 0, n: 0 };
+      S.zones.push(z); return z;
+    }
+    function moveZone(z, x, y) { var w = z.x1 - z.x0, h = z.y1 - z.y0; z.x0 = x - w / 2; z.x1 = x + w / 2; z.y0 = y - h / 2; z.y1 = y + h / 2; }
+    function zoneAtPoint(wx, wy) {
+      var best = null;
+      for (var i = 0; i < S.zones.length; i++) {
+        var z = S.zones[i];
+        if (z.off || wx < z.x0 || wx > z.x1 || wy < z.y0 || wy > z.y1) continue;
+        if (!best || z.pri > best.pri || (z.pri === best.pri && z.area < best.area)) best = z;
+      }
+      return best;
+    }
+    function say(x, y, text) {
+      var sc = S.scene;
+      if (S.tip) { try { S.tip.destroy(); } catch (e) { /* gone */ } S.tip = null; }
+      S.lastSaid = text;
+      safe('say', function () {
+        var t = sc.add.text(x, y, text, { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#4a2f1a', backgroundColor: '#f3e3bb', padding: { x: 8, y: 5 }, align: 'center', wordWrap: { width: 250 } });
+        t.setOrigin(0.5, 1).setDepth(DEPTH.tag + 5); S.tip = t;
+        if (sc.tweens) sc.tweens.add({ targets: t, alpha: 0, delay: 3800, duration: 700, onComplete: function () { safe('tip', function () { t.destroy(); }); if (S.tip === t) S.tip = null; } });
+      });
+    }
+    function zsay(z, text) { say((z.x0 + z.x1) / 2, z.y0, text); }
+    function setHover(z) {
+      if (z === S.hov) return;
+      S.hov = z;
+      safe('cursor', function () { S.scene.game.canvas.style.cursor = z ? 'pointer' : ''; });
+      if (S.hovTag) { safe('tag', function () { S.hovTag.destroy(); }); S.hovTag = null; }
+      if (!z || !z.label) return;
+      safe('tag2', function () {
+        S.hovTag = S.scene.add.text((z.x0 + z.x1) / 2, z.y0 - 4, z.label, { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f0c860', backgroundColor: '#3d2a63', padding: { x: 7, y: 4 }, align: 'center' }).setOrigin(0.5, 1).setDepth(DEPTH.tag);
+      });
+    }
+    function runZone(z) { if (z.act) z.act(z); else if (z.lines.length) { zsay(z, z.lines[z.n % z.lines.length]); z.n++; } }
+    M._click = function (wx, wy) { var z = zoneAtPoint(wx, wy); if (!z) return null; runZone(z); return z.id; };
+    M._zones = function () { return S.zones; };
+    function cyc(arr, o) { var t = arr[o.n % arr.length]; o.n++; return t; }
+    function egg(id) { safe('egg', function () { if (S.opts.onEgg) S.opts.onEgg(id); if (GW.Audio && GW.Audio.sfx) GW.Audio.sfx('egg'); }); }
+    function sight(id) { safe('sight', function () { if (S.opts.onSight) S.opts.onSight(id); }); }
+    function sfx(n) { safe('sfx', function () { if (GW.Audio && GW.Audio.sfx) GW.Audio.sfx(n); }); }
+    function season() { try { return (GW.Season && GW.Season.get && GW.Season.get()) || 'spring'; } catch (e) { return 'spring'; } }
+    function info(id, name, role, activity) { if (S.opts.onInfo) safe('info', function () { S.opts.onInfo({ id: id, name: name, role: role, activity: activity }); }); }
+    function hidesPlayfield(p, tall) {
+      for (var u = 0.5; u <= COLS - 0.5; u += 1) for (var v = 0.5; v <= ROWS - 0.5; v += 1) {
+        var c = iso(u, v);
+        if (Math.abs(c.x - p.x) < 80 && c.y < p.y + 6 && c.y > p.y - (tall || 220)) return true;
+      }
+      return false;
+    }
+    function dayIndex() { return RT.dayIndex(S.scene); }
+    function puff(x, y, ch, col) { safe('zz', function () { var t = S.scene.add.text(x, y, ch || 'z', { fontFamily: 'Georgia, serif', fontSize: '14px', color: col || '#e8e0ff' }).setDepth(DEPTH.tag - 5); S.puffs.push({ t: t, life: 2400, x: x, y: y }); }); }
+    Object.assign(K, { zone: zone, moveZone: moveZone, zoneAtPoint: zoneAtPoint, say: say, zsay: zsay, cyc: cyc, egg: egg, sight: sight, sfx: sfx, season: season, info: info, hidesPlayfield: hidesPlayfield, dayIndex: dayIndex, puff: puff });
+
+    // ---------- people ----------
+    var FW = 26, FH = 36, DIRS = ['down', 'up', 'left', 'right'];
+    function sheet(look) {
+      if (!(GW.Sprites && typeof GW.Sprites._drawChar === 'function')) return null;
+      var list = [], f;
+      function draw(o) { return GW.Sprites._drawChar(look, o); }
+      try {
+        DIRS.forEach(function (d) { for (f = 0; f < 3; f++) list.push({ n: 'idle-' + d + '-' + f, b: draw({ anim: 'idle', dir: d, f: f }) }); });
+        DIRS.forEach(function (d) { for (f = 0; f < 6; f++) list.push({ n: 'walk-' + d + '-' + f, b: draw({ anim: 'walk', dir: d, f: f }) }); });
+        for (f = 0; f < 2; f++) list.push({ n: 'sit-' + f, b: draw({ anim: 'sit', dir: 'down', f: f }) });
+        for (f = 0; f < 4; f++) list.push({ n: 'wave-' + f, b: draw({ anim: 'wave', dir: 'down', f: f }) });
+        for (f = 0; f < 4; f++) list.push({ n: 'sweep-' + f, b: draw({ anim: 'sweep', dir: 'down', f: f }) });
+      } catch (e) { if (!list.length) return null; }
+      var o = IA.cnv(FW * list.length, FH), img = o.g.createImageData(FW * list.length, FH), d = img.data;
+      list.forEach(function (it, i) { var b = it.b; if (!b) return; for (var y = 0; y < FH; y++) for (var x = 0; x < FW; x++) { var c = b.p[y * b.w + x]; if (c === null || c === undefined) continue; var q = (y * FW * list.length + i * FW + x) * 4; d[q] = (c >> 16) & 255; d[q + 1] = (c >> 8) & 255; d[q + 2] = c & 255; d[q + 3] = 255; } });
+      o.g.putImageData(img, 0, 0);
+      list.forEach(function (it, i) { it.x = i * FW; });
+      return { c: o.c, frames: list };
+    }
+    function personTex(id, look) {
+      var sc = S.scene, key = PF + 'p-' + id, sh = sheet(look);
+      if (!sh) { var bo = IA.cnv(FW, FH); IA.R(bo.g, 8, 14, 10, 20, look.coat); IA.R(bo.g, 9, 4, 8, 10, look.skin); sh = { c: bo.c, frames: [{ n: 'idle-down-0', x: 0 }] }; }
+      tex(key, sh.c); var T = sc.textures.get(key); sh.frames.forEach(function (fr) { if (T.add && (!T.has || !T.has(fr.n))) T.add(fr.n, 0, fr.x, 0, FW, FH); });
+      return key;
+    }
+    function hasFrame(key, n) { var t = S.scene.textures.get(key); return !!(t && (!t.has || t.has(n))); }
+    var ANIM = { idle: { seq: [0, 0, 1, 1, 0, 0, 1, 1, 0, 2, 1, 1], fps: 3 }, walk: { n: 6, fps: 10 }, sit: { seq: [0, 0, 0, 1, 1, 1], fps: 2 }, wave: { n: 4, fps: 5 }, sweep: { n: 4, fps: 6 } };
+    function frameName(a, time) {
+      var an = ANIM[a.anim] || ANIM.idle, seq = an.seq, n = seq ? seq.length : an.n, k = Math.floor((time + (a.ph || 0)) / (1000 / an.fps)) % n, f = seq ? seq[k] : k;
+      var nm = (a.anim === 'idle' || a.anim === 'walk') ? a.anim + '-' + a.face + '-' + f : a.anim + '-' + f;
+      if (hasFrame(a.key, nm)) return nm;
+      nm = 'idle-' + a.face + '-0'; return hasFrame(a.key, nm) ? nm : 'idle-down-0';
+    }
+    function faceOf(dx, dy) { var sx = dx - dy, sy = (dx + dy) / 2; return Math.abs(sx) > Math.abs(sy) * 1.6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); }
+    function walker(id, look, label) {
+      var sc = S.scene, a = { id: id, key: personTex(id, look), x: 0, y: 0, path: [], anim: 'idle', face: 'down', alpha: 0, act: '', ln: { n: 0 }, talk: 0, ph: Math.random() * 900, spot: null };
+      a.img = reg(sc.add.image(0, 0, a.key, 'idle-down-0').setOrigin(0.5, 1).setScale(2));
+      a.shadow = shadow(0, 0, 34, 12);
+      a.zone = zone('who-' + id, 0, 0, 40, 76, { label: label, pri: 6, act: function (z) { if (a.tap) a.tap(z); } });
+      S.people.push(a);
+      return a;
+    }
+    function routeTo(a, sp) {                        // from wherever a is: back to the road, along it, then out to the spot
+      var pts = [], from = a.spot, s0 = from && from.s != null ? from.s : nearestS(a.x, a.y), s1 = sp.s, k;
+      if (from && from.via) pts = pts.concat(from.via.slice().reverse());
+      pts.push(roadAt(s0));
+      var step = s1 > s0 ? 1 : -1;
+      for (k = step > 0 ? Math.floor(s0) + 1 : Math.ceil(s0) - 1; step > 0 ? k < s1 : k > s1; k += step) pts.push(roadAt(k));
+      pts.push(roadAt(s1));
+      if (sp.via) pts = pts.concat(sp.via);
+      pts.push(sp.at);
+      a.path = pts.map(function (p) { return { x: p[0], y: p[1] }; }); a.spot = sp;
+    }
+    function stepWalker(a, dt, speed) {
+      var walking = false;
+      while (a.path.length) {
+        var n = a.path[0], dx = n.x - a.x, dy = n.y - a.y, d = Math.hypot(dx, dy), st = speed * dt / 1000;
+        if (d <= st) { a.x = n.x; a.y = n.y; a.path.shift(); continue; }
+        a.x += dx / d * st; a.y += dy / d * st; a.face = faceOf(dx, dy); walking = true; break;
+      }
+      return walking;
+    }
+    function drawWalker(a, time, extraDepth) {
+      var p = iso(a.x, a.y), lf = lift(a.x, a.y);
+      a.lift = lf;
+      a.img.setPosition(Math.round(p.x), Math.round(p.y - lf + (a.anim === 'sit' ? 2 : 0))).setDepth(depth(a.x, a.y) + 3 + (lf > 0 ? 8 : 0) + (extraDepth || 0)).setFrame(frameName(a, time)).setAlpha(a.alpha).setVisible(S.active && a.alpha > 0.01);
+      a.shadow.setPosition(p.x, p.y - lf).setAlpha(a.alpha * 0.8).setVisible(S.active && a.alpha > 0.01);
+      moveZone(a.zone, p.x, p.y - lf - 34); a.zone.off = a.alpha < 0.5;
+    }
+    Object.assign(K, { personTex: personTex, frameName: frameName, faceOf: faceOf, walker: walker, routeTo: routeTo, stepWalker: stepWalker, drawWalker: drawWalker });
+
+    // ---- Pim Everything (on this map only on his day for it; RT.pimMap)
+    K.pimHere = function () { return RT.pimMap(dayIndex()) === cfg.name; };
+    K.makePim = function (o) {                       // o: { stops: [...], camp: {...}, campWin: [a, b], shop: [3], lines: [3], iou: text }
+      var BP = WR.backpack(), BS = WR.backpackSide();
+      S.packBack = tex('rt-pack', BP.c); S.packSide = tex('rt-pack-side', BS.c); S.packO = { back: [BP.ax / BP.c.width, BP.ay / BP.c.height], side: [BS.ax / BS.c.width, BS.ay / BS.c.height] };
+      S.pack = reg(S.scene.add.image(0, 0, S.packBack).setOrigin(BP.ax / BP.c.width, BP.ay / BP.c.height).setScale(2));
+      var pim = S.pim = walker('pim', RT.LOOK.pim, 'Pim Everything'); pim.shop = 0; pim.o = o;
+      pim.tap = function (z) {
+        pim.talk = 3200; pim.shop++;
+        if (pim.shop % 3 === 0) { zsay(z, o.iou); egg('pim-jar-of-air'); }
+        else zsay(z, pim.shop % 3 === 1 ? cyc(o.shop, pim.ln) : cyc(o.lines, pim.ln2 || (pim.ln2 = { n: 0 })));
+        info('pim', 'Pim Everything', 'Peddler of everything', pim.act);
+      };
+      return pim;
+    };
+    K.tickPim = function (dt, time) {
+      var a = S.pim; if (!a) return;
+      var o = a.o, here = K.pimHere();
+      if (!here) { a.img.setVisible(false); a.shadow.setVisible(false); a.zone.off = true; S.pack.setVisible(false); a.first = null; a.act = ''; return; }
+      var camp = win(S.t, o.campWin[0], o.campWin[1]);
+      if (a.first == null) { a.first = true; a.i = 0; var s0 = camp ? o.camp : o.stops[0]; a.spot = s0; a.x = s0.at[0]; a.y = s0.at[1]; a.alpha = 1; a.wait = 4000; a.path = []; }
+      if (camp && a.spot !== o.camp && !a.path.length) routeTo(a, o.camp);
+      else if (!camp && !a.path.length) {
+        if (a.spot === o.camp) { a.i = 0; routeTo(a, o.stops[0]); }
+        else { a.wait -= dt; if (a.wait <= 0 && a.talk <= 0) { a.i = (a.i + 1) % o.stops.length; routeTo(a, o.stops[a.i]); a.wait = 9000 + Math.random() * 5000; } }
+      }
+      var walking = a.talk > 0 ? false : stepWalker(a, dt, 0.8);
+      if (a.talk > 0) a.talk -= dt;
+      var sp = a.spot || o.stops[0];
+      a.anim = walking ? 'walk' : (sp.anim || 'idle'); if (!walking && sp.face) a.face = sp.face;
+      a.act = walking ? (camp ? o.campWalk : 'Walking the road, clanking gently') : sp.act;
+      drawWalker(a, time);
+      var p = iso(a.x, a.y), side = a.face === 'left' || a.face === 'right', up = a.face === 'up';
+      var bob = walking ? (Math.floor((time + a.ph) / 100) % 3 === 1 ? -2 : 0) : 0, sx = side ? (a.face === 'right' ? -10 : 10) : 0;
+      var po = side ? S.packO.side : S.packO.back;
+      S.pack.setTexture(side ? S.packSide : S.packBack).setOrigin(po[0], po[1]).setFlipX(a.face === 'left')
+        .setPosition(Math.round(p.x + sx), Math.round(p.y - (a.lift || 0) - 4 + bob + (a.anim === 'sit' ? 4 : 0)))
+        .setDepth(depth(a.x, a.y) + 3 + (a.lift > 0 ? 8 : 0) + (up ? 0.5 : -0.5)).setVisible(S.active);
+    };
+
+    // ---- Tibbs the postal rider (pony from js/westroad-art.js, rider drawn with the character painter)
+    K.makeTibbs = function (lines) {
+      var set = WR.pony(), sc = S.scene, F0 = set.frames.walk[0];
+      S.tibbsKeys = set.frames.walk.map(function (P, i) { return tex('rt-pony' + i, P.c); });
+      S.tibbsSeat = set.frames.walk.map(function (P) { return P.seat; }); S.ponyA = [F0.ax, F0.ay];
+      var rider = null;
+      safe('rider', function () {
+        var b = GW.Sprites._drawChar(RT.LOOK.tibbs, { anim: 'idle', dir: 'right', f: 0 }), CUT = 29, o = IA.cnv(b.w, CUT), img = o.g.createImageData(b.w, CUT), d = img.data;
+        for (var y = 0; y < CUT; y++) for (var x = 0; x < b.w; x++) { var c = b.p[y * b.w + x]; if (c === null || c === undefined) continue; var q = (y * b.w + x) * 4; d[q] = (c >> 16) & 255; d[q + 1] = (c >> 8) & 255; d[q + 2] = c & 255; d[q + 3] = 255; }
+        o.g.putImageData(img, 0, 0); rider = tex('rt-tibbs-rider', o.c);
+      });
+      S.rider = rider ? reg(sc.add.image(0, 0, rider).setOrigin(0.5, 1).setScale(2)) : null;
+      S.tibbs = { img: reg(sc.add.image(0, 0, S.tibbsKeys[0]).setOrigin(F0.ax / F0.c.width, F0.ay / F0.c.height).setScale(2)), shadow: shadow(0, 0, 60, 20) };
+      S.tibbs.zone = zone('tibbs', 0, 0, 70, 80, { label: 'Tibbs, the postal rider', pri: 6, act: function (z) {
+        var tr = RT.tibbs(cfg.name, S.t); zsay(z, cyc(lines, z));
+        info('tibbs', 'Tibbs', 'Postal rider of the West Road', tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post');
+      } });
+    };
+    K.tickTibbs = function (dt, time) {
+      var tb = S.tibbs; if (!tb) return;
+      var tr = RT.tibbs(cfg.name, S.t);
+      if (!tr) { tb.img.setVisible(false); tb.shadow.setVisible(false); tb.zone.off = true; if (S.rider) S.rider.setVisible(false); return; }
+      var L1 = ROAD.length - 1, s = tr.dir > 0 ? L1 * (1 - tr.k) : L1 * tr.k, p = roadAt(s), q = roadAt(s + (tr.dir > 0 ? -0.1 : 0.1)), w = iso(p[0], p[1]);
+      var al = clamp(Math.min(tr.k, 1 - tr.k) / 0.06, 0, 1), lf = lift(p[0], p[1]);
+      var fi = Math.floor(time / 95) % S.tibbsKeys.length, left = iso(q[0], q[1]).x < w.x, dd = depth(p[0], p[1]) + (lf > 0 ? 8 : 0);
+      if (S.rider) { var st = S.tibbsSeat[fi], dx = (st[0] - S.ponyA[0]) * 2 * (left ? -1 : 1), dy = (st[1] - S.ponyA[1]) * 2;
+        S.rider.setPosition(Math.round(w.x + dx), Math.round(w.y - lf + dy + 6)).setFlipX(left).setDepth(dd + 4.5).setAlpha(al).setVisible(S.active); }
+      tb.img.setTexture(S.tibbsKeys[fi]).setPosition(Math.round(w.x), Math.round(w.y - lf)).setDepth(dd + 4).setFlipX(left).setAlpha(al).setVisible(S.active);
+      tb.shadow.setPosition(w.x, w.y - lf).setAlpha(al * 0.8).setVisible(S.active);
+      moveZone(tb.zone, w.x, w.y - lf - 40); tb.zone.off = al < 0.5;
+    };
+
+    // ---------- creatures ----------
+    function frames(id, set) {
+      var keys = {};
+      Object.keys(set.frames).forEach(function (k) { keys[k] = set.frames[k].map(function (P, i) { return tex(PF + id + '-' + k + i, P.c); }); });
+      var P0 = set.frames[Object.keys(set.frames)[0]][0]; return { keys: keys, ox: P0.ax / P0.c.width, oy: P0.ay / P0.c.height };
+    }
+    function creature(id, set, gx, gy) {
+      var F = frames(id, set), p = iso(gx, gy);
+      var im = reg(S.scene.add.image(p.x, p.y, (F.keys.idle || F.keys.walk || F.keys[Object.keys(F.keys)[0]])[0]).setOrigin(F.ox, F.oy).setScale(2).setDepth(depth(gx, gy) + 1));
+      return { img: im, keys: F.keys, n: 0, t: 0, fi: 0, ft: 0, gx: gx, gy: gy, leg: 0, u: 0, wait: 3000, moving: false };
+    }
+    function place(c, gx, gy, dy) { var p = iso(gx, gy), lf = lift(gx, gy); c.gx = gx; c.gy = gy; c.img.setPosition(p.x, p.y - lf + (dy || 0)).setDepth(depth(gx, gy) + 1 + (lf > 0 ? 8 : 0)); if (c.zone) moveZone(c.zone, p.x, p.y - lf - c.zh); }
+    function walkBetween(c, spots, dt, speed, pause) {
+      if (!c.moving) { c.wait -= dt; if (c.wait <= 0) { c.moving = true; c.u = 0; c.from = spots[c.leg]; c.leg = (c.leg + 1) % spots.length; c.to = spots[c.leg]; c.img.setFlipX(iso(c.to[0], c.to[1]).x < iso(c.from[0], c.from[1]).x); } else return; }
+      var len = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]) || 1;
+      c.u = Math.min(1, c.u + dt * speed / len);
+      place(c, c.from[0] + (c.to[0] - c.from[0]) * c.u, c.from[1] + (c.to[1] - c.from[1]) * c.u);
+      if (c.u >= 1) { c.moving = false; c.wait = pause; }
+    }
+    Object.assign(K, { frames: frames, creature: creature, place: place, walkBetween: walkBetween });
+
+    // ---------- input ----------
+    function installInput() {
+      var sc = S.scene, down = null;
+      if (!sc.input || !sc.input.on) return;
+      function wp(p) { var cam = sc.cameras.main; return cam.getWorldPoint ? cam.getWorldPoint(p.x, p.y) : { x: p.worldX, y: p.worldY }; }
+      function pinch() { return !!(sc.input.pointer2 && sc.input.pointer2.isDown); }
+      function blocked() { try { return !!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()); } catch (e) { return false; } }
+      sc.input.on('pointerdown', function (p) { down = pinch() ? null : { x: p.x, y: p.y }; });
+      sc.input.on('pointerup', function (p, over) {
+        var d = down; down = null;
+        if (!S.active || S.moving || RT.busy || !d || pinch() || blocked() || Math.hypot(p.x - d.x, p.y - d.y) > 10 || (over && over.length)) return;
+        var w = wp(p), z = zoneAtPoint(w.x, w.y);
+        if (!z) return;
+        setHover(null); safe('zone-' + z.id, function () { runZone(z); });
+      });
+      sc.input.on('pointermove', function (p) { if (!S.active) return; if (p.isDown || blocked()) { setHover(null); return; } var w = wp(p); setHover(zoneAtPoint(w.x, w.y)); });
+    }
+
+    // ---------- the way on, the way back, the way home ----------
+    K.goIn = function (room, z, fallback) {
+      var can = GW.Interior && typeof GW.Interior.go === 'function' && (!GW.Interior.rooms || GW.Interior.rooms().indexOf(room) >= 0);
+      if (can) { safe(room, function () { GW.Interior.go(room); }); return true; }
+      if (z && fallback) zsay(z, fallback); return false;
+    };
+    K.hop = function (dir) { return RT.hop(cfg.name, dir); };
+    K.home = function () { return M.leave(); };
+
+    // ---------- install / build / enter / leave ----------
+    function setVisibleAll(v) { S.objs.forEach(function (o) { try { o.setVisible(v); } catch (e) { /* gone */ } }); }
+    M.install = function (scene, opts) {
+      if (S.installed) return M;
+      IA = GW.IslandArt; WA = GW.WoodArt; WR = GW.WestRoadArt; K.IA = IA; K.WA = WA; K.WR = WR;
+      if (!scene || !scene.add || !IA || !WA || !WR) { warn(cfg.name + ': install skipped'); return M; }
+      S.installed = true; S.scene = scene; S.opts = opts || {}; RT.scene = RT.scene || scene;
+      S.getTime = S.opts.getTime || function () { return scene.timeOfDay != null ? scene.timeOfDay : 0.3; };
+      S.ready = true;
+      RT.register(cfg.name, M);
+      return M;
+    };
+    function build() {
+      if (S.built) return;
+      S.built = true;
+      S.objs = []; S.zones = []; S.leafy = []; S.snow = []; S.puffs = []; S.people = [];
+      safe(cfg.name + ' ground', buildGround);
+      safe(cfg.name + ' build', function () { cfg.build(K); });
+      safe('input', installInput);
+      setVisibleAll(false);
+    }
+    M._build = build;
+    function dayState() {
+      var t = tm(S.getTime()), n = 0.5 + 0.5 * Math.cos(2 * Math.PI * t);
+      S.t = t; S.night = sstep(0.5, 0.9, n);
+      S.dusk = Math.min(1, Math.exp(-Math.pow((t - 0.73) / 0.07, 2)) + 0.8 * Math.exp(-Math.pow((t - 0.25) / 0.06, 2))) * (1 - S.night * 0.7);
+    }
+    function moveGrade(on) {
+      var st = S.scene.__gwWorld;
+      if (!st || !st.grade) return;
+      var cx = BOUNDS.x + BOUNDS.w / 2, cy = BOUNDS.y + BOUNDS.h / 2;
+      if (on) {
+        if (!S.home) S.home = { gx: st.grade.x, gy: st.grade.y, bx: st.bloom && st.bloom.x, by: st.bloom && st.bloom.y, vx: st.vign && st.vign.x, vy: st.vign && st.vign.y, vw: st.vign && st.vign.displayWidth, vh: st.vign && st.vign.displayHeight };
+        st.grade.setPosition(cx, cy); if (st.bloom) st.bloom.setPosition(cx, cy);
+        if (st.vign) { st.vign.setPosition(cx, cy + 120); st.vign.setDisplaySize(BOUNDS.w * 1.45, BOUNDS.h * 1.3); }
+      } else if (S.home) {
+        st.grade.setPosition(S.home.gx, S.home.gy); if (st.bloom) st.bloom.setPosition(S.home.bx, S.home.by);
+        if (st.vign) { st.vign.setPosition(S.home.vx, S.home.vy); st.vign.setDisplaySize(S.home.vw, S.home.vh); }
+        S.home = null;
+      }
+    }
+    function amb(v) { safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); }); }
+    function applySeason() {
+      var s = season();
+      S.snow.forEach(function (o) { o.setVisible(S.active && s === 'winter'); });
+      var tint = (cfg.tints || { winter: 0xd4dcea, autumn: 0xffd8a0 })[s] || 0xffffff;
+      S.leafy.forEach(function (o) { if (tint === 0xffffff) o.clearTint(); else o.setTint(tint); });
+      if (cfg.season) safe('season', function () { cfg.season(K, s); });
+    }
+    K.applySeason = applySeason;
+    function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa'];
+    function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
+    M.canEnter = function () { return !onOtherMap(); };
+    function swapIn(o) {
+      if (S.active) return;
+      o = o || {};
+      build();
+      var cam = camOf(), st = (cfg.start && cfg.start[o.from === 'west' ? 'west' : 'east']) || ROAD[0], a = iso(st[0], st[1]);
+      if (!o.hop) safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) RT.homeVB = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
+      safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
+      S.active = true;
+      setVisibleAll(true); dayState(); moveGrade(true);
+      if (cam) { safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); }); cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); cam.centerOn(a.x, a.y - 40); }
+      applySeason(); amb(cfg.amb || 'north');
+      if (cfg.onEnter) safe('onEnter', function () { cfg.onEnter(K, o); });
+      info(cfg.name.toLowerCase(), cfg.title, cfg.role, cfg.blurb);
+      if (cfg.rumour) safe('rumour', function () { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour(cfg.rumour); });
+    }
+    function swapOut(o) {
+      if (!S.active) return;
+      o = o || {};
+      S.active = false; setHover(null);
+      if (S.tip) { safe('tip', function () { S.tip.destroy(); }); S.tip = null; }
+      setVisibleAll(false); moveGrade(false); amb(null);
+      if (!o.hop) RT.homeView(camOf());
+    }
+    function transition(swap) {
+      var cam = camOf(), done = false;
+      S.moving = true;
+      function go() { if (done) return; done = true; safe('swap', swap); safe('fadeIn', function () { if (cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); root.setTimeout(function () { S.moving = false; }, 500); }
+      if (!cam || !cam.fadeOut) return go();
+      safe('fadeOut', function () { cam.fadeOut(300, 0, 0, 0, function (c, pr) { if (pr >= 1) go(); }); });
+      root.setTimeout(go, 520);
+    }
+    M.enter = function (o) {
+      if (!S.ready || S.active || S.moving || onOtherMap()) return false;
+      if (o && o.fade === false) { swapIn(o); return true; }
+      transition(function () { swapIn(o); }); return true;
+    };
+    M.leave = function (o) {
+      if (!S.ready || !S.active || S.moving) return false;
+      if (o && o.fade === false) { swapOut(o); return true; }
+      transition(function () { swapOut(o); }); return true;
+    };
+    M.list = function () { if (!S.built) return []; var out = []; safe('list', function () { out = cfg.list(K) || []; }); return out; };
+    M.clear = function () { if (S.pim) S.pim.shop = 0; if (cfg.clear) safe('clear', function () { cfg.clear(K); }); };
+    M.update = function (time, delta) {
+      if (!S.ready || !S.built) return;
+      dayState();
+      if (!S.active) return;
+      safe(cfg.name + ' update', function () {
+        var dt = Math.min(100, delta || 16);
+        if (!S.lastSeason || time - S.lastSeason > 1000) { S.lastSeason = time; applySeason(); }
+        if (cfg.ambient) cfg.ambient(K, time);
+        cfg.tick(K, dt, time);
+        for (var i = S.puffs.length - 1; i >= 0; i--) { var pf = S.puffs[i]; pf.life -= dt; pf.t.setPosition(pf.x + Math.sin(pf.life * 0.004) * 4, pf.y - (2400 - pf.life) * 0.02).setAlpha(Math.max(0, pf.life / 2400)); if (pf.life <= 0) { safe('zz', function () { pf.t.destroy(); }); S.puffs.splice(i, 1); } }
+      });
+    };
+    return M;
+  };
+})();

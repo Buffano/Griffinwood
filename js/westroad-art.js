@@ -190,6 +190,18 @@
       IA.outlinePx(o, OUT); return { c: o.c, ax: 34, ay: 44 };
     });
   };
+  // v31: the barrier, lifted (the pole swung up on its left post), with a new sign: ROAD OPEN
+  WR.barrierUp = function () {
+    ia(); return once('barrierUp', function () {
+      var o = IA.cnv(70, 66), g = o.g, i;
+      [[8, 0], [60, 0]].forEach(function (t) { R(g, t[0] - 4, 50, 2, 14, 0x6b4126); R(g, t[0] + 2, 50, 2, 14, 0x6b4126); R(g, t[0] - 5, 48, 10, 3, 0x8f5d36); });
+      for (i = 0; i < 46; i++) R(g, 7 + Math.round(i * 0.12), 46 - i, 4, 1, Math.floor(i / 7) % 2 ? 0xd8483f : 0xf4f0e8);       // the pole, standing up
+      R(g, 4, 44, 8, 4, 0x3a3a40);                                                                                          // the counterweight
+      R(g, 24, 24, 30, 16, 0x3a2a1c); R(g, 25, 25, 28, 14, 0xe8d8b0); R(g, 27, 27, 24, 1, 0x2f6a4a); R(g, 27, 30, 18, 1, 0x3a2a1c); R(g, 27, 33, 22, 1, 0x3a2a1c); R(g, 27, 36, 12, 1, 0x3a2a1c);
+      R(g, 38, 40, 2, 24, 0x6b4126);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 34, ay: 64 };
+    });
+  };
   WR.notice = function () {
     ia(); return once('notice', function () {
       var o = IA.cnv(32, 40), g = o.g;

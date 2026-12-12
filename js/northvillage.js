@@ -1240,7 +1240,7 @@
   function amb(v) { safe('amb', function () { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); }); }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
   function onOtherMap() {
-    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden', 'Orchard', 'Road'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
+    try { return ['Island', 'Rim', 'Pirate', 'Cay', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; }
   }
   function swapIn(via) {
     var cam = camOf(), b = plan().bounds, a = via === 'forest' ? { gx: 26.6, gy: 18.6 } : via === 'orchard' ? { gx: 21, gy: 19.6 } : world.spots[via === 'boat' ? 'arrival-dock' : 'arrival-gate'], p = iso(a.gx, a.gy);

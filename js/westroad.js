@@ -1,6 +1,7 @@
 /* Griffinwood Village - js/westroad.js  (v30)  Thistledown Way: the first stretch of the road west to Velmarrow
  * A map drawn far off in the same Phaser scene (world x offset +54000). Reached through the West Gate in the castle wall
  * (js/buildings.js, wing B, gy 19) and left by the road's east end or the signpost back. Painted on the first visit, behind the fade.
+ * v31: the barrier at the west end is up and leads on to the Sallow Flats (GW.RoadTrip.hop); Pim and Tibbs follow the shared road schedule.
  * Plain browser script; attaches GW.Road. Needs js/island-art.js, js/wood-art.js, js/westroad-art.js. All art, names and jokes are original.
  *
  * API: install(scene, { getTime, isFound(id), onEgg(id), onSight(id), onInfo(info) }), update(time, delta), enter() / leave() / active() / ready(),
@@ -56,7 +57,9 @@
   Road.sergeantOut = function (t) { return sergeantOut(t == null ? S.t : t); };
   function pellOn(t) { return win(t, 0.27, 0.74); }
   function pimCamp(t) { return win(t, 0.82, 0.25); }
-  function tibbsRun(t) { t = tm(t); if (t >= 0.30 && t < 0.42) return { dir: 1, k: (t - 0.30) / 0.12 }; if (t >= 0.62 && t < 0.74) return { dir: -1, k: (t - 0.62) / 0.12 }; return null; }
+  // v31: Tibbs's times come from the shared road schedule (js/roadtrip.js): west through here 0.26-0.34, back east 0.74-0.82
+  function tibbsRun(t) { if (GW.RoadTrip && GW.RoadTrip.tibbs) return GW.RoadTrip.tibbs('Road', t); t = tm(t); if (t >= 0.26 && t < 0.34) return { dir: -1, k: (t - 0.26) / 0.08 }; if (t >= 0.74 && t < 0.82) return { dir: 1, k: (t - 0.74) / 0.08 }; return null; }
+  function pimHere() { try { return !GW.RoadTrip || GW.RoadTrip.pimMap(dayIndex()) === 'Road'; } catch (e) { return true; } }   // v31: Pim works one road map a day
   function lotAsleep(t) { return win(t, 0.86, 0.22); }
 
   // ---------- drawing helpers ----------
@@ -268,12 +271,11 @@
   var NOTICE_LINES = ['NOTICE: "WANTED: anyone who has seen my hat. It is green. It has a feather. It is my hat." Signed, Sgt. H. Tally.',
     'NOTICE: "BANDIT REPORT: see attached (four pages)." The four pages say, in summary, "They were very polite about it."',
     'NOTICE: "LOST: one Sorry Lot. Answers to \'sorry\'." Under it, in different writing: "Not lost. Hiding. Sorry."',
-    'NOTICE: "THE ROAD TO THE SALLOW FLATS IS CLOSED (SANDSTORM). The sandstorm is also closed. It is a very slow sandstorm."'];
+    'NOTICE: "THE ROAD TO THE SALLOW FLATS IS OPEN. The sandstorm has finally passed. It took nine days. It waved the whole way."'];
   var MILE_LINES = ['A milestone: VELMARROW, 3 DAYS. Underneath: THISTLEDOWN WAY, after Old Mother Thistledown\'s great-grandmother, who walked it with the first owl post.',
     'Someone has scratched a little owl on the milestone, and next to it, smaller: "she was faster than the post rider".'];
   var SIGN_LINES = ['A signpost. One arm says GRIFFINWOOD (BACK). The other says VELMARROW (ON). A sparrow keeps turning them round.', 'The signpost has been turned round again. Both arms now point at a bush. The bush looks smug.'];
-  var BARRIER_LINES = ['A barrier across the road: "SALLOW FLATS AHEAD. ROAD CLOSED: a sandstorm is passing through. Slowly." Beyond it, the trees give up and the sand begins.',
-    'Through the barrier you can see a very small sandstorm, taking its time. It waves. Sandstorms should not wave.'];
+  var BARRIER_LINES = ['The barrier is up! A new sign: "SALLOW FLATS AHEAD. ROAD OPEN. (Mind the sand. The sand does not mind you.)"'];
   var CABIN_LINES = ['The guardhouse of Fort Thistlewatch. Smoke from the chimney, a light in the window, and a sign: "KNOCK. THEN WAIT. THEN KNOCK AGAIN, LOUDER."'];
   var FIRE_LINES = ['The fort\'s campfire. Travellers sit here and tell each other which bits of the road are the worst. All of it, mostly.', 'A kettle hangs over the fire on a hook. It belongs to everybody, and nobody has ever washed it.'];
   function buildFort() {
@@ -315,7 +317,14 @@
     S.signKeys = [tex('wr-sign0', WR.signpost(false).c), tex('wr-sign1', WR.signpost(true).c)];
     S.signImg = put('sign0', WR.signpost(false), L.signpost.gx, L.signpost.gy); S.signFlip = 0;
     var sp = iso(L.signpost.gx, L.signpost.gy); zone('signpost', sp.x, sp.y - 50, 70, 80, { label: 'Signpost · back to Griffinwood', pri: 4, act: function (z) { zsay(z, cyc(SIGN_LINES, z)); Road.leave(); } });
-    put('barrier', WR.barrier(), L.barrier.gx, L.barrier.gy); var bp = iso(L.barrier.gx, L.barrier.gy); zone('barrier', bp.x, bp.y - 30, 120, 70, { label: 'Road closed', lines: BARRIER_LINES, pri: 3 });
+    // v31: the barrier is up; walking through it takes you on to the Sallow Flats (js/roadtrip.js hop)
+    put('barrier', WR.barrierUp ? WR.barrierUp() : WR.barrier(), L.barrier.gx, L.barrier.gy); var bp = iso(L.barrier.gx, L.barrier.gy);
+    zone('barrier', bp.x, bp.y - 30, 120, 70, { label: 'The road west · to the Sallow Flats', pri: 4, act: function (z) {
+      if (GW.RoadTrip && GW.RoadTrip.hop && GW.RoadTrip.hop('Road', 'west')) return;
+      zsay(z, BARRIER_LINES[0]);
+    } });
+    var wp0 = iso(ROAD[ROAD.length - 1][0] + 0.2, ROAD[ROAD.length - 1][1] + 0.4);
+    zone('west', wp0.x - 20, wp0.y - 10, 100, 70, { label: 'The road west · to the Sallow Flats', pri: 3, act: function (z) { if (!(GW.RoadTrip && GW.RoadTrip.hop && GW.RoadTrip.hop('Road', 'west'))) zsay(z, BARRIER_LINES[0]); } });
     put('bridge', WR.bridge(), L.bridge.gx, L.bridge.gy, depth(L.bridge.gx, L.bridge.gy) - 2); var brp = iso(L.bridge.gx + 0.95, L.bridge.gy + 0.45);
     zone('bridge', brp.x, brp.y - 10, 80, 40, { pri: 1, lines: ['A plank bridge over the creek. One plank squeaks. It squeaks the first three notes of a song nobody can name.', 'The creek runs clear and cold. A small fish is going upstream with great determination.'] });
     var ep = iso(ROAD[0][0] + 0.3, ROAD[0][1] - 0.2); zone('east', ep.x, ep.y - 20, 110, 80, { label: 'The road back · to the West Gate', pri: 4, act: function () { Road.leave(); } });
@@ -406,7 +415,7 @@
   // ---- Wendell Pell
   var PELL_LOOK = { id: 'pell', style: 'cap', hat: 0xd8a040, coat: 0x8a6a3a, skin: 0xe2ac7e, hair: 0x6a4a30, accent: 0xf0cc30, sleeve: 0xe8dcc0, pants: 0x4a4a5a, shoe: 0x3a2a20 };
   var PELL_LINES = ['"Wendell Pell. Road crew. All of it. I am the whole crew. We are very close."', '"One pothole a day. Slowly. Properly. You cannot rush a pothole. It knows."',
-    '"My cousin Cogsworthy works in the Gearworks. Winds down mid-bow. I wind down mid-shovel. It runs in the family."', '"The gate? Oh, it is open now. I finished my lunch. It was a long lunch. It was a big pie."'];
+    '"My cousin Cogsworthy works in the Gearworks. Winds down mid-bow. I wind down mid-shovel. It runs in the family."', '"The gate? Oh, it is open now. I finished my lunch. It was a long lunch. It was a big pie."', '"I lifted the barrier at the far end, too. I said I would get to it. I got to it."'];
   var PSPOTS = {
     east: { s: 0, at: [27.9, 3.4] },
     pot: { s: 1.5, at: [23.1, 5.35], act: 'Filling a pothole. Slowly. Properly.', anim: 'sweep', face: 'down' },
@@ -443,8 +452,9 @@
   PIM_STOPS[1].at = (function () { var p = [0, 0]; return p; })();
   var PIM_CAMP = { s: 3.0, via: [[18.2, 7.4]], at: [16.95, 6.6], act: 'Camping by the fort fire, using the rowing boat as a roof', anim: 'sit' };
   function tickPim(a, dt, time) {
+    if (!pimHere()) { a.img.setVisible(false); a.shadow.setVisible(false); a.zone.off = true; S.pack.setVisible(false); a.first = null; a.act = ''; return; }
     var camp = pimCamp(S.t);
-    if (a.first == null) { a.first = true; a.i = 0; var s0 = camp ? PIM_CAMP : PIM_STOPS[0]; a.spot = s0; a.x = s0.at[0]; a.y = s0.at[1]; a.alpha = 1; a.wait = 4000; }
+    if (a.first == null) { a.first = true; a.i = 0; var s0 = camp ? PIM_CAMP : PIM_STOPS[0]; a.spot = s0; a.x = s0.at[0]; a.y = s0.at[1]; a.alpha = 1; a.wait = 4000; a.path = []; }
     if (camp && a.spot !== PIM_CAMP && !a.path.length) routeTo(a, PIM_CAMP);
     else if (!camp && !a.path.length) {
       if (a.spot === PIM_CAMP) { a.i = 0; routeTo(a, PIM_STOPS[0]); }
@@ -528,7 +538,7 @@
     S.tibbs = { img: reg(sc.add.image(0, 0, S.tibbsKeys[0]).setOrigin(F0.ax / F0.c.width, F0.ay / F0.c.height).setScale(2)), x: 0, y: 0, shadow: shadow(0, 0, 60, 20) };
     S.tibbs.zone = zone('tibbs', 0, 0, 70, 80, { label: 'Tibbs, the postal rider', pri: 6, act: function (z) {
       var tr = tibbsRun(S.t); zsay(z, cyc(['"Post! Make way for the post! Not much way. Just a pony\'s worth."', '"Letters from Velmarrow, for Griffinwood. Damp, every one. The Duchess licks the stamps herself. In the rain."', '"Can\'t stop! Well, I could stop. But then I would be stopped, and the post would not."'], z));
-      info('tibbs', 'Tibbs', 'Postal rider of the West Road', tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding back west to the Sallow Flats');
+      info('tibbs', 'Tibbs', 'Postal rider of the West Road', tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post');
     } });
   }
   function tickTibbs(dt, time) {
@@ -585,9 +595,9 @@
     if (!S.built) return [];
     var out = [];
     if (S.pell && S.pell.alpha > 0.5) out.push({ id: 'pell', name: 'Wendell Pell', role: 'Road crew (all of it)', activity: S.pell.act });
-    if (S.pim) out.push({ id: 'pim', name: 'Pim Everything', role: 'Peddler of everything', activity: S.pim.act });
+    if (S.pim && pimHere()) out.push({ id: 'pim', name: 'Pim Everything', role: 'Peddler of everything', activity: S.pim.act });
     LOT.forEach(function (m) { if (m.a) out.push({ id: m.id, name: m.name, role: 'The Sorry Lot (bandits, polite)', activity: m.a.act }); });
-    if (tibbsRun(S.t)) out.push({ id: 'tibbs', name: 'Tibbs', role: 'Postal rider of the West Road', activity: tibbsRun(S.t).dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding back west' });
+    if (tibbsRun(S.t)) out.push({ id: 'tibbs', name: 'Tibbs', role: 'Postal rider of the West Road', activity: tibbsRun(S.t).dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post' });
     if (sergeantOut(S.t)) out.push({ id: 'tally', name: 'Sergeant Hobb Tally', role: 'Keeper of Fort Thistlewatch', activity: 'Keeping watch from the tower' });
     return out;
   };
@@ -725,28 +735,30 @@
     S.bracken.forEach(function (b) { b.setVisible(S.active && s !== 'spring'); });
   }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-  function onOtherMap() { try { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; } }
+  function onOtherMap() { try { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Flats', 'Mesa'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; } }
   Road.canEnter = function () { return !onOtherMap(); };
-  function swapIn() {
+  function swapIn(o) {
     if (S.active) return;
+    o = o || {};
     build();
-    var cam = camOf(), a = iso(ROAD[0][0] - 3.4, ROAD[0][1] + 1.4);
-    safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
+    var cam = camOf(), a = o.from === 'west' ? iso(ROAD[ROAD.length - 1][0] + 4.4, ROAD[ROAD.length - 1][1] - 2.4) : iso(ROAD[0][0] - 3.4, ROAD[0][1] + 1.4);   // v31: or from the west end, coming back from the Flats
+    if (!o.hop) safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) { S.vb = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; if (GW.RoadTrip) GW.RoadTrip.homeVB = S.vb; } } });
     safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
     S.active = true;
     setVisibleAll(true); dayState(); moveGrade(true);
     if (cam) { safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); }); cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); cam.centerOn(a.x, a.y - 40); }
     applySeason(); amb('north');
-    info('westroad', 'Day 1 · Thistledown Way', 'The road west to Velmarrow', 'The sun is out, the road is dusty, and somebody has left a very polite note.');
+    if (!o.hop) info('westroad', 'Day 1 · Thistledown Way', 'The road west to Velmarrow', 'The sun is out, the road is dusty, and somebody has left a very polite note.');
     try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-gate'); } catch (e) { /* journal is optional */ }
   }
-  function swapOut() {
+  function swapOut(o) {
     if (!S.active) return;
     S.active = false; setHover(null);
     if (S.tip) { safe('tip', function () { S.tip.destroy(); }); S.tip = null; }
     setVisibleAll(false); moveGrade(false); amb(null);
+    if (o && o.hop) return;                                                 // v31: walking on to the Flats; the camera is someone else's now
     var cam = camOf();
-    if (cam) { var vb = S.vb || { x: -1056, y: -480, w: 2432, h: 1680 }; cam.setBounds(vb.x, vb.y, vb.w, vb.h); cam.centerOn((-0.25 - 19) * 32 + 70, (19 - 0.25) * 16 + 40); }   // back in front of the West Gate
+    if (cam) { var vb = (GW.RoadTrip && GW.RoadTrip.homeVB) || S.vb || { x: -1056, y: -480, w: 2432, h: 1680 }; cam.setBounds(vb.x, vb.y, vb.w, vb.h); cam.centerOn((-0.25 - 19) * 32 + 70, (19 - 0.25) * 16 + 40); }   // back in front of the West Gate
     S.returns = (S.returns || 0) + 1;                                       // every third time you come home, a soggy postcard of Velmarrow blows in after you
     if (S.returns % 3 === 0) root.setTimeout(function () { safe('postcard', function () { if (GW.Buildings && GW.Buildings.WESTGATE && GW.Buildings.WESTGATE.postcard) GW.Buildings.WESTGATE.postcard(); }); }, 900);
   }
@@ -760,13 +772,13 @@
   }
   Road.enter = function (o) {
     if (!S.ready || S.active || S.moving || onOtherMap()) return false;
-    if (o && o.fade === false) { swapIn(); return true; }
-    transition(swapIn); return true;
+    if (o && o.fade === false) { swapIn(o); return true; }
+    transition(function () { swapIn(o); }); return true;
   };
   Road.leave = function (o) {
     if (!S.ready || !S.active || S.moving) return false;
-    if (o && o.fade === false) { swapOut(); return true; }
-    transition(swapOut); return true;
+    if (o && o.fade === false) { swapOut(o); return true; }
+    transition(function () { swapOut(o); }); return true;
   };
   Road.clear = function () { S.lunchN = 0; if (S.lot) S.lot.taps = 0; if (S.pim) S.pim.shop = 0; if (S.tort) S.tort.taps = 0; };
 

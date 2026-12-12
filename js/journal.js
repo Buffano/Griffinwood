@@ -189,6 +189,19 @@
     'fernfox-fold': { t: 'A Very Good Fern', r: ['Four ferns by the west road; one has a tail.', 'It changes each day. Try them without fail.'] },
     'mossback-scarecrow': { t: 'The Smallest Scarecrow', r: ['Someone slow carries a garden on their back.', 'Look closely, three times. Something is keeping watch.'] },
     'fort-ledger-names': { t: 'Seven Spellings', r: ['Inside the fort, a ledger of all who pass.', 'You are in it. Several times. None of them right.'] },
+    // v31: the Sallow Flats and the Rumbleback Mesas
+    'cactus-hat': { t: 'Hats Off', r: ['Out on the sand stands one green gent in a straw brim.', 'Greet him three times and he will greet you back.'] },
+    'resting-stake': { t: 'Long Road', r: ['The road is marked by posts in a line.', 'One of them is having a lie-down. Help it up.'] },
+    'drifters-strike': { t: 'No Hay No Way', r: ['Three riders who no longer ride.', 'Read what their horses are carrying.'] },
+    'sandwhale-breach': { t: 'Whumph', r: ['A fin in the far dunes, swimming in sand.', 'Once a day, around mid-morning, it leaps. Be watching.'] },
+    'mirage-water': { t: 'What You Want Most', r: ['A pale moth circles the hatted cactus.', 'Catch it at the top of the day, when the sun is highest.'] },
+    'dustspur-weather-names': { t: 'Very Dry', r: ['Four horses in a stable, named for the sky.', 'The dial on the wall says where the names came from.'] },
+    'echo-politeness': { t: 'Good Acoustics', r: ['Down in the canyon, two shout up at the bridge.', 'Let them shout three times. Listen to what comes back.'] },
+    'goat-cloud': { t: 'Bop', r: ['A goat on a pillar watches the sky.', 'When a little cloud wanders too close, give the goat a nudge.'] },
+    'rope-bridge-middle': { t: 'Three Notes', r: ['A bridge of rope over a red canyon.', 'Stop right in the middle. The wind has a tune for you.'] },
+    'sabra-opinions': { t: 'The Gold Cup', r: ['Tea and opinions, both free, under a striped awning.', 'Ask her three times what she thinks of you.'] },
+    'welcome-banner': { t: 'Nearly', r: ['A shut arch, one day from the rainy city.', 'Knock three times. Look up at what is being stitched.'] },
+    'velmarrow-rain-jar': { t: 'Still Raining', r: ['A caravan on the mesa, a shelf of jars.', 'One of them holds weather from somewhere else.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -370,6 +383,18 @@
     { id: 'fernfox-fold', room: 'road', label: 'The fern on Thistledown Way that was really a Fern Fox.' },
     { id: 'mossback-scarecrow', room: 'road', label: 'The tiny scarecrow guarding the garden on the Mossback Tortoise\'s shell.' },
     { id: 'fort-ledger-names', room: 'fort-guardhouse', label: 'The Fort Thistlewatch ledger, with your name in it seven times, spelled seven different ways.' },
+    { id: 'cactus-hat', room: 'flats', label: 'The cactus on the Sallow Flats that tipped its straw hat to you.' },
+    { id: 'resting-stake', room: 'flats', label: 'A road stake lying down for a rest, that stood to attention when you nudged it.' },
+    { id: 'drifters-strike', room: 'flats', label: 'The placard on a Dune Drifters horse: NO HAY NO WAY.' },
+    { id: 'sandwhale-breach', room: 'flats', label: 'The Sand-Whale breaching out of the far dunes, once a day.' },
+    { id: 'mirage-water', room: 'flats', label: 'The Mirage-Moth at noon, showing you a tall glass of cold water.' },
+    { id: 'dustspur-weather-names', room: 'dustspur-stable', label: 'Corliss Dunn\'s barometer, and the name kept for the right foal: VERY DRY.' },
+    { id: 'echo-politeness', room: 'mesa', label: 'The Echo Gang\'s third demand, echoed back up the canyon very politely.' },
+    { id: 'goat-cloud', room: 'mesa', label: 'The Stormhorn Goat bopping a small cloud into a puff of rain.' },
+    { id: 'rope-bridge-middle', room: 'mesa', label: 'The middle of the rope bridge, where the wind hums three notes.' },
+    { id: 'sabra-opinions', room: 'mesa', label: 'Auntie Sabra\'s verdict on you, and the gold cup.' },
+    { id: 'welcome-banner', room: 'mesa', label: 'The arch to Velmarrow and its half-stitched welcome banner.' },
+    { id: 'velmarrow-rain-jar', room: 'kettle-rock-caravan', label: 'A sealed jar of Velmarrow rain, still raining inside.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -452,6 +477,12 @@
     { id: 'mossback-tortoise', r: 'Common \u00b7 Thistledown Way', g: 'westroad', n: 'Mossback Tortoise', l: 'A tortoise with a little garden growing on its shell: moss, two flowers, and a very small scarecrow. It has been on the road longer than the road.', h: 'Plodding along the verge of Thistledown Way.' },
     { id: 'fern-fox', r: 'Rare \u00b7 Thistledown Way', g: 'westroad', n: 'Fern Fox', l: 'A small red fox that folds itself up into a fern whenever anyone looks. It is a very good fern. It is a better fox.', h: 'Hiding as one of the ferns by the west road. A different one each day.' },
     { id: 'signpost-sparrow', r: 'Common \u00b7 Thistledown Way', g: 'westroad', n: 'Signpost Sparrow', l: 'A sparrow that turns the signpost arms round whenever nobody is looking. Responsible for most of the getting lost on the West Road.', h: 'Hopping between the milestone, the signpost and the barrier.' },
+    { id: 'sand-whale', r: 'Rare \u00b7 The Sallow Flats', g: 'westroad', n: 'Sand-Whale', l: 'A great grey whale that swims through the dunes as if they were sea. You mostly see the fin. Once a day it breaches, gently, with a soft WHUMPH of sand.', h: 'A fin in the far dunes, north of the road on the Sallow Flats.' },
+    { id: 'mirage-moth', r: 'Uncommon \u00b7 The Sallow Flats', g: 'westroad', n: 'Mirage-Moth', l: 'A pale moth with one pink spot and one blue. At noon it opens its wings and shows you a little picture of what you want most. Out here, it is always water.', h: 'Fluttering round the cactus in the hat.' },
+    { id: 'tumble-hog', r: 'Common \u00b7 The Sallow Flats', g: 'westroad', n: 'Tumble-hog', l: 'A hedgehog that rolls about the flats pretending to be a tumbleweed. When it stops, it looks very embarrassed. Be kind and pretend you did not notice.', h: 'Rolling across the south of the Sallow Flats.' },
+    { id: 'stormhorn-goat', r: 'Uncommon \u00b7 The Rumbleback Mesas', g: 'westroad', n: 'Stormhorn Goat', l: 'A white goat with curling horns that lives on top of a rock pillar and headbutts small clouds that come too close. It always wins.', h: 'On the tall rock pillar north of the road, on the east mesa.' },
+    { id: 'kite-lizard', r: 'Uncommon \u00b7 The Rumbleback Mesas', g: 'westroad', n: 'Kite Lizard', l: 'A lizard with frills like a folded umbrella. When the wind is right it spreads them and sails across the canyon, steering with its tail.', h: 'On the rock pillars either side of the canyon. It crosses now and then.' },
+    { id: 'thunder-snail', r: 'Rare \u00b7 The Rumbleback Mesas', g: 'westroad', n: 'Thunder-snail', l: 'A very small snail with a storm-grey shell that rumbles like distant thunder. You hear it long before you find it.', h: 'Near a big rock on the east mesa. Listen for it.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -916,6 +947,25 @@
   ICONS['mossback-tortoise'] = paint16(function (a) { a.blob(7, 10, 5.5, 3.4, 'T'); a.rect(3, 8, 8, 1, 't'); a.px(5, 7, 'y'); a.px(9, 7, 'r'); a.rect(12, 9, 3, 2, 'g'); a.px(14, 9, 'k'); a.px(3, 13, 'g'); a.px(10, 13, 'g'); });
   ICONS['fern-fox'] = paint16(function (a) { a.blob(8, 10, 5, 3.6, 'O'); a.blob(5, 6, 3, 2.8, 'O'); a.px(3, 3, 'O'); a.px(6, 3, 'O'); a.px(4, 6, 'k'); a.px(13, 9, 'w'); a.px(14, 8, 'w'); a.px(5, 8, 'w'); });
   ICONS['signpost-sparrow'] = paint16(function (a) { a.rect(7, 4, 2, 11, 'n'); a.rect(2, 5, 10, 3, 's'); a.px(12, 6, 's'); a.blob(9, 3, 2.6, 2, 'o'); a.px(11, 2, 'k'); a.px(12, 3, 'y'); });
+  // v31
+  ICONS['cactus-hat'] = paint16(function (a) { a.rect(6, 5, 4, 10, 't'); a.rect(2, 8, 2, 4, 't'); a.rect(2, 11, 4, 2, 't'); a.rect(12, 7, 2, 4, 't'); a.rect(10, 10, 4, 2, 't'); a.rect(3, 3, 11, 1, 'y'); a.rect(5, 1, 6, 2, 'y'); a.px(12, 1, 'y'); a.px(13, 0, 'y'); a.px(9, 7, 'q'); });
+  ICONS['resting-stake'] = paint16(function (a) { a.rect(1, 11, 14, 2, 'n'); a.rect(1, 11, 3, 2, 'r'); a.rect(1, 13, 14, 1, 'N'); a.rect(11, 3, 2, 8, 'n'); a.rect(11, 3, 2, 2, 'r'); a.px(9, 2, 'k'); a.px(14, 2, 'k'); });
+  ICONS['drifters-strike'] = paint16(function (a) { a.rect(7, 7, 2, 7, 'n'); a.rect(1, 1, 14, 7, 'k'); a.rect(2, 2, 12, 5, 'w'); a.rect(3, 3, 4, 1, 'r'); a.rect(8, 3, 5, 1, 'r'); a.rect(3, 5, 7, 1, 'r'); a.blob(8, 14, 5, 1.4, 'n'); });
+  ICONS['sandwhale-breach'] = paint16(function (a) { a.blob(8, 8, 6, 3.4, 'a'); a.rect(3, 9, 10, 1, 'c'); a.px(12, 7, 'k'); a.rect(1, 6, 2, 2, 'a'); a.rect(0, 13, 16, 3, 'E'); a.px(2, 11, 'E'); a.px(13, 11, 'E'); a.px(5, 12, 'e'); });
+  ICONS['mirage-water'] = paint16(function (a) { a.blob(8, 8, 7, 7, 'c', false); a.blob(8, 8, 5.6, 5.6, 'w', false); a.rect(5, 4, 6, 9, 'c'); a.rect(6, 8, 4, 4, 'b'); a.rect(5, 4, 1, 9, 'w'); a.rect(4, 13, 8, 1, 'a'); });
+  ICONS['dustspur-weather-names'] = paint16(function (a) { a.blob(8, 7, 6, 6, 'o'); a.blob(8, 7, 4.8, 4.8, 'e', false); a.rect(8, 3, 1, 4, 'k'); a.rect(8, 6, 3, 1, 'r'); a.rect(3, 14, 10, 1, 'k'); });
+  ICONS['echo-politeness'] = paint16(function (a) { a.rect(0, 12, 16, 4, 'L'); a.rect(0, 0, 2, 16, 'l'); a.rect(14, 0, 2, 16, 'l'); a.blob(6, 9, 2, 2, 'O'); a.px(6, 6, 'k'); a.line(8, 6, 11, 2, 'w'); a.line(9, 7, 13, 4, 'g'); a.line(10, 8, 13, 7, 'G'); });
+  ICONS['goat-cloud'] = paint16(function (a) { a.blob(10, 4, 4, 2.4, 'w'); a.px(9, 7, 'c'); a.px(12, 8, 'c'); a.blob(6, 11, 4, 2.4, 'w'); a.blob(9, 8, 1.8, 1.8, 'w'); a.line(9, 6, 7, 4, 'S'); a.rect(3, 13, 1, 3, 'k'); a.rect(8, 13, 1, 3, 'k'); });
+  ICONS['rope-bridge-middle'] = paint16(function (a) { a.line(0, 6, 8, 10, 's'); a.line(8, 10, 15, 6, 's'); for (var x = 0; x < 16; x += 2) a.rect(x, 10 + (x > 4 && x < 12 ? 1 : 0) - (x < 2 || x > 13 ? 2 : 0), 1, 2, 'n'); a.rect(0, 13, 16, 3, 'l'); a.px(6, 3, 'y'); a.px(8, 2, 'y'); a.px(10, 3, 'y'); });
+  ICONS['sabra-opinions'] = paint16(function (a) { a.blob(8, 11, 5, 3, 'y'); a.rect(3, 8, 10, 3, 'y'); a.rect(13, 9, 2, 2, 'y'); a.rect(4, 8, 8, 1, 'Y'); a.px(6, 5, 'w'); a.px(8, 3, 'w'); a.px(10, 5, 'w'); });
+  ICONS['welcome-banner'] = paint16(function (a) { a.rect(0, 4, 3, 12, 'S'); a.rect(13, 4, 3, 12, 'S'); a.rect(0, 2, 16, 3, 's'); a.rect(3, 6, 10, 4, 'B'); a.px(4, 7, 'y'); a.px(6, 7, 'y'); a.px(8, 7, 'y'); a.line(9, 8, 11, 12, 'y'); a.px(11, 13, 'g'); });
+  ICONS['velmarrow-rain-jar'] = paint16(function (a) { a.rect(4, 4, 8, 11, 'k'); a.rect(5, 5, 6, 9, 'c'); a.rect(4, 2, 8, 2, 'n'); a.px(6, 7, 'b'); a.px(9, 9, 'b'); a.px(7, 11, 'b'); a.blob(8, 7, 2, 1, 'g', false); a.px(8, 3, 'y'); });
+  ICONS['sand-whale'] = paint16(function (a) { a.rect(0, 11, 16, 5, 'E'); a.line(6, 11, 9, 4, 'a'); a.line(7, 11, 10, 5, 'a'); a.line(8, 11, 10, 6, 'A'); a.rect(2, 10, 12, 1, 'e'); });
+  ICONS['mirage-moth'] = paint16(function (a) { a.blob(4, 8, 3.4, 4, 'E'); a.blob(12, 8, 3.4, 4, 'E'); a.px(4, 8, 'q'); a.px(12, 8, 'c'); a.rect(7, 5, 2, 7, 'n'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); });
+  ICONS['tumble-hog'] = paint16(function (a) { a.blob(8, 9, 6, 5, 'N'); for (var i = 0; i < 10; i++) a.px(3 + i, 4 + (i % 2), 'n'); a.blob(11, 10, 2.6, 2, 'E', false); a.px(12, 9, 'k'); a.px(11, 11, 'q'); });
+  ICONS['stormhorn-goat'] = paint16(function (a) { a.blob(7, 10, 5, 3, 'w'); a.blob(12, 6, 2.4, 2.4, 'w'); a.line(11, 4, 9, 1, 'S'); a.line(13, 4, 12, 1, 'S'); a.px(12, 6, 'k'); a.rect(4, 12, 1, 3, 'k'); a.rect(9, 12, 1, 3, 'k'); });
+  ICONS['kite-lizard'] = paint16(function (a) { a.rect(2, 8, 11, 2, 'T'); a.rect(12, 7, 3, 3, 't'); a.px(13, 7, 'k'); for (var i = 0; i < 7; i++) { a.rect(4 + i, 3 + Math.abs(i - 3), 1, 5 - Math.abs(i - 3), i % 2 ? 'O' : 'i'); a.rect(4 + i, 10, 1, 4 - Math.abs(i - 3) * 0.7, i % 2 ? 'O' : 'i'); } });
+  ICONS['thunder-snail'] = paint16(function (a) { a.rect(2, 12, 12, 2, 's'); a.rect(12, 9, 2, 4, 's'); a.px(12, 7, 'k'); a.px(14, 7, 'k'); a.blob(7, 9, 4, 4, 'G'); a.blob(7, 9, 2, 2, 'g'); a.px(7, 9, 'y'); a.px(8, 8, 'y'); });
   ICONS['stairs-upside-reader'] = paint16(function (a) { a.rect(1, 1, 14, 3, 'g'); a.rect(1, 1, 14, 1, 'w'); a.rect(5, 4, 5, 6, 'p'); a.rect(6, 10, 3, 3, 's'); a.px(6, 11, 'k'); a.px(8, 11, 'k'); a.rect(5, 13, 5, 2, 'p'); a.px(7, 15, 'P'); a.rect(10, 6, 3, 3, 'r'); a.px(11, 6, 'w'); });
   ICONS['barn-loft-cat'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'R'); a.rect(3, 2, 10, 8, 'c'); a.blob(8, 7, 2.6, 2.4, 'g'); a.px(6, 4, 'g'); a.px(10, 4, 'g'); a.px(7, 6, 'y'); a.px(9, 6, 'y'); a.rect(4, 11, 8, 4, 'y'); a.rect(4, 12, 8, 1, 'o'); });
   ICONS['barn-houdini-latch'] = paint16(function (a) { a.rect(2, 6, 12, 9, 'n'); a.rect(3, 8, 10, 6, 'N'); a.rect(4, 11, 8, 2, 'y'); a.rect(12, 9, 2, 2, 'g'); a.px(6, 4, 'o'); a.px(8, 2, 'o'); a.px(7, 0, 'o'); a.px(5, 5, 'o'); a.px(9, 3, 'o'); });
@@ -1243,7 +1293,9 @@
   var RUMOURS = [
     { id: 'velmarrow-gate', t: 'The West Gate', h: 'A locked gate somewhere in the castle wall.', l: 'In the castle wall, near the Academy, a gate marked WEST ROAD. Locked "until the road crew finish lunch". Beyond it: a dusty road, low trees, and polite bandits.' },
     { id: 'velmarrow-ferry', t: 'The Rain Ferry', h: 'A crossing that never sails.', l: 'A ferry to Velmarrow is on the south pier\'s list, and always cancelled: it sails only in the rain, by order of the Duchess, and it is never raining hard enough.' },
-    { id: 'velmarrow-letter', t: 'A Damp Letter', h: 'Somewhere the post is sorted.', l: 'A pale blue letter in the Owlery, sealed with a gold heron under a raincloud. Postmark: VELMARROW. The owls will not fly that far west.' }
+    { id: 'velmarrow-letter', t: 'A Damp Letter', h: 'Somewhere the post is sorted.', l: 'A pale blue letter in the Owlery, sealed with a gold heron under a raincloud. Postmark: VELMARROW. The owls will not fly that far west.' },
+    { id: 'velmarrow-rain', t: 'Rain by Appointment', h: 'Heard somewhere past the desert.', l: 'They say it never stops raining in Velmarrow. They say that is on purpose. The Duchess keeps a small grey cloud, and it is very loyal.' },
+    { id: 'velmarrow-towers', t: 'Towers on the Horizon', h: 'Seen from very high up, one day from the city.', l: 'From the Rumbleback Mesas you can see Velmarrow: towers, spires, canal bridges, and a gold heron on the tallest roof, catching the rain in its beak.' }
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }

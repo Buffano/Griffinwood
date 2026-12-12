@@ -97,6 +97,11 @@
 <script src="js/orchard.js"></script>
 <script src="js/westroad-art.js"></script>
 <script src="js/westroad.js"></script>
+<script src="js/roadtrip.js"></script>
+<script src="js/sallow-art.js"></script>
+<script src="js/sallow.js"></script>
+<script src="js/mesa-art.js"></script>
+<script src="js/mesa.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
 <script src="js/interior-cottage.js"></script>
@@ -112,6 +117,8 @@
 <script src="js/interior-owlery-home.js"></script>
 <script src="js/interior-quay.js"></script>
 <script src="js/interior-fort.js"></script>
+<script src="js/interior-ranch.js"></script>
+<script src="js/interior-caravan.js"></script>
 <script src="js/interior-barracks.js"></script>
 <script src="js/interior-dungeon.js"></script>
 <script src="js/interior-dungeon3.js"></script>
@@ -334,7 +341,20 @@ const EGGS = [
   {id:'sorry-lot-biscuit', room:'road', label:'Robbed by the Sorry Lot! They found nothing, apologised, and gave you a biscuit and a note: "Sorry for the robbery. Love, the Sorry Lot."'},
   {id:'fernfox-fold', room:'road', label:'The fern on Thistledown Way that was really a Fern Fox, unfolding to look at you and folding itself neatly back.'},
   {id:'mossback-scarecrow', room:'road', label:'The tiny scarecrow guarding the garden on the Mossback Tortoise\'s shell.'},
-  {id:'fort-ledger-names', room:'fort-guardhouse', label:'The Fort Thistlewatch ledger, with your name in it seven times, spelled seven different ways. The sergeant underlined his favourite.'}
+  {id:'fort-ledger-names', room:'fort-guardhouse', label:'The Fort Thistlewatch ledger, with your name in it seven times, spelled seven different ways. The sergeant underlined his favourite.'},
+  // v31: the Sallow Flats and the Rumbleback Mesas
+  {id:'cactus-hat', room:'flats', label:'The cactus on the Sallow Flats that tipped its straw hat to you. Just a little. Something happened.'},
+  {id:'resting-stake', room:'flats', label:'A road stake, lying down in the sand for a rest. You nudged it; it stood to attention. "Sorry. Long road."'},
+  {id:'drifters-strike', room:'flats', label:'The placard on a Dune Drifters horse: NO HAY NO WAY. (Better hay. Shorter days. One apple, Fridays.)'},
+  {id:'sandwhale-breach', room:'flats', label:'The Sand-Whale breaching out of the far dunes, once a day, with a great soft WHUMPH. Hardly anybody sees it.'},
+  {id:'mirage-water', room:'flats', label:'The Mirage-Moth at noon, showing you the thing you wanted most: a tall glass of cold water.'},
+  {id:'dustspur-weather-names', room:'dustspur-stable', label:'Corliss Dunn\'s barometer: Fair, Change, Rain, Stormy, and one name left for the right foal. VERY DRY.'},
+  {id:'echo-politeness', room:'mesa', label:'The Echo Gang\'s third demand, coming back up the canyon: "...no pressure... lovely to meet you... safe travels..."'},
+  {id:'goat-cloud', room:'mesa', label:'The Stormhorn Goat, leaping from its pillar to BOP a small cloud into a puff of rain. Extremely satisfied.'},
+  {id:'rope-bridge-middle', room:'mesa', label:'The middle of the rope bridge, where the wind hums the same three notes as a squeaky plank on Thistledown Way.'},
+  {id:'sabra-opinions', room:'mesa', label:'Auntie Sabra\'s verdict: you are the sort who taps on everything. The road needs people like that. Have the gold cup.'},
+  {id:'welcome-banner', room:'mesa', label:'The arch to Velmarrow, gate shut, its welcome banner stitched as far as W, E, L, C. Somebody has gone for more gold thread.'},
+  {id:'velmarrow-rain-jar', room:'kettle-rock-caravan', label:'A jar of Velmarrow rain on Sabra\'s shelf, sealed with a gold heron. Inside, very faintly, it is still raining.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
@@ -406,6 +426,7 @@ class Village extends Phaser.Scene {
 
   create(){
     this.timeOfDay = 0.25; // 0..1 (0.25 = morning)
+    this.dayCount = 0;     // v31: counts midnights (the road schedule: who is on which road map today)
     window.__gwScene = this;
     this.clockEl = document.getElementById('clock');
     this.foundEl = document.getElementById('found');
@@ -499,6 +520,8 @@ class Village extends Phaser.Scene {
       } },
       road: { mod: () => GW.Road, build: () => {      // v30: Thistledown Way, through the West Gate in the castle wall (painted on the first visit, behind its own fade)
         if (GW.Road) try { GW.Road.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('road', e); }
+        if (GW.Flats) try { GW.Flats.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('flats', e); }   // v31
+        if (GW.Mesa) try { GW.Mesa.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('mesa', e); }
       } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
@@ -610,9 +633,10 @@ class Village extends Phaser.Scene {
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
     const onForest = (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active()); // v26/v27: nobody lives in the Old Wood or the Sunken Garden (yet)
-    const onRoad = GW.Road && GW.Road.active && GW.Road.active();     // v30: Thistledown Way
+    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active();   // v31
+    const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
     const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest || onRoad) ? [] : GW.Activities.list().filter(p => !p.hidden);
-    if (onRoad && GW.Road.list) { try { GW.Road.list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
+    if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
@@ -627,7 +651,7 @@ class Village extends Phaser.Scene {
     if (!this._gwShown) { this._gwShown = true; setTimeout(hideBootLoader, 60); }
     this.peopleTimer = (this.peopleTimer || 0) - delta;
     if (this.peopleTimer <= 0) { this.peopleTimer = 1000; try { this.refreshPeople(); } catch(e) {} }
-    this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1;
+    const prevT = this.timeOfDay; this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1; if (this.timeOfDay < prevT) this.dayCount = (this.dayCount || 0) + 1;
     if (GW.Festival) { try { GW.Festival.update(time, delta); } catch (e) {} }
     if (GW.Island) { try { GW.Island.update(time, delta); } catch (e) {} }
     if (GW.Island && GW.Island.life) { try { GW.Island.life.update(time, delta); } catch (e) {} }
@@ -640,6 +664,8 @@ class Village extends Phaser.Scene {
     if (GW.Garden) { try { GW.Garden.update(time, delta); } catch (e) {} }
     if (GW.Orchard) { try { GW.Orchard.update(time, delta); } catch (e) {} }
     if (GW.Road) { try { GW.Road.update(time, delta); } catch (e) {} }
+    if (GW.Flats) { try { GW.Flats.update(time, delta); } catch (e) {} }     // v31
+    if (GW.Mesa) { try { GW.Mesa.update(time, delta); } catch (e) {} }
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }
@@ -668,7 +694,7 @@ document.getElementById('skip').addEventListener('click', () => {
   const sc = window.__gwScene; if (!sc) return;
   const stops = [0.3, 0.5, 0.64, 0.76, 0.9];
   const t = sc.timeOfDay;
-  sc.timeOfDay = stops.find(s => s > t + 0.02) ?? stops[0];
+  const nx = stops.find(s => s > t + 0.02); if (nx == null) sc.dayCount = (sc.dayCount || 0) + 1; sc.timeOfDay = nx ?? stops[0];
   if (GW.Activities.setTime) GW.Activities.setTime(sc.timeOfDay);
 });
 (function () {
