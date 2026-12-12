@@ -521,8 +521,9 @@
       if (!edge && !bar && j === 5 && i === 1) c = '#e0c890';
       e.p(X + i, B0 + 26 + (7 - j), c);
     }
-    // the padlock on the lower strap
-    e.r(X - 2, B0 + 15, 5, 5, IR[0]); e.r(X - 1, B0 + 16, 3, 3, '#c8902a'); e.p(X, B0 + 17, IR[0]); e.r(X - 2, B0 + 20, 1, 3, IR[3]); e.r(X + 2, B0 + 20, 1, 3, IR[3]); e.r(X - 1, B0 + 22, 3, 1, IR[3]);
+    // v30: the padlock is off and the gate stands ajar: a dark gap down one side, with a sliver of sunny road showing through
+    for (j = 0; j < 36; j++) { e.p(X + 7, B0 + 2 + j, '#1c1828'); e.p(X + 8, B0 + 2 + j, j < 30 ? '#1c1828' : '#c8a870'); if (j < 4) e.p(X + 9, B0 + 2 + j, '#c8a870'); }
+    e.r(X + 10, B0 + 15, 2, 2, IR[3]); e.p(X + 11, B0 + 14, IR[3]);                                                       // the open padlock, hanging on the hasp
     lantern(e, X + 15, B0 + 26, false); e.r(X + 13, B0 + 31, 4, 1, '#3a3350');
     var word = 'WEST ROAD', n = word.length, w = n * 4 + 5, x0 = X - Math.floor(w / 2), y0 = B0 + 50, h = 9;
     e.r(x0 - 1, y0 - 1, w + 2, h + 2, GOLDD); e.r(x0, y0, w, h, '#2e3347'); e.r(x0, y0, w, 1, '#20232f'); e.r(x0 - 1, y0 + h, w + 2, 1, GOLD);
@@ -1149,11 +1150,18 @@
     'A milestone just past the bars says VELMARROW, and then a number that has been rubbed out and written again, larger.',
     'The padlock has a little label: "PROPERTY OF THE DUCHY OF VELMARROW. Do not pick. It is raining in there."'
   ];
-  var WEST_INFO = { id: 'westgate', name: 'The West Gate', role: 'The road west, to Velmarrow', activity: 'Locked. The road crew is at lunch.', text: WEST_LINES[0] };
+  var WEST_INFO = { id: 'westgate', name: 'The West Gate', role: 'The road west, to Velmarrow', activity: 'Open. Pell finished his lunch.', text: WEST_LINES[0] };
+  function roadReady() { return !!(GW.Road && typeof GW.Road.enter === 'function' && (typeof GW.Road.ready !== 'function' || GW.Road.ready() || (GW.LazyIsles && !GW.LazyIsles.built.road))); }
+  function goWest() {                                                     // v30: the gate is open; walk through to Thistledown Way (js/westroad.js)
+    try { if (GW.LazyIsles) GW.LazyIsles.ensure('road'); } catch (e) { /* fall back to the locked lines */ }
+    if (!(GW.Road && GW.Road.ready && GW.Road.ready())) return false;
+    try { return GW.Road.enter() !== false; } catch (e) { if (window.console) console.warn('GW.Road.enter failed soft:', e); return false; }
+  }
   function westGateHit() { var c = ISO(-0.25, WESTGATE_GY); return { x0: c.x - 30, x1: c.x + 30, y0: c.y - 128, y1: c.y + 20, cx: c.x, cy: c.y }; }
   function westGateAt(wx, wy) { var h = westGateHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
   var WG = { taps: 0, scene: null, card: null };
   function westTap() {
+    if (roadReady() && goWest()) return true;                             // v30: open; the postcard now blows in when you come back (GW.Road leave)
     WEST_INFO.text = WEST_LINES[WG.taps % WEST_LINES.length]; WG.taps++;
     try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-gate'); } catch (e) { /* journal is optional */ }
     if (WG.taps % 3 === 0) postcard();
@@ -1180,7 +1188,7 @@
     barracks: { key: 'barracks', info: BARR_INFO, hit: barracksHit, at: barracksAt, label: 'Barracks', st: { n: 0 } },
     owlery: { key: 'owlery', info: OWL_INFO, hit: owleryHit, at: owleryAt, label: 'Owlery', st: { n: 0 } },
     sidegate: { key: 'sidegate', info: GATE_INFO, hit: sideGateHit, at: sideGateAt, label: 'Side gate', st: { n: 0 }, go: goNorth, hint: function () { return northReady() ? 'Side gate · to Griffinwood Quay' : 'Side gate'; } },
-    westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return 'West Gate · the road to Velmarrow'; } }
+    westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return roadReady() ? 'West Gate · to Thistledown Way' : 'West Gate · the road to Velmarrow'; } }
   };
   function hintOf(z) { if (z.hint) return z.hint(); return z.label + (hasRoom(z.key) ? ' · tap to enter' : ' · opens soon'); }
   function zoneSay(scene, opts, z) {
@@ -1241,7 +1249,7 @@
     OWLERY: { gx: -0.56, gy: -0.56, room: 'owlery', window: OWLERY_GEO.window, sill: OWLERY_GEO.sill, ledge: OWLERY_GEO.ledge, perch: OWLERY_GEO.perch,
       lantern: OWLERY_GEO.lantern, foot: OWLERY_GEO.foot, hit: owleryHit, at: owleryAt, info: OWL_INFO,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.owlery); }, open: function () { return enterRoom('owlery'); } },
-    WESTGATE: { gx: 1, gy: WESTGATE_GY, cell: { gx: 1, gy: WESTGATE_GY }, hit: westGateHit, at: westGateAt, info: WEST_INFO, tap: westTap },   // v29
+    WESTGATE: { gx: 1, gy: WESTGATE_GY, cell: { gx: 1, gy: WESTGATE_GY }, hit: westGateHit, at: westGateAt, info: WEST_INFO, tap: westTap, postcard: postcard },   // v29; v30 opens it
     SIDEGATE: { gx: SIDEGATE_GX, gy: 1, cell: { gx: 16, gy: 1 }, hit: sideGateHit, at: sideGateAt, info: GATE_INFO, open: goNorth,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.sidegate); } },
     hasRoom: hasRoom,

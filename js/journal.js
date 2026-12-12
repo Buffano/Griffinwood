@@ -182,7 +182,13 @@
     'barn-houdini-latch': { t: 'Escaped (Again)', r: ['A nest box with a latch that does not hold.', 'Open it. Whoever lives there left long ago. (This morning.)'] },
     'shed-patient-spider': { t: 'A Word From the Corner', r: ['Where the slipway runs down, by the half-tarred keel,', 'someone small in a corner has something to tell.'] },
     'dive-octopus-ink': { t: 'Ink, Smiling', r: ['Under the sea, in a drowned captain\'s room,', 'a shy one peeks out. Say hello three times. Boom.'] },
-    'velmarrow-postcard': { t: 'Wish You Were Here', r: ['A gate in the castle that will not yet go west.', 'Knock, and knock, and knock: the road sends its best.'] },
+    'velmarrow-postcard': { t: 'Wish You Were Here', r: ['A gate in the castle wall leads west.', 'Come home through it three times: the road sends its best.'] },
+    'pell-lunch': { t: 'Lunch Is a State of Mind', r: ['A road crew of one, a milestone, a tin.', 'Look in three times. Watch the lunch grow thin.'] },
+    'pim-jar-of-air': { t: 'Forty Rupees', r: ['A pack three times the size of the man.', 'Shop with him thrice. Pay if you can. (You can\'t.)'] },
+    'sorry-lot-biscuit': { t: 'Stand and Deliver (Please)', r: ['Three behind a bush that hides none of them.', 'Let them rob you. They are sorry. They will make amends.'] },
+    'fernfox-fold': { t: 'A Very Good Fern', r: ['Four ferns by the west road; one has a tail.', 'It changes each day. Try them without fail.'] },
+    'mossback-scarecrow': { t: 'The Smallest Scarecrow', r: ['Someone slow carries a garden on their back.', 'Look closely, three times. Something is keeping watch.'] },
+    'fort-ledger-names': { t: 'Seven Spellings', r: ['Inside the fort, a ledger of all who pass.', 'You are in it. Several times. None of them right.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -357,7 +363,13 @@
     { id: 'barn-houdini-latch', room: 'quay-barn', label: 'Houdini\'s nest box, latch "broken", door open, box empty. A trail of tiny hen footprints goes straight up the wall.' },
     { id: 'shed-patient-spider', room: 'isle-boatshed', label: 'The very patient spider in the Brinehaven boat shed, who waved one leg and knitted you a tiny sign: "HI".' },
     { id: 'dive-octopus-ink', room: 'dive-stern', label: 'The shy Wreck Octopus in the sunken stern, who answered your third hello with a smiley face in ink.' },
-    { id: 'velmarrow-postcard', room: 'village', label: 'A soggy postcard of Velmarrow, blown through the bars of the locked West Gate: canals, towers and rain. "Wish you were here. (It is raining.)"' },
+    { id: 'velmarrow-postcard', room: 'village', label: 'A soggy postcard of Velmarrow that blew in through the West Gate after you: canals, towers and rain. "Wish you were here. (It is raining.)"' },
+    { id: 'pell-lunch', room: 'road', label: 'Wendell Pell\'s lunchbox on Thistledown Way: a pie, then half a pie, then one crumb with a tiny flag that says LUNCH.' },
+    { id: 'pim-jar-of-air', room: 'road', label: 'An IOU from Pim Everything for one jar of fresh air: "I.O.U. 40 RUPEES. (NO RUSH.)"' },
+    { id: 'sorry-lot-biscuit', room: 'road', label: 'Robbed by the Sorry Lot, who found nothing, apologised, and gave you a biscuit and a note.' },
+    { id: 'fernfox-fold', room: 'road', label: 'The fern on Thistledown Way that was really a Fern Fox.' },
+    { id: 'mossback-scarecrow', room: 'road', label: 'The tiny scarecrow guarding the garden on the Mossback Tortoise\'s shell.' },
+    { id: 'fort-ledger-names', room: 'fort-guardhouse', label: 'The Fort Thistlewatch ledger, with your name in it seven times, spelled seven different ways.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -385,7 +397,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -437,6 +449,9 @@
     { id: 'cog-moth', r: 'Rare \u00b7 the Hall of Stopped Clocks', g: 'clockwork', n: 'Cog Moth', l: 'A moth with brass gear wings that flutters round clock lamps. It ticks instead of flapping.', h: 'Near the lamps in the Hall of Stopped Clocks.' },
     { id: 'boo-bat', r: 'Rare \u00b7 the Hollow Hulk', g: 'cay', n: 'Boo Bat', l: 'Pippet, a bat that says "boo" in a very small voice. Ninefog is taking lessons.', h: 'On the chandelier inside the Hollow Hulk.' },
     { id: 'lantern-eel', r: 'Rare \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lantern Eel', l: 'Hangs in the dark inside the wrecks with a little light on its head, reading. Please do not tell it how the book ends.', h: 'Diving in the Saltfang wrecks, at night.' },
+    { id: 'mossback-tortoise', r: 'Common \u00b7 Thistledown Way', g: 'westroad', n: 'Mossback Tortoise', l: 'A tortoise with a little garden growing on its shell: moss, two flowers, and a very small scarecrow. It has been on the road longer than the road.', h: 'Plodding along the verge of Thistledown Way.' },
+    { id: 'fern-fox', r: 'Rare \u00b7 Thistledown Way', g: 'westroad', n: 'Fern Fox', l: 'A small red fox that folds itself up into a fern whenever anyone looks. It is a very good fern. It is a better fox.', h: 'Hiding as one of the ferns by the west road. A different one each day.' },
+    { id: 'signpost-sparrow', r: 'Common \u00b7 Thistledown Way', g: 'westroad', n: 'Signpost Sparrow', l: 'A sparrow that turns the signpost arms round whenever nobody is looking. Responsible for most of the getting lost on the West Road.', h: 'Hopping between the milestone, the signpost and the barrier.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -892,6 +907,15 @@
   ICONS['duchess-tea-bucket'] = paint16(function (a) { a.rect(3,7,10,8,'g'); a.rect(3,7,10,1,'G'); a.rect(4,8,8,2,'c'); a.blob(7,6,2,1.6,'w'); a.rect(9,4,2,3,'w'); a.px(11,5,'w'); a.line(3,7,8,2,'G'); a.line(8,2,13,7,'G'); });
   ICONS['dive-octopus-helmet'] = paint16(function (a) { a.blob(8,7,5,5,'y'); a.blob(8,7,3,3,'c'); a.px(7,7,'Q'); a.px(9,7,'Q'); a.px(8,7,'k'); a.line(4,11,2,15,'Q'); a.line(12,11,14,15,'Q'); a.rect(5,12,6,2,'o'); });
   // v29 icons
+  ICONS['pell-lunch'] = paint16(function (a) { a.rect(2, 6, 12, 8, 'a'); a.rect(2, 6, 12, 2, 'g'); a.rect(2, 3, 12, 3, 'A'); a.rect(7, 2, 2, 1, 'k'); a.px(8, 10, 'O'); a.rect(10, 8, 1, 3, 'k'); a.rect(11, 8, 2, 1, 'r'); });
+  ICONS['pim-jar-of-air'] = paint16(function (a) { a.rect(4, 4, 8, 10, 'k'); a.rect(5, 5, 6, 8, 'c'); a.rect(5, 2, 6, 2, 'n'); a.px(6, 7, 'w'); a.px(9, 10, 'w'); a.rect(1, 12, 5, 3, 'e'); a.rect(2, 13, 3, 1, 'R'); });
+  ICONS['sorry-lot-biscuit'] = paint16(function (a) { a.blob(8, 9, 5, 4.5, 'o'); a.px(6, 7, 'N'); a.px(10, 8, 'N'); a.px(8, 11, 'N'); a.rect(10, 1, 5, 6, 'w'); a.rect(11, 3, 3, 1, 'R'); a.rect(11, 5, 2, 1, 'k'); });
+  ICONS['fernfox-fold'] = paint16(function (a) { a.line(2, 14, 6, 6, 't'); a.line(4, 14, 4, 4, 'T'); a.blob(10, 10, 4, 3, 'O'); a.blob(9, 6, 2.6, 2.4, 'O'); a.px(8, 3, 'O'); a.px(10, 3, 'O'); a.px(8, 6, 'k'); a.px(13, 12, 'w'); });
+  ICONS['mossback-scarecrow'] = paint16(function (a) { a.blob(8, 11, 6, 3.4, 'T'); a.rect(3, 9, 10, 2, 't'); a.rect(8, 2, 1, 8, 'n'); a.rect(6, 4, 5, 1, 'n'); a.px(8, 2, 'y'); a.px(5, 9, 'y'); a.px(11, 9, 'r'); a.px(14, 11, 'g'); });
+  ICONS['fort-ledger-names'] = paint16(function (a) { a.rect(1, 3, 14, 11, 'k'); a.rect(2, 4, 6, 9, 'e'); a.rect(8, 4, 6, 9, 'w'); a.rect(3, 6, 4, 1, 'n'); a.rect(3, 8, 3, 1, 'n'); a.rect(9, 6, 4, 1, 'n'); a.rect(9, 8, 4, 1, 'r'); a.rect(9, 10, 3, 1, 'n'); });
+  ICONS['mossback-tortoise'] = paint16(function (a) { a.blob(7, 10, 5.5, 3.4, 'T'); a.rect(3, 8, 8, 1, 't'); a.px(5, 7, 'y'); a.px(9, 7, 'r'); a.rect(12, 9, 3, 2, 'g'); a.px(14, 9, 'k'); a.px(3, 13, 'g'); a.px(10, 13, 'g'); });
+  ICONS['fern-fox'] = paint16(function (a) { a.blob(8, 10, 5, 3.6, 'O'); a.blob(5, 6, 3, 2.8, 'O'); a.px(3, 3, 'O'); a.px(6, 3, 'O'); a.px(4, 6, 'k'); a.px(13, 9, 'w'); a.px(14, 8, 'w'); a.px(5, 8, 'w'); });
+  ICONS['signpost-sparrow'] = paint16(function (a) { a.rect(7, 4, 2, 11, 'n'); a.rect(2, 5, 10, 3, 's'); a.px(12, 6, 's'); a.blob(9, 3, 2.6, 2, 'o'); a.px(11, 2, 'k'); a.px(12, 3, 'y'); });
   ICONS['stairs-upside-reader'] = paint16(function (a) { a.rect(1, 1, 14, 3, 'g'); a.rect(1, 1, 14, 1, 'w'); a.rect(5, 4, 5, 6, 'p'); a.rect(6, 10, 3, 3, 's'); a.px(6, 11, 'k'); a.px(8, 11, 'k'); a.rect(5, 13, 5, 2, 'p'); a.px(7, 15, 'P'); a.rect(10, 6, 3, 3, 'r'); a.px(11, 6, 'w'); });
   ICONS['barn-loft-cat'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'R'); a.rect(3, 2, 10, 8, 'c'); a.blob(8, 7, 2.6, 2.4, 'g'); a.px(6, 4, 'g'); a.px(10, 4, 'g'); a.px(7, 6, 'y'); a.px(9, 6, 'y'); a.rect(4, 11, 8, 4, 'y'); a.rect(4, 12, 8, 1, 'o'); });
   ICONS['barn-houdini-latch'] = paint16(function (a) { a.rect(2, 6, 12, 9, 'n'); a.rect(3, 8, 10, 6, 'N'); a.rect(4, 11, 8, 2, 'y'); a.rect(12, 9, 2, 2, 'g'); a.px(6, 4, 'o'); a.px(8, 2, 'o'); a.px(7, 0, 'o'); a.px(5, 5, 'o'); a.px(9, 3, 'o'); });
