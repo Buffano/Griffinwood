@@ -367,7 +367,7 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
     var pool0 = Object.keys(spots).filter(function (k2) { return ['door', 'entry'].indexOf(k2) < 0 && spec.acts[k2] && (mineList.indexOf(k2) < 0 || k2 === spec.mine); });
     return {
       name: spec.name, role: spec.role, look: spec.look, leaveAct: spec.leaveAct || 'Heading off', awayAct: spec.awayAct || 'Not here just now',
-      present: function (t) { if (spec.present) return spec.present(t); return spec.mode === 'night' ? (L.nightOf(t).night > 0.8 && !wetNow()) : inDay(t, spec.from, spec.to); },
+      present: function (t) { if (spec.present) return spec.present(t); if (spec.indoor) return t >= spec.from && t < spec.to; return spec.mode === 'night' ? (L.nightOf(t).night > 0.8 && !wetNow()) : inDay(t, spec.from, spec.to); },   // v28.2: indoor (the boathouse) ignores the rain
       start: function () { return spec.home; }, spots: spots, edges: edges,
       next: function (at) { if (spec.mine && at !== spec.mine && Math.random() < 0.5) return spec.mine; var pool = pool0.filter(function (s) { return s !== at; }); return pick(pool); },
       lines: spec.lines
@@ -1173,11 +1173,11 @@ var FONT = { A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '1
   };
   var BHS_EDGES = { door: ['entry'], entry: ['door', 'hub'], hub: ['entry'] };
   var BH_PEOPLE = [
-    { name: 'Osric Plank', role: 'Boatwright', look: personLook('bh-osric', 0xdcae86, 0xd8d4cc, 0x5a4a3a, 0x8a7a5a, { apron: 0xb8a070, hat: 0x4a3a30 }), mode: 'day', from: 0.24, to: 0.70, home: 'boatN', mine: 'boatN',
+    { name: 'Osric Plank', role: 'Boatwright', look: personLook('bh-osric', 0xdcae86, 0xd8d4cc, 0x5a4a3a, 0x8a7a5a, { apron: 0xb8a070, hat: 0x4a3a30 }), mode: 'day', indoor: true, from: 0.24, to: 0.70, home: 'boatN', mine: 'boatN',
       acts: { boatN: 'Fitting a plank on the Patience', boatS: 'Fitting a plank on the Patience', boatE: 'Shaping the bow', boatW: 'Checking the keel', bench0: 'Planing an oar', barrel0: 'Sorting spare oars', rota: 'Updating the rowing rota', slipEdge: 'Checking on Dry Socks', hub: 'Pottering' },
       lines: { boatN: ['One plank a week. She will be ready when she is ready.', 'Eleven years. Some boats are built. Some are grown, slowly.'], boatS: ['Steam the plank, bend the plank, thank the plank.'], boatE: ['A good bow cuts the water. A bad bow apologises to it.'], boatW: ['Keel is true. Truer than most things.'], bench0: ['Every oar gets a name. Every name gets a grudge. That is just wood for you.'], barrel0: ['No names yet, you lot. Earn them.'], rota: ['Wednesday: the lake creature. It asked very nicely. In bubbles.'], slipEdge: ['Dry Socks. Not once. Not a single dry sock.'], hub: ['Mind the shavings. They get everywhere. I found one in my tea in 1982.'],
         arrive: ['Morning, oars. Morning, boat. Morning, duck.'], click: ['Osric Plank, boatwright. I built every boat on that lake, and I named every oar.', 'Never put SPLASHY and PRUDENCE in the same boat. Never. You will go in circles.'], leave: ['Lantern out. Goodnight, Patience. One more plank tomorrow.'] } },
-    { name: 'Juniper Tallow', role: 'First-year student (helping out)', look: personLook('bh-juniper', 0xf2ceac, 0xa8433f, 0x5a7a9a, 0xe8e0d0, { short: true }), mode: 'day', from: 0.42, to: 0.62, home: 'bench1', mine: 'bench1',
+    { name: 'Juniper Tallow', role: 'First-year student (helping out)', look: personLook('bh-juniper', 0xf2ceac, 0xa8433f, 0x5a7a9a, 0xe8e0d0, { short: true }), mode: 'day', indoor: true, from: 0.42, to: 0.62, home: 'bench1', mine: 'bench1',
       acts: { bench1: 'Sanding an oar', barrel0: 'Counting spare oars', boatW: 'Holding a plank very still', slipEdge: 'Looking at Dry Socks', rota: 'Reading the rota', hub: 'Sweeping shavings' },
       lines: { bench1: ['Sand with the grain. The grain is very particular.', 'This oar is called Number Seven. It has no grudge. The others find that suspicious.'], barrel0: ['Fourteen spare oars. Fifteen? One is hiding.'], boatW: ['Holding. Still. Very still. Is it nailed yet?'], slipEdge: ['Dry Socks is my favourite. She is very honest about being wet.'], rota: ['Wednesday... the lake creature? I thought that was a joke. It is not a joke.'], hub: ['Sweep, sweep. The shavings come back. They always come back.'],
         arrive: ['Reporting for sanding!'], click: ['Mr Plank lets me help if I do not touch the varnish. I touched the varnish once. Once.'], leave: ['Bye, Mr Plank! Bye, Patience! Bye, Number Seven!'] } }

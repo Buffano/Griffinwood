@@ -41,15 +41,20 @@
   function tm(t) { return ((t % 1) + 1) % 1; }
   function nightOf(t) { t = tm(t); return t >= 0.8 || t < 0.24; }
   // a bed against the left wall with a quilt in the given colours (and optional curtains)
+  var LASTBED = null;
   function bed(g, B, quilt, curtains) {
+    LASTBED = { B: B, quilt: quilt };
     shadowOn(g, (B.x0 + B.x1) / 2 + 0.1, (B.y0 + B.y1) / 2 + 0.1, 24, 9);
+    // v28.2: the headboard goes in first, so the mattress, quilt and pillow are painted in front of it (it used to cover them)
+    box(g, B.x0, B.y0, B.x1, B.y0 + 0.1, 0, 26, '#a8744a', '#8a5a34', '#6e4426');
+    box(g, B.x0 - 0.02, B.y0 - 0.02, B.x1 + 0.02, B.y0 + 0.12, 26, 29, '#c08a5a', '#9a6a40', '#7a4c2a');
     box(g, B.x0, B.y0, B.x1, B.y1, 0, 8, '#8a5a34', '#7a4c2a', '#5e3a22');
     box(g, B.x0 + 0.04, B.y0 + 0.04, B.x1 - 0.04, B.y1 - 0.04, 8, 15, '#f2e8d0', '#e0d0b0', '#c8b890');
     var qy0 = B.y0 + 0.62, qy1 = B.y1 - 0.06, nr = 4;
     for (var k = 0; k < nr; k++) { var ya = qy0 + (qy1 - qy0) * k / nr, yb = qy0 + (qy1 - qy0) * (k + 1) / nr; poly(g, [P(B.x0 + 0.1, ya, 16), P(B.x1 - 0.1, ya, 16), P(B.x1 - 0.1, yb, 16), P(B.x0 + 0.1, yb, 16)], quilt[k % quilt.length]); }
     poly(g, [P(B.x0 + 0.1, qy1, 16), P(B.x1 - 0.1, qy1, 16), P(B.x1 - 0.1, qy1, 11), P(B.x0 + 0.1, qy1, 11)], mix(quilt[0], '#000000', 0.25));
     var pl = P((B.x0 + B.x1) / 2, B.y0 + 0.35, 17); ell(g, pl[0], pl[1], 10, 4, OUT); ell(g, pl[0], pl[1], 9, 3, '#fbf6e8');
-    box(g, B.x0, B.y0, B.x1, B.y0 + 0.1, 0, 28, '#a8744a', '#8a5a34', '#6e4426');
+    box(g, B.x0, B.y1 - 0.08, B.x1, B.y1, 0, 19, '#a8744a', '#8a5a34', '#6e4426');                            // a low footboard
     if (curtains) {
       box(g, B.x0, B.y0, B.x0 + 0.06, B.y1, 44, 47, '#6a4630', '#5a3a26', '#4a2c1c');
       [B.y1 - 0.02].forEach(function (yy) { for (var z = 6; z < 44; z += 1) { var p0 = P(B.x0 + 0.05, yy, z), p1 = P(B.x1 - 0.2, yy, z); line(g, p0[0], p0[1], p0[0] + 10 + (z % 5), p0[1] + 5, (z % 4) < 2 ? curtains[0] : curtains[1]); line(g, p1[0], p1[1], p1[0] - 6, p1[1] - 3, (z % 4) < 2 ? curtains[0] : curtains[1]); } });
@@ -263,7 +268,43 @@
   var ELSIE = looks({ key: 'q-elsie', skin: 0xf7cba6, hair: 0xb4581e, dress: 0x7fbfe0, hem: 0x4f86b0, shawl: 0xfaf6ec, apron: 0xfaf6ec, hat: 0xf6adc8, kerchief: true });
   var DUNSTAN = looks({ key: 'q-dunstan', skin: 0xe4b68e, hair: 0xa9a9b6, dress: 0x6a4a7a, hem: 0x4a2a5a, shawl: 0x3a4a6a, hat: 0x3a4a6a, short: true, beard: 0xb8b8c4, glasses: true });
 
+  // v28.2: whoever is asleep is shown lying in their bed, head on the pillow under the quilt (they used to sit on the floor beside it)
+  function hexOf(c) { return typeof c === 'number' ? '#' + ('000000' + c.toString(16)).slice(-6) : c; }
+  function sleeperKey(sc, look, info) {
+    var key = 'gwi-sleep-' + (look.key || 'x') + '-' + info.key;
+    if (sc.textures.exists(key)) return key;
+    var B = info.B, mid = (B.x0 + B.x1) / 2, o = P(mid, B.y0 + 0.35, 17), W0 = 56, H0 = 40, ox = 34, oy = 10, c = mk(W0, H0), g = c.g, t;
+    var q = hexOf(info.quilt[0]), q2 = mix(q, '#ffffff', 0.25), q3 = mix(q, '#000000', 0.3);
+    // the body as a soft lump under the quilt, from the chest to the feet
+    var len = (B.y1 - B.y0) - 0.3, t0 = 0.78, xy = function (tt) { var p2 = P(mid, B.y0 + tt, 17); return [ox + p2[0] - o[0], oy + p2[1] - o[1]]; };
+    for (t = t0; t <= len; t += 0.07) { var a = xy(t), k = (t - t0) / (len - t0), rx = 7 - k * 2, ry = 3.4 - k * 1.2; ell(g, a[0], a[1] - 1 + k, rx + 1, ry + 1, OUT); }
+    for (t = t0; t <= len; t += 0.07) { var a2 = xy(t), k2 = (t - t0) / (len - t0), rx2 = 7 - k2 * 2, ry2 = 3.4 - k2 * 1.2; ell(g, a2[0], a2[1] - 1 + k2, rx2, ry2, q3); ell(g, a2[0], a2[1] - 2 + k2, rx2 - 1, ry2 - 1, q); ell(g, a2[0] - 2, a2[1] - 3 + k2, rx2 * 0.4, ry2 * 0.35, q2); }
+    var f0 = xy(t0 - 0.06); R(g, f0[0] - 7, f0[1] - 3, 14, 2, '#fbf6e8'); R(g, f0[0] - 7, f0[1] - 1, 14, 1, mix(q, '#000000', 0.15));   // the turned-down sheet
+    // the head on the pillow, drawn last: hair, a sleepy face, closed eyes
+    var hx = ox, hy = oy - 3;
+    ell(g, hx, hy, 5, 4, OUT); ell(g, hx, hy, 4, 3, hexOf(look.skin)); ell(g, hx + 1, hy - 2, 4, 2, hexOf(look.hair)); R(g, hx + 3, hy - 2, 2, 3, hexOf(look.hair));
+    R(g, hx - 3, hy, 2, 1, '#3a2a30'); R(g, hx, hy, 2, 1, '#3a2a30'); P(g, hx - 1, hy + 2, '#d07a7a');
+    sc.textures.addCanvas(key, c.c);
+    return key;
+  }
+  function sleepTick(sc, dt) {
+    var art = sc.art, info = art && art.sleepBed;
+    if (!info || !sc.people) return;
+    sc.sleepers = sc.sleepers || {};
+    sc.people.forEach(function (v, j) {
+      var asleep = v.at === 'bed' && !v.path.length && v.alpha > 0.5, im = sc.sleepers[j];
+      if (asleep && !im) { try { var key = sleeperKey(sc, v.pd.look, info), o = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); im = sc.sleepers[j] = sc.A(sc.add.image(o[0] - 34, o[1] - 10, key).setOrigin(0, 0).setDepth(3)); } catch (e) { im = null; } }
+      if (im) im.setVisible(asleep);
+      if (asleep) { v.sp.setAlpha(0).setVisible(false); if (v.sh) v.sh.setAlpha(0); }
+      if (asleep) { v.zzT = (v.zzT || 0) - dt; if (v.zzT <= 0) { v.zzT = 2300; var q = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); sc.puff(q[0] + 6, q[1] - 12, 'gwi-zzz', -9, 2400, 5260); } }
+    });
+  }
+  GW.InteriorQuay = { _sleeperKey: sleeperKey };                                   // for the test harness
   function room(def) {
+    var paint0 = def.paint;
+    if (paint0) def.paint = function () { LASTBED = null; var art = paint0.apply(this, arguments); if (art && !art.sleepBed && LASTBED) art.sleepBed = { B: LASTBED.B, quilt: LASTBED.quilt, key: def.key }; return art; };
+    var tick0 = def.tick;
+    if (tick0) def.tick = function (sc, dt, t, time) { tick0.call(this, sc, dt, t, time); sleepTick(sc, dt); };
     GW.Interior.addRoom(Object.assign({
       geom: GEOM, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 },
       zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -274,7 +315,7 @@
         var art = sc.art, kp = sc.people && sc.people[0];
         if (art && art.kettleAt) { sc.steam -= dt; if (sc.steam <= 0) { sc.steam = 900 + Math.random() * 900; sc.puff(art.kettleAt[0] + 4, art.kettleAt[1], 'gwi-steam', -12, 1600, 5240); } }
         if (art && art.teaAt) { sc.steam -= dt; if (sc.steam <= 0) { sc.steam = 1400 + Math.random() * 900; sc.puff(art.teaAt[0], art.teaAt[1], 'gwi-steam', -10, 1500, 5240); } }
-        if (kp && !kp.path.length && kp.at === 'bed' && kp.alpha > 0.5) { sc.zz -= dt; if (sc.zz <= 0) { sc.zz = 2300; var q = P(kp.x, kp.y); sc.puff(q[0] + 7, q[1] - 34, 'gwi-zzz', -9, 2400, 5260); } }
+        sleepTick(sc, dt);
       }
     }, def));
   }
@@ -749,7 +790,6 @@
       var art = sc.art, kp = sc.people && sc.people[0];
       if (sc.millGear) { try { sc.millGear.rotation += dt * 0.0012; } catch (e) { sc.millGear = null; } }
       if (art && millOn() && art.gearAt) { sc.flour = (sc.flour || 0) - dt; if (sc.flour <= 0) { sc.flour = 700 + Math.random() * 700; var q0 = P(ML.STONES[0], ML.STONES[1], 18); sc.puff(q0[0] - 8 + Math.random() * 16, q0[1], 'gwi-steam', -14, 1500, 5240); } }
-      if (kp && !kp.path.length && kp.at === 'bed' && kp.alpha > 0.5) { sc.zz -= dt; if (sc.zz <= 0) { sc.zz = 2300; var q = P(kp.x, kp.y); sc.puff(q[0] + 7, q[1] - 34, 'gwi-zzz', -9, 2400, 5260); } }
     },
     people: [{
       name: 'Mabel Hopkirk', role: 'Miller', look: MABEL, leaveAct: 'Heading out to the orchard', awayAct: 'Out on the hill: the orchard, her garden or the bench by the pond',

@@ -1062,9 +1062,17 @@
       tickPerson(v, dt, t) {
         var pd = v.pd, here = pd.present(t), sc = this;
         if (v.away && here && !v.arriving) { v.away = false; v.arriving = true; v.x = pd.spots.door.x; v.y = pd.spots.door.y; v.alpha = 0; v.at = 'door'; var to0 = kcChoose(this.art, pd, 'door', t, false) || kcEscape(this.art, pd, 'door') || pd.next('door', t); v.path = route(pd, 'door', to0).slice(1); v.wait = 0; if (pd.doorFx) pd.doorFx(sc, v, 'in'); else this.doorT = 1600; this.sayP(v, pickLine(pd.lines.arrive)); }
-        if (!v.away && !here && !v.leaving) { v.leaving = true; v.path = route(pd, v.at, 'door').slice(1); v.wait = 0; v.act = pd.leaveAct || 'Going home'; this.sayP(v, pickLine(pd.lines.leave)); }
+        if (!v.away && !here && !v.leaving) { v.leaving = true; v.arriving = false; v.path = route(pd, v.at, 'door').slice(1); v.wait = 0; v.act = pd.leaveAct || 'Going home'; this.sayP(v, pickLine(pd.lines.leave)); }
+        // v28.2: never get stuck half-way out (Osric froze in the boathouse doorway). Leaving cancels arriving (the two fades used to cancel each other
+        // out and leave someone at 20% in the doorway); due back before they are gone (e.g. a shower passed): stay and get back to work;
+        // told to leave while already in the doorway: the walk out is empty, so fade now; lost the walk out elsewhere: head for the door again
+        if (!v.away && v.leaving) {
+          if (here) { v.leaving = false; v.fading = false; v.arriving = v.alpha < 1; v.path = []; v._mine = null; v._held = null; v.wait = 0; v.act = (pd.spots[v.at] && pd.spots[v.at].act) || v.act; }
+          else if (!v.fading && !v.path.length && v.at === 'door') { if (pd.doorFx) pd.doorFx(sc, v, 'out'); else this.doorT = 1600; v.fading = true; }
+          else if (!v.fading && !v.path.length) { v.path = route(pd, v.at, 'door').slice(1); if (!v.path.length) v.fading = true; }
+        }
         if (v.away) { v.alpha = 0; return; }
-        if (v.arriving && v.alpha < 1) v.alpha = Math.min(1, v.alpha + dt / 500);
+        if (!v.fading && v.alpha < 1) v.alpha = Math.min(1, v.alpha + dt / 500);   // v28.2: anyone in the room and not fading out heals to full (no half-ghosts)
         if (v.path.length) {
           var n = pd.spots[v.path[0]], dx = n.x - v.x, dy = n.y - v.y, d = Math.hypot(dx, dy), step = 1.7 * dt / 1000;
           v.z = (v.z || 0) + ((n.z || 0) - (v.z || 0)) * Math.min(1, d > 0 ? step / d : 1);

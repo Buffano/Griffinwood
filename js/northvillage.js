@@ -71,7 +71,7 @@
     nets: { gx: 4, gy: 10 }, pots: { gx: 4, gy: 17 }, crates: { gx: 4, gy: 21 }, barrels: [[8.6, 21.2]],
     garden: { x0: 14, y0: 8, x1: 17, y1: 11 },
     // trees stand off to the right and toward the front, never between the viewer and the gate, the bridge or the cottages
-    trees: [[29.6, 3.6, 'linden'], [29.8, 8.2, 'oak']],             // beyond the pens, at the right-hand edge
+    trees: [[29.6, 3.6, 'linden']],             // beyond the pens, at the right-hand edge (v28.2: the oak at 29.8, 8.2 hid the cow paddock, so it is gone)
     bushes: [[13.5, 7, 'hydrangea'], [13.6, 14.5, 'rose'], [9.2, 8, 'green'], [13.5, 19.5, 'green'], [17, 6, 'rose']],
     // v25: the farm on the open green to the right. Pens and fields are inclusive cell rectangles; animals stay inside their pen.
     farm: {
@@ -84,7 +84,7 @@
     },
     well: { gx: 19, gy: 6 }, bench: { gx: 9, gy: 14.6 },
     boats: [
-      { id: 'home', pier: 4, kind: 'row', ramp: 'teal', side: 1 },       // "To the castle dock" (tap to leave)
+      { id: 'home', pier: 4, kind: 'row', ramp: 'teal', side: 1 },       // v28.2: an ordinary moored boat (it used to row you back to the castle dock)
       { id: 'corwin', pier: 7, kind: 'row', ramp: 'red', side: 1 },
       { id: 'b3', pier: 11, kind: 'sail', ramp: 'blue', side: 1 },
       { id: 'b4', pier: 15, kind: 'row', ramp: 'ochre', side: 1 },
@@ -689,8 +689,7 @@
       S.boats[bd.id] = { img: im, gx: gx, gy: gy, x: p.x, y: p.y + 10, ph: bd.pier * 0.7, def: bd };
     });
     // the sign on the rowboat-home pier
-    var rs = art('rowsign', function () { var o = IA.cnv(26, 30), g = o.g; IA.R(g, 11, 10, 3, 19, 0x8f5d36); IA.R(g, 2, 2, 22, 10, 0xd5a566); IA.R(g, 2, 2, 22, 1, 0xf0d28a); for (var x = 5; x < 21; x += 3) IA.R(g, x, 6, 2, 1, 0x3a2a1c); IA.R(g, 18, 4, 4, 3, 0x7fbfe0); IA.outlinePx(o, 0x2e2238); return { c: o.c, ax: 12, ay: 28 }; });
-    S.rowSign = put('rowsign', rs, 3.4, 4.4, 3);
+    // v28.2: the 'row back' sign on the pier is gone; the way back to the courtyard is the side gate (or the drawbridge road)
     // lamps
     var lp = art('postlamp', IA.postLamp);
     L.lamps.forEach(function (q, j) { var im = put('postlamp', lp, q[0], q[1], 2); if (j % 2) im.setFlipX(true); light(im.x + (j % 2 ? -lp.lx : lp.lx), im.y + lp.ly, im.y + 6, 240, 1.7 * j); shadow(q[0] + 0.1, q[1], 26, 12); });
@@ -806,13 +805,11 @@
   }
   function buildZones() {
     function leaveGate() { North.leave({ via: 'gate' }); }
-    function leaveBoat() { North.leave({ via: 'boat' }); }
     zone('gate', S.gateAt.x, S.gateAt.y - 50, 70, 90, { label: 'Side gate · back to the courtyard', pri: 4, act: function () { bridgeThen(leaveGate); } });
     zone('bridge', S.bridgeAt.x, S.bridgeAt.y - 6, 70, 60, { label: 'Drawbridge · back to the courtyard', pri: 4, act: function () { bridgeThen(leaveGate); } });
     zone('hall', S.hallAt.x, S.hallAt.y - 80, 110, 150, { label: 'Royal Hall gate (back)', lines: LINES.hall, pri: 2 });
     var sp = S.signImg; zone('sign', sp.x, sp.y - 50, 50, 80, { label: 'Signpost · to the castle', pri: 3, act: function (z) { say((z.x0 + z.x1) / 2, z.y0, LINES.sign[0]); setTimeout(function () { bridgeThen(leaveGate); }, 900); } });
-    var hb = S.boats.home; if (hb) zone('rowboat', hb.x, hb.y - 14, 90, 50, { label: 'Row back to the castle dock', pri: 4, act: leaveBoat });
-    var rsn = S.rowSign; zone('rowsign', rsn.x, rsn.y - 30, 40, 50, { label: 'Row back to the castle dock', pri: 5, act: leaveBoat });
+    var hb = S.boats.home; if (hb) zone('rowboat', hb.x, hb.y - 14, 90, 46, { lines: LINES.boat, pri: 1 });   // v28.2: just a moored boat now (it used to row you back)
     L.houses.forEach(function (h) {
       var at = S.houseAt[h.id];
       zone('house-' + h.id, at.x, at.y, h.side === 'w' ? 110 : 150, 110, { label: '', lines: LINES[h.id], pri: 1, act: h.id === 'shut' ? catTap : null });
@@ -1026,8 +1023,16 @@
     Object.keys(S.eggSpr).forEach(function (id) { var st = S.eggSpr[id], on = S.active && eggReady(id); st.setVisible(on); if (st.gwGlow) st.gwGlow.setVisible(on); if (st.gwRing) st.gwRing.setVisible(on); });
     // the tub's little voyage: out into the river and home again
     if (S.sail > 0) {
-      S.sail = Math.max(0, S.sail - dt); var u = 1 - S.sail / 5200, k = Math.sin(u * Math.PI), p = iso(L.tub.gx - 1.9 * k, L.tub.gy + 0.6 * Math.sin(u * Math.PI * 2));
-      S.tub.img.setPosition(p.x, p.y + 6 + Math.round(Math.sin(time * 0.006)) * 2).setFlipX(u > 0.5).setDepth(depth(L.tub.gx - 1.9 * k, L.tub.gy) + 1);
+      // v28.2: she sails straight out between the piers, past their ends, does a lap of honour in open water, and comes home
+      // (the old loop swung over the next pier's planks)
+      S.sail = Math.max(0, S.sail - dt); var u = 1 - S.sail / 5200, tx, ty, fl;
+      var OUTX = -1.0, MIDY = 9.0, CX = -1.65, RX = 0.65, RY = 0.42;
+      if (u < 0.3) { var k1 = u / 0.3; k1 = k1 * k1 * (3 - 2 * k1); tx = L.tub.gx + (OUTX - L.tub.gx) * k1; ty = L.tub.gy + (MIDY - L.tub.gy) * k1; fl = false; }
+      else if (u < 0.7) { var a = (u - 0.3) / 0.4 * Math.PI * 2; tx = CX + Math.cos(a) * RX; ty = MIDY - Math.sin(a) * RY; fl = Math.sin(a) < 0; }
+      else { var k3 = (u - 0.7) / 0.3; k3 = k3 * k3 * (3 - 2 * k3); tx = OUTX + (L.tub.gx - OUTX) * k3; ty = MIDY + (L.tub.gy - MIDY) * k3; fl = true; }
+      var p = iso(tx, ty);
+      S.tub.img.setPosition(p.x, p.y + 6 + Math.round(Math.sin(time * 0.006)) * 2).setFlipX(fl).setDepth(depth(tx, ty) + 1);
+      u = fl ? 1 : 0;
       if (S.tubFlag) S.tubFlag.setVisible(true).setPosition(S.tub.img.x + (u > 0.5 ? -3 : 3), S.tub.img.y - 92).setFlipX(u > 0.5).setDepth(S.tub.img.depth + 1);
       if (S.sail === 0) { var h = iso(L.tub.gx, L.tub.gy); S.tub.img.setPosition(h.x, h.y + 6).setFlipX(false).setDepth(depth(L.tub.gx, L.tub.gy) + 1); if (S.tubFlag) S.tubFlag.setVisible(false); }
     }
