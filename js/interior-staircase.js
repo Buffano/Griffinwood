@@ -5,7 +5,9 @@
  * swapping places; small stair fragments drift near the ceiling; candles hover. The four house doors on the gallery
  * (Ember Hart, Tidewing, Thornfox, Starmoth) are TEXT ONLY in v14 (the dormitories are not built yet; room ids
  * 'house-ember', 'house-tidewing', 'house-thornfox', 'house-starmoth' are reserved). Two sealed classroom arches wait
- * on the right wall for a later version. Eggs: 'stair-shuffle', 'portrait-snore'.
+ * on the right wall for a later version. Eggs: 'stair-shuffle', 'portrait-snore', 'stairs-upside-reader' (v29).
+ * v29 (restless): flights tilt, swap more often (any two lanes), sometimes flip upside down under the ceiling (a Starmoth student reads on
+ * the underside), carry brass plates naming where they land right now (re-aimed every in-game two hours), and can be tapped to ride.
  * All art, names and words are original. Load after js/interior.js (and after js/interior-hall.js).
  */
 (function () {
@@ -289,6 +291,7 @@
     art.snoreAt = wp('L', 118, 104);
     // the loose step (egg, a wanderer)
     var lp = P(7.4, 3.2, 0); art.eggs['stair-shuffle'] = { sx: lp[0] + 6, sy: lp[1] - 16 };
+    var rp = P(3.0, 3.3, 120); art.eggs['stairs-upside-reader'] = { sx: rp[0], sy: rp[1] };   // v29: moved onto the reader in tick
     // ---- moving pieces (canvases; sprites are made in build) ---------------------------------------------
     function flightTex(pal, N, rise, run, width, thick) {
       var zmax = N * rise, ox = Math.ceil(width * 16) + 3, oy = Math.ceil(zmax) + 3, Wd = ox + Math.ceil(N * run * 16) + 4, Hd = oy + Math.ceil((N * run + width) * 8) + 6, c = mk(Wd, Hd), q = c.g;
@@ -323,6 +326,16 @@
     art.flights = PALS.map(function (pal) { return flightTex(pal, FL_N, FL_RISE, FL_RUN, FL_W, FL_T); });
     art.flights.forEach(function (f) { var d = f.g.getImageData(0, 0, f.w, f.h).data, m = new Uint8Array(f.w * f.h); for (var n = 0; n < m.length; n++) m[n] = d[n * 4 + 3] > 40 ? 1 : 0; f.mask = m; });
     art.drift = [flightTex(PALS[0], 5, 6, 0.45, 0.8, 8), flightTex(PALS[1], 4, 6, 0.45, 0.8, 8)];
+    // v29: a brass destination plate per possible landing, and the upside-down reader (a Starmoth student) with his book
+    art.plates = DESTS.map(function (d) { return plaqueCanvas([d.label], GOLD); });
+    var RD = mk(12, 22), rq = RD.g;                                        // drawn right way up; shown flipped (feet on the underside of a flight)
+    R(rq, 3, 0, 6, 1, OUT); R(rq, 2, 1, 8, 4, OUT); R(rq, 3, 1, 6, 3, '#6a4aa8'); R(rq, 5, 0, 2, 1, '#45307a'); R(rq, 1, 4, 10, 1, '#45307a');   // pointed house cap
+    R(rq, 3, 5, 6, 5, OUT); R(rq, 4, 5, 4, 4, '#f0c8a0'); R(rq, 4, 7, 1, 1, '#3a2a30'); R(rq, 7, 7, 1, 1, '#3a2a30');                          // face, eyes down at the book
+    R(rq, 2, 10, 8, 10, OUT); R(rq, 3, 10, 6, 9, '#6a4aa8'); R(rq, 3, 10, 6, 1, '#e8e0ff'); R(rq, 5, 11, 2, 1, '#f2c44e');                     // robe, collar, house pin
+    R(rq, 1, 12, 10, 4, OUT); R(rq, 2, 12, 8, 3, '#c8503a'); R(rq, 6, 12, 1, 3, '#f2e8d0');                                                  // the open book held up
+    R(rq, 3, 20, 2, 2, '#2a1a20'); R(rq, 7, 20, 2, 2, '#2a1a20');                                                                             // shoes
+    art.readerTex = RD.c;
+    var BK = mk(8, 6); R(BK.g, 0, 0, 8, 6, OUT); R(BK.g, 1, 1, 6, 4, '#c8503a'); R(BK.g, 4, 1, 1, 4, '#f2e8d0'); art.bookTex = BK.c;
     var CT = mk(3, 9); R(CT.g, 0, 0, 3, 9, '#fff1d8'); R(CT.g, 2, 0, 1, 9, '#e6cfa8'); R(CT.g, 0, 0, 1, 2, '#ffffff'); R(CT.g, 0, 8, 3, 1, GOLDD); art.candleTex = CT.c;
     var HT = mk(41, 41); halo(HT.g, 20, 20, 20, '#ffb860', 0.55); art.haloTex = HT.c;
     var ST = mk(30, 15);                                                   // the loose step: two walking frames
@@ -375,6 +388,41 @@
   function smooth(a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
   function alphaAt(obj, x, y) { x = Math.floor(x); y = Math.floor(y); if (!obj.mask || x < 0 || y < 0 || x >= obj.w || y >= obj.h) return false; return obj.mask[y * obj.w + x] === 1; }
   var FLIGHT_LINES = ['A moving stair, mid-shuffle. It pretends it was always here.', 'This flight leads up. Or sideways. Mostly up.', 'The stair hums a tiny marching song and keeps in step with itself.', 'Do not trust the third step. It trusts nobody.', 'It swapped places with its neighbour and neither of them mentions it.'];
+  var T0P = 'gwi-staircase-', WH_ROOM = GEOM.wh;
+  function creak() { try { if (GW.Audio && GW.Audio.roomCue) GW.Audio.roomCue('creak'); } catch (e) { /* audio is optional */ } }
+  function has(room) { try { return !!(GW.Interior.go && GW.Interior.rooms().indexOf(room) >= 0); } catch (e) { return false; } }
+  // v29: tap a flight to ride it to wherever it lands right now (an upside-down one politely refuses)
+  function rideFlight(sc, f) {
+    var st = sc.stair; if (!st || st.ride) return;
+    if (f.flip || (f.flipAmt || 0) > 0.2) { if (sc.say) sc.say(FLIP_LINES[(Math.random() * FLIP_LINES.length) | 0]); return; }
+    var d = f.dest || destFor(f.k, L.timeNow ? L.timeNow() : 0.5);
+    st.ride = { f: f, t: 0, dest: d, done: false }; creak();
+    if (sc.say) sc.say('Riding the stairs to ' + d.label.charAt(0) + d.label.slice(1).toLowerCase() + '... ' + RIDE_LINES[(Math.random() * RIDE_LINES.length) | 0]);
+  }
+  function arrive(sc, d) {
+    if (has(d.room)) { try { GW.Interior.go(d.room); return; } catch (e) { /* fall through to the line */ } }
+    if (sc.say) sc.say(d.say + ' (The door is shut. The stairs shrug and bring you back.)');
+  }
+  function dropBookUp(sc) {
+    var st = sc.stair, rd = st && st.reader; if (!rd || !rd.img.visible || rd.book.t > 0) return;
+    var b = rd.book; b.x = rd.img.x; b.y = rd.img.y + 14; b.v = 0.02; b.t = 2600; b.img.setPosition(b.x, b.y).setVisible(true);
+  }
+  // v29: where each flight lands right now (changes through the day); room keys open when registered, otherwise the fallback line
+  var DESTS = [
+    { label: 'EMBER', room: 'common-ember', say: 'The stairs drop you at Ember Hart. The door is warm and smells faintly of toast.' },
+    { label: 'RUNES', room: 'class-runes', say: 'The stairs drop you at Runes and Riddles. A glyph asks you a riddle on the way in.' },
+    { label: 'TIDEWING', room: 'common-tidewing', say: 'The stairs drop you at Tidewing. A gull is shouting inside, in a friendly way.' },
+    { label: 'HALL', room: 'hall', say: 'The stairs, feeling lazy, take you back to the Wizard Hall.' },
+    { label: 'THORNFOX', room: 'common-thornfox', say: 'The stairs drop you at Thornfox. Something small is rustling in a very organised way.' },
+    { label: 'MUSIC', room: 'class-music', say: 'The stairs drop you at the Music Room. A tuba says hello, shyly.' },
+    { label: 'STARMOTH', room: 'common-starmoth', say: 'The stairs drop you at Starmoth. The keyhole is full of tiny stars.' },
+    { label: 'CHARMS', room: 'class-charms', say: 'The stairs drop you at the Charms classroom, slightly late.' },
+    { label: 'GARDEN', room: 'courtyard', say: 'The stairs, against all architecture, open onto the Academy Courtyard.' },
+    { label: 'BEASTS', room: 'class-beasts', say: 'The stairs drop you at the Beasts classroom. Something in a crate says hello back.' }
+  ];
+  function destFor(k, t) { var h = Math.floor((((t % 1) + 1) % 1) * 12); return DESTS[(k * 3 + h * 7 + (h >> 1)) % DESTS.length]; }   // every in-game two hours, each flight re-aims
+  var RIDE_LINES = ['Hold the rail. The stairs do not do refunds.', 'The flight shudders, swings, and thinks about it.', 'Please keep your feet inside the stair at all times.'];
+  var FLIP_LINES = ['Whoops. That flight is upside down right now. It tips you gently back onto the gallery.', 'You step onto the upside-down flight. The flight politely declines. You are back on the gallery.'];
   var CANDLE_LINES = ['The candle drifts politely out of reach.', 'A floating candle. It insists it is "just resting".', 'This candle has never once dripped. It is very proud.'];
 
   GW.Interior.addRoom({
@@ -398,9 +446,17 @@
       cr(sc, T0 + 'candle', art.candleTex); cr(sc, T0 + 'halo', art.haloTex); sc.frames(cr(sc, T0 + 'step', art.stepTex), 2, 15, 15);
       var st = sc.stair = { t: 0, swapT: 4000, swap: null, lane: [0, 1, 2], drift: [], candles: [], step: null, snoreT: 2500, hop: 0 };
       var ADDB = (window.Phaser && Phaser.BlendModes) ? Phaser.BlendModes.ADD : 1;
+      art.plates.forEach(function (c, n) { cr(sc, T0 + 'pl' + n, c); });
+      cr(sc, T0 + 'reader', art.readerTex); cr(sc, T0 + 'book', art.bookTex);
+      // v29: flights pivot about their middle (so they can tilt and flip); each carries a brass plate naming where it lands right now
       st.fl = art.flights.map(function (f, k) {
-        var im = A(sc.add.image(0, 0, T0 + 'fl' + k).setOrigin(0, 0).setDepth(120 + k)); return { img: im, tex: f, k: k, y: LANES[k], ph: k * 2.1 };
+        var im = A(sc.add.image(0, 0, T0 + 'fl' + k).setOrigin(0.5, 0.5).setDepth(120 + k));
+        var pl = A(sc.add.image(0, 0, T0 + 'pl0').setOrigin(0.5, 1).setDepth(121 + k));
+        return { img: im, plate: pl, tex: f, k: k, y: LANES[k], ph: k * 2.1, flip: 0, dest: null };
       });
+      st.flipT = 9000 + Math.random() * 8000; st.flipping = null; st.ride = null;
+      st.reader = { img: A(sc.add.image(0, 0, T0 + 'reader').setOrigin(0.5, 0).setFlipY(true).setDepth(160).setVisible(false)), j: 3, dir: 1, book: null };
+      st.reader.book = { img: A(sc.add.image(0, 0, T0 + 'book').setOrigin(0.5, 0.5).setDepth(161).setVisible(false)), t: 0, y: 0, v: 0 };
       st.dr = art.drift.map(function (f, k) {
         var im = A(sc.add.image(0, 0, T0 + 'dr' + k).setOrigin(0, 0).setDepth(119).setAlpha(0.92)); return { img: im, tex: f, ph: k * 3.3, k: k };
       });
@@ -424,7 +480,16 @@
         if (ax > sp.x - 9 && ax < sp.x + 9 && ay > sp.y - 15 && ay < sp.y + 1) {
           return { kind: 'static', s: { x: sp.x - 9, y: sp.y - 15, w: 18, h: 15, egg: 'stair-shuffle', fn: function () { s.hopT = 600; s.tx = s.x; s.ty = s.y; s.wait = 1800; }, text: 'A single loose stair trots about the floor like a lost puppy. Whenever you look straight at it, it pretends to be furniture.' } };
         }
-        for (k = st.fl.length - 1; k >= 0; k--) { var f = st.fl[k]; if (alphaAt(f.tex, ax - f.img.x, ay - f.img.y)) return { kind: 'static', s: { x: ax - 6, y: ay - 8, w: 12, h: 8, texts: FLIGHT_LINES, i: (Math.random() * FLIGHT_LINES.length) | 0 } }; }
+        var rr = st.reader, ri = rr.img;
+        if (ri.visible && ax > ri.x - 8 && ax < ri.x + 8 && ay > ri.y - 2 && ay < ri.y + 24) {
+          return { kind: 'static', s: { x: ri.x - 8, y: ri.y - 2, w: 16, h: 26, egg: 'stairs-upside-reader', fn: function () { dropBookUp(sc); },
+            text: 'A Starmoth student reading on the upside-down flight, perfectly calm. He drops his book. It falls UP. He sighs and goes to fetch it from the ceiling, which is his floor.' } };
+        }
+        for (k = st.fl.length - 1; k >= 0; k--) {
+          var f = st.fl[k], lx = ax - (f.img.x - f.tex.w / 2), ly = ay - (f.img.y - f.tex.h / 2);
+          if (f.flip > 0.5) ly = f.tex.h - 1 - ly;
+          if (alphaAt(f.tex, lx, ly)) { var ff = f; return { kind: 'static', s: { x: ax - 6, y: ay - 8, w: 12, h: 8, fn: function () { rideFlight(sc, ff); } } }; }
+        }
         for (k = 0; k < st.candles.length; k++) { var c = st.candles[k]; if (Math.abs(ax - c.img.x) < 6 && ay > c.img.y - 18 && ay < c.img.y + 1) return { kind: 'static', s: { x: c.img.x - 6, y: c.img.y - 18, w: 12, h: 18, texts: CANDLE_LINES } }; }
         return null;
       });
@@ -434,26 +499,65 @@
       if (sc.closing && sc.ambOff) sc.ambOff();
       var nt = L.nightOf(t), k;
       st.t += dt;
-      // ---- flights: gentle bob and slide; every ~10 s two neighbours swap lanes (one lifts over the other)
+      // ---- flights (v29, restless): bigger bob and slide, a little tilt, swaps every 4-7 s between ANY two lanes (one lifts over the other);
+      //      now and then one flight flips upside down and docks under the ceiling with a calm reader on it; each flight's plate names its landing
       st.swapT -= dt;
-      if (!st.swap && st.swapT <= 0) {
-        var a = Math.random() < 0.5 ? 0 : 1, fa = -1, fb = -1;
-        st.fl.forEach(function (f) { if (st.lane[f.k] === a) fa = f.k; if (st.lane[f.k] === a + 1) fb = f.k; });
-        st.swap = { a: fa, b: fb, la: a, lb: a + 1, t: 0, dur: 2800 }; st.swapT = 8000 + Math.random() * 6000;
+      if (!st.swap && !st.ride && st.swapT <= 0) {
+        var la = (Math.random() * 3) | 0, lb = (la + 1 + ((Math.random() * 2) | 0)) % 3, fa = -1, fb = -1;
+        st.fl.forEach(function (f) { if (st.lane[f.k] === la) fa = f.k; if (st.lane[f.k] === lb) fb = f.k; });
+        if (fa >= 0 && fb >= 0 && !st.fl[fa].flip && !st.fl[fb].flip) { st.swap = { a: fa, b: fb, la: la, lb: lb, t: 0, dur: 2400 }; creak(); }
+        st.swapT = 4000 + Math.random() * 3000;
       }
+      st.flipT -= dt;
+      if (!st.flipping && st.flipT <= 0) {
+        var cand = st.fl.filter(function (f) { return !(st.swap && (f.k === st.swap.a || f.k === st.swap.b)) && !(st.ride && st.ride.f === f); });
+        var up = st.fl.filter(function (f) { return f.flip; })[0];
+        if (up) { st.flipping = { f: up, t: 0, dur: 1800, to: 0 }; creak(); }
+        else if (cand.length) { st.flipping = { f: cand[(Math.random() * cand.length) | 0], t: 0, dur: 1800, to: 1 }; creak(); }
+        st.flipT = up ? 14000 + Math.random() * 10000 : 14000 + Math.random() * 6000;   // stays flipped ~15-20 s, then upright for a while
+      }
+      var fp = st.flipping;
+      if (fp) { fp.t += dt; var fs = Math.min(1, fp.t / fp.dur); fp.f.flipAmt = fp.to ? fs : 1 - fs; if (fs >= 1) { fp.f.flip = fp.to; fp.f.flipAmt = fp.to; st.flipping = null; } }
       var sw = st.swap, s = 0;
       if (sw) { sw.t += dt; s = Math.min(1, sw.t / sw.dur); }
       st.fl.forEach(function (f) {
-        var lane = st.lane[f.k], iy = LANES[lane], lift = 0, z = Math.sin(st.t / 900 + f.ph) * 1.4;
-        iy += Math.sin(st.t / 2300 + f.ph) * 0.07;
+        var lane = st.lane[f.k], iy = LANES[lane], lift = 0, z = Math.sin(st.t / 800 + f.ph) * 3, tilt = Math.sin(st.t / 1700 + f.ph) * 2.2;
+        iy += Math.sin(st.t / 2100 + f.ph) * 0.16;
         if (sw && (f.k === sw.a || f.k === sw.b)) {
-          var e = s * s * (3 - 2 * s), from = LANES[f.k === sw.a ? sw.la : sw.lb], to = LANES[f.k === sw.a ? sw.lb : sw.la]; iy = from + (to - from) * e + Math.sin(st.t / 2300 + f.ph) * 0.03;
-          if (f.k === sw.a) lift = Math.sin(s * Math.PI) * 9;
+          var e = s * s * (3 - 2 * s), from = LANES[f.k === sw.a ? sw.la : sw.lb], to = LANES[f.k === sw.a ? sw.lb : sw.la]; iy = from + (to - from) * e + Math.sin(st.t / 2100 + f.ph) * 0.05;
+          if (f.k === sw.a) lift = Math.sin(s * Math.PI) * 14;
+          tilt += Math.sin(s * Math.PI) * (f.k === sw.a ? 5 : -3);
         }
-        var p = P(1.0, iy, 0); f.img.setPosition(Math.round(p[0] - f.tex.ox), Math.round(p[1] - f.tex.oy - z - lift));
-        f.img.setDepth(120 + (lift > 0.5 ? 5 : f.k));
+        if (st.ride && st.ride.f === f) { var rk = Math.min(1, st.ride.t / 1100); tilt += Math.sin(rk * Math.PI * 3) * 4; z += Math.sin(rk * Math.PI) * 6; }
+        var fa2 = f.flipAmt || 0, fe = fa2 * fa2 * (3 - 2 * fa2), up2 = fe * 88;                 // flips: rises to just under the ceiling, turning over at the midpoint
+        var p = P(1.0, iy, 0), x = Math.round(p[0] - f.tex.ox + f.tex.w / 2), y = Math.round(p[1] - f.tex.oy + f.tex.h / 2 - z - lift - up2);
+        f.img.setPosition(x, y).setAngle(tilt * (1 - Math.sin(fa2 * Math.PI) * 0.5) + Math.sin(fa2 * Math.PI) * 14).setFlipY(fa2 > 0.5);
+        f.img.setDepth(120 + (lift > 0.5 ? 5 : f.k) + (fe > 0.5 ? 20 : 0));
+        // the plate rides at the top landing (the gallery end); hidden while flipped
+        f.dest = destFor(f.k, t);
+        var pi = DESTS.indexOf(f.dest), top = P(1.25, iy + 0.5, 0);
+        f.plate.setTexture(T0P + 'pl' + pi).setPosition(Math.round(top[0]), Math.round(top[1] - FL_N * FL_RISE - 14 - z - lift - up2)).setVisible(fa2 < 0.2).setDepth(f.img.depth + 0.5);
       });
       if (sw && s >= 1) { st.lane[sw.a] = sw.lb; st.lane[sw.b] = sw.la; st.swap = null; }
+      // ---- the upside-down reader: walks the underside of whichever flight is flipped (feet on the treads), turning the pages
+      var rd = st.reader, uf = st.fl.filter(function (f) { return f.flip && !st.flipping; })[0];
+      if (uf) {
+        rd.j += rd.dir * dt / 2600; if (rd.j > 7) { rd.j = 7; rd.dir = -1; } if (rd.j < 2) { rd.j = 2; rd.dir = 1; }
+        var jj = Math.floor(rd.j), tx = (jj + 0.5) * FL_RUN, tz = Math.round((FL_N - jj) * FL_RISE);
+        var tp = [uf.tex.ox + (tx - 0.5) * 16, uf.tex.oy + (tx + 0.5) * 8 - tz];                  // the tread top in the flight's own pixels
+        var fx = uf.img.x - uf.tex.w / 2 + tp[0], fy = uf.img.y - uf.tex.h / 2 + (uf.tex.h - 1 - tp[1]);
+        rd.img.setPosition(Math.round(fx), Math.round(fy) + 1).setVisible(true).setFlipX(rd.dir < 0).setDepth(uf.img.depth + 1);
+      } else rd.img.setVisible(false);
+      var bk = rd.book;
+      if (bk.t > 0) {
+        bk.t -= dt; bk.v += dt * 0.0006; bk.y -= bk.v * dt;
+        var ceil = P(1.0, 1.0, WH_ROOM)[1] + 20;
+        if (bk.y < ceil) { bk.y = ceil; bk.v = -bk.v * 0.3; }
+        bk.img.setPosition(bk.x, Math.round(bk.y)).setVisible(bk.t > 0).setAngle(bk.t / 6);
+      } else bk.img.setVisible(false);
+      if (sc.sparks && sc.sparks['stairs-upside-reader']) sc.sparks['stairs-upside-reader'].setPosition(rd.img.x + 8, rd.img.y + 12).setVisible(rd.img.visible);
+      // ---- a ride in progress: after the sway, off you go
+      if (st.ride) { st.ride.t += dt; if (st.ride.t >= 1100 && !st.ride.done) { st.ride.done = true; arrive(sc, st.ride.dest); } if (st.ride.t > 2600) st.ride = null; }
       // ---- drifting stair fragments near the ceiling
       st.dr.forEach(function (d) {
         var ix = 4.6 + d.k * 2.4 + Math.sin(st.t / 5200 + d.ph) * 0.9, iy = 3.4 + d.k * 2.2 + Math.cos(st.t / 4300 + d.ph) * 1.0, z = 112 + d.k * 14 + Math.sin(st.t / 1500 + d.ph) * 3;
@@ -480,6 +584,7 @@
     }
   });
   GW.Interior.EGGS.push(
+    { id: 'stairs-upside-reader', room: 'staircase', label: 'A Starmoth student reading calmly on the underside of an upside-down flight. He drops his book, and it falls up.' },
     { id: 'portrait-snore', room: 'staircase', label: 'An old wizard in a gilded frame, snoring so hard the frame rattles. A small bird has nested in his beard. The bird is snoring too.' },
     { id: 'stair-shuffle', room: 'staircase', label: 'A single loose stair trotting about the floor like a lost puppy. Whenever you look straight at it, it pretends to be furniture.' }
   );

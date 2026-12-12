@@ -487,7 +487,8 @@
   var FONT3 = { B: ['110', '101', '110', '101', '110'], A: ['010', '101', '111', '101', '101'], R: ['110', '101', '110', '101', '101'],
     C: ['011', '100', '100', '100', '011'], K: ['101', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'],
     T: ['111', '010', '010', '010', '010'], O: ['010', '101', '101', '101', '010'], H: ['101', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'],
-    Q: ['010', '101', '101', '011', '001'], U: ['101', '101', '101', '101', '011'], Y: ['101', '101', '010', '010', '010'] };
+    Q: ['010', '101', '101', '011', '001'], U: ['101', '101', '101', '101', '011'], Y: ['101', '101', '010', '010', '010'],
+    W: ['101', '101', '101', '111', '101'], D: ['110', '101', '101', '101', '110'] };   // v29: W, D for WEST ROAD
   // v24: the side gate to Griffinwood Quay, in wing A just west of the Royal Hall gate. A small arched plank door, a lantern,
   // and a slate plaque "TO THE QUAY". Tap it to walk through to the village north of the castle (GW.North).
   var SIDEGATE_GX = 16;
@@ -503,6 +504,33 @@
       for (j = 0; j < 5; j++) for (q = 0; q < 3; q++) if (gl[j].charAt(q) === '1') { e.p(x0 + 3 + i * 4 + q, y0 + h - 2 - j, '#f4e6bf'); e.gp(x0 + 3 + i * 4 + q, y0 + h - 2 - j, '#6a5a38'); }
     }
     void p;
+  }
+
+  // v29: the West Gate, in wing B (the gx = 0 wall) a little south of the Wizard Hall door: an iron-banded plank gate, padlocked,
+  // with a small barred window onto a dusty road and low trees, and a plaque "WEST ROAD". It does not open yet (the road to
+  // Velmarrow is coming); a tap gives a line, and the third tap blows a soggy postcard through the window (egg velmarrow-postcard).
+  // Wing B's face is drawn mirrored on screen, so its lettering is laid out right to left here.
+  var WESTGATE_GY = 19;
+  function westGate(e, cx) {
+    var B0 = 6, i, j, q, X = Math.floor(cx), IR = ['#2a2d3a', '#3a3f50', '#4d5468', '#69718a'];
+    door(e, cx + 0.5, B0, 21, 38, 9);
+    [9, 22].forEach(function (s) { e.r(X - 10, B0 + s, 21, 3, IR[0]); e.r(X - 10, B0 + s + 1, 21, 1, IR[2]); for (i = -9; i <= 9; i += 3) e.p(X + i, B0 + s + 1, '#aab2c6'); });
+    // the barred window: sky, a line of low trees, a dusty road curving away
+    for (j = 0; j < 8; j++) for (i = -4; i <= 4; i++) {
+      var edge = j === 0 || j === 7 || Math.abs(i) === 4, bar = !edge && (i === -2 || i === 0 || i === 2), c = edge ? IR[2] : bar ? IR[1] : j > 4 ? '#c8a870' : j === 4 ? '#5a8a4a' : j === 3 ? '#7aa860' : '#9ad0f0';
+      if (!edge && !bar && j === 5 && i === 1) c = '#e0c890';
+      e.p(X + i, B0 + 26 + (7 - j), c);
+    }
+    // the padlock on the lower strap
+    e.r(X - 2, B0 + 15, 5, 5, IR[0]); e.r(X - 1, B0 + 16, 3, 3, '#c8902a'); e.p(X, B0 + 17, IR[0]); e.r(X - 2, B0 + 20, 1, 3, IR[3]); e.r(X + 2, B0 + 20, 1, 3, IR[3]); e.r(X - 1, B0 + 22, 3, 1, IR[3]);
+    lantern(e, X + 15, B0 + 26, false); e.r(X + 13, B0 + 31, 4, 1, '#3a3350');
+    var word = 'WEST ROAD', n = word.length, w = n * 4 + 5, x0 = X - Math.floor(w / 2), y0 = B0 + 50, h = 9;
+    e.r(x0 - 1, y0 - 1, w + 2, h + 2, GOLDD); e.r(x0, y0, w, h, '#2e3347'); e.r(x0, y0, w, 1, '#20232f'); e.r(x0 - 1, y0 + h, w + 2, 1, GOLD);
+    for (i = 0; i < n; i++) {
+      var gl = FONT3[word.charAt(i)]; if (!gl) continue;
+      var bx = x0 + 3 + (e.flip ? (n - 1 - i) : i) * 4;                      // mirrored face: last letter first
+      for (j = 0; j < 5; j++) for (q = 0; q < 3; q++) if (gl[j].charAt(e.flip ? 2 - q : q) === '1') { e.p(bx + q, y0 + h - 2 - j, '#f4e6bf'); e.gp(bx + q, y0 + h - 2 - j, '#6a5a38'); }
+    }
   }
   function barracksDoor(e, cx, rnd) {
     var p = e.pal, IR = ['#2a2d3a', '#3a3f50', '#4d5468', '#69718a'], RIV = '#aab2c6', RUST = '#8a5238', B0 = 4, i, j;
@@ -723,7 +751,8 @@
     ivy(fa, doorA + 30, 0, 12, 118, rng(9), 1.3, 0.22); ivy(fa, doorA - 43, 0, 9, 96, rng(10), 1.2, 0.22);
     ivy(fa, doorA - 40, 84, 80, 14, rng(13), 0.5, 0.3);
 
-    var fb = wingFace(lenB, SHD, true, { start: 38, end: lenB - 26, obs: tB.map(function (t) { return [exA(t), 26]; }).concat([[doorB, 30]]) }, 21);
+    var fb = wingFace(lenB, SHD, true, { start: 38, end: lenB - 26, obs: tB.map(function (t) { return [exA(t), 26]; }).concat([[doorB, 30], [exA(WESTGATE_GY), 22]]) }, 21);
+    westGate(fb, exA(WESTGATE_GY));                                                     // v29
     frontispiece(fb, doorB, 28, rng(6), false);
     door(fb, doorB + 0.5, 6, 25, 50, 5);
     rose(fb, doorB + 0.5, 100, 9, 4);
@@ -787,7 +816,8 @@
       var w = 0.95 + (1 - k) * 0.2, out = FACE + 0.62 - k * 0.2;
       isoBox(g, P, BARRACKS_GX - w, FACE, BARRACKS_GX + w, out, 0, (k + 1) * 2, { t: k ? '#e4d2ae' : '#d9c6a2', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });
     });
-    isoBox(g, P, SIDEGATE_GX - 0.8, FACE, SIDEGATE_GX + 0.8, FACE + 0.5, 0, 2, { t: '#ddc9a5', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });   // v24: a worn step at the side gate
+    isoBox(g, P, SIDEGATE_GX - 0.8, FACE, SIDEGATE_GX + 0.8, FACE + 0.5, 0, 2, { t: '#ddc9a5', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });
+    isoBox(g, P, FACE, WESTGATE_GY - 0.8, FACE + 0.5, WESTGATE_GY + 0.8, 0, 2, { t: '#ddc9a5', l: '#cfb892', r: '#ae9274', e: '#f3e6c8' });   // v29: the West Gate's step   // v24: a worn step at the side gate
     var pr = rng(77);
     function planters(ax, from, to, skip) {
       for (var a = from; a + 2.2 <= to; a += 3.1) {
@@ -797,7 +827,7 @@
       }
     }
     planters(0, 2.4, 38, [[7.8, 11.2], [14.6, 17.3], [17.6, 22.4], [24.6, 28.2], [28.8, 32.2]]);
-    planters(1, 2.4, 28, [[4.8, 8.2], [12.4, 15.6], [20.8, 24.2]]);
+    planters(1, 2.4, 28, [[4.8, 8.2], [12.4, 15.6], [18.1, 19.9], [20.8, 24.2]]);   // v29: a gap for the West Gate
 
     // --- towers (back to front), corner keep last
     var FL = [{ y: 30, w: 11, h: 34, box: true }, { y: 84, w: 11, h: 30 }, { y: 134, w: 9, h: 20 }];
@@ -1111,10 +1141,46 @@
   function sideGateAt(wx, wy) { var h = sideGateHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
   function northReady() { return !!(GW.North && typeof GW.North.enter === 'function' && (typeof GW.North.ready !== 'function' || GW.North.ready())); }
   function goNorth() { if (!northReady()) return false; try { return GW.North.enter({ via: 'gate' }) !== false; } catch (e) { if (window.console) console.warn('GW.North.enter failed soft:', e); return false; } }
+
+  // v29: the West Gate (wing B, gy 19; cell in front (1, 19)). Locked: the road to Velmarrow is not open yet.
+  var WEST_LINES = [
+    'The West Gate is locked until the road crew finish. The road crew is one man named Pell, and he is having lunch.',
+    'A note pinned to the gate: "Bandits ahead. They are mostly polite." Through the bars: a dusty road, low trees, and a very long way.',
+    'A milestone just past the bars says VELMARROW, and then a number that has been rubbed out and written again, larger.',
+    'The padlock has a little label: "PROPERTY OF THE DUCHY OF VELMARROW. Do not pick. It is raining in there."'
+  ];
+  var WEST_INFO = { id: 'westgate', name: 'The West Gate', role: 'The road west, to Velmarrow', activity: 'Locked. The road crew is at lunch.', text: WEST_LINES[0] };
+  function westGateHit() { var c = ISO(-0.25, WESTGATE_GY); return { x0: c.x - 30, x1: c.x + 30, y0: c.y - 128, y1: c.y + 20, cx: c.x, cy: c.y }; }
+  function westGateAt(wx, wy) { var h = westGateHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
+  var WG = { taps: 0, scene: null, card: null };
+  function westTap() {
+    WEST_INFO.text = WEST_LINES[WG.taps % WEST_LINES.length]; WG.taps++;
+    try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-gate'); } catch (e) { /* journal is optional */ }
+    if (WG.taps % 3 === 0) postcard();
+    return false;                                                         // never "enters": zoneSay shows the line
+  }
+  function postcard() {                                                    // a soggy postcard blows through the bars and drifts down
+    var sc = WG.scene; if (!sc) return;
+    try { if (typeof sc.collectEgg === 'function') sc.collectEgg('velmarrow-postcard'); } catch (e) { /* fail soft */ }
+    try {
+      if (!sc.textures.exists('gwb-postcard')) {
+        var c = mk(16, 11), g = c.g;
+        R(g, 0, 0, 16, 11, '#3a2a1c'); R(g, 1, 1, 14, 9, '#e8dcc0'); R(g, 1, 1, 8, 9, '#7aa0c0'); R(g, 2, 6, 6, 3, '#5a7a9a');
+        R(g, 3, 3, 1, 4, '#c8b070'); R(g, 6, 2, 1, 5, '#c8b070'); R(g, 4, 2, 2, 1, '#7a8aa0'); for (var k = 1; k < 9; k += 2) R(g, k, 1 + (k % 3), 1, 2, '#c8e0f0');
+        R(g, 10, 2, 4, 1, '#6a5a4a'); R(g, 10, 4, 4, 1, '#6a5a4a'); R(g, 10, 6, 3, 1, '#6a5a4a'); R(g, 13, 1, 2, 2, '#c8503a');
+        sc.textures.addCanvas('gwb-postcard', c.c);
+      }
+      var h = westGateHit(), im = sc.add.image(h.cx, h.y1 - 70, 'gwb-postcard').setScale(2).setDepth(950010);
+      if (WG.card) { try { WG.card.destroy(); } catch (e2) { /* gone */ } }
+      WG.card = im;
+      if (sc.tweens) sc.tweens.add({ targets: im, x: h.cx + 46, y: h.y1 + 4, angle: 200, duration: 2600, ease: 'Sine.easeOut', onComplete: function () { if (sc.tweens) sc.tweens.add({ targets: im, alpha: 0, delay: 3200, duration: 800, onComplete: function () { try { im.destroy(); } catch (e3) { /* gone */ } } }); } });
+    } catch (e4) { /* fail soft */ }
+  }
   var ZONES = {
     barracks: { key: 'barracks', info: BARR_INFO, hit: barracksHit, at: barracksAt, label: 'Barracks', st: { n: 0 } },
     owlery: { key: 'owlery', info: OWL_INFO, hit: owleryHit, at: owleryAt, label: 'Owlery', st: { n: 0 } },
-    sidegate: { key: 'sidegate', info: GATE_INFO, hit: sideGateHit, at: sideGateAt, label: 'Side gate', st: { n: 0 }, go: goNorth, hint: function () { return northReady() ? 'Side gate · to Griffinwood Quay' : 'Side gate'; } }
+    sidegate: { key: 'sidegate', info: GATE_INFO, hit: sideGateHit, at: sideGateAt, label: 'Side gate', st: { n: 0 }, go: goNorth, hint: function () { return northReady() ? 'Side gate · to Griffinwood Quay' : 'Side gate'; } },
+    westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return 'West Gate · the road to Velmarrow'; } }
   };
   function hintOf(z) { if (z.hint) return z.hint(); return z.label + (hasRoom(z.key) ? ' · tap to enter' : ' · opens soon'); }
   function zoneSay(scene, opts, z) {
@@ -1148,7 +1214,7 @@
         padding: { x: 7, y: 4 }, align: 'center' }).setOrigin(0.5, 1).setDepth(950015);
     } catch (e3) { /* fail soft */ }
   }
-  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; return null; }
+  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; if (westGateAt(wx, wy)) return ZONES.westgate; return null; }
   function installZones(scene, opts, res) {
     if (!scene || !scene.input || typeof scene.input.on !== 'function') return;
     var down = null;
@@ -1167,7 +1233,7 @@
       if (p.isDown || inRoom()) { setHover(scene, null); return; }
       var w = world(p); setHover(scene, w ? zoneAt(w.x, w.y) : null);
     });
-    res.barracks = barracksHit(); res.owlery = owleryHit(); res.sidegate = sideGateHit();
+    res.barracks = barracksHit(); res.owlery = owleryHit(); res.sidegate = sideGateHit(); res.westgate = westGateHit(); WG.scene = scene;
   }
   GW.Buildings = { build: build, setNight: setNight, paint: paintAll, blockedCells: blockedCells,
     BARRACKS: { gx: BARRACKS_GX, gy: 1, cell: { gx: BARRACKS_GX, gy: 1 }, hit: barracksHit, at: barracksAt, say: barracksSay, info: BARR_INFO,
@@ -1175,6 +1241,7 @@
     OWLERY: { gx: -0.56, gy: -0.56, room: 'owlery', window: OWLERY_GEO.window, sill: OWLERY_GEO.sill, ledge: OWLERY_GEO.ledge, perch: OWLERY_GEO.perch,
       lantern: OWLERY_GEO.lantern, foot: OWLERY_GEO.foot, hit: owleryHit, at: owleryAt, info: OWL_INFO,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.owlery); }, open: function () { return enterRoom('owlery'); } },
+    WESTGATE: { gx: 1, gy: WESTGATE_GY, cell: { gx: 1, gy: WESTGATE_GY }, hit: westGateHit, at: westGateAt, info: WEST_INFO, tap: westTap },   // v29
     SIDEGATE: { gx: SIDEGATE_GX, gy: 1, cell: { gx: 16, gy: 1 }, hit: sideGateHit, at: sideGateAt, info: GATE_INFO, open: goNorth,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.sidegate); } },
     hasRoom: hasRoom,

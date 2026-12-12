@@ -2,6 +2,7 @@
  * Three small interiors on Brinehaven Isle, opened from the isle by the door zones in js/island.js with GW.Interior.go(key):
  *   'cottage-nan'   Nan Tidewell's net-mender's cottage (people: Nan by day and evening; asleep in her bed at night). Egg: nan-lucky-knot
  *   'cottage-boat'  the spare boat-builder's cottage with a half-built model ship (Barnaby the ferryman sleeps in the bunk at night). Egg: half-built-boat
+ *   'isle-boatshed' (v29) the boat shed off the slipway: the dinghy Sprat, the tar pot, the patient spider. Egg: shed-patient-spider
  *   'lighthouse'    the lamp room: the great lens (turns slowly, glints, the beam sweeps the sea window at night), Odo Lamplight, logbook, kettle, cot. Egg: lens-wink
  * All three are noZone rooms (no village door); clicking the room's own door, the close button or Esc leaves back onto the isle.
  * Load after js/interior.js (and after js/interior-tavern.js for the same order). Registers with GW.Interior.addRoom().
@@ -654,6 +655,163 @@
       sc.stT = (sc.stT || 900) - dt; if (sc.stT <= 0) { sc.stT = 800 + Math.random() * 500; sc.puff(sc.art.kettle[0], sc.art.kettle[1], 'gwi-steam', -14, 1800, 5242); }
     },
     people: []
+  });
+
+  // =====================================================================================================================
+  // 2b. THE BOAT SHED (v29): the slipway, a dinghy half-tarred on trestles, nets, oars, a tar pot, a window on the water,
+  // and the very patient spider. Captain Barnaby comes in by day to patch the dinghy (his 'in' task at 'boat-shed-door' in
+  // js/island-life.js; he is only here while that task has him indoors, so he is never on the dock and in here at once).
+  // Egg: shed-patient-spider.
+  // =====================================================================================================================
+  var G_SHED = { nx: 7, ny: 5, wh: 88 }, ART_SHED = null, SH_DU = 40;
+  var SH = { HULL: { x0: 2.2, y0: 1.3, x1: 4.6, y1: 2.5 }, SLOT: { x0: 5.4, y0: 1.0, x1: 7.0, y1: 2.8 }, TAR: [2.0, 4.3], ROPE: [5.4, 4.2] };
+  function paintShed() {
+    L.setGeom(G_SHED);
+    if (ART_SHED && !ART_SHED._freed) return ART_SHED;
+    var G = L.G(), i, k;
+    var K = L.roomKit({
+      seed: 4747, door: { u0: SH_DU }, noWindow: true,
+      planks: ['#9a7a54', '#8a6a46', '#6a4e32', '#5a4028', '#b8946a'],
+      floorFn: function (ix, iy, x, y) {
+        var S0 = SH.SLOT;
+        if (ix > S0.x0 && iy > S0.y0 && iy < S0.y1) {                 // the slip of open water running out under the front of the shed
+          var w = ((x * 3 + y * 7) % 13) < 2 ? '#7ac0d0' : ((x + y * 2) % 9) < 1 ? '#3a7890' : '#4a8aa0';
+          if (ix < S0.x0 + 0.08 || iy < S0.y0 + 0.06 || iy > S0.y1 - 0.06) w = '#2a4a5a';
+          return w;
+        }
+        if (iy > 1.5 && iy < 1.62 && ix > 1.2 && ix < S0.x0) return '#5a5a62';   // the two slipway rails
+        if (iy > 2.18 && iy < 2.3 && ix > 1.2 && ix < S0.x0) return '#5a5a62';
+        var row = Math.floor(iy / 0.3), fv = iy / 0.3 - row, off = (row * 1.37) % 2.2, fu = ((ix + off) / 2.2) % 1;   // weathered planks
+        var c = ((row * 7 + Math.floor((ix + off) / 2.2) * 13) % 5) < 2 ? '#9a7a54' : '#8a6a46';
+        if (fv < 0.17) c = '#5a4028'; else if (fv < 0.3) c = '#a8865c'; if (fu < 0.012) c = '#5a4028'; if (((x * 7 + y * 13) % 11) === 0) c = '#7a5c3c';
+        return c;
+      },
+      plaster: [['#a88a62', '#9a7c56', '#8a6c48'], ['#8a7050', '#7c6446', '#6a543a']],
+      wains: { base: '#5a4430', panel: '#6a5038', hi: '#8a6c4c', lo: '#3a2a1e', rail: '#9a7c56', mid: '#5a4430' },
+      postsR: [[0, 3], [56, 3], [108, 3]], postsL: [[0, 3], [76, 3]],
+      decor: function (WR, WL) {
+        // a window on the water (right wall)
+        WR.F(68, 40, 30, 26, WR.D('#4a3424')); WR.F(70, 42, 26, 22, '#8ac8e0'); WR.F(70, 42, 26, 8, '#4a90b0'); WR.F(70, 50, 26, 1, '#c8e8f4'); WR.F(82, 42, 2, 22, '#4a3424'); WR.F(70, 52, 26, 2, '#4a3424');
+        for (k = 0; k < 5; k++) WR.F(72 + k * 5, 44 + (k % 2), 3, 1, '#c8e8f4');
+        // nets hung on the right wall: a diamond mesh with cork floats
+        for (var u = 6; u < 58; u++) for (var v = 34; v < 74; v++) if (((u + v) % 6 === 0 || (u - v + 600) % 6 === 0) && v < 74 - Math.abs(u - 32) * 0.35) WR.F(u, v, 1, 1, WR.D('#c8b48a'));
+        [10, 22, 34, 46].forEach(function (u2) { WR.F(u2, 72, 4, 3, WR.D('#d8843a')); WR.F(u2, 72, 4, 1, WR.D('#f0a860')); });
+        // oars in a rack on the left wall
+        for (k = 0; k < 3; k++) { var u3 = 8 + k * 7; WL.F(u3, 10, 2, 50, WL.D('#c8a06a')); WL.F(u3 - 1, 10, 4, 10, WL.D(['#d8483f', '#e3b23c', '#3a8aa0'][k])); }
+        WL.F(4, 46, 26, 3, WL.D('#5a4028')); WL.F(4, 20, 26, 3, WL.D('#5a4028'));
+        // the spider's web in the top corner of the right wall
+        for (k = 0; k < 8; k++) { var a = k / 8 * Math.PI / 2; for (var r = 0; r < 22; r += 1) WR.F(2 + Math.round(Math.cos(a) * r), 84 - Math.round(Math.sin(a) * r * 0.9), 1, 1, '#e8e8f0'); }
+        for (var rr = 5; rr < 22; rr += 5) for (k = 0; k < 20; k++) { var b = k / 20 * Math.PI / 2; WR.F(2 + Math.round(Math.cos(b) * rr), 84 - Math.round(Math.sin(b) * rr * 0.9), 1, 1, '#d0d0dc'); }
+      }
+    });
+    var g = K.g, gg = K.gg, mg = K.mg, art = K.art, add = function (s) { art.statics.push(s); return s; };
+    // ---- the dinghy on two trestles, tarred below the waterline, bare planks above
+    var H = SH.HULL, hy = (H.y0 + H.y1) / 2;
+    [H.x0 + 0.4, H.x1 - 0.4].forEach(function (tx) { box(g, tx - 0.08, H.y0 + 0.1, tx + 0.08, H.y1 - 0.1, 0, 14, '#8a6a46', '#6a4e32', '#5a4028'); });
+    shadowOn(g, (H.x0 + H.x1) / 2, hy, 40, 11);
+    for (k = 0; k <= 26; k++) {                                            // stacked hull sections from keel to gunwale, widest in the middle
+      var zz = 14 + k, sp = 0.12 + 0.46 * Math.pow(k / 26, 0.6);
+      var a0 = P(H.x0 + 0.1 + (1 - k / 26) * 0.25, hy - sp, zz), a1 = P(H.x1 - (1 - k / 26) * 0.1, hy - sp * 0.7, zz), a2 = P(H.x1 - (1 - k / 26) * 0.1, hy + sp * 0.7, zz), a3 = P(H.x0 + 0.1 + (1 - k / 26) * 0.25, hy + sp, zz);
+      var col = k < 13 ? (k % 4 === 0 ? '#1a1a20' : '#2a2a32') : (k % 4 === 0 ? '#7a5a3a' : '#b08458');
+      poly(g, [a0, [a1[0] + 10, a1[1] - 3], a1, a2, a3], col);
+    }
+    var gw = [P(H.x0 + 0.1, hy - 0.58, 40), P(H.x1 - 0.1, hy - 0.4, 40), P(H.x1 + 0.25, hy, 42), P(H.x1 - 0.1, hy + 0.4, 40), P(H.x0 + 0.1, hy + 0.58, 40)];
+    poly(g, gw, '#6a4a2a'); var inner = gw.map(function (p) { return [Math.round(p[0] + (P((H.x0 + H.x1) / 2, hy, 40)[0] - p[0]) * 0.18), Math.round(p[1] + (P((H.x0 + H.x1) / 2, hy, 40)[1] - p[1]) * 0.25)]; }); poly(g, inner, '#c8a06a');
+    for (k = 1; k < 4; k++) { var t0 = P(H.x0 + 0.1 + k * 0.55, hy - 0.5, 40), t1 = P(H.x0 + 0.1 + k * 0.55, hy + 0.5, 40); line(g, t0[0], t0[1], t1[0], t1[1], '#8a6a46'); }   // thwarts
+    var bp = P(H.x0 + 1.4, hy + 0.55, 30); R(g, bp[0] - 6, bp[1] - 3, 12, 5, '#e8dcc0'); R(g, bp[0] - 5, bp[1] - 2, 10, 1, '#2a3a5a'); R(g, bp[0] - 5, bp[1], 6, 1, '#2a3a5a');   // a name board: SPRAT
+    var hz = zoneOf(H.x0, H.y0, H.x1, H.y1, 0, 44); add({ x: hz.x, y: hz.y, w: hz.w, h: hz.h, texts: ['The dinghy SPRAT, half tarred. Below the line: black and proud. Above: bare planks, waiting their turn.', 'A note tacked to the transom: "DO NOT LAUNCH. NOT A BOAT YET. ALSO NOT A BATH."', 'Barnaby says the Sprat has "a good heart and a leaky bottom". He is fixing the bottom first.'] });
+    // ---- the tar pot over a little brazier
+    var tp = P(SH.TAR[0], SH.TAR[1], 0); shadowOn(g, SH.TAR[0], SH.TAR[1], 12, 4);
+    R(g, tp[0] - 7, tp[1] - 10, 14, 10, OUT); R(g, tp[0] - 6, tp[1] - 9, 12, 8, '#3a3a42'); R(g, tp[0] - 4, tp[1] - 4, 8, 3, '#e8702a'); R(g, tp[0] - 2, tp[1] - 4, 4, 1, '#ffd060'); halo(gg, tp[0], tp[1] - 4, 26, '#ff9a40', 0.45);
+    disc(g, tp[0], tp[1] - 14, 7, 4, OUT); disc(g, tp[0], tp[1] - 14, 6, 3, '#2a2a30'); disc(g, tp[0], tp[1] - 15, 5, 2, '#121216'); R(g, tp[0] + 3, tp[1] - 24, 2, 10, '#8a6a46');
+    art.tarAt = [tp[0], tp[1] - 18];
+    add({ x: tp[0] - 9, y: tp[1] - 26, w: 18, h: 28, texts: ['A pot of tar on a little brazier. A label on the handle: "NOT JAM". Brinehaven has learned this one the hard way.', 'It bubbles slowly, like it is thinking about something sad and sticky.'] });
+    // ---- a coil of rope and a stack of floats by the water
+    ropeCoil(g, P(SH.ROPE[0], SH.ROPE[1], 0), 10, 5, '#c8a86a'); add({ x: P(SH.ROPE[0], SH.ROPE[1], 0)[0] - 11, y: P(SH.ROPE[0], SH.ROPE[1], 0)[1] - 10, w: 22, h: 12, texts: ['A coil of good rope. Barnaby coils it clockwise. Nan coils it the other way. They do not discuss it.'] });
+    bobber(g, P(6.2, 4.0, 0)[0], P(6.2, 4.0, 0)[1] - 3, '#d8483f'); bobber(g, P(6.4, 4.3, 0)[0], P(6.4, 4.3, 0)[1] - 3, '#e3b23c');
+    // ---- the slip of water: zone, and a lantern on the post by it
+    var wz = zoneOf(SH.SLOT.x0, SH.SLOT.y0, SH.SLOT.x1, SH.SLOT.y1, 0, 4); add({ x: wz.x, y: wz.y, w: wz.w, h: wz.h, texts: ['The slipway runs straight down into the sea under the shed doors. A crab is using it as a ramp.', 'Clear water. A fish looks up at the dinghy as if to say: "Well?"'] });
+    var lp = P(5.3, 0.9, 64); lanternAt(g, gg, mg, art, lp[0], lp[1], 6);
+    var nz = zoneOf(0.3, 0, 3.6, 0.1, 30, 76); add({ x: nz.x, y: nz.y, w: nz.w, h: nz.h, texts: ['Nets drying on the wall, with cork floats. Nan mends them. Barnaby tangles them. It is a partnership.'] });
+    var oz = zoneOf(0, 0.4, 0.1, 2.0, 8, 64); add({ x: oz.x, y: oz.y, w: oz.w, h: oz.h, texts: ['Three oars in a rack: red, yellow and blue. Barnaby always picks the red one. The blue one is "for emergencies".'] });
+    var win = P(5.2, 0, 52); add({ x: win[0] - 2, y: win[1] - 30, w: 34, h: 40, texts: ['A window on the water. Out there: the ferry landing, the sea, and a gull pretending not to be interested in the bait tin.'] });
+    // ---- the web corner (the spider is a sprite) and the way out
+    var wb = P(0.3, 0, 76); art.spiderAt = [wb[0] + 2, wb[1] + 2]; art.eggs['shed-patient-spider'] = { sx: wb[0] + 12, sy: wb[1] - 4 };
+    var dA = P(0.04, (SH_DU + 24) / 16, 0), dB = P(0.04, SH_DU / 16, 52);
+    art.statics.unshift({ id: 'door', x: dA[0] - 4, y: dB[1] - 2, w: dB[0] - dA[0] + 8, h: dA[1] - dB[1] + 4, stop: true, fn: function (sc) { sc.say('Out to the slipway. Mind the tar. It remembers.', dA[0] + 8, dB[1], 'parch'); setTimeout(function () { if (GW.Interior && GW.Interior.close && GW.Interior.isOpen && GW.Interior.isOpen() && GW.Interior.current() === 'isle-boatshed') GW.Interior.close(); }, 650); } });
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_SHED = art; return art;
+  }
+  function shedBarnaby() {
+    try { var lf = GW.Island && GW.Island.life; if (lf && typeof lf.insideTasks === 'function') return lf.insideTasks('boat-shed-door').some(function (e) { return e.id === 'barnaby' && !e.hold; }); } catch (e) { /* fall back */ }
+    return false;
+  }
+  var BARNABY = L.prep({ key: 'barnaby-shed', skin: 0xd9a07a, hair: 0xeeeef2, dress: 0x2c4a72, hem: 0x1f2c4a, shawl: 0x8c3a34, shoe: 0x2a2a30, hat: 0xe3b23c, beard: 0xeeeef2, short: true, glasses: false, pin: 0xe3b23c, sprig: 0xd8483f, eye: 0x2b1c30 });
+  GW.Interior.addRoom({
+    key: 'isle-boatshed', geom: G_SHED, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; },
+    signAt: function () { return { x: -99999, y: -99999 }; },
+    title: 'The Boat Shed', sub: 'The slipway · Brinehaven Isle', subClosed: 'Just the Sprat, and the spider',
+    paint: paintShed, closed: function () { return false; },
+    overlays: mkOverlays({ hor: 0.45, windows: [{ wall: 'R', u0: 70, w: 26, h: 22, v0: 42, arch: false, scene: function (kind, g, w, h, hor) {
+      var dark = kind === 'night'; R(g, 0, hor, w, h - hor, dark ? '#0e1a30' : '#3a80a8'); for (var q = 2; q < w; q += 6) R(g, q, hor + 3 + (q % 4), 3, 1, dark ? '#2a3a5a' : '#a8d8ec');
+      boatOnSea(g, 6, hor + 5, dark ? '#1a2038' : '#2f6a8a', dark ? '#2a3050' : '#f4ecd8', 1);
+    } }] }),
+    windowLine: function () { return 'Through the window: the ferry landing and the sea. A gull is reading the bait tin.'; },
+    build: function (sc, art) {
+      ambient(sc, 'boatwright');
+      var A = sc.A, T0 = 'gwi-shed-', cr = L.crisp, sa = art.spiderAt;
+      var spc = cvs(24, 14), q = spc.g, f;                                    // the spider: two frames (resting, waving one leg)
+      for (f = 0; f < 2; f++) {
+        var bx = f * 12; R(q, bx + 5, 0, 1, 4, '#d0d0dc'); disc(q, bx + 6, 7, 3, 3, OUT); disc(q, bx + 6, 7, 2, 2, '#3a3040'); R(q, bx + 5, 6, 1, 1, '#ffffff'); R(q, bx + 7, 6, 1, 1, '#ffffff');
+        [[1, 5], [1, 8], [10, 8]].forEach(function (lg) { R(q, bx + lg[0], lg[1], 2, 1, OUT); });
+        if (f === 0) R(q, bx + 9, 5, 2, 1, OUT); else { R(q, bx + 9, 4, 1, 1, OUT); R(q, bx + 10, 2, 1, 2, OUT); R(q, bx + 11, 1, 1, 1, OUT); }
+        R(q, bx + 2, 10, 1, 2, OUT); R(q, bx + 9, 10, 1, 2, OUT);
+      }
+      sc.frames(cr(sc, T0 + 'spider', spc.c), 2, 12, 14);
+      var hc = cvs(22, 14), h = hc.g, k;                                       // the "HI" it knits into the web
+      for (k = 0; k < 22; k += 3) R(h, k, 0, 1, 14, 'rgba(232,232,240,0.6)'); for (k = 0; k < 14; k += 3) R(h, 0, k, 22, 1, 'rgba(232,232,240,0.6)');
+      R(h, 4, 2, 2, 10, '#ffffff'); R(h, 10, 2, 2, 10, '#ffffff'); R(h, 4, 6, 8, 2, '#ffffff'); R(h, 15, 2, 2, 10, '#ffffff');
+      cr(sc, T0 + 'hi', hc.c);
+      var st = sc.shed = { spT: 0, f: 0, bob: 0 };
+      st.spider = A(sc.add.image(sa[0], sa[1], T0 + 'spider', 'f0').setOrigin(0.5, 0).setDepth(5));
+      st.hi = A(sc.add.image(sa[0] + 16, sa[1] + 6, T0 + 'hi').setOrigin(0.5, 0.5).setDepth(5).setAlpha(0));
+      sc.dyn.push(function (ax, ay) {
+        var s = st.spider;
+        if (ax > s.x - 8 && ax < s.x + 8 && ay > s.y - 2 && ay < s.y + 16) {
+          return { kind: 'static', s: { x: s.x - 8, y: s.y - 2, w: 16, h: 18, egg: 'shed-patient-spider', fn: function () { st.spT = 5000; },
+            text: 'The very patient spider. It waves one leg at you, then knits a tiny sign into its web: "HI".' } };
+        }
+        return null;
+      });
+    },
+    tick: function (sc, dt, t, time) {
+      if (sc.closing && sc.ambOff) sc.ambOff();
+      var st = sc.shed; if (!st) return;
+      st.bob += dt; var by = Math.round(Math.sin(st.bob / 900) * 2);
+      if (st.spT > 0) st.spT -= dt;
+      st.spider.setPosition(sc.art.spiderAt[0], sc.art.spiderAt[1] + by).setFrame(st.spT > 3500 ? 'f' + (Math.floor(time / 200) % 2) : 'f0');
+      var ha = st.hi.alpha, tgt = st.spT > 0 && st.spT < 4200 ? 1 : 0; st.hi.setAlpha(ha + Math.max(-dt / 400, Math.min(dt / 400, tgt - ha)));
+      sc.tarT = (sc.tarT || 900) - dt; if (sc.tarT <= 0) { sc.tarT = 1300 + Math.random() * 900; sc.puff(sc.art.tarAt[0], sc.art.tarAt[1], 'gwi-steam', -10, 1500, 5240); }
+    },
+    people: [{
+      name: 'Captain Barnaby Brun', role: 'Ferryman', look: BARNABY, leaveAct: 'Back to the ferry landing', awayAct: 'Out on the isle or on the water',
+      present: function () { return shedBarnaby(); }, start: function () { return 'hull'; },
+      spots: { door: { x: 0.55, y: (SH_DU + 12) / 16, face: 'left' }, mid: { x: 3.0, y: 3.6, face: 'down', act: 'Hunting for the good brush', wait: [600, 900] },
+        hull: { x: 3.4, y: 2.95, face: 'up', anim: 'reach', act: 'Patching a plank on the Sprat', wait: [8000, 12000] },
+        tar: { x: 2.0, y: 3.75, face: 'down', anim: 'brew', act: 'Stirring the tar pot (it is not jam)', wait: [6000, 9000] },
+        oars: { x: 0.7, y: 1.2, face: 'left', anim: 'reach', act: 'Choosing an oar (the red one, as always)', wait: [4000, 6000] },
+        aft: { x: 5.0, y: 3.1, face: 'up', act: 'Squeezing past the Sprat', wait: [400, 700] },
+        window: { x: 4.9, y: 0.6, face: 'up', act: 'Checking the tide through the window', wait: [5000, 7000] } },
+      edges: { door: ['mid'], mid: ['door', 'hull', 'tar', 'oars', 'aft'], hull: ['mid', 'aft'], aft: ['mid', 'hull', 'window'], window: ['aft'], tar: ['mid'], oars: ['mid'] },
+      next: function (at) { var pool = ['hull', 'hull', 'tar', 'oars', 'window'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        hull: ['One more plank. Then tea. Then one more plank.'], tar: ['Stir it slow. Tar does not like to be rushed. Nor do I.'], oars: ['Red one. Always the red one.'],
+        window: ['Tide is turning. Tide is always turning.'], mid: ['Where is that brush? It was here. It is always "here".'],
+        click: ['Mind the tar. And the spider. The spider has seniority.', 'The Sprat will float by spring. Which spring, I did not say.'],
+        arrive: ['Right, Sprat. Let us see that bottom of yours.'], leave: ['Back to the landing. The tide will not wait, and nor will the passengers. Well. The passengers will.']
+      }
+    }]
   });
 
   // =====================================================================================================================

@@ -919,31 +919,7 @@
       var rf = null;
       if (rkey) { var rb = boatBox(K, V, true); rf = scene.add.image(q.x, q.y + WY, rkey).setOrigin(rb.ox / rb.w, rb.oy / rb.h).setScale(2).setDepth(-1039).setAlpha(0.5); }
       S.moored.push({ img: img, refl: rf, y: q.y + WY, ph: i * 2.1 + (PR === DK2 ? 1.3 : 0) });
-      if (PR.key === 'hb-dock' && i === 0) safe('row-north', function () { rowNorth(scene, img); });   // v24: this rowboat goes upstream to Griffinwood Quay
-    });
-  }
-
-  // v24: tap the first rowboat at the east dock to row upstream to Griffinwood Quay (GW.North, js/northvillage.js)
-  function rowNorth(scene, img) {
-    var tag = null, tip = null;
-    function ok() { return !!(GW.North && typeof GW.North.enter === 'function' && (typeof GW.North.ready !== 'function' || GW.North.ready())); }
-    function inRoom() { return !!(GW.Interior && typeof GW.Interior.isOpen === 'function' && GW.Interior.isOpen()); }
-    function clearTag() { if (tag) { try { tag.destroy(); } catch (e) { /* gone */ } tag = null; } }
-    try { img.setInteractive({ pixelPerfect: true, alphaTolerance: 1, useHandCursor: true }); } catch (e) { img.setInteractive({ useHandCursor: true }); }
-    img.on('pointerover', function () {
-      clearTag(); if (inRoom()) return;
-      try { tag = scene.add.text(img.x, img.y - 30, ok() ? 'Row upstream to Griffinwood Quay' : 'Rowboat', { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#f0c860', backgroundColor: '#3d2a63', padding: { x: 7, y: 4 } }).setOrigin(0.5, 1).setDepth(950015); } catch (e) { /* fail soft */ }
-    });
-    img.on('pointerout', clearTag);
-    img.on('pointerup', function (p) {
-      if ((p && typeof p.getDistance === 'function' && p.getDistance() > 10) || scene.wasDragged || inRoom()) return;
-      clearTag();
-      if (ok()) { try { if (GW.North.enter({ via: 'boat' }) !== false) return; } catch (e) { /* fall through */ } }
-      try {
-        if (tip) tip.destroy();
-        tip = scene.add.text(img.x, img.y - 30, 'The oars are drying. Try the side gate.', { fontFamily: 'Georgia, serif', fontSize: '13px', color: '#4a2f1a', backgroundColor: '#f3e3bb', padding: { x: 8, y: 5 } }).setOrigin(0.5, 1).setDepth(950020);
-        var t = tip; if (scene.tweens) scene.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 600, onComplete: function () { try { t.destroy(); } catch (e2) { /* gone */ } } });
-      } catch (e) { /* fail soft */ }
+      // v29: the east-dock rowboat no longer rows upstream to the Quay (the trip was one-way). Walk: side gate, drawbridge or signpost.
     });
   }
 

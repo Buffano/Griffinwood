@@ -1075,7 +1075,12 @@
   }
   North.goRoom = function (id) { return goRoom(id, 0, 0); };
   function buildFarmZones() {
-    var F = L.farm, b = S.barnAt; zone('barn', b.x, b.y - 70, 220, 160, { label: 'The red barn', lines: LINES.barn, pri: 1 });
+    var F = L.farm, b = S.barnAt;
+    zone('barn', b.x, b.y - 70, 220, 160, { label: 'The red barn', pri: 1, act: function (z) {      // v29: the barn doors open the barn room (js/interior-quay.js)
+      var can = GW.Interior && typeof GW.Interior.go === 'function' && (!GW.Interior.rooms || GW.Interior.rooms().indexOf('quay-barn') >= 0);
+      if (can) { try { GW.Interior.go('quay-barn'); return; } catch (e) { warn('quay-barn', e && e.message); } }
+      S.barnN = (S.barnN || 0) + 1; say((z.x0 + z.x1) / 2, z.y0, LINES.barn[(S.barnN - 1) % LINES.barn.length]);
+    } });
     function pz(id, r, label, lines) { var c = iso((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2); zone(id, c.x, c.y, (r.x1 - r.x0 + r.y1 - r.y0 + 2) * 30, (r.x1 - r.x0 + r.y1 - r.y0 + 2) * 15, { label: label, lines: lines, pri: 0 }); }
     pz('pen-cow', F.cow, 'Cow paddock', LINES.cow); pz('pen-sheep', F.sheep, 'Sheep pen', LINES.sheep); pz('pen-run', F.run, 'Chicken run', LINES.hens);
     F.fields.forEach(function (f) { pz('field-' + f.id, f, 'Field', LINES.field); });

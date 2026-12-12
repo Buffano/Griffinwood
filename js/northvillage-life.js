@@ -97,6 +97,7 @@
     { id: 'hollis', name: 'Hollis Brake', role: 'Farmer', home: 'new', speed: 0.85,
       look: { id: 'hollis', style: 'sun', hat: 0xd8b450, coat: 0x7a5a3a, skin: 0xd09a70, hair: 0x8a5a34, accent: 0x4f86e0, sleeve: 0xe8dcc0, pants: 0x4a5a3a, shoe: 0x4a3020 },
       inside: function (t) { return inWin(t, 0.78, 0.25); },
+      barn: function (t) { return inWin(t, 0.255, 0.31) || inWin(t, 0.62, 0.66); },   // v29: in the barn (js/interior-quay.js 'quay-barn')
       lines: ['"Rows as straight as a ruler. A ruler someone has sat on, but still."', '"Buttercup gives the best milk on the Quay. She also gives the best looks. Disapproving ones."', '"Captain Barnaby asked to borrow a sheep for luck. I said no. The sheep said nothing. Typical."', '"Up with the sun, down with the sun. The sun and I have an arrangement."'],
       chatter: ['"Steady, Buttercup."', '"Mind the turnips!"', '"Grow, you lot."'],
       routes: { day: [
@@ -108,6 +109,7 @@
     { id: 'hattie', name: 'Hattie Brake', role: 'The farmer\'s daughter', home: 'new', speed: 1.15,
       look: { id: 'hattie', style: 'cap', hat: 0x3aa69c, coat: 0xd9483f, skin: 0xe2ac7e, hair: 0xb4581e, accent: 0xecd078, pants: 0x3f6cc0, shoe: 0x6b4126 },
       inside: function (t) { return inWin(t, 0.75, 0.27); },
+      barn: function (t) { return inWin(t, 0.34, 0.40) || inWin(t, 0.665, 0.70); },
       lines: ['"That hen is called Houdini. She can get out of anything. Except trouble. She goes INTO trouble."', '"I named the sheep. Dad said not to. Now he calls them by their names too. Wool is his favourite."', '"Ottilie says Ser Bram can lift a horse. I asked him. He said he has never tried, which is not a no."', '"When I am older I am going to farm the whole forest. With permission. From the trees."'],
       chatter: ['"Here, chook chook!"', '"HOUDINI!"', '"One, two, three... wait."'],
       routes: {
@@ -187,13 +189,19 @@
     }
     return !a.path || !a.path.length;
   }
+  var BARN_DOOR = null;
+  function barnDoor() {                                                        // v29: the barn's big doors (front, middle of the long side)
+    if (BARN_DOOR) return BARN_DOOR;
+    var b = (K.layout && K.layout.farm && K.layout.farm.barn) || { x0: 20, y0: 3, nx: 4, ny: 3 }, cx = b.x0 + 1.5;
+    return (BARN_DOOR = { gx: cx, gy: b.y0 + b.ny + 0.55, face: 'up', plane: { gx: cx, gy: b.y0 + b.ny - 0.2 }, barn: true });
+  }
   function settle(a, s) { a.anim = s.anim || 'idle'; a.face = s.face || 'down'; a.dwell = s.dwell ? s.dwell[0] + Math.random() * (s.dwell[1] - s.dwell[0]) : 1500; if (s.act) a.act = s.act; a.walking = false; }
   function goStop(a, i) { var r = a.p.routes[a.rk], s = r[i % r.length]; a.i = i % r.length; a.path = pathTo(a.x, a.y, s.x, s.y); a.walking = true; }
 
   function makeActor(p) {
     var key = personKey(p), door = K.doorOf(p.home), r0 = p.routes.day[0];
     var a = { p: p, id: p.id, key: key, x: r0.x, y: r0.y, i: 0, rk: 'day', act: r0.act, anim: 'idle', face: 'down', alpha: 1, talk: 0, chat: 8000 + Math.random() * 12000,
-      speed: p.speed || 1, door: door, mode: null, phase: Math.random() * 900, path: null, walking: false, dwell: 1000 };
+      speed: p.speed || 1, door: door, homeDoor: door, mode: null, phase: Math.random() * 900, path: null, walking: false, dwell: 1000 };
     a.img = K.reg(K.scene.add.image(0, 0, key, 'idle-down-0').setOrigin(0.5, 1).setScale(2));
     a.zone = K.zone('who-' + p.id, 0, 0, 40, 76, { label: p.name, pri: 6, act: function () { clickPerson(a); } });
     S.actors.push(a);
@@ -205,6 +213,7 @@
     if (S.opts && typeof S.opts.onInfo === 'function') safe('info', function () { S.opts.onInfo({ id: a.id, name: a.p.name, role: a.p.role, activity: activityOf(a) }); });
   }
   function activityOf(a) {
+    if ((a.mode === 'gone' || a.mode === 'in') && a.door && a.door.barn) return a.id === 'hollis' ? 'In the barn, seeing to the milk and the hay' : 'In the barn, forking hay and checking Houdini\'s box';
     if (a.mode === 'gone' || a.mode === 'in') return a.id === 'dunstan' ? 'Asleep at home (lamplighters sleep in the mornings)' : 'At home';
     if (a.mode === 'boat') { var st = K.boatState(S.t); return st.phase === 'out' ? 'Rowing out to fish' : st.phase === 'in' ? 'Rowing home with the catch' : 'Out fishing on the river'; }
     return a.act || '';
@@ -212,7 +221,15 @@
   // the person to show in Corwin's boat while it is out
   var BOATMAN = null;
   function tickActor(a, dt, time) {
-    var t = S.t, ins = a.p.inside(t), inBoat = !!(a.p.boat && a.p.boat(t)), dp = a.door.plane;
+    var t = S.t, atHome = a.p.inside(t), inBarn = !atHome && !!(a.p.barn && a.p.barn(t)), ins = atHome || inBarn, inBoat = !!(a.p.boat && a.p.boat(t));
+    var want = atHome ? a.homeDoor : inBarn ? barnDoor() : null;               // v29: some walkers go into the barn for a while
+    if (want && a.mode == null) a.door = want;
+    if (want && want !== a.door && (a.mode === 'gone' || a.mode === 'in')) {   // switching buildings: come out of one, walk over, go into the other
+      if (a.mode === 'gone' || a.alpha <= 0.01) { a.x = a.door.plane.gx; a.y = a.door.plane.gy; }
+      a.path = [{ x: a.door.gx, y: a.door.gy }].concat(pathTo(a.door.gx, a.door.gy, want.gx, want.gy)); a.door = want; a.mode = 'out'; a.then = 'in';
+    }
+    if (want && a.mode === 'route') a.door = want;
+    var dp = a.door.plane;
     a.talk = Math.max(0, a.talk - dt);
     if (a.mode == null) {                                       // first frame: place them where they would be now, no walking in from nowhere
       if (inBoat) a.mode = 'boat';
@@ -222,14 +239,14 @@
     if (inBoat) { if (a.mode !== 'boat') { a.mode = 'boat'; a.alpha = 0; a.path = null; } }
     else if (a.mode === 'boat') { a.mode = 'route'; a.alpha = 1; a.x = 2; a.y = 7; a.rk = routeKey(a.p, t); goStop(a, 0); }
     if (a.mode !== 'boat') {
-      if (ins && (a.mode === 'route' || a.mode === 'out')) { a.mode = 'in'; a.path = pathTo(a.x, a.y, a.door.gx, a.door.gy).concat([{ x: dp.gx, y: dp.gy }]); }
+      if (ins && (a.mode === 'route' || (a.mode === 'out' && !a.then))) { if (want) { a.door = want; dp = a.door.plane; } a.mode = 'in'; a.path = pathTo(a.x, a.y, a.door.gx, a.door.gy).concat([{ x: dp.gx, y: dp.gy }]); }
       if (!ins && (a.mode === 'gone' || a.mode === 'in')) {
         a.mode = 'out'; if (a.alpha <= 0.01) { a.x = dp.gx; a.y = dp.gy; }
         a.rk = routeKey(a.p, t); var f0 = a.p.routes[a.rk][0]; a.path = [{ x: a.door.gx, y: a.door.gy }].concat(pathTo(a.door.gx, a.door.gy, f0.x, f0.y)); a.i = 0;
       }
     }
     if (a.mode === 'in') { if (walkPath(a, dt)) { a.alpha = Math.max(0, a.alpha - dt / 450); a.anim = 'idle'; a.face = a.door.face; if (a.alpha === 0) a.mode = 'gone'; } }
-    else if (a.mode === 'out') { a.alpha = Math.min(1, a.alpha + dt / 450); if (walkPath(a, dt) && a.alpha >= 1) { a.mode = 'route'; settle(a, a.p.routes[a.rk][0]); } }
+    else if (a.mode === 'out') { a.alpha = Math.min(1, a.alpha + dt / 450); if (walkPath(a, dt) && a.alpha >= 1) { if (a.then === 'in') { a.then = null; if (ins) { a.mode = 'in'; a.path = [{ x: a.door.plane.gx, y: a.door.plane.gy }]; } else { a.mode = 'route'; goStop(a, 0); } } else { a.mode = 'route'; settle(a, a.p.routes[a.rk][0]); } } }
     else if (a.mode === 'route' && a.talk <= 0) {
       var rk = routeKey(a.p, t);
       if (rk !== a.rk) { a.rk = rk; goStop(a, 0); a.act = a.p.routes[rk][0].act || a.act; }
@@ -357,11 +374,12 @@
   Life.list = function () {
     var t = S.t = tmod(S.getTime ? S.getTime() : S.t);
     return S.actors.map(function (a) {
-      var home = a.p.inside(t), boat = !!(a.p.boat && a.p.boat(t));
-      var act = boat ? activityOf({ mode: 'boat', id: a.id }) : home ? activityOf({ mode: 'gone', id: a.id }) : (a.act || '');
-      return { id: a.id, name: a.p.name, role: a.p.role, activity: act, here: !home && !boat };
+      var home = a.p.inside(t), barn = !home && !!(a.p.barn && a.p.barn(t)), boat = !!(a.p.boat && a.p.boat(t));
+      var act = boat ? activityOf({ mode: 'boat', id: a.id }) : home ? activityOf({ mode: 'gone', id: a.id }) : barn ? activityOf({ mode: 'gone', id: a.id, door: { barn: true } }) : (a.act || '');
+      return { id: a.id, name: a.p.name, role: a.p.role, activity: act, here: !home && !boat && !barn };
     });
   };
+  Life.inBarn = function (id, t) { for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].id === id) { var tt = t == null ? S.t : tmod(t); return !PEOPLE[i].inside(tt) && !!(PEOPLE[i].barn && PEOPLE[i].barn(tt)); } return false; };   // v29
   Life.isHome = function (id, t) { for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].id === id) return PEOPLE[i].inside(t == null ? S.t : tmod(t)); return false; };
   Life.homeLit = function (house) { var t = S.t; for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].home === house) return PEOPLE[i].inside(t); return false; };
   Life.focus = function (id) {

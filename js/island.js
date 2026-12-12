@@ -1292,7 +1292,7 @@
     L.cottages.forEach(function (c, j) { var p = iso(c.x0 + c.nx / 2 - 0.5, c.y0 + c.ny / 2 - 0.5); zone('cottage' + j, p.x, p.y - 26, c.nx * 50, 90, { label: 'Cottage', lines: LINES.cottage, pri: 0 }); });
     zone('cottage-1-door', DR.cottage1.x, DR.cottage1.y, 46, 62, { label: 'Nan\'s cottage', pri: 3, act: function () { enterRoom('cottage-nan', DR.cottage1.x, DR.cottage1.y, 'Nan\'s door is latched. A note: "Mending. Knock louder."'); } });
     zone('cottage-2-door', DR.cottage2.x, DR.cottage2.y, 46, 62, { label: 'Boat-builder\'s cottage', pri: 3, act: function () { enterRoom('cottage-boat', DR.cottage2.x, DR.cottage2.y, 'The boat-builder\'s door sticks. Something smells of pine shavings and tar.'); } });
-    var sp = iso(L.shed.x0 + 1, L.shed.y0 + 0.5); zone('shed', sp.x, sp.y - 26, 170, 90, { label: 'Boat shed', lines: LINES.shed, pri: 0 });
+    var sp = iso(L.shed.x0 + 1, L.shed.y0 + 0.5); zone('shed', sp.x, sp.y - 26, 170, 90, { label: 'Boat shed', pri: 0, act: function () { enterRoom('isle-boatshed', sp.x, sp.y, LINES.shed[0]); } });   // v29: the shed has a room
     var gp = iso(L.gate.gx, L.gate.gy);
     S.gateDoorZone = zone('ruin-door', S.gateDoor.x, S.gateDoor.y + 10, 68, 112, { label: 'Sealed door', lines: LINES.ruinDoor, pri: 3, act: function (z) { gateDoorClick(z); } });
     if (S.gate && S.gate.c) { S.gatePortalZone = zone('ruin-portal', S.gate.c.x, S.gate.c.y + 4, 74, 104, { label: 'Portal', pri: 4, act: function () { portalClick(); } }); S.gatePortalZone.off = !S.gateOpen; }

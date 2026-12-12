@@ -256,6 +256,13 @@
     var heap = P(7.2, 1.25, 0); for (k = 0; k < 22; k++) { var hr = lc(), ha = lc() * Math.PI; env(heap[0] - 16 + Math.round(Math.cos(ha) * 15 * hr) + 12, heap[1] - 4 + Math.round(Math.sin(ha) * 5 * hr) - Math.round((1 - hr) * 6), k & 1); }
     for (k = 0; k < 4; k++) env(heap[0] + 10 + k * 5, heap[1] + 2 + (k & 1) * 2, 0);
     halo(mg, heap[0] - 2, heap[1] - 6, 12, '#fff0c0', 0.25);
+    // v29: one letter that is not like the others: pale blue, slightly damp, sealed with the crest of Velmarrow (a gold heron under a raincloud)
+    var vl = P(5.95, 0.42, dz); R(g, vl[0] - 6, vl[1] - 5, 12, 8, OUT); R(g, vl[0] - 5, vl[1] - 4, 10, 6, '#b8d4e8'); R(g, vl[0] - 5, vl[1] - 4, 10, 1, '#d8e8f4'); R(g, vl[0] - 4, vl[1] - 3, 4, 1, '#8aa8c0');
+    R(g, vl[0] + 1, vl[1] - 2, 3, 3, '#c8902a'); R(g, vl[0] + 2, vl[1] - 2, 1, 2, '#f2c44e'); R(g, vl[0] + 1, vl[1] - 4, 3, 1, '#e8eef4'); R(g, vl[0] + 2, vl[1] - 5, 1, 1, '#e8eef4');
+    R(g, vl[0] - 3, vl[1] + 3, 1, 1, '#8ab8d8'); R(g, vl[0] + 4, vl[1] + 4, 1, 1, '#8ab8d8');
+    art.statics.unshift({ x: vl[0] - 8, y: vl[1] - 8, w: 16, h: 13, fn: function () { try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-letter'); } catch (e) { /* optional */ } },
+      texts: ['A pale blue letter, slightly damp, sealed with a gold heron under a little raincloud. The postmark: VELMARROW. It is addressed to "Whoever Is In Charge Of The Weather Here".',
+        'The Velmarrow letter has been redirected four times. The owls refuse to fly that far west. "Too much rain," says a note in owl-scratch. "And bandits. Polite ones."'] });
     art.statics.unshift({ x: heap[0] - 20, y: holeP[1] - 2, w: 44, h: heap[1] - holeP[1] + 10, egg: 'acceptance-letters', text: 'A heap of identical letters, all sealed in red, all addressed to the same person: "You have been accepted. (Again. Please answer.)"' });
     art.eggs['acceptance-letters'] = { sx: heap[0] + 4, sy: heap[1] - 12 };
     add({ x: rk.x, y: rk.y, w: rk.w, h: rk.h - 6, texts: ['The letter rack: one hole per house in Griffinwood, and one marked "MISC., WET".', 'Outgoing post. The ones with paw prints are from the cats. Nobody delivers those.', 'A letter to the lake serpent, "c/o The Deep Bit". Return to sender, three times.'] });

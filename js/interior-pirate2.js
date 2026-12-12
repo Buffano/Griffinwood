@@ -10,6 +10,9 @@
  *                   a treasure chest that turns out to be full of left boots.
  * Eggs (room key = the room): duchess-tea-bucket, dive-octopus-helmet, dive-left-boots.
  * Bestiary: L.sight('lantern-eel') (both dives, by night, also on click), L.sight('seahorse-sentry') (both dives, by day, also on click).
+ * v29: both dives also have a teacup crab, a pufferfish, a shy octopus (egg 'dive-octopus-ink': tap it three times), a jellyfish,
+ *   a starfish and a second tiny school (bestiary: teacup-crab, puff-pufferfish, light-jelly, slow-starfish; the stern's octopus is the
+ *   existing Wreck Octopus, which lives there; the bow already has the helmet octopus egg).
  * Audio: GW.Audio.setRoomAmbience('pirate-ship') on the deck, ('underwater') in the dives (the lead adds that key; until then it is quiet).
  * People use GW.PirateCrew sheets ('gw-char-<id>', the rival crew are registered by js/pirate-rival.js) when they exist, otherwise
  * stand-ins painted with the village body generator. Walkers follow fixed, checked lanes; no idle spot is within 0.9 cell of a door.
@@ -608,6 +611,123 @@
   }
   var EEL_LINES = ['A lantern eel, hanging in the dark with a little light on its head. It is reading. It does not want to be disturbed.', 'The lantern eel blinks its lure twice, politely, which means "the exit is that way" or possibly "you are standing on my sofa".'];
   var HORSE_LINES = ['A seahorse in a tiny admiral\'s hat, standing guard. Over what, it will not say. It salutes with a fin.', 'The seahorse sentry has been on duty since this ship sank. Nobody told it the war was a game of cards.'];
+  // ---- v29: more life in the wrecks. A hermit crab in a teacup, a pufferfish, a shy octopus, a jellyfish in the light,
+  //      a slow starfish, and a second school of tiny fish that turns all at once. All original pixel art.
+  function crabSheet() {                             // 2 frames, 14 x 10: a white teacup with a blue band, a crab's legs and eye-stalks poking out
+    var c = mk(28, 10), g = c.g, f, o;
+    for (f = 0; f < 2; f++) {
+      o = f * 14;
+      R(g, o + 2, 3, 9, 6, '#2a2a3a'); R(g, o + 3, 3, 7, 5, '#f4f0e8'); R(g, o + 3, 5, 7, 1, '#3a6ab0'); R(g, o + 3, 3, 7, 1, '#ffffff'); R(g, o + 10, 4, 2, 3, '#2a2a3a'); R(g, o + 11, 5, 1, 1, '#f4f0e8');   // the cup and its handle
+      R(g, o + 4, 1, 1, 2, '#c8503a'); R(g, o + 7, 1, 1, 2, '#c8503a'); R(g, o + 4, 0, 1, 1, '#1a1a20'); R(g, o + 7, 0, 1, 1, '#1a1a20');                                        // eye-stalks
+      [[1, 8], [3, 9], [9, 9], [11, 8]].forEach(function (l, i) { R(g, o + l[0] + ((i + f) % 2), l[1], 1, 1, '#c8503a'); });                                                   // scuttling legs
+      R(g, o + 0, 6 - f, 2, 2, '#d8603a'); R(g, o + 12, 6 - (1 - f), 2, 2, '#d8603a');                                                                                       // claws
+    }
+    return c.c;
+  }
+  function pufferSheet() {                           // 2 frames, 16 x 14: calm, and puffed into a spiky ball
+    var c = mk(32, 14), g = c.g;
+    // calm
+    R(g, 3, 4, 9, 6, '#2a2a3a'); R(g, 4, 5, 7, 4, '#e0c060'); R(g, 4, 8, 7, 1, '#f4f0d8'); R(g, 1, 5, 2, 4, '#c8a040'); R(g, 9, 5, 1, 1, '#1a1a20'); R(g, 11, 7, 1, 1, '#c85a5a');
+    // puffed
+    for (var y = -5; y <= 5; y++) { var w = Math.round(Math.sqrt(36 - y * y)); R(g, 24 - w, 7 + y, w * 2, 1, '#2a2a3a'); if (Math.abs(y) < 5) R(g, 25 - w, 7 + y, w * 2 - 2, 1, y > 2 ? '#f4f0d8' : '#e0c060'); }
+    [[18, 2], [24, 0], [30, 2], [17, 8], [31, 8], [20, 12], [28, 12]].forEach(function (s) { R(g, s[0], s[1], 1, 2, '#8a6a20'); });
+    R(g, 27, 5, 1, 1, '#1a1a20'); R(g, 29, 7, 2, 1, '#c85a5a');
+    return c.c;
+  }
+  function octoSheet() {                             // 2 frames, 16 x 14: just the eyes peeking over the edge, then head and arms
+    var c = mk(32, 14), g = c.g;
+    // peeking: the top of the head and two eyes
+    R(g, 4, 8, 8, 6, '#2a2a3a'); R(g, 5, 9, 6, 5, '#c8607a'); R(g, 5, 10, 2, 2, '#ffffff'); R(g, 9, 10, 2, 2, '#ffffff'); R(g, 6, 11, 1, 1, '#1a1a20'); R(g, 10, 11, 1, 1, '#1a1a20');
+    // out: head, eyes, curling arms
+    R(g, 20, 1, 8, 7, '#2a2a3a'); R(g, 21, 2, 6, 6, '#c8607a'); R(g, 22, 2, 2, 1, '#e8a0b0'); R(g, 21, 4, 2, 2, '#ffffff'); R(g, 25, 4, 2, 2, '#ffffff'); R(g, 22, 5, 1, 1, '#1a1a20'); R(g, 26, 5, 1, 1, '#1a1a20');
+    [[17, 9], [19, 11], [22, 12], [25, 12], [28, 11], [30, 9]].forEach(function (a, i) { R(g, a[0], a[1], 2, 2, '#b8506a'); R(g, 20 + i, 8, 1, a[1] - 7, '#b8506a'); });
+    return c.c;
+  }
+  function jellySheet() {                            // 2 frames, 10 x 16: a glassy bell that pulses, trailing threads
+    var c = mk(20, 16), g = c.g, f, o;
+    for (f = 0; f < 2; f++) {
+      o = f * 10; var w = f ? 4 : 5;
+      for (var y = 0; y < 5; y++) { var ww = Math.round(w * Math.sqrt(1 - Math.pow((4 - y) / 5, 2))); R(g, o + 5 - ww, y + 1, ww * 2, 1, y === 0 ? '#e8d8ff' : 'rgba(200,170,255,0.85)'); }
+      R(g, o + 5 - w, 6, w * 2, 1, '#a888e8'); R(g, o + 4, 2, 2, 2, '#f4ecff');
+      for (var t = 0; t < 4; t++) for (var k = 0; k < 8; k++) R(g, o + 2 + t * 2 + Math.round(Math.sin(k * 0.8 + f * 2 + t) * 0.6), 7 + k, 1, 1, 'rgba(220,200,255,0.7)');
+    }
+    return c.c;
+  }
+  function starTex() { var c = mk(9, 9), g = c.g; [[4, 0], [4, 1], [4, 2], [0, 3], [1, 3], [2, 3], [3, 3], [5, 3], [6, 3], [7, 3], [8, 3], [3, 4], [4, 4], [5, 4], [2, 5], [6, 5], [1, 6], [7, 6], [1, 7], [7, 7], [4, 3]].forEach(function (p) { R(g, p[0], p[1], 1, 1, '#e8803a'); }); R(g, 4, 3, 1, 1, '#f8c070'); R(g, 4, 4, 1, 1, '#c85a2a'); return c.c; }
+  function inkTex() {                                // a dark ink cloud with a smiley face in it
+    var c = mk(30, 24), g = c.g;
+    [[15, 12, 13, 10], [8, 9, 7, 6], [22, 8, 7, 6], [10, 16, 7, 6], [21, 16, 7, 6]].forEach(function (e) { ell(g, e[0], e[1], e[2], e[3], 'rgba(30,20,50,0.82)'); });
+    R(g, 10, 8, 2, 3, '#e8f4ff'); R(g, 18, 8, 2, 3, '#e8f4ff'); R(g, 9, 14, 1, 1, '#e8f4ff'); R(g, 10, 15, 1, 1, '#e8f4ff'); R(g, 11, 16, 8, 1, '#e8f4ff'); R(g, 19, 15, 1, 1, '#e8f4ff'); R(g, 20, 14, 1, 1, '#e8f4ff');
+    return c.c;
+  }
+  var CRAB_LINES = ['A hermit crab living in a teacup. Fine bone china, blue band. It says the teacup chose it.', 'The teacup crab scuttles sideways, sloshing nothing. It has never once been offered tea. It lives in hope.'];
+  var PUFF_LINES = ['A pufferfish. You tapped it. It is now a spiky ball and it is not happy about it.', 'The pufferfish deflates with a sigh like a tiny accordion, and glares at you.'];
+  var OCTO_LINES = ['Two eyes peek over the edge, then duck back down. Something with a lot of arms is being very shy.', 'The octopus peeks again. It waves one arm, then remembers it is shy.'];
+  var JELLY_LINES = ['A jellyfish drifting up through the light, glowing faintly. It has no plans and it is very good at them.'];
+  var STAR_LINES = ['A starfish, crossing the sand. It set out last week. It is nearly a hand-span along.', 'The starfish pauses to consider where it is going. It considers for some time.'];
+  function critterBuild(sc, o) {
+    var A = sc.A, cr = L.crisp, st = sc.dive, T0 = 'gwi-dive-', c = o.cr; if (!c) return;
+    if (!sc.textures.exists(T0 + 'crab')) sc.frames(cr(sc, T0 + 'crab', crabSheet()), 2, 14, 10);
+    if (!sc.textures.exists(T0 + 'puff')) sc.frames(cr(sc, T0 + 'puff', pufferSheet()), 2, 16, 14);
+    if (!sc.textures.exists(T0 + 'octo')) sc.frames(cr(sc, T0 + 'octo', octoSheet()), 2, 16, 14);
+    if (!sc.textures.exists(T0 + 'jelly')) sc.frames(cr(sc, T0 + 'jelly', jellySheet()), 2, 10, 16);
+    if (!sc.textures.exists(T0 + 'star')) cr(sc, T0 + 'star', starTex());
+    if (!sc.textures.exists(T0 + 'ink')) cr(sc, T0 + 'ink', inkTex());
+    if (!sc.textures.exists(T0 + 'tiny')) { var tc = mk(4, 2); R(tc.g, 0, 0, 3, 2, '#e8f0f8'); R(tc.g, 3, 0, 1, 2, '#a8c0d0'); cr(sc, T0 + 'tiny', tc.c); }
+    var cb = st.crab = { a: c.crab[0], b: c.crab[1], y: c.crab[2], x: c.crab[0], dir: 1, wait: 0 };
+    cb.img = A(sc.add.image(0, 0, T0 + 'crab', 'f0').setOrigin(0.5, 1));
+    var pp = P(c.puff[0], c.puff[1], c.puff[2]); st.puff = { x: pp[0], y: pp[1], t: 0, img: A(sc.add.image(pp[0], pp[1], T0 + 'puff', 'f0').setDepth(3990)) };
+    st.octo = null; st.ink = null;
+    if (c.octo) {                                                // the stern only: the Wreck Octopus lives there (the bow's helmet already has a lodger)
+      var op = P(c.octo[0], c.octo[1], c.octo[2] || 0); st.octo = { x: op[0], y: op[1], t: 0, peek: 0, taps: 0, img: A(sc.add.image(op[0], op[1], T0 + 'octo', 'f0').setOrigin(0.5, 1).setDepth(c.octo[3] || 100 + (c.octo[0] + c.octo[1]) * 10 - 1)) };
+      st.ink = { t: 0, img: A(sc.add.image(op[0], op[1] - 30, T0 + 'ink').setDepth(3995).setAlpha(0)) };
+    }
+    st.jelly = { ix: c.jelly[0], iy: c.jelly[1], img: A(sc.add.image(0, 0, T0 + 'jelly', 'f0').setDepth(3980).setAlpha(0.9)) };
+    st.star = { a: [c.star[0], c.star[1]], b: [c.star[2], c.star[3]], img: A(sc.add.image(0, 0, T0 + 'star').setOrigin(0.5, 0.6)) };
+    st.tiny = []; st.tinyDir = 1; st.tinyT = 3000; st.tinyC = P(c.tiny[0], c.tiny[1], c.tiny[2]);
+    for (var i = 0; i < 14; i++) st.tiny.push({ img: A(sc.add.image(0, 0, T0 + 'tiny').setDepth(4005)), dx: (i % 5) * 6 - 12 + (i % 2) * 2, dy: Math.floor(i / 5) * 4 - 4 + (i % 3) });
+    st.tinyX = 0;
+    sc.dyn.push(function (ax, ay) {
+      var k = st.crab.img; if (Math.abs(ax - k.x) < 9 && ay > k.y - 11 && ay < k.y + 1) return { kind: 'static', s: { x: k.x - 9, y: k.y - 11, w: 18, h: 12, texts: CRAB_LINES, fn: function () { L.sight('teacup-crab'); st.crab.wait = 2500; } } };
+      var pf = st.puff.img; if (Math.abs(ax - pf.x) < 9 && Math.abs(ay - pf.y) < 8) return { kind: 'static', s: { x: pf.x - 9, y: pf.y - 8, w: 18, h: 16, texts: PUFF_LINES, i: st.puff.t > 0 ? 1 : 0, fn: function () { L.sight('puff-pufferfish'); st.puff.t = 3500; } } };
+      var oc = st.octo && st.octo.img; if (oc && oc.alpha > 0.4 && Math.abs(ax - oc.x) < 9 && ay > oc.y - 15 && ay < oc.y + 1) return { kind: 'static', s: { x: oc.x - 9, y: oc.y - 15, w: 18, h: 16, texts: OCTO_LINES, fn: function () { L.sight('wreck-octopus'); octoTap(sc); } } };
+      var jf = st.jelly.img; if (Math.abs(ax - jf.x) < 7 && ay > jf.y - 9 && ay < jf.y + 9) return { kind: 'static', s: { x: jf.x - 7, y: jf.y - 9, w: 14, h: 18, texts: JELLY_LINES, fn: function () { L.sight('light-jelly'); } } };
+      var sf = st.star.img; if (Math.abs(ax - sf.x) < 7 && Math.abs(ay - sf.y) < 6) return { kind: 'static', s: { x: sf.x - 7, y: sf.y - 6, w: 14, h: 12, texts: STAR_LINES, fn: function () { L.sight('slow-starfish'); } } };
+      return null;
+    });
+  }
+  function octoTap(sc) {
+    var oc = sc.dive.octo; oc.taps++; oc.peek = 2600;
+    if (oc.taps >= 3) { oc.taps = 0; sc.dive.ink.t = 5000; L.sfx('splash'); if (sc.findEgg) sc.findEgg('dive-octopus-ink'); }
+  }
+  function critterTick(sc, dt, t, time, nt) {
+    var st = sc.dive; if (!st.crab) return;
+    // the teacup crab: scuttles sideways along its stretch of sand, pausing now and then
+    var cb = st.crab; if (cb.wait > 0) cb.wait -= dt; else { cb.x += cb.dir * dt * 0.00018; if (cb.x > cb.b) { cb.x = cb.b; cb.dir = -1; cb.wait = 1800; } if (cb.x < cb.a) { cb.x = cb.a; cb.dir = 1; cb.wait = 1800; } }
+    var cp = P(cb.x, cb.y, 0); cb.img.setPosition(Math.round(cp[0]), Math.round(cp[1])).setDepth(100 + (cb.x + cb.y) * 10 + 1).setFrame(cb.wait > 0 ? 'f0' : 'f' + (Math.floor(time / 180) % 2));
+    if (!cb.seen) { cb.seen = 0; } cb.seen += dt; if (cb.seen > 4000) L.sight('teacup-crab');
+    // the pufferfish: bobs, puffs when tapped
+    var pf = st.puff; if (pf.t > 0) pf.t -= dt;
+    pf.img.setPosition(Math.round(pf.x + Math.sin(time * 0.0006) * 14), Math.round(pf.y + Math.sin(time * 0.0011) * 4)).setFrame(pf.t > 0 ? 'f1' : 'f0').setFlipX(Math.cos(time * 0.0006) < 0);
+    // the octopus: peeks over its hiding place every so often, longer after a tap
+    var oc = st.octo;
+    if (oc) {
+      oc.t += dt; if (oc.peek > 0) oc.peek -= dt;
+      var cyc = (oc.t % 9000) / 9000, up = oc.peek > 0 ? 1 : cyc < 0.18 ? Math.sin(cyc / 0.18 * Math.PI) : 0;
+      oc.img.setPosition(oc.x, Math.round(oc.y + (1 - up) * 8)).setAlpha(up > 0.05 ? 1 : 0).setFrame(oc.peek > 0 ? 'f1' : 'f0');
+      var ink = st.ink; if (ink.t > 0) { ink.t -= dt; ink.img.setPosition(oc.x, Math.round(oc.y - 34 - (5000 - ink.t) * 0.004)).setAlpha(Math.min(1, ink.t / 1200)); } else ink.img.setAlpha(0);
+    }
+    // the jellyfish: drifts up through the room and starts again from the sand, brighter at night
+    var jf = st.jelly, q = (time * 0.00004) % 1, jp = P(jf.ix + Math.sin(q * 6.28) * 0.4, jf.iy, 10 + q * 95);
+    jf.img.setPosition(Math.round(jp[0]), Math.round(jp[1])).setFrame('f' + (Math.floor(time / 500) % 2)).setAlpha((q < 0.08 ? q / 0.08 : q > 0.9 ? (1 - q) / 0.1 : 1) * (0.7 + 0.3 * nt.night));
+    // the starfish: a hand-span a week (here, very slowly, there and back)
+    var sk = 0.5 - 0.5 * Math.cos(time * 0.00005), sx = st.star.a[0] + (st.star.b[0] - st.star.a[0]) * sk, sy = st.star.a[1] + (st.star.b[1] - st.star.a[1]) * sk, sp = P(sx, sy, 0);
+    st.star.img.setPosition(Math.round(sp[0]), Math.round(sp[1])).setDepth(100 + (sx + sy) * 10);
+    // the tiny school: drifts one way, then every few seconds the whole school turns at once
+    st.tinyT -= dt; if (st.tinyT <= 0) { st.tinyT = 2500 + Math.random() * 2500; st.tinyDir = -st.tinyDir; }
+    st.tinyX += st.tinyDir * dt * 0.012; st.tinyX = Math.max(-40, Math.min(40, st.tinyX));
+    st.tiny.forEach(function (f, i) { f.img.setPosition(Math.round(st.tinyC[0] + st.tinyX + f.dx), Math.round(st.tinyC[1] + f.dy + Math.sin(time * 0.003 + i) * 1.2)).setFlipX(st.tinyDir < 0); });
+  }
   // shared build for both dive rooms: kelp, fish, bubbles, the eel by night and the seahorse by day
   function diveBuild(sc, art, o) {
     ambience(sc, 'underwater');
@@ -647,6 +767,8 @@
     if (!sc.textures.exists(T0 + 'lure')) { var lc = mk(24, 24); halo(lc.g, 12, 12, 11, '#9ff0e0', 0.8); cr(sc, T0 + 'lure', lc.c); }
     st.lure = A(sc.add.image(0, 0, T0 + 'lure').setDepth(3960).setBlendMode(window.Phaser && Phaser.BlendModes ? Phaser.BlendModes.ADD : 1));
     st.o = o;
+    critterBuild(sc, o);                                         // v29
+    if (o.cr && st.octo) sc.art.eggs['dive-octopus-ink'] = { sx: st.octo.x + 10, sy: st.octo.y - 14 };
   }
   function diveTick(sc, dt, t, time) {
     var st = sc.dive; if (!st) return; if (sc.closing && sc.ambOff) sc.ambOff();
@@ -665,6 +787,7 @@
     st.caus.setFrame('f' + (Math.floor(time / 700) % 2)).setAlpha((1 - nt.night) * (0.55 + 0.25 * Math.sin(time * 0.002)));
     var h = st.horse, hv = nt.night < 0.5; h.img.setAlpha(hv ? 1 : 0).setFrame('f' + (Math.floor(time / 600) % 2));
     if (hv) { h.seen += dt; if (h.seen > 3000) L.sight('seahorse-sentry'); }
+    critterTick(sc, dt, t, time, nt);                            // v29
     if (o.tick) o.tick(sc, dt, t, time, nt);
   }
   function exitUp(from, ix, iy) {
@@ -736,7 +859,8 @@
     closed: function (sc, t) { return t >= 0.86 || t < 0.18; },
     windowLine: function () { return 'Open water through the broken planks. A turtle swims past, wearing a very calm expression.'; },
     extraPeople: function () { return []; },
-    build: function (sc, art) { diveBuild(sc, art, { kelp: [[0.5, 3.4], [0.6, 4.3], [8.4, 2.6], [3.6, 0.5], [4.4, 0.4], [8.5, 5.8]], vents: [[HELMET.x, HELMET.y, 24], [3.2, 3.6, 0], [7.0, 4.0, 0]], eel: [4.4, 2.6, 46], horse: [7.4, 5.7, 0] }); },
+    build: function (sc, art) { diveBuild(sc, art, { kelp: [[0.5, 3.4], [0.6, 4.3], [8.4, 2.6], [3.6, 0.5], [4.4, 0.4], [8.5, 5.8]], vents: [[HELMET.x, HELMET.y, 24], [3.2, 3.6, 0], [7.0, 4.0, 0]], eel: [4.4, 2.6, 46], horse: [7.4, 5.7, 0],
+      cr: { crab: [3.0, 5.0, 3.3], puff: [4.2, 2.6, 46], jelly: [6.8, 2.2], star: [7.2, 5.6, 8.0, 6.2], tiny: [3.5, 4.0, 70] } }); },
     tick: diveTick
   }));
 
@@ -792,7 +916,8 @@
     closed: function (sc, t) { return t >= 0.86 || t < 0.18; },
     windowLine: function () { return 'Through the stern windows: open water, and a lighthouse beam wobbling far above. It is pointing at you. Rude.'; },
     extraPeople: function () { return []; },
-    build: function (sc, art) { diveBuild(sc, art, { kelp: [[0.5, 4.6], [0.4, 5.6], [8.5, 3.6], [8.6, 6.2], [2.4, 6.5]], vents: [[CHEST.x, CHEST.y, 14], [4.6, 4.8, 0], [2.0, 3.8, 0]], eel: [5.6, 2.6, 52], horse: [5.0, 5.8, 0] }); },
+    build: function (sc, art) { diveBuild(sc, art, { kelp: [[0.5, 4.6], [0.4, 5.6], [8.5, 3.6], [8.6, 6.2], [2.4, 6.5]], vents: [[CHEST.x, CHEST.y, 14], [4.6, 4.8, 0], [2.0, 3.8, 0]], eel: [5.6, 2.6, 52], horse: [5.0, 5.8, 0],
+      cr: { crab: [2.0, 4.0, 5.6], puff: [5.0, 3.4, 52], octo: [CHEST.x, CHEST.y - 0.1, 18], jelly: [2.6, 3.4], star: [7.4, 1.8, 8.2, 2.6], tiny: [5.6, 5.0, 74] } }); },
     tick: diveTick
   }));
 })();

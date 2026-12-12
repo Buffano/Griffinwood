@@ -268,43 +268,14 @@
   var ELSIE = looks({ key: 'q-elsie', skin: 0xf7cba6, hair: 0xb4581e, dress: 0x7fbfe0, hem: 0x4f86b0, shawl: 0xfaf6ec, apron: 0xfaf6ec, hat: 0xf6adc8, kerchief: true });
   var DUNSTAN = looks({ key: 'q-dunstan', skin: 0xe4b68e, hair: 0xa9a9b6, dress: 0x6a4a7a, hem: 0x4a2a5a, shawl: 0x3a4a6a, hat: 0x3a4a6a, short: true, beard: 0xb8b8c4, glasses: true });
 
-  // v28.2: whoever is asleep is shown lying in their bed, head on the pillow under the quilt (they used to sit on the floor beside it)
-  function hexOf(c) { return typeof c === 'number' ? '#' + ('000000' + c.toString(16)).slice(-6) : c; }
-  function sleeperKey(sc, look, info) {
-    var key = 'gwi-sleep-' + (look.key || 'x') + '-' + info.key;
-    if (sc.textures.exists(key)) return key;
-    var B = info.B, mid = (B.x0 + B.x1) / 2, o = P(mid, B.y0 + 0.35, 17), W0 = 56, H0 = 40, ox = 34, oy = 10, c = mk(W0, H0), g = c.g, t;
-    var q = hexOf(info.quilt[0]), q2 = mix(q, '#ffffff', 0.25), q3 = mix(q, '#000000', 0.3);
-    // the body as a soft lump under the quilt, from the chest to the feet
-    var len = (B.y1 - B.y0) - 0.3, t0 = 0.78, xy = function (tt) { var p2 = P(mid, B.y0 + tt, 17); return [ox + p2[0] - o[0], oy + p2[1] - o[1]]; };
-    for (t = t0; t <= len; t += 0.07) { var a = xy(t), k = (t - t0) / (len - t0), rx = 7 - k * 2, ry = 3.4 - k * 1.2; ell(g, a[0], a[1] - 1 + k, rx + 1, ry + 1, OUT); }
-    for (t = t0; t <= len; t += 0.07) { var a2 = xy(t), k2 = (t - t0) / (len - t0), rx2 = 7 - k2 * 2, ry2 = 3.4 - k2 * 1.2; ell(g, a2[0], a2[1] - 1 + k2, rx2, ry2, q3); ell(g, a2[0], a2[1] - 2 + k2, rx2 - 1, ry2 - 1, q); ell(g, a2[0] - 2, a2[1] - 3 + k2, rx2 * 0.4, ry2 * 0.35, q2); }
-    var f0 = xy(t0 - 0.06); R(g, f0[0] - 7, f0[1] - 3, 14, 2, '#fbf6e8'); R(g, f0[0] - 7, f0[1] - 1, 14, 1, mix(q, '#000000', 0.15));   // the turned-down sheet
-    // the head on the pillow, drawn last: hair, a sleepy face, closed eyes
-    var hx = ox, hy = oy - 3;
-    ell(g, hx, hy, 5, 4, OUT); ell(g, hx, hy, 4, 3, hexOf(look.skin)); ell(g, hx + 1, hy - 2, 4, 2, hexOf(look.hair)); R(g, hx + 3, hy - 2, 2, 3, hexOf(look.hair));
-    R(g, hx - 3, hy, 2, 1, '#3a2a30'); R(g, hx, hy, 2, 1, '#3a2a30'); P(g, hx - 1, hy + 2, '#d07a7a');
-    sc.textures.addCanvas(key, c.c);
-    return key;
-  }
-  function sleepTick(sc, dt) {
-    var art = sc.art, info = art && art.sleepBed;
-    if (!info || !sc.people) return;
-    sc.sleepers = sc.sleepers || {};
-    sc.people.forEach(function (v, j) {
-      var asleep = v.at === 'bed' && !v.path.length && v.alpha > 0.5, im = sc.sleepers[j];
-      if (asleep && !im) { try { var key = sleeperKey(sc, v.pd.look, info), o = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); im = sc.sleepers[j] = sc.A(sc.add.image(o[0] - 34, o[1] - 10, key).setOrigin(0, 0).setDepth(3)); } catch (e) { im = null; } }
-      if (im) im.setVisible(asleep);
-      if (asleep) { v.sp.setAlpha(0).setVisible(false); if (v.sh) v.sh.setAlpha(0); }
-      if (asleep) { v.zzT = (v.zzT || 0) - dt; if (v.zzT <= 0) { v.zzT = 2300; var q = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); sc.puff(q[0] + 6, q[1] - 12, 'gwi-zzz', -9, 2400, 5260); } }
-    });
-  }
+  // v28.2 sleepers live in interior.js since v29 (L.sleeperKey / L.sleepTick)
+  var sleeperKey = L.sleeperKey, sleepTick = L.sleepTick;
   GW.InteriorQuay = { _sleeperKey: sleeperKey };                                   // for the test harness
   function room(def) {
     var paint0 = def.paint;
     if (paint0) def.paint = function () { LASTBED = null; var art = paint0.apply(this, arguments); if (art && !art.sleepBed && LASTBED) art.sleepBed = { B: LASTBED.B, quilt: LASTBED.quilt, key: def.key }; return art; };
     var tick0 = def.tick;
-    if (tick0) def.tick = function (sc, dt, t, time) { tick0.call(this, sc, dt, t, time); sleepTick(sc, dt); };
+    if (tick0) def.tick = function (sc, dt, t, time) { tick0.call(this, sc, dt, t, time); sleepTick(sc, dt, t); };
     GW.Interior.addRoom(Object.assign({
       geom: GEOM, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 },
       zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -700,6 +671,206 @@
     windowLine: function () { return 'Through the window: the Quay, very small, as seen by someone who owns it.'; },
     build: function (sc) { ambience(sc, 'cottage'); sc.steam = 1200; sc.zz = 1600; },
     people: []
+  });
+  // =====================================================================================================
+  // v29: the red barn on the Quay farm (Hollis and Hattie, at set times: GW.North.life.inBarn). Opened from the barn doors.
+  // A hay loft with a ladder (Moss the loft cat sits in the loft door), two stalls (Buttercup's, empty: she prefers the paddock),
+  // a butter churn, a feed bin, tack on pegs, and Houdini's nest box with a broken latch. Eggs: barn-loft-cat, barn-houdini-latch.
+  // =====================================================================================================
+  var BN = { LOFT: { x0: 0, y0: 0, x1: 2.2, y1: 1.8, z: 54 }, BALES: { x0: 0.2, y0: 0.2, x1: 1.6, y1: 1.3 }, STALLS: [2.9, 3.95, 5.0], STALLY: 1.4,
+             NEST: { x0: 5.15, y0: 0, x1: 5.95, y1: 0.7, z0: 20, z1: 44 }, CHURN: [3.9, 2.4], BIN: { x0: 4.6, y0: 3.6, x1: 5.4, y1: 4.2 }, LADDER: 2.38 };
+  var ART_BN = null;
+  function barnIn(id, t) {
+    try { if (GW.North && GW.North.life && GW.North.life.inBarn) return !!GW.North.life.inBarn(id, t); } catch (e) { /* fall back */ }
+    t = tm(t); return id === 'hollis' ? ((t >= 0.255 && t < 0.31) || (t >= 0.62 && t < 0.66)) : ((t >= 0.34 && t < 0.40) || (t >= 0.665 && t < 0.70));
+  }
+  function paintBarn() {
+    L.setGeom(GEOM);
+    if (ART_BN && !ART_BN._freed) return ART_BN;
+    var RED = ['#b8433a', '#a03a32', '#8a2f2a', '#d0584a'];
+    var K = L.roomKit({
+      seed: 2929, door: { u0: DU }, noWindow: true,
+      floorFn: function (ix, iy, x, y) {                                   // packed earth with scattered straw; straw bedding in the stalls
+        var c = ((x * 13 + y * 7) % 9) < 2 ? '#a88a5a' : ((x * 5 + y * 11) % 7) < 1 ? '#7a6040' : '#9a7c50';
+        if (((x * 3 + y * 17) % 23) === 0 || (iy < BN.STALLY && ix > BN.STALLS[0] && ix < BN.STALLS[2] && ((x + y * 3) % 4) < 2)) c = '#e0c470';
+        return c;
+      },
+      wallPaint: function (F, D, len, lit, r2) {                         // vertical red boards with dark seams and a white rail
+        var WHt = 100, i, k;
+        F(0, 0, len, WHt, D(RED[0]));
+        for (i = 0; i < len; i += 7) { F(i, 0, 1, WHt, D(RED[2])); F(i + 1, 0, 1, WHt, D(RED[3])); }
+        for (i = 0; i < len * 3; i++) F(r2() * len | 0, r2() * WHt | 0, 1, 1, D(RED[r2() < 0.5 ? 1 : 2]));
+        F(0, 0, len, 3, D('#5a2a24')); F(0, 26, len, 2, D('#f2e8d8')); F(0, 25, len, 1, D('#c8b8a0'));
+        F(0, WHt - 6, len, 6, D('#6a3a2a')); F(0, WHt - 6, len, 1, D('#4a2a1e'));
+      },
+      decor: function (WR, WL) {
+        // the loft door, high on the right wall: an opening onto the sky (Moss the cat sits in it; a sprite)
+        WR.F(16, 58, 26, 30, WR.D('#4a2a1e')); WR.F(18, 60, 22, 26, '#9ad0f0'); WR.F(18, 76, 22, 10, '#c8e6f8'); WR.F(18, 60, 22, 4, '#7aa860');
+        WR.F(28, 60, 1, 26, '#6a4a30'); WR.F(16, 88, 26, 3, WR.D('#f2e8d8'));
+        // name boards over the two stalls
+        [BN.STALLS[0] * 16 + 4, BN.STALLS[1] * 16 + 4].forEach(function (u) { WR.F(u, 38, 26, 8, WR.D('#6a4a30')); WR.F(u + 1, 39, 24, 6, WR.D('#f2e8d8')); WR.F(u + 3, 43, 18, 1, '#6a2a22'); WR.F(u + 3, 41, 12, 1, '#6a2a22'); });
+        // a small sign over Houdini's nest box
+        WR.F(BN.NEST.x0 * 16 + 1, 50, 12, 7, WR.D('#e8d0a0')); WR.F(BN.NEST.x0 * 16 + 2, 54, 9, 1, '#6a2a22'); WR.F(BN.NEST.x0 * 16 + 2, 52, 6, 1, '#6a2a22');
+        // tack on pegs on the left wall: a harness, a bridle, a coil of rope
+        [[16, '#5a3a24'], [24, '#3a2a1e'], [32, '#c8a060']].forEach(function (h, j) {
+          WL.F(h[0], 52, 2, 2, WL.D(IRON[1]));
+          if (j === 0) { WL.F(h[0] - 3, 36, 2, 16, WL.D(h[1])); WL.F(h[0] + 3, 36, 2, 16, WL.D(h[1])); WL.F(h[0] - 3, 36, 8, 2, WL.D(h[1])); WL.F(h[0] - 1, 40, 3, 3, WL.D('#d8c070')); }
+          else if (j === 1) { WL.F(h[0] - 2, 40, 6, 12, WL.D(h[1])); WL.F(h[0] - 1, 42, 4, 8, WL.D(RED[0])); WL.F(h[0], 44, 2, 2, WL.D('#d8c070')); }
+          else { for (var r = 0; r < 4; r++) WL.F(h[0] - 4 + r, 38 + r * 3, 8 - r * 2, 2, WL.D(h[1])); }
+        });
+      }
+    });
+    var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i, j;
+    var HAY = ['#f0d070', '#d8b450', '#b8923a'];
+    function bale(x0, y0, x1, y1, z0, z1) { box(g, x0, y0, x1, y1, z0, z1, HAY[0], HAY[1], HAY[2]); var a = P(x0, y1, (z0 + z1) / 2), b = P(x1, y1, (z0 + z1) / 2), c2 = P(x1, y0, (z0 + z1) / 2); line(g, a[0], a[1], b[0], b[1], '#8a5a2a'); line(g, b[0], b[1], c2[0], c2[1], '#8a5a2a'); }
+    // ---- hay bales under the loft (two layers)
+    var BB = BN.BALES; shadowOn(g, 0.9, 0.8, 24, 9);
+    bale(BB.x0, BB.y0, BB.x0 + 0.7, BB.y1, 0, 14); bale(BB.x0 + 0.72, BB.y0, BB.x1, BB.y1, 0, 14); bale(BB.x0 + 0.3, BB.y0, BB.x0 + 1.0, BB.y1 - 0.1, 14, 28);
+    var bbz = boxRect(BB.x0, BB.y0, BB.x1, BB.y1, 0, 30, 2); add({ x: bbz.x, y: bbz.y, w: bbz.w, h: bbz.h, texts: ['Hay bales, stacked "neatly". One has a hen-shaped dent in it.', 'The bales are labelled by month. This one says "AUGUST (GOOD)".'] });
+    // ---- the loft: a platform on posts, hay heaped on top, a ladder up
+    var LF = BN.LOFT;
+    [[LF.x1 - 0.08, LF.y1 - 0.08], [LF.x1 - 0.08, 0.05], [0.05, LF.y1 - 0.08]].forEach(function (q) { box(g, q[0] - 0.06, q[1] - 0.06, q[0] + 0.06, q[1] + 0.06, 0, LF.z, '#8a5a34', '#7a4c2a', '#5e3a22'); });
+    box(g, LF.x0, LF.y0, LF.x1, LF.y1, LF.z, LF.z + 4, '#a8744a', '#8a5a34', '#6e4426');
+    for (i = 0; i < 9; i++) { var hq = P(0.3 + (i % 3) * 0.6, 0.3 + Math.floor(i / 3) * 0.5, LF.z + 4); ell(g, hq[0], hq[1] - 3, 12, 6, HAY[2]); ell(g, hq[0], hq[1] - 4, 11, 5, HAY[1]); ell(g, hq[0] - 2, hq[1] - 6, 6, 2, HAY[0]); }
+    for (i = 0; i < 18; i++) { var sp = P(LF.x1 - 0.05, 0.1 + i * 0.095, LF.z + 4); R(g, sp[0], sp[1] - 1, 1, 3 + (i % 3), HAY[i % 2]); }   // straw hanging over the edge
+    var la = BN.LADDER;
+    [0.95, 1.35].forEach(function (yy) { var a0 = P(la, yy, 0), a1 = P(LF.x1, yy, LF.z + 4); line(g, a0[0], a0[1], a1[0], a1[1], '#6e4426'); line(g, a0[0] + 1, a0[1], a1[0] + 1, a1[1], '#a8744a'); });
+    for (i = 1; i < 8; i++) { var k0 = i / 8, z0 = (LF.z + 4) * k0, xx = la + (LF.x1 - la) * k0, r0 = P(xx, 0.95, z0), r1 = P(xx, 1.35, z0); line(g, r0[0], r0[1], r1[0], r1[1], '#c08a58'); }
+    var lz = boxRect(LF.x0, LF.y0, LF.x1, LF.y1, LF.z - 6, LF.z + 16, 2); add({ x: lz.x, y: lz.y, w: lz.w, h: lz.h, texts: ['The hay loft. Hattie says it is "the best room on the farm". It is not technically a room.', 'A ladder up to the loft. The third rung has been "about to be fixed" for two summers.'] });
+    // ---- the stalls (partitions with a top rail; straw inside)
+    BN.STALLS.forEach(function (sx) { box(g, sx - 0.05, 0, sx + 0.05, BN.STALLY, 0, 30, '#a8744a', '#8a5a34', '#6e4426'); box(g, sx - 0.07, BN.STALLY - 0.08, sx + 0.07, BN.STALLY, 0, 34, '#c08a58', '#a8744a', '#8a5a34'); });
+    var s0 = boxRect(BN.STALLS[0], 0, BN.STALLS[1], BN.STALLY, 0, 30, 2), s1 = boxRect(BN.STALLS[1], 0, BN.STALLS[2], BN.STALLY, 0, 30, 2);
+    add({ x: s0.x, y: s0.y, w: s0.w, h: s0.h, texts: ['Buttercup\'s stall. Clean straw, a name board, a hay net. Buttercup prefers the paddock. She visits the stall to disapprove of it.', 'A note on the board: "BUTTERCUP. Do not sing to her. She has heard you."'] });
+    add({ x: s1.x, y: s1.y, w: s1.w, h: s1.h, texts: ['The winter stall for the sheep. The board says "WOOL, WOOLLIER, MR. FLEECE". Mr. Fleece has chewed his name.', 'Spare straw, a bucket, and one sheep-shaped dent in the bedding.'] });
+    // ---- the butter churn
+    var ch = BN.CHURN; shadowOn(g, ch[0], ch[1], 9, 4);
+    for (j = 0; j < 22; j++) { var cp = P(ch[0], ch[1], j); ell(g, cp[0], cp[1], 7, 3, j % 7 === 0 ? '#5a4a3a' : j < 1 ? '#6e4426' : '#a8744a'); }
+    var ct = P(ch[0], ch[1], 22); ell(g, ct[0], ct[1], 7, 3, '#c08a58'); R(g, ct[0], ct[1] - 16, 2, 16, '#8a5a34'); R(g, ct[0] - 3, ct[1] - 17, 8, 2, '#a8744a');
+    add({ x: ct[0] - 10, y: ct[1] - 18, w: 20, h: 42, texts: ['A butter churn. Hollis churns. Hattie supervises. The butter is "nearly ready", like the stew.'] });
+    // ---- the feed bin
+    var B = BN.BIN; shadowOn(g, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, 18, 6); box(g, B.x0, B.y0, B.x1, B.y1, 0, 18, '#a8744a', '#8a5a34', '#6e4426'); box(g, B.x0 - 0.04, B.y0 - 0.04, B.x1 + 0.04, B.y1 + 0.04, 18, 21, '#c08a58', '#a8744a', '#8a5a34');
+    var bl = P((B.x0 + B.x1) / 2, B.y1, 10); R(g, bl[0] - 6, bl[1] - 3, 12, 5, '#e8dcc0'); R(g, bl[0] - 4, bl[1] - 2, 8, 1, '#6a2a22');
+    var bz2 = boxRect(B.x0, B.y0, B.x1, B.y1, 0, 22, 2); add({ x: bz2.x, y: bz2.y, w: bz2.w, h: bz2.h, texts: ['A feed bin labelled "CORN. NOT FOR HOUDINI." Someone has added, in a different hand: "TOO LATE."'] });
+    // ---- Houdini's nest box on legs against the right wall (its door is a sprite: it swings open for the egg)
+    var N = BN.NEST; shadowOn(g, (N.x0 + N.x1) / 2, 0.45, 14, 5);
+    [[N.x0 + 0.06, N.y1 - 0.06], [N.x1 - 0.06, N.y1 - 0.06]].forEach(function (q) { box(g, q[0] - 0.04, q[1] - 0.04, q[0] + 0.04, q[1] + 0.04, 0, N.z0, '#8a5a34', '#7a4c2a', '#5e3a22'); });
+    box(g, N.x0, N.y0, N.x1, N.y1, N.z0, N.z1, '#c08a58', '#a8744a', '#8a5a34');
+    var nh = P((N.x0 + N.x1) / 2, N.y1, (N.z0 + N.z1) / 2); R(g, nh[0] - 6, nh[1] - 6, 12, 10, '#2a1a14'); for (i = 0; i < 5; i++) R(g, nh[0] - 5 + i * 2, nh[1] + 1, 2, 2, HAY[i % 2]);
+    art.nestAt = [nh[0], nh[1]];
+    // ---- a lantern on the cross-beam, and its warm pool
+    var ln = P(4.6, 3.3, 76); line(g, ln[0], ln[1] - 14, ln[0], ln[1] - 4, IRON[1]); R(g, ln[0] - 3, ln[1] - 4, 7, 8, OUT); R(g, ln[0] - 2, ln[1] - 3, 5, 6, '#ffd060'); R(g, ln[0] - 1, ln[1] - 2, 3, 3, '#fff4b0');
+    halo(gg, ln[0], ln[1], 90, '#ffc070', 0.32); var fl = P(4.6, 3.3, 0); halo(gg, fl[0], fl[1], 70, '#ffb860', 0.22);
+    add({ x: ln[0] - 8, y: ln[1] - 16, w: 16, h: 22, texts: ['A lantern on the cross-beam. Dunstan lights it on his round. Nobody asked him to. He insists.'] });
+    // ---- the loft door (Moss the cat is a sprite there) and the tack pegs
+    var ld = W('R', 29 / 16, 0, 60); art.catAt = [ld[0], ld[1]];
+    art.eggs['barn-loft-cat'] = { sx: ld[0] + 9, sy: ld[1] - 16 }; art.eggs['barn-houdini-latch'] = { sx: nh[0] + 9, sy: nh[1] - 4 };
+    var tk = W('L', 24 / 16, 0, 44); add({ x: tk[0] - 18, y: tk[1] - 12, w: 36, h: 24, texts: ['Tack on pegs: a harness for a horse the farm does not have yet ("one day"), a bridle, and a coil of rope.', 'A peg labelled "HATTIE\'S LASSO". It has never caught anything. Houdini has been lassoed by nothing, eleven times.'] });
+    exitDoor(add, 'quay-barn', 'Back out to the farmyard. Moss watches you go, unimpressed.');
+    L.finishKit(K);
+    art.keepOut = [];
+    ART_BN = art; return art;
+  }
+  var CAT_LINES = ['Moss, the loft cat, sitting in the loft door. She owns the barn. The farm is on loan.', 'Moss blinks at you, very slowly. This is either love or a warning.'];
+  function barnBuild(sc, art) {
+    ambience(sc, 'cottage');
+    var A = sc.A, T0 = 'gwi-barn-', cr = L.crisp, ca = art.catAt, f, k;
+    // Moss: a grey tabby sitting in the loft door, tail swishing (two frames)
+    var cc = mk(32, 16), q = cc.g;
+    for (f = 0; f < 2; f++) {
+      var bx = f * 16;
+      R(q, bx + 3, 6, 9, 9, OUT); R(q, bx + 4, 7, 7, 8, '#8a8a92'); R(q, bx + 5, 9, 2, 5, '#6a6a72'); R(q, bx + 8, 9, 2, 5, '#6a6a72');
+      R(q, bx + 4, 1, 7, 6, OUT); R(q, bx + 5, 2, 5, 5, '#9a9aa2'); R(q, bx + 4, 0, 2, 2, OUT); R(q, bx + 9, 0, 2, 2, OUT); R(q, bx + 6, 4, 1, 1, '#c8d040'); R(q, bx + 8, 4, 1, 1, '#c8d040');
+      if (f === 0) { R(q, bx + 11, 12, 3, 2, OUT); R(q, bx + 13, 9, 2, 4, OUT); R(q, bx + 13, 10, 1, 2, '#8a8a92'); } else { R(q, bx + 11, 13, 4, 2, OUT); R(q, bx + 14, 11, 2, 3, OUT); }
+    }
+    sc.frames(cr(sc, T0 + 'cat', cc.c), 2, 16, 16);
+    var bc = mk(18, 12); R(bc.g, 0, 0, 18, 12, OUT); R(bc.g, 1, 1, 16, 10, '#d8b450'); R(bc.g, 1, 1, 16, 3, '#f0d070'); R(bc.g, 1, 6, 16, 1, '#8a5a2a'); cr(sc, T0 + 'bale', bc.c);
+    var dc = mk(14, 12); R(dc.g, 0, 0, 14, 12, OUT); R(dc.g, 1, 1, 12, 10, '#c08a58'); R(dc.g, 1, 5, 12, 1, '#8a5a34'); R(dc.g, 11, 4, 2, 3, IRON[1]); cr(sc, T0 + 'door', dc.c);
+    var pc = mk(26, 40); for (k = 0; k < 6; k++) { var px = 6 + (k % 2) * 8, py = 36 - k * 7; R(pc.g, px, py, 1, 3, '#5a3020'); R(pc.g, px - 2, py - 2, 1, 2, '#5a3020'); R(pc.g, px + 2, py - 2, 1, 2, '#5a3020'); } cr(sc, T0 + 'prints', pc.c);
+    var st = sc.barn = { catTaps: 0, bale: null, nestT: 0, f: 0, ft: 0 };
+    st.cat = A(sc.add.image(ca[0], ca[1], T0 + 'cat', 'f0').setOrigin(0.5, 1).setDepth(4));
+    st.baleImg = A(sc.add.image(0, 0, T0 + 'bale').setOrigin(0.5, 1).setDepth(400).setVisible(false));
+    var na = art.nestAt;
+    st.door = A(sc.add.image(na[0], na[1] + 5, T0 + 'door').setOrigin(0.5, 1).setDepth(6));
+    st.prints = A(sc.add.image(na[0] + 4, na[1] - 12, T0 + 'prints').setOrigin(0.5, 1).setDepth(3).setVisible(false));
+    sc.dyn.push(function (ax, ay) {
+      var c = st.cat;
+      if (ax > c.x - 9 && ax < c.x + 9 && ay > c.y - 17 && ay < c.y + 1) {
+        return { kind: 'static', s: { x: c.x - 9, y: c.y - 17, w: 18, h: 18, fn: function () { catTap(sc); }, texts: CAT_LINES, i: st.catTaps % 2 } };
+      }
+      var d = st.door;
+      if (ax > d.x - 9 && ax < d.x + 9 && ay > d.y - 14 && ay < d.y + 2) {
+        return { kind: 'static', s: { x: d.x - 9, y: d.y - 14, w: 18, h: 16, egg: 'barn-houdini-latch', fn: function () { st.nestT = 6000; L.sfx('door'); },
+          text: 'Houdini\'s nest box. The latch is "broken". The door swings open: empty. A trail of tiny hen footprints goes straight up the wall.' } };
+      }
+      return null;
+    });
+  }
+  function catTap(sc) {
+    var st = sc.barn; st.catTaps++;
+    if (st.catTaps < 3 || st.bale) return;
+    st.catTaps = 0;
+    var hol = (sc.people || []).filter(function (v) { return v.pd && v.pd.name === 'Hollis Brake' && !v.away && v.alpha > 0.5; })[0];
+    var tgt = hol ? P(hol.x, hol.y, 0) : P(2.6, 2.1, 0);
+    st.bale = { x: tgt[0], y1: tgt[1] - (hol ? 30 : 0), y: Math.min(tgt[1] - 120, sc.art.catAt[1]), v: 0, hit: false, hol: hol, t: 0 };
+    L.sfx('click');
+    if (sc.findEgg) sc.findEgg('barn-loft-cat');
+  }
+  function barnTick(sc, dt) {
+    if (sc.closing && sc.ambOff) sc.ambOff();
+    var st = sc.barn; if (!st) return;
+    st.ft += dt; if (st.ft > 700) { st.ft = 0; st.f = 1 - st.f; } st.cat.setFrame('f' + st.f);
+    var b = st.bale;
+    if (b) {
+      b.t += dt;
+      if (!b.hit) {
+        b.v += dt * 0.0012; b.y += b.v * dt;
+        if (b.y >= b.y1) { b.y = b.y1; b.hit = true; b.t = 0; L.sfx('click');
+          if (b.hol && sc.sayP) sc.sayP(b.hol, 'MOSS. ...Thank you, Moss. Very helpful.'); else sc.say('A hay bale thumps down from the loft, narrowly missing nobody. Moss looks pleased.'); }
+      }
+      st.baleImg.setVisible(true).setPosition(Math.round(b.x), Math.round(b.y)).setAlpha(b.hit ? Math.max(0, 1 - b.t / 2500) : 1);
+      if (b.hit && b.t > 2500) { st.bale = null; st.baleImg.setVisible(false); }
+    }
+    if (st.nestT > 0) st.nestT -= dt;
+    var open = st.nestT > 0; st.door.setScale(open ? 0.35 : 1, 1).setPosition(sc.art.nestAt[0] + (open ? -7 : 0), sc.art.nestAt[1] + 5); st.prints.setVisible(open);
+  }
+  room({
+    key: 'quay-barn', title: 'The Red Barn', sub: 'The Brakes\' barn, on the Quay farm', subClosed: 'Just the hay, and Moss.', paint: paintBarn,
+    closed: function () { return false; },
+    windowLine: function () { return 'Through the loft door: sky, and the tops of the apple trees on the hill.'; },
+    build: barnBuild, tick: barnTick,
+    people: [{
+      name: 'Hollis Brake', role: 'Farmer', look: HOLLIS, leaveAct: 'Heading back out to the fields', awayAct: 'Out on the farm (or at home)',
+      present: function (t) { return barnIn('hollis', t); }, start: function () { return 'churn'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.6, y: 3.4, face: 'down', act: 'Stamping the mud off', wait: [600, 900] },
+        stall: { x: 3.4, y: 1.8, face: 'up', anim: 'reach', act: 'Mucking out Buttercup\'s stall (she is in the paddock, supervising)', wait: [7000, 10000] },
+        churn: { x: 3.9, y: 2.95, face: 'up', anim: 'brew', act: 'Churning the butter', wait: [8000, 11000] },
+        hay: { x: 2.75, y: 1.6, face: 'up', anim: 'reach', act: 'Forking hay down from the loft', wait: [6000, 9000] },
+        tack: { x: 0.65, y: 1.95, face: 'left', anim: 'reach', act: 'Oiling a harness for a horse they do not have yet', wait: [5000, 7000] } },
+      edges: { door: ['mid'], mid: ['door', 'churn', 'hay', 'tack'], churn: ['mid', 'stall'], stall: ['churn', 'hay'], hay: ['mid', 'stall'], tack: ['mid'] },
+      next: function (at) { var pool = ['stall', 'churn', 'hay', 'tack'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        stall: ['Buttercup will not use her stall. She will inspect it. Every day.'], churn: ['Churn, churn. The butter is nearly ready. Like the stew.'],
+        hay: ['One forkful for Buttercup, one for the sheep, one for Moss to sit on.'], tack: ['A harness. For a horse. One day. Hattie has already named it.'],
+        mid: ['Mind the straw. And the cat. Mostly the cat.'],
+        click: ['Welcome to the barn! Do not look Moss in the eye. She takes it personally.', 'Every farm needs a barn cat. This barn has a cat that needs a farm.'],
+        arrive: ['Morning, barn. Morning, Moss.'], leave: ['Right. Back to the fields.']
+      }
+    }, {
+      name: 'Hattie Brake', role: 'The farmer\'s daughter', look: HATTIE, leaveAct: 'Off to find Houdini', awayAct: 'Out on the farm (or at home)',
+      present: function (t) { return barnIn('hattie', t); }, start: function () { return 'pitch'; },
+      spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.4, y: 3.9, face: 'down', act: 'Looking for Houdini behind the bin', wait: [500, 800] },
+        pitch: { x: 1.9, y: 2.35, face: 'up', anim: 'reach', act: 'Forking hay into the barrow', wait: [7000, 10000] },
+        nest: { x: 5.5, y: 1.2, face: 'up', anim: 'reach', act: 'Checking Houdini\'s nest box (empty, as usual)', wait: [4000, 6000] },
+        feed: { x: 5.0, y: 3.3, face: 'down', anim: 'reach', act: 'Scooping corn from the feed bin', wait: [5000, 7000] } },
+      edges: { door: ['mid'], mid: ['door', 'pitch', 'feed'], pitch: ['mid'], feed: ['mid', 'nest'], nest: ['feed'] },
+      next: function (at) { var pool = ['pitch', 'nest', 'feed'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+      lines: {
+        pitch: ['Hay, hay, hay. I am going to be very strong. Stronger than Ser Bram. Maybe.'], nest: ['Empty. AGAIN. She is out. She is always out.'],
+        feed: ['Corn for the hens. Not for Houdini. Houdini has her own arrangements.'], mid: ['HOUDINI? ...No. Just a sack.'],
+        click: ['This is the best room on the farm. The loft is the best room in the best room.', 'Moss knocked a bale on Dad last week. He said thank you. We do not know why.'],
+        arrive: ['Hay time! Hello, Moss!'], leave: ['Back out. Somebody has to find Houdini.']
+      }
+    }]
   });
   // =====================================================================================================
   // v28: the mill on Applecross Hill (Mabel Hopkirk). Opened from the mill door in js/orchard.js when she is home.

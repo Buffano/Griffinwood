@@ -1218,6 +1218,47 @@
   }
   addRoom(shopRoom());
 
+  // ------------------------------------------------------------------ v29: sleepers (moved here from interior-quay.js so any room can use them)
+  // A room that wants people shown lying in bed sets art.sleepBed = { B: {x0,y0,x1,y1}, quilt: [colour] or [c1,c2,...] for patchwork, key, ok: function (t) }
+  // and calls GW.Interior._lib.sleepTick(sc, dt, t) from its tick, after the people are placed. Whoever stands at their 'bed' spot (and ok(t), if given)
+  // is drawn as a head on the pillow under the quilt, with zzz.
+  function sleepEll(g, cx, cy, rx, ry, col) {
+    var n = Math.ceil(ry); g.fillStyle = col;
+    for (var j = -n; j <= n; j++) { var k = 1 - (j * j) / ((ry + 0.4) * (ry + 0.4)); if (k <= 0) continue; var w = rx * Math.sqrt(k), xa = Math.round(cx - w), xb = Math.round(cx + w); if (xb > xa) g.fillRect(xa, Math.round(cy + j), xb - xa, 1); }
+  }
+  function sleepHex(c) { return typeof c === 'number' ? '#' + ('000000' + c.toString(16)).slice(-6) : c; }
+  function sleeperKey(sc, look, info) {
+    var key = 'gwi-sleep-' + (look.key || 'x') + '-' + info.key;
+    if (sc.textures.exists(key)) return key;
+    var B = info.B, mid = (B.x0 + B.x1) / 2, o = P(mid, B.y0 + 0.35, 17), ox = 34, oy = 10, c = mk(56, 40), g = c.g, t, OUTC = '#2a1a2a';
+    var Q = (info.quilt || ['#8a6aa8']).map(sleepHex);
+    var len = (B.y1 - B.y0) - 0.3, t0 = 0.78, xy = function (tt) { var p2 = P(mid, B.y0 + tt, 17); return [ox + p2[0] - o[0], oy + p2[1] - o[1]]; };
+    for (t = t0; t <= len; t += 0.07) { var a = xy(t), k = (t - t0) / (len - t0), rx = 7 - k * 2, ry = 3.4 - k * 1.2; sleepEll(g, a[0], a[1] - 1 + k, rx + 1, ry + 1, OUTC); }
+    for (t = t0; t <= len; t += 0.07) {
+      var a2 = xy(t), k2 = (t - t0) / (len - t0), rx2 = 7 - k2 * 2, ry2 = 3.4 - k2 * 1.2, q = Q[Q.length > 1 ? Math.floor((t - t0) / 0.3) % Q.length : 0];
+      sleepEll(g, a2[0], a2[1] - 1 + k2, rx2, ry2, mix(q, '#000000', 0.3)); sleepEll(g, a2[0], a2[1] - 2 + k2, rx2 - 1, ry2 - 1, q); sleepEll(g, a2[0] - 2, a2[1] - 3 + k2, rx2 * 0.4, ry2 * 0.35, mix(q, '#ffffff', 0.25));
+    }
+    var f0 = xy(t0 - 0.06); R(g, f0[0] - 7, f0[1] - 3, 14, 2, '#fbf6e8'); R(g, f0[0] - 7, f0[1] - 1, 14, 1, mix(Q[0], '#000000', 0.15));   // the turned-down sheet
+    var hx = ox, hy = oy - 3;                                                                                                       // the head, drawn last
+    sleepEll(g, hx, hy, 5, 4, OUTC); sleepEll(g, hx, hy, 4, 3, sleepHex(look.skin)); sleepEll(g, hx + 1, hy - 2, 4, 2, sleepHex(look.hair)); R(g, hx + 3, hy - 2, 2, 3, sleepHex(look.hair));
+    R(g, hx - 3, hy, 2, 1, '#3a2a30'); R(g, hx, hy, 2, 1, '#3a2a30'); R(g, hx - 1, hy + 2, 1, 1, '#d07a7a');
+    sc.textures.addCanvas(key, c.c);
+    return key;
+  }
+  function sleepTick(sc, dt, t) {
+    var art = sc.art, info = art && art.sleepBed;
+    if (!info || !sc.people) return;
+    sc.sleepers = sc.sleepers || {};
+    var okT = typeof info.ok !== 'function' || info.ok(t == null ? timeNow() : t);
+    sc.people.forEach(function (v, j) {
+      var asleep = okT && v.at === 'bed' && !v.path.length && v.alpha > 0.5 && !v.leaving, im = sc.sleepers[j];
+      if (asleep && !im) { try { var key = sleeperKey(sc, v.pd.look, info), o = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); im = sc.sleepers[j] = sc.A(sc.add.image(o[0] - 34, o[1] - 10, key).setOrigin(0, 0).setDepth(info.depth || 3)); } catch (e) { im = null; } }
+      if (im) im.setVisible(asleep);
+      if (asleep) { v.sp.setAlpha(0).setVisible(false); if (v.sh) v.sh.setAlpha(0); }
+      if (asleep) { v.zzT = (v.zzT || 0) - dt; if (v.zzT <= 0) { v.zzT = 2300; var q = P((info.B.x0 + info.B.x1) / 2, info.B.y0 + 0.35, 17); sc.puff(q[0] + 6, q[1] - 12, 'gwi-zzz', -9, 2400, 5260); } }
+    });
+  }
+
   GW.Interior = {
     install: install, open: open, close: close, go: go, addRoom: addRoom, sight: sight,
     isOpen: function () { return !!S.open; },
@@ -1235,12 +1276,13 @@
       if (def.extraPeople) safe(function () { def.extraPeople(t, sc).forEach(function (e) { e.room = key; out.push(e); }); });
       return out;
     },
+
     describe: function (room) { var sc = S.scene; if (sc && sc.people && sc.people[0] && (!room || room === S.room)) return sc.people[0].act; return null; },
     EGGS: [
       { id: 'red-potion', room: 'shop', label: 'A red potion on the top shelf. It restores exactly one heart.' },
       { id: 'everyflavour-beans', room: 'shop', label: 'A box of every-flavour beans on the counter. You got earwax. Of course you did.' }
     ],
-    _lib: { sight: sight, setGeom: setGeom, G: function () { return { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUTLINE: OUTLINE }; }, P: P, mk: mk, rng: rng, R: R, hx: hx, mix: mix, poly: poly, line: line, halo: halo, inPoly: inPoly, roomKit: roomKit, finishKit: finishKit, prep: prep, paintPerson: paintPerson, sfx: sfx, nightOf: nightOf, crisp: crisp, timeNow: timeNow, S: S,
+    _lib: { sleeperKey: sleeperKey, sleepTick: sleepTick, sight: sight, setGeom: setGeom, G: function () { return { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUTLINE: OUTLINE }; }, P: P, mk: mk, rng: rng, R: R, hx: hx, mix: mix, poly: poly, line: line, halo: halo, inPoly: inPoly, roomKit: roomKit, finishKit: finishKit, prep: prep, paintPerson: paintPerson, sfx: sfx, nightOf: nightOf, crisp: crisp, timeNow: timeNow, S: S,
       C: { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUT: OUT, WOOD: WOOD, WOODH: WOODH, WOODD: WOODD, WOODX: WOODX, GOLD: GOLD, GOLDH: GOLDH, GOLDD: GOLDD, PUR: PUR, PURD: PURD, PURH: PURH, IRON: IRON, STONE: STONE, POTS: POTS, PLA: PLA, PLAS: PLAS } },
     _doors: { R: KC_R, rects: kcRects, blockedAt: kcBlockedAt, spot: kcSpot, choose: kcChoose, escape: kcEscape },
     _paint: function () { return { room: paintShopRoom(), furniture: paintFurniture(), velda: paintPerson(VELDA), P: P, RW: RW, RH: RH, OUTLINE: OUTLINE, rooms: ROOMS }; }

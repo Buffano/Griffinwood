@@ -47,7 +47,7 @@
   };
   var CREW_IDS = ['wren-splash', 'duchess-marisol', 'gully-brack'];
   var LINES = {
-    'duchess-marisol': ['"Griffinwood! Charming. Quaint. Worryingly DRY."', '"Do not mind the cloud. It follows me. We have an understanding."', '"I am here for a towel and to be admired. In that order."', '"Goldmane says this village is cosy. Goldmane says a lot of things."'],
+    'duchess-marisol': ['"Griffinwood! Charming. Quaint. Worryingly DRY."', '"Do not mind the cloud. It follows me. We have an understanding."', '"I am here for a towel and to be admired. In that order."', '"Goldmane says this village is cosy. Goldmane says a lot of things."', '"In VELMARROW, my city, it rains only on important people. Here it rains on everybody. How common."', '"Velmarrow has a grand canal, nine bridges and a palace. Your castle is... sweet."'],
     'gully-brack': ['Gully Brack adjusts the umbrella by a careful inch. "Better, Your Grace?" From under it: "No."', '"Lovely fountain you have. Very dry. Her Grace finds that upsetting."', '"I am holding the umbrella. It is my most important job. After the cannons. And the biscuits."'],
     'wren-splash': ['"BRINEHAVEN! SALTFANG! MOURNWHISTLE! I can read ALL of these!"', '"Is that a ferry? Can we race it? Can we? Can we?"', '"I am the lookout. I am looking out. There is a lot of village."']
   };

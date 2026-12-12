@@ -513,11 +513,13 @@
       night: [[{ sleep: 1 }]],
       dawn: [[at('ferry-landing', 'sweep', [6, 9], 'Coiling the ropes', { say: ['Hmph. Wind is up.'] }), at('dock-end', 'idle', [4, 6], 'Reading the sky', { say: ['Fair. For now.'] })]],
       morning: [[at('ferry-landing', 'idle', [4, 7], 'Waiting for passengers', { say: ['Next boat when the tide says so.'] }), row([16, 24]), at('bench-1', 'sit', [5, 8], 'Resting his oars', { say: ['Ahh. Solid ground.'] })],
-        [at('dock-end', 'idle', [5, 8], 'Watching the water'), at('ferry-landing', 'wave', [4, 6], 'Hailing the village', { say: ['Ahoy! Anyone crossing?'] })]],
+        [at('dock-end', 'idle', [5, 8], 'Watching the water'), at('ferry-landing', 'wave', [4, 6], 'Hailing the village', { say: ['Ahoy! Anyone crossing?'] })],
+        [inn('boat-shed-door', [40, 60], 'Patching the dinghy in the boat shed'), at('ferry-landing', 'idle', [4, 6], 'Waiting for passengers')]],   // v29: the boat shed room
       noon: [[inn('tavern-door', [7, 10], 'Having lunch at The Salted Anchor'), at('tavern-sign', 'idle', [4, 6], 'Reading the specials', { say: ['Chowder again.'] })],
         [at('ferry-landing', 'idle', [5, 8], 'Waiting for passengers'), at('bench-1', 'sit', [5, 8], 'Eating a pasty on the bench', { say: ['Best pasty on the isle. Only pasty.'] }), inn('tavern-door', [5, 8], 'Having lunch at The Salted Anchor')]],
       afternoon: [[at('ferry-landing', 'idle', [4, 6], 'Waiting for passengers'), row([16, 24]), at('dock-end', 'idle', [4, 6], 'Unloading the skiff')],
-        [at('fish-rack', 'idle', [4, 7], 'Inspecting the fish racks', { say: ['Fine catch. Not mine.'] }), at('ferry-landing', 'sweep', [4, 7], 'Coiling the ropes')]],
+        [at('fish-rack', 'idle', [4, 7], 'Inspecting the fish racks', { say: ['Fine catch. Not mine.'] }), at('ferry-landing', 'sweep', [4, 7], 'Coiling the ropes')],
+        [inn('boat-shed-door', [40, 60], 'Tarring the dinghy in the boat shed'), at('dock-end', 'idle', [4, 6], 'Watching the water')]],
       dusk: [[at('dock-end', 'idle', [6, 9], 'Watching the sun go down', { say: ['Red sky. Good omen.'] }), at('lamp-1', 'idle', [3, 5], 'Admiring the lanterns')]],
       evening: [[inn('tavern-door', [10, 14], 'Supper at The Salted Anchor'), at('bench-2', 'sit', [5, 8], 'Sitting under the stars')]]
     },
@@ -1210,6 +1212,11 @@
         var T = a.task;
         return a.hidden && !a.rideBoat && T && T.k === 'in' && T.phase === 'inside' && (!door || T.door === door);
       }).map(function (a) { return a.id; });
+    },
+    insideTasks: function (door) {                                   // v29: who is indoors behind a door, with their task (hold = asleep for the night)
+      if (!S || !S.ready) return [];
+      return S.actors.filter(function (a) { var T = a.task; return a.hidden && !a.rideBoat && T && T.k === 'in' && T.phase === 'inside' && (!door || T.door === door); })
+        .map(function (a) { return { id: a.id, activity: a.activity, hold: !!a.task.hold }; });
     },
     ferryman: function () { var a = S && S.ready && S.actors[0]; return a ? { away: !!(a.task && a.task.k === 'row' && a.task.phase === 'away'), activity: a.activity } : { away: false, activity: '' }; },
     ensureSprites: ensureSprites,

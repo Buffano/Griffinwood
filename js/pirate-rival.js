@@ -45,7 +45,7 @@
   var CREW = [
     { id: 'duchess-marisol', name: 'Duchess Marisol Drenchwell', role: 'Captain of the Slightly Damp Duchess', style: 'sun', rival: true,
       skin: 0xeec4ac, hair: 0x3a2440, hat: 0x5a2a7a, coat: 0x2f7a7a, accent: 0xd8e0ec, sleeve: 0x5a2a7a, pants: 0x3a2a4a, shoe: 0x2a1c2a,
-      lines: ['"I am not wet. I am DEWY. It is very fashionable at sea."', '"Goldmane calls that a broadside? I have had more dangerous baths."', '"Fetch me a towel. No, a DRY one. Do we have a dry one?"', '"One day this ship will be dry. And on that day, I shall be unbearable."'] },
+      lines: ['"I am not wet. I am DEWY. It is very fashionable at sea."', '"Goldmane calls that a broadside? I have had more dangerous baths."', '"Fetch me a towel. No, a DRY one. Do we have a dry one?"', '"One day this ship will be dry. And on that day, I shall be unbearable."', '"When I am not winning duels I rule Velmarrow. Far west. Lovely canals. It rains there only on important people."', '"The road to Velmarrow is closed for the winter mud. And the summer mud. It is a very muddy road."'] },
     { id: 'gully-brack', name: 'Gully Brack', role: 'First mate of the Duchess (enormous, gentle)', style: 'knit', rival: true,
       skin: 0xb88262, hair: 0x2a2026, hat: 0x2f7a7a, coat: 0x6a3a8a, accent: 0xe8d8a8, sleeve: 0x6a3a8a, pants: 0x3a3048, shoe: 0x2a2020,
       lines: ['Gully Brack wrings out his beard very carefully, so as not to upset it.', '"Her Grace says we won. I say we all did our best. Biscuit?"', '"I load the cannons. Gently. They have feelings."'] },

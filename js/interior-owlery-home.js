@@ -77,6 +77,9 @@
 
     // ---- the bed (against the left wall): wooden frame, a patchwork quilt, a pillow, a footboard with a perch post
     shadowOn(g, (BED.x0 + BED.x1) / 2 + 0.1, (BED.y0 + BED.y1) / 2 + 0.1, 26, 10);
+    // v29: the headboard is painted FIRST (behind everything), with a capped top, so it no longer covers the pillow and quilt
+    box(g, BED.x0, BED.y0, BED.x1, BED.y0 + 0.1, 0, 27, '#a8744a', '#8a5a34', '#6e4426');
+    box(g, BED.x0 - 0.03, BED.y0 - 0.02, BED.x1 + 0.03, BED.y0 + 0.12, 27, 30, '#c08a58', '#a8744a', '#8a5a34');
     box(g, BED.x0, BED.y0, BED.x1, BED.y1, 0, 8, '#8a5a34', '#7a4c2a', '#5e3a22');
     box(g, BED.x0 + 0.04, BED.y0 + 0.04, BED.x1 - 0.04, BED.y1 - 0.04, 8, 15, '#f2e8d0', '#e0d0b0', '#c8b890');
     var QC = ['#c8503a', '#e8c060', '#5a8a6a', '#4a6aa8', '#a85a8a', '#f2e8d0'], qa = 0.12, qb = BED.x1 - 0.1, qy0 = BED.y0 + 0.78, qy1 = BED.y1 - 0.08, nc = 3, nr = 5, cx, cy;
@@ -86,8 +89,8 @@
     }
     poly(g, [P(qa, qy1, 16), P(qb, qy1, 16), P(qb, qy1, 11), P(qa, qy1, 11)], '#a8442e');                 // the quilt's hanging edge
     var pl = P((BED.x0 + BED.x1) / 2, BED.y0 + 0.4, 17); ell(g, pl[0], pl[1], 11, 5, OUT); ell(g, pl[0], pl[1], 10, 4, '#fbf6e8'); ell(g, pl[0] - 2, pl[1] - 1, 6, 2, '#ffffff');
-    box(g, BED.x0, BED.y0, BED.x1, BED.y0 + 0.1, 0, 30, '#a8744a', '#8a5a34', '#6e4426');                     // headboard
-    box(g, BED.x0, BED.y1 - 0.08, BED.x1, BED.y1, 0, 22, '#a8744a', '#8a5a34', '#6e4426');                    // footboard
+    box(g, BED.x0, BED.y1 - 0.08, BED.x1, BED.y1, 0, 19, '#a8744a', '#8a5a34', '#6e4426');                    // footboard (low, in front)
+    art.sleepBed = { B: BED, quilt: ['#c8503a', '#e8c060', '#5a8a6a', '#4a6aa8', '#a85a8a'], key: 'owlery-home', ok: night };   // v29: she sleeps IN the bed
     var bp = P(POST[0], POST[1] + 0.04, 22); R(g, bp[0] - 2, bp[1] - 15, 4, 16, WOODD); R(g, bp[0] - 3, bp[1] - 16, 6, 2, WOODH); R(g, bp[0] - 1, bp[1] - 15, 1, 15, WOODH);  // the bedpost, topped with a knob for an owl
     art.perch = { bed: { p: P(POST[0], POST[1] + 0.04, 22 + 2), z: 24 } };
     var bz = boxRect(BED.x0, BED.y0, BED.x1, BED.y1, 0, 38, 2);
@@ -207,7 +210,7 @@
     rug: { x: 3.5, y: 3.7, face: 'down', anim: 'weave', act: 'Knitting a scarf for a very long owl', wait: [6000, 9000] },
     chair: { x: 3.0, y: 2.0, face: 'down', anim: 'sit', act: 'Sitting in the plum armchair', wait: [8000, 12000] },
     hearth: { x: 3.4, y: 1.15, face: 'up', anim: 'brew', act: 'Tending the kettle at the hearth', wait: [4000, 6500] },
-    bed: { x: 1.85, y: 1.55, face: 'left', anim: 'sit', act: 'Tucked up on the patchwork bed', wait: [12000, 18000] },
+    bed: { x: 1.85, y: 1.55, face: 'left', anim: 'sit', act: 'Asleep under the patchwork quilt', wait: [12000, 18000] },
     tea: { x: 5.2, y: 3.05, face: 'up', anim: 'sit', act: 'Having tea at the little table', wait: [8000, 12000] },
     tbl: { x: 6.3, y: 2.25, face: 'up', act: 'Crossing to the letter sorter', wait: [200, 400] },
     sorter: { x: 6.2, y: 1.1, face: 'up', anim: 'weave', act: 'Cranking the letter sorter', wait: [5000, 7000] }
@@ -269,7 +272,7 @@
       if (sc.potHoot > 0) sc.potHoot -= dt;
       if (sc.sortSpin > 0) { sc.sortSpin -= dt; if (Math.floor(sc.sortSpin / 140) !== Math.floor((sc.sortSpin + dt) / 140)) sc.puff(art.eggs['home-letter-sorter'].sx - 18, art.eggs['home-letter-sorter'].sy + 8, 'gwi-sparkle', 8, 500, 5240); }
       // the keeper snoring in bed
-      var kp = sc.people[0]; if (kp && !kp.path.length && kp.at === 'bed' && kp.alpha > 0.5 && nt) { sc.kz -= dt; if (sc.kz <= 0) { sc.kz = 2300; var kq = P(kp.x, kp.y); sc.puff(kq[0] + 7, kq[1] - 34, 'gwi-zzz', -9, 2400, 5260); } }
+      L.sleepTick(sc, dt, t);                                                          // v29: lying in bed under the patchwork, with zzz over the pillow
     },
     people: [{
       name: 'Old Mother Thistledown', role: 'Owl-keeper', look: THISTLE, leaveAct: 'Heading back through to her owls', awayAct: 'Up in the loft with the owls',
