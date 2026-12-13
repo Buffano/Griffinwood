@@ -109,7 +109,7 @@
     var ONDINE = L.prep({ key: 'vel-ondine', skin: 0xe8c0a0, hair: 0x6a3a2a, dress: 0x3a5a9a, hem: 0x2a3a6a, shawl: 0x2a3a6a, shoe: 0x1a1a24, hat: 0x2a3a6a, beard: null, short: false, apron: null, glasses: true, pin: 0xc89a34, sprig: 0xc89a34, eye: 0x2b1c30 });
     function present(t) { var c = canal(); var out = c.ondineOut ? c.ondineOut(t) : win(t, 0.50, 0.58); return win(t, 0.25, 0.85) && !out; }
     GW.Interior.addRoom({
-      key: 'velmarrow-post', geom: GEOM, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
+      key: 'velmarrow-post', geom: GEOM, solids: [[4.75, 0.55, 5.65, 1.45, 36]], /* v33.1: the letter mountain, drawn by hand */ building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
       title: 'The Velmarrow Post Office', sub: 'On the Grand Canal', subClosed: 'Closed for the night. The letters are drying.',
       paint: paint, overlays: overlays, closed: function () { return false; }, windowLine: function () { return 'Rain on the glass. Always rain on the glass.'; },
       build: function (sc) { ambOn(sc); }, tick: function (sc, dt, t) { if (sc.closing && sc.ambOff) sc.ambOff(); },
@@ -176,7 +176,7 @@
     var BETTONY = L.prep({ key: 'vel-bettony', skin: 0xf0c8a8, hair: 0xd8a040, dress: 0xc85a7a, hem: 0xa84a6a, shawl: 0xf4f0e8, shoe: 0x3a2a2a, hat: 0xf4f0e8, beard: null, short: true, apron: 0xf4f0e8, glasses: false, pin: 0xe0bc54, sprig: 0xd8303a, eye: 0x2b1c30 });
     function present(t) { var c = canal(); var out = c.bettonyOut ? c.bettonyOut(t) : win(t, 0.40, 0.46); return win(t, 0.22, 0.88) && !out; }
     GW.Interior.addRoom({
-      key: 'velmarrow-cake', geom: GEOM, building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
+      key: 'velmarrow-cake', geom: GEOM, solids: [[1.62, 2.45, 2.38, 3.15, 20], [3.22, 2.55, 3.98, 3.25, 20]], /* v33.1: the round tables */ building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
       title: 'The Dry Slice', sub: 'Cakes, on the Grand Canal', subClosed: 'Closed. The cakes are asleep under their domes.',
       paint: paint, overlays: overlays, closed: function () { return false; }, windowLine: function () { return 'Rain on the window. Cake on the counter. A fair trade.'; },
       build: function (sc) { ambOn(sc); }, tick: function (sc, dt, t) { if (sc.closing && sc.ambOff) sc.ambOff(); },

@@ -21,6 +21,7 @@
   function hx(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
   function mix(a, b, t) { var A = hx(a), B = hx(b), o = '#', i, v; for (i = 0; i < 3; i++) { v = Math.round(A[i] + (B[i] - A[i]) * t); o += (v < 16 ? '0' : '') + v.toString(16); } return o; }
   function poly(g, pts, col) {
+    if (REC) recFace(pts);
     var y0 = 1e9, y1 = -1e9, i, n = pts.length; g.fillStyle = col;
     for (i = 0; i < n; i++) { y0 = Math.min(y0, pts[i][1]); y1 = Math.max(y1, pts[i][1]); }
     for (var y = Math.floor(y0); y < y1; y++) {
@@ -61,7 +62,39 @@
     CB = { x: 4, y: 6, w: RW - 8, h: RH - 10 };
   }
   setGeom();
-  function P(ix, iy, z) { return [OX + (ix - iy) * 16, OY + (ix + iy) * 8 - (z || 0)]; }
+  function P(ix, iy, z) { var r = [OX + (ix - iy) * 16, OY + (ix + iy) * 8 - (z || 0)]; if (REC) REC.tag.set(r, [ix, iy, z || 0]); return r; }
+  // v33.1: the furniture map. While a room paints, every vertical face that stands on the floor (some corners at z 0, some above)
+  //   leaves its floor edge behind; paired edges become footprints (art.solids, grid rects [x0, y0, x1, y1]), and people detour round them.
+  var REC = null;
+  function recFace(pts) {
+    var lo = [], hi = 0, hz = 0, i, t;
+    for (i = 0; i < pts.length; i++) { t = REC.tag.get(pts[i]); if (!t) return; if (t[2] <= 1) lo.push(t); else { hi++; hz = Math.max(hz, t[2]); } }
+    if (lo.length < 2 || !hi) return;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; lo.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+    if (x1 - x0 < 0.02 && y1 - y0 < 0.02) return;
+    REC.segs.push([x0, y0, x1, y1, hz]);
+  }
+  // furniture taller than this many px is lifted out of the background so people can pass behind it (art.solids[i][4] = its height)
+  function solidsFrom(segs, gm) {
+    var nx = (gm && gm.nx) || NX, ny = (gm && gm.ny) || NY, out = [], used = [], i, j, e = 0.03;
+    for (i = 0; i < segs.length; i++) {               // pair an x-running edge (front) with a y-running edge (side) sharing a corner
+      var a = segs[i]; if (used[i] || a[3] - a[1] > e) continue;
+      for (j = 0; j < segs.length; j++) {
+        var b = segs[j]; if (used[j] || j === i || b[2] - b[0] > e) continue;
+        if (Math.abs(b[0] - a[2]) < e && Math.abs(b[3] - a[1]) < e) { out.push([a[0], b[1], a[2], a[1], Math.max(a[4] || 0, b[4] || 0)]); used[i] = used[j] = 1; break; }
+      }
+    }
+    for (i = 0; i < segs.length; i++) if (!used[i]) {  // a lone face: assume a shallow piece behind it (away from the viewer)
+      var c = segs[i]; if (c[3] - c[1] < e) out.push([c[0], c[1] - 0.25, c[2], c[1], c[4] || 0]); else out.push([c[0] - 0.25, c[1], c[0], c[3], c[4] || 0]);
+    }
+    return out.filter(function (r) {
+      var w = r[2] - r[0], h = r[3] - r[1];
+      if (w < 0.04 || h < 0.04) return false;                       // slivers
+      if (r[2] <= 0.2 || r[3] <= 0.2) return false;                 // the walls themselves
+      if (w * h > nx * ny * 0.6) return false;                      // the room's own floor or foundation
+      return r[0] < nx && r[1] < ny;
+    });
+  }
   function foundation(g, T) {         // a board edge over two courses of stone, hard bottom edge: no posts or stilts
     var r = rng(55), faces = [[P(-T, NY), P(NX, NY), '#cdbb98', '#a8987c', '#5e3a26'], [P(NX, NY), P(NX, -T), '#9c8a74', '#7c6c5c', '#4a2c1c']];
     faces.forEach(function (f) {
@@ -664,7 +697,18 @@
 
   // ------------------------------------------------------------------ registry, state, helpers
   var ROOMS = {}, ORDER = [];
-  function addRoom(def) { if (!def || !def.key) return; if (!ROOMS[def.key]) ORDER.push(def.key); ROOMS[def.key] = def; if (S.village && S.installed) safe(function () { addZone(def); }); }
+  // v33.1: a room's paint records its furniture map the first time it really paints (art.solids, plus any def.solids written by hand).
+  //   REQUIRED for every room: see the Project doc claude/griffinwood-harness-roomcheck.md (rules, and the two checks to run before a push).
+  function wrapPaint(def) {
+    if (!def || def._wrapped || typeof def.paint !== 'function') return; var orig = def.paint; def._wrapped = true;
+    def.paint = function () {
+      var outer = REC, rec = { tag: new WeakMap(), segs: [] }; REC = rec; var art;
+      try { art = orig.apply(this, arguments); } finally { REC = outer; }
+      if (art && !art.solids) art.solids = (rec.segs.length ? solidsFrom(rec.segs, def.geom) : []).concat(def.solids || []);
+      return art;
+    };
+  }
+  function addRoom(def) { if (!def || !def.key) return; wrapPaint(def); if (!ROOMS[def.key]) ORDER.push(def.key); ROOMS[def.key] = def; if (S.village && S.installed) safe(function () { addZone(def); }); }
   var S = { village: null, opts: {}, open: false, room: null, scene: null, eggDone: {}, eggSeen: {}, sighted: {}, zones: [], hover: null, installed: false };
   function nightOf(t) { t = ((t % 1) + 1) % 1; var n = 0.5 + 0.5 * Math.cos(2 * Math.PI * t), night = smooth(0.5, 0.9, n), dusk = Math.min(1, Math.exp(-Math.pow((t - 0.73) / 0.07, 2)) + 0.8 * Math.exp(-Math.pow((t - 0.25) / 0.06, 2))) * (1 - night * 0.7); return { night: night, dusk: dusk, k: Math.min(1, night + 0.35 * dusk) }; }
   function timeNow() { var f = S.opts && S.opts.getTime; var t = 0.4; if (typeof f === 'function') { var v = safe(function () { return f(); }); if (typeof v === 'number' && isFinite(v)) t = v; } return ((t % 1) + 1) % 1; }
@@ -801,6 +845,55 @@
   }
 
   // ------------------------------------------------------------------ people (a walker on a small spot graph)
+  // v33.1: a detour from (x0,y0) to (x1,y1) round art.solids: [] if the straight line is clear, else a few corner points (A* on a
+  //   0.2-tile grid, then pulled tight). Furniture that holds either end (a chair you sit in, the bed you sleep in) is ignored.
+  var PAD = 0.16;
+  // v33.1: rooms whose props are painted in a way lifting would cut into (found by the before/after room diff); they still detour
+  var NOLIFT = { owlery: 1, barracks: 1, 'class-beasts': 1, 'student-lake': 1, 'hedge-maze': 1, 'owlery-home': 1 };
+  function solidHit(r, x, y, pad) { return x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad; }
+  // pieces that touch make one piece of furniture (an armchair is a back, two arms and a seat): if either end is in it, ignore it all
+  function liveSolids(sol, x0, y0, x1, y1) {
+    var grp = sol.map(function (r, i) { return i; }), touch = function (a, b) { return a[0] <= b[2] + 0.06 && b[0] <= a[2] + 0.06 && a[1] <= b[3] + 0.06 && b[1] <= a[3] + 0.06; };
+    for (var i = 0; i < sol.length; i++) for (var j = i + 1; j < sol.length; j++) if (touch(sol[i], sol[j])) { var from = grp[j], to = grp[i]; grp = grp.map(function (v) { return v === from ? to : v; }); }
+    var skip = {}; sol.forEach(function (r, i) { if (solidHit(r, x0, y0, PAD) || solidHit(r, x1, y1, PAD)) skip[grp[i]] = 1; });
+    return sol.filter(function (r, i) { return !skip[grp[i]]; });
+  }
+  function detour(art, gm, x0, y0, x1, y1) {
+    var sol = art && art.solids; if (!sol || !sol.length) return [];
+    var live = liveSolids(sol, x0, y0, x1, y1);
+    if (!live.length) return [];
+    function clear(ax, ay, bx, by) { var d = Math.hypot(bx - ax, by - ay), k = Math.max(1, Math.ceil(d / 0.06)), i, j; for (i = 0; i <= k; i++) { var x = ax + (bx - ax) * i / k, y = ay + (by - ay) * i / k; for (j = 0; j < live.length; j++) if (solidHit(live[j], x, y, PAD)) return false; } return true; }
+    if (clear(x0, y0, x1, y1)) return [];
+    var nx = (gm && gm.nx) || NX, ny = (gm && gm.ny) || NY, C = 0.2, W = Math.ceil(nx / C), H = Math.ceil(ny / C);
+    function free(i, j) { var x = (i + 0.5) * C, y = (j + 0.5) * C; if (x < 0.15 || y < 0.15 || x > nx - 0.05 || y > ny - 0.05) return false; for (var k = 0; k < live.length; k++) if (solidHit(live[k], x, y, PAD)) return false; return true; }
+    var si = clampI(Math.floor(x0 / C), W), sj = clampI(Math.floor(y0 / C), H), gi = clampI(Math.floor(x1 / C), W), gj = clampI(Math.floor(y1 / C), H);
+    function clampI(v, m) { return Math.max(0, Math.min(m - 1, v)); }
+    var open = [[si, sj]], g = {}, prev = {}, key = function (i, j) { return i + ',' + j; }, done = {}, found = false, guard = 0;
+    g[key(si, sj)] = 0;
+    while (open.length && guard++ < 4000) {
+      var bi = 0; for (var q = 1; q < open.length; q++) { var A = open[q], B = open[bi]; if (g[key(A[0], A[1])] + Math.hypot(A[0] - gi, A[1] - gj) < g[key(B[0], B[1])] + Math.hypot(B[0] - gi, B[1] - gj)) bi = q; }
+      var cur = open.splice(bi, 1)[0], ck = key(cur[0], cur[1]); if (done[ck]) continue; done[ck] = 1;
+      if (cur[0] === gi && cur[1] === gj) { found = true; break; }
+      for (var di = -1; di <= 1; di++) for (var dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue; var ni = cur[0] + di, nj = cur[1] + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+        var nk = key(ni, nj), endCell = (ni === gi && nj === gj); if (done[nk] || (!endCell && !free(ni, nj))) continue;
+        if (di && dj && (!free(cur[0] + di, cur[1]) || !free(cur[0], cur[1] + dj)) && !endCell) continue;   // no squeezing past corners
+        var ng = g[ck] + (di && dj ? 1.414 : 1); if (g[nk] == null || ng < g[nk]) { g[nk] = ng; prev[nk] = ck; open.push([ni, nj]); }
+      }
+    }
+    if (!found) return [];
+    var cells = [], k2 = key(gi, gj); while (k2 && k2 !== key(si, sj)) { var ij = k2.split(','); cells.unshift({ x: (+ij[0] + 0.5) * C, y: (+ij[1] + 0.5) * C }); k2 = prev[k2]; }
+    cells.pop();                                            // the last cell is the goal's own; walk the last bit straight to the spot
+    var out = [], ax = x0, ay = y0, i2 = 0;                 // pull the path tight: keep only the corners we cannot see past
+    while (i2 < cells.length) {
+      var far = i2; for (var m = cells.length - 1; m > i2; m--) if (clear(ax, ay, cells[m].x, cells[m].y)) { far = m; break; }
+      if (far === cells.length - 1 && clear(cells[far].x, cells[far].y, x1, y1)) { out.push(cells[far]); break; }
+      out.push(cells[far]); ax = cells[far].x; ay = cells[far].y; i2 = far + 1;
+    }
+    while (out.length && clear(x0, y0, out[0].x, out[0].y) && out.length > 1 && clear(x0, y0, out[1].x, out[1].y)) out.shift();
+    if (out.length === 1 && clear(x0, y0, x1, y1)) return [];
+    return out;
+  }
   function route(pd, a, b) {
     var prev = {}, q = [a], seen = {}; seen[a] = 1;
     while (q.length) { var n = q.shift(); if (n === b) break; (pd.edges[n] || []).forEach(function (m) { if (!seen[m]) { seen[m] = 1; prev[m] = n; q.push(m); } }); }
@@ -853,7 +946,7 @@
         var sc = this, key = (data && data.room) || S.room || 'shop', def = ROOMS[key] || ROOMS[ORDER[0]], T0 = 'gwi-' + def.key + '-';
         setGeom(def.geom);
         S.scene = this; this.def = def; this.fade = 0; this.closing = false; this.age = 0; this.room = []; this.ui = []; this.fx = []; this.bubbles = []; this.dyn = []; this.T0 = T0;
-        var art = def.paint();
+        wrapPaint(def); var art = def.paint();
         if (art && art._freed) { if (GW.Interior) GW.Interior._stale = (GW.Interior._stale || []).concat(def.key); console.warn('room ' + def.key + ' kept freed art'); }
         var ov = def._ov || (def._ov = def.overlays ? def.overlays(art) : paintOverlays(def.view, def.doorU)), fx = paintFX();
         this.art = art;
@@ -872,6 +965,7 @@
         this.doorOpen = A(this.add.image(0, 0, T0 + 'door').setOrigin(0, 0).setDepth(2).setAlpha(0)); this.doorT = 0;
         this.boxes = null; this.extraFlames = null; this.owls = null; this.quiet = 0; this.lastT = null;   // v10: nothing carries over from the previous room (same scene object)
         if (def.build) safe(function () { def.build(sc, art); });
+        safe(function () { sc.liftFurniture(art, ov); });    // v33.1
         if (!this.textures.exists(T0 + 'shade')) { var sh = mk(RW, RH); sh.g.drawImage(art.bg.c, 0, 0); sh.g.globalCompositeOperation = 'source-in'; sh.g.fillStyle = '#1b1438'; sh.g.fillRect(0, 0, RW, RH); crisp(sc, T0 + 'shade', sh.c); }
         this.roomShade = A(this.add.image(0, 0, T0 + 'shade').setOrigin(0, 0).setDepth(5001).setAlpha(0));
         this.shaft = A(this.add.image(0, 0, T0 + 'shaft').setOrigin(0, 0).setDepth(5100).setBlendMode(ADD()));
@@ -916,9 +1010,57 @@
         this.events.once('shutdown', function () { safe(function () { freeRoom(sc); }); safe(function () { sc.scale.off('resize', sc.onResize); }); (sc.bubbles || []).forEach(function (b) { safe(function () { sc.textures.remove(b.key); }); }); sc.bubbles = []; S.scene = null; });
         this.applyLight(t);
       }
+      // v33.1: every recorded footprint (art.solids) taller than a step becomes a depth-sorted box: its silhouette is cut out of the
+      //   background into its own image, so people behind a counter go behind it and people in front stay in front (depthAt below).
+      liftFurniture(art, ov) {
+        if (!art || !art.solids || !art.bg || this.def.noLift || NOLIFT[this.def.key]) return;
+        var sc = this, src = art.bg.c, own = (this.boxes || []).slice(), list = [], sb = art.sleepBed && art.sleepBed.B;
+        // where people actually walk: every route edge (with its detour), sampled
+        var walk = [];
+        (this.def.people || []).forEach(function (pd) { Object.keys(pd.edges || {}).forEach(function (a) { (pd.edges[a] || []).forEach(function (b) {
+          var A = pd.spots[a], B = pd.spots[b]; if (!A || !B) return; var pts = [A].concat(detour(art, sc.def.geom, A.x, A.y, B.x, B.y), [B]);
+          for (var i = 0; i + 1 < pts.length; i++) { var p = pts[i], q = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 0.1)); for (var j = 0; j <= n; j++) walk.push([p.x + (q.x - p.x) * j / n, p.y + (q.y - p.y) * j / n]); }
+        }); }); });
+        art.solids.forEach(function (r, i) {
+          var H = r[4] || 0; if (H < 10) return;                               // rugs, steps and hearth stones stay painted
+          // only lift a piece someone can actually walk behind (their sprite would overlap it); pieces against the walls stay painted
+          var top = P(r[0], r[1], H)[1], behind = walk.some(function (w) {
+            if (!(w[0] < r[2] && w[1] < r[3]) || (w[0] > r[0] && w[1] > r[1])) return false;    // behind its front corner, and not on it
+            var f = P(w[0], w[1], 0), lft = P(r[0], r[3], 0)[0], rgt = P(r[2], r[1], 0)[0], bot = P(r[2], r[3], 0)[1];
+            return f[0] + 8 > lft && f[0] - 8 < rgt && f[1] > top - 4 && f[1] - 34 < bot;              // a person's sprite overlaps its silhouette
+          });
+          if (!behind) return;
+          if (own.some(function (b) { return r[0] < b.x1 && r[2] > b.x0 && r[1] < b.y1 && r[3] > b.y0; })) return;   // the room already lifts it
+          if (sb && r[0] < sb.x1 && r[2] > sb.x0 && r[1] < sb.y1 && r[3] > sb.y0) return;                              // the bed someone sleeps in
+          var x0 = r[0] - 0.04, y0 = r[1] - 0.04, x1 = r[2] + 0.04, y1 = r[3] + 0.04, h = H + 3;
+          var pts = [P(x0, y1, 0), P(x1, y1, 0), P(x1, y0, 0), P(x1, y0, h), P(x0, y0, h), P(x0, y1, h)];
+          var bx = 1e9, by = 1e9, ex = -1e9, ey = -1e9; pts.forEach(function (q) { bx = Math.min(bx, q[0]); by = Math.min(by, q[1]); ex = Math.max(ex, q[0]); ey = Math.max(ey, q[1]); });
+          bx = Math.floor(bx) - 1; by = Math.floor(by) - 1; ex = Math.ceil(ex) + 2; ey = Math.ceil(ey) + 2;
+          function cut(key, from) {                                            // the silhouette of this piece, cut from one layer
+            if (sc.textures.exists(key)) return true; if (!from || from.width < 2) return false;
+            var c = mk(ex - bx, ey - by), g = c.g;
+            g.save(); g.beginPath(); g.moveTo(pts[0][0] - bx - 1, pts[0][1] - by + 1); for (var k = 1; k < pts.length; k++) g.lineTo(pts[k][0] - bx + (k === 1 || k === 2 ? 1 : 0), pts[k][1] - by + (k <= 2 ? 1 : 0)); g.closePath(); g.clip();
+            g.drawImage(from, -bx, -by); g.restore(); crisp(sc, key, c.c); return true;
+          }
+          var key = sc.T0 + 'lift' + i, dep = 100 + (r[2] + r[3]) * 10; cut(key, src);
+          var im = sc.A(sc.add.image(bx, by, key).setOrigin(0, 0).setDepth(dep)), lit = {};
+          ['day', 'dusk', 'night'].forEach(function (k, j) { if (ov && cut(key + k, ov[k])) lit[k] = sc.A(sc.add.image(bx, by, key + k).setOrigin(0, 0).setDepth(dep + 0.01 * (j + 1)).setAlpha(0)); });
+          list.push({ x0: r[0], y0: r[1], x1: r[2], y1: r[3], img: im, lit: lit });
+        });
+        if (!list.length) return;
+        this.boxes = own.concat(list);
+        // props the room drew straight onto the background (depth 2.5-99) that overlap a lifted piece go just above it, as they were before
+        var lifted = list.map(function (b) { return b.img; }).concat(list.reduce(function (a, b) { return a.concat(Object.keys(b.lit).map(function (k) { return b.lit[k]; })); }, []));
+        (this.room || []).forEach(function (o) {
+          if (!o || lifted.indexOf(o) >= 0 || typeof o.depth !== 'number' || o.depth <= 2.5 || o.depth >= 99.5 || !o.getBounds) return;
+          var ob; try { ob = o.getBounds(); } catch (e) { return; }
+          list.forEach(function (b) { var ib = b.img.getBounds(); if (ob.x < ib.x + ib.width && ob.x + ob.width > ib.x && ob.y < ib.y + ib.height && ob.y + ob.height > ib.y) o.setDepth(Math.max(o.depth, b.img.depth + 0.05)); });
+        });
+      }
       depthAt(x, y) {            // a point is in front of a box if it is past the box's +ix or +iy side, else behind it
         var d = 100 + (x + y) * 10, bx = this.boxes || [];
-        for (var i = 0; i < bx.length; i++) { var b = bx[i], bd = b.img.depth; if (x > b.x1 || y > b.y1) d = Math.max(d, bd + 0.6); else d = Math.min(d, bd - 0.6); }
+        for (var i = 0; i < bx.length; i++) { var b = bx[i], bd = b.img.depth, inside = x > b.x0 && y > b.y0 && x < b.x1 && y < b.y1;
+          if (x > b.x1 || y > b.y1 || (inside && b.lit)) d = Math.max(d, bd + 0.6); else d = Math.min(d, bd - 0.6); }   // v33.1: sitting on a lifted piece is in front of it
         return d;
       }
       frames(t, n, w, h, y) { for (var i = 0; i < n; i++) if (!t.has('f' + i)) t.add('f' + i, 0, i * w, y || 0, w, h); return t; }
@@ -1053,6 +1195,8 @@
       applyLight(t) {
         var L = nightOf(t), k = L.k;
         this.pDay.setAlpha(1 - L.night); this.pDusk.setAlpha(Math.min(1, L.dusk * 1.3) * (1 - L.night)); this.pNight.setAlpha(L.night);
+        var pd0 = this.pDay.alpha, pk0 = this.pDusk.alpha, pn0 = this.pNight.alpha;
+        (this.boxes || []).forEach(function (b) { if (!b.lit) return; if (b.lit.day) b.lit.day.setAlpha(pd0); if (b.lit.dusk) b.lit.dusk.setAlpha(pk0); if (b.lit.night) b.lit.night.setAlpha(pn0); });
         this.roomShade.setAlpha(0.5 * L.night + 0.1 * L.dusk); this.shaft.setAlpha((1 - L.night) * (0.18 + 0.1 * L.dusk));
         this.glow.setAlpha(0.22 + 0.78 * k); this.magic.setAlpha(0.45 + 0.55 * k);
         var p0 = this.people[0], closed = this.def.closed ? this.def.closed(this, t) : (p0 && p0.away && !p0.leaving), tv = this.titleMode !== 'none';
@@ -1060,36 +1204,44 @@
       }
       setAnim(v, name) { if (v.anim !== name) { v.anim = name; v.fi = 0; v.ft = 0; } }
       tickPerson(v, dt, t) {
-        var pd = v.pd, here = pd.present(t), sc = this;
-        if (v.away && here && !v.arriving) { v.away = false; v.arriving = true; v.x = pd.spots.door.x; v.y = pd.spots.door.y; v.alpha = 0; v.at = 'door'; var to0 = kcChoose(this.art, pd, 'door', t, false) || kcEscape(this.art, pd, 'door') || pd.next('door', t); v.path = route(pd, 'door', to0).slice(1); v.wait = 0; if (pd.doorFx) pd.doorFx(sc, v, 'in'); else this.doorT = 1600; this.sayP(v, pickLine(pd.lines.arrive)); }
-        if (!v.away && !here && !v.leaving) { v.leaving = true; v.arriving = false; v.path = route(pd, v.at, 'door').slice(1); v.wait = 0; v.act = pd.leaveAct || 'Going home'; this.sayP(v, pickLine(pd.lines.leave)); }
+        var pd = v.pd, here = pd.present(t), sc = this, ex = (pd.exitAt && pd.exitAt(t)) || 'door';   // v33.1: exitAt: leave/arrive by another way (a ladder upstairs)
+        if (v.away && here && !v.arriving) { v.away = false; v.arriving = true; v.x = pd.spots[ex].x; v.y = pd.spots[ex].y; v.alpha = 0; v.at = ex; var to0 = kcChoose(this.art, pd, ex, t, false) || kcEscape(this.art, pd, ex) || pd.next(ex, t); v.path = route(pd, ex, to0).slice(1); v.wait = 0; if (pd.doorFx) pd.doorFx(sc, v, 'in'); else this.doorT = 1600; this.sayP(v, pickLine(pd.lines.arrive)); }
+        if (!v.away && !here && !v.leaving) { v.leaving = true; v.arriving = false; v.path = route(pd, v.at, ex).slice(1); v.wait = 0; v.act = pd.leaveAct || 'Going home'; this.sayP(v, pickLine(pd.lines.leave)); }
         // v28.2: never get stuck half-way out (Osric froze in the boathouse doorway). Leaving cancels arriving (the two fades used to cancel each other
         // out and leave someone at 20% in the doorway); due back before they are gone (e.g. a shower passed): stay and get back to work;
         // told to leave while already in the doorway: the walk out is empty, so fade now; lost the walk out elsewhere: head for the door again
         if (!v.away && v.leaving) {
           if (here) { v.leaving = false; v.fading = false; v.arriving = v.alpha < 1; v.path = []; v._mine = null; v._held = null; v.wait = 0; v.act = (pd.spots[v.at] && pd.spots[v.at].act) || v.act; }
-          else if (!v.fading && !v.path.length && v.at === 'door') { if (pd.doorFx) pd.doorFx(sc, v, 'out'); else this.doorT = 1600; v.fading = true; }
-          else if (!v.fading && !v.path.length) { v.path = route(pd, v.at, 'door').slice(1); if (!v.path.length) v.fading = true; }
+          else if (!v.fading && !v.path.length && v.at === ex) { if (pd.doorFx) pd.doorFx(sc, v, 'out'); else this.doorT = 1600; v.fading = true; }
+          else if (!v.fading && !v.path.length) { v.path = route(pd, v.at, ex).slice(1); if (!v.path.length) v.fading = true; }
         }
         if (v.away) { v.alpha = 0; return; }
         if (!v.fading && v.alpha < 1) v.alpha = Math.min(1, v.alpha + dt / 500);   // v28.2: anyone in the room and not fading out heals to full (no half-ghosts)
-        if (v.path.length) {
-          var n = pd.spots[v.path[0]], dx = n.x - v.x, dy = n.y - v.y, d = Math.hypot(dx, dy), step = 1.7 * dt / 1000;
+        if (v.path.length) leg: {
+          var n = pd.spots[v.path[0]];
+          if (v._legFor !== v.path[0]) { v._legFor = v.path[0]; v.via = detour(sc.art, sc.def && sc.def.geom, v.x, v.y, n.x, n.y); }   // v33.1: round the furniture, not through it
+          if (v.via && v.via.length) {
+            var w = v.via[0], wx = w.x - v.x, wy = w.y - v.y, wd = Math.hypot(wx, wy), ws = 1.7 * dt / 1000;
+            if (wd <= ws) { v.x = w.x; v.y = w.y; v.via.shift(); }
+            else { v.x += wx / wd * ws; v.y += wy / wd * ws; var wsx = wx - wy, wsy = (wx + wy) / 2; v.dir = Math.abs(wsx) > Math.abs(wsy) * 1.6 ? (wsx > 0 ? 'right' : 'left') : (wsy > 0 ? 'down' : 'up'); this.setAnim(v, 'walk'); }
+            break leg;
+          }
+          var dx = n.x - v.x, dy = n.y - v.y, d = Math.hypot(dx, dy), step = 1.7 * dt / 1000;
           v.z = (v.z || 0) + ((n.z || 0) - (v.z || 0)) * Math.min(1, d > 0 ? step / d : 1);
-          if (d <= step) { v.x = n.x; v.y = n.y; v.z = n.z || 0; v.at = v.path.shift(); }
+          if (d <= step) { v.x = n.x; v.y = n.y; v.z = n.z || 0; v.at = v.path.shift(); v._legFor = null; v.via = null; }
           else { v.x += dx / d * step; v.y += dy / d * step; var sx = dx - dy, sy = (dx + dy) / 2; v.dir = Math.abs(sx) > Math.abs(sy) * 1.6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); this.setAnim(v, 'walk'); }
           if (!v.path.length) {
             var sp = pd.spots[v.at]; v.dir = sp.face || 'down'; this.setAnim(v, sp.anim || 'idle'); v.act = sp.act || v.act;
             v.wait = sp.wait ? sp.wait[0] + Math.random() * (sp.wait[1] - sp.wait[0]) : 4500;
-            if (v.at === 'door' && v.leaving) { if (pd.doorFx) pd.doorFx(sc, v, 'out'); else this.doorT = 1600; v.fading = true; }
-            if (v.arriving && v.at !== 'door') v.arriving = false;
+            if (v.at === ex && v.leaving) { if (pd.doorFx) pd.doorFx(sc, v, 'out'); else this.doorT = 1600; v.fading = true; }
+            if (v.arriving && v.at !== ex) v.arriving = false;
             if (Math.random() < 0.75) this.sayP(v, pickLine(pd.lines[v.at] || pd.lines[sp.anim]));
           }
         } else if (v.fading) {
           v.alpha = Math.max(0, v.alpha - dt / 500); if (v.alpha === 0) { v.away = true; v.leaving = false; v.fading = false; v.act = pd.awayAct || 'Gone home'; }
         } else if (!v.leaving) {
           v.wait -= dt;
-          if (v.wait <= 0 || (v.at !== 'door' && !v.arriving && v._kcFail !== v.at && kcSpot(sc.art, pd, v.at))) { if (v.wait > 0) v.wait = 0; var to = kcChoose(sc.art, pd, v.at, t, false); if (to && to !== v.at) { v.path = route(pd, v.at, to).slice(1); v._kcFail = null; } else { v.wait = 3000; v._kcFail = v.at; } }
+          if (v.wait <= 0 || (v.at !== ex && !v.arriving && v._kcFail !== v.at && kcSpot(sc.art, pd, v.at))) { if (v.wait > 0) v.wait = 0; var to = kcChoose(sc.art, pd, v.at, t, false); if (to && to !== v.at) { v.path = route(pd, v.at, to).slice(1); v._kcFail = null; } else { v.wait = 3000; v._kcFail = v.at; } }
           v.talkT -= dt;
           if (v.talkT <= 0) { v.talkT = 9000 + Math.random() * 6000; if (Math.random() < 0.6) { var sp2 = pd.spots[v.at] || {}; sc.sayP(v, pickLine(pd.lines[v.at] || pd.lines[sp2.anim])); } }
         }
@@ -1283,7 +1435,7 @@
       { id: 'red-potion', room: 'shop', label: 'A red potion on the top shelf. It restores exactly one heart.' },
       { id: 'everyflavour-beans', room: 'shop', label: 'A box of every-flavour beans on the counter. You got earwax. Of course you did.' }
     ],
-    _lib: { sleeperKey: sleeperKey, sleepTick: sleepTick, sight: sight, setGeom: setGeom, G: function () { return { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUTLINE: OUTLINE }; }, P: P, mk: mk, rng: rng, R: R, hx: hx, mix: mix, poly: poly, line: line, halo: halo, inPoly: inPoly, roomKit: roomKit, finishKit: finishKit, prep: prep, paintPerson: paintPerson, sfx: sfx, nightOf: nightOf, crisp: crisp, timeNow: timeNow, S: S,
+    _lib: { detour: detour, liveSolids: liveSolids, solidsFrom: solidsFrom, sleeperKey: sleeperKey, sleepTick: sleepTick, sight: sight, setGeom: setGeom, G: function () { return { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUTLINE: OUTLINE }; }, P: P, mk: mk, rng: rng, R: R, hx: hx, mix: mix, poly: poly, line: line, halo: halo, inPoly: inPoly, roomKit: roomKit, finishKit: finishKit, prep: prep, paintPerson: paintPerson, sfx: sfx, nightOf: nightOf, crisp: crisp, timeNow: timeNow, S: S,
       C: { NX: NX, NY: NY, OX: OX, OY: OY, WH: WH, RW: RW, RH: RH, OUT: OUT, WOOD: WOOD, WOODH: WOODH, WOODD: WOODD, WOODX: WOODX, GOLD: GOLD, GOLDH: GOLDH, GOLDD: GOLDD, PUR: PUR, PURD: PURD, PURH: PURH, IRON: IRON, STONE: STONE, POTS: POTS, PLA: PLA, PLAS: PLAS } },
     _doors: { R: KC_R, rects: kcRects, blockedAt: kcBlockedAt, spot: kcSpot, choose: kcChoose, escape: kcEscape },
     _paint: function () { return { room: paintShopRoom(), furniture: paintFurniture(), velda: paintPerson(VELDA), P: P, RW: RW, RH: RH, OUTLINE: OUTLINE, rooms: ROOMS }; }

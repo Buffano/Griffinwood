@@ -135,28 +135,39 @@
     });
   };
   // ------------------------------------------------------------------ the Mesa Gate: two towers and an arch over the road (the road runs along a; the arch spans b)
-  VA.gate = function () {
-    ia(); return once('gate', function () {
-      var B1 = 3.2, H = 70, T = 0.9;
+  VA.gate = function () {                       // v33.1: a proper gatehouse: two tall towers, a thick arched span with battlements, the crest, a hanging banner
+    ia(); return once('gate2', function () {
+      var B1 = 4.0, H = 86, T = 0.95, D = 1.0, SPRING = 38, CROWN = 60, TOP = 72;
+      function arcZ(b) { var k = (b - B1 / 2) / (B1 / 2 - T); return SPRING + (CROWN - SPRING) * Math.sqrt(Math.max(0, 1 - k * k)); }
       function solid(a, b, z) {
-        if (z < 0 || a < 0 || a > 0.9) return 0;
+        if (z < 0 || a < 0 || a > D || b < 0 || b > B1) return 0;
         var tower = b < T || b > B1 - T;
-        if (tower) { var tc = b < T ? T / 2 : B1 - T / 2, e = Math.max(Math.abs(a - 0.45), Math.abs(b - tc)), rt = H + 22 * clamp(1 - e / 0.5, 0, 1); if (z < H) return Math.abs(b - tc) < 0.12 && z > 30 && z < 44 && Math.abs(a - 0.45) > 0.38 ? 4 : 1; if (z < rt) return 3; if (Math.abs(a - 0.45) < 0.04 && Math.abs(b - tc) < 0.04 && z < rt + 8) return 6; return 0; }
-        var k = (b - B1 / 2) / (B1 / 2 - T), arc = 34 + 12 * Math.sqrt(Math.max(0, 1 - k * k));
-        if (z >= arc && z < 56) return Math.abs(b - B1 / 2) < 0.22 && z > 44 && z < 54 && a > 0.82 ? 7 : 1;
-        if (z >= 56 && z < 60 && Math.floor(b * 8) % 2 === 0) return 1;
+        if (tower) {
+          var tc = b < T ? T / 2 : B1 - T / 2, e = Math.max(Math.abs(a - D / 2), Math.abs(b - tc)), rt = H + 26 * clamp(1 - e / 0.52, 0, 1);
+          if (z < H) { if (Math.abs(b - tc) < 0.12 && Math.abs(a - D) < 0.06 && ((z > 30 && z < 44) || (z > 58 && z < 70))) return 4; if (z >= H - 4) return 5; return 1; }
+          if (z < rt + 1 && z >= rt - 2) return 3;
+          if (Math.abs(a - D / 2) < 0.05 && Math.abs(b - tc) < 0.05 && z >= H + 26 && z < H + 36) return 6;
+          return 0;
+        }
+        var az = arcZ(b);
+        if (z >= az && z < TOP) { if (a > D - 0.06 && Math.abs(b - B1 / 2) < 0.3 && z > CROWN + 1 && z < TOP - 2) return 7; if (z < az + 2) return 5; return 1; }
+        if (z >= TOP && z < TOP + 6 && Math.floor(b * 6) % 2 === 0) return 1;          // battlements
+        // the banner, hanging in the archway: purple, a gold heron line, a gold fringe
+        if (Math.abs(a - D / 2) < 0.04 && Math.abs(b - B1 / 2) < 0.42 && z < az && z > 22) return z < 25 ? 6 : 8;
         return 0;
       }
       function color(a, b, z, face, m, top) {
         var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
         if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0.1), hx, hy);
         if (m === 4) return WIN[1];
+        if (m === 5) return sh(RAMP.pale, face, 0.1, hx, hy);
         if (m === 6) return RAMP.gold[3];
-        if (m === 7) return z === 49 && Math.abs(b - B1 / 2) < 0.08 ? 0xc89a34 : 0x5a2a7a;   // the crest: a purple shield, gold heron line
+        if (m === 7) return (z === CROWN + 6 && Math.abs(b - B1 / 2) < 0.12) || (Math.abs(b - B1 / 2) < 0.03 && z > CROWN + 3) ? 0xc89a34 : 0x5a2a7a;
+        if (m === 8) return (Math.abs(b - B1 / 2) < 0.05 && z > 30 && z < 44) || (z === 37 && Math.abs(b - B1 / 2) < 0.16) ? 0xe0bc54 : (Math.abs(b - B1 / 2) > 0.36 ? 0xc89a34 : 0x5a2a7a);
         return sh(RAMP.stone, top ? 'T' : face, (z % 6 === 0 ? -0.35 : 0) + (z < 4 ? -0.45 : 0) + (h2(hx, hy) - 0.5) * 0.2, hx, hy);
       }
-      var o = IA.vox({ a0: -0.05, a1: 0.95, b0: -0.05, b1: B1 + 0.05, zmax: H + 32, solid: solid, color: color, outline: OUT });
-      o.B = B1; return o;
+      var o = IA.vox({ a0: -0.05, a1: D + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: H + 40, solid: solid, color: color, outline: OUT });
+      o.B = B1; o.D = D; return o;
     });
   };
   // ------------------------------------------------------------------ stone bridges. kind: 'heron' (big arch, heron on the parapet, lamps), 'dry' (roofed), 'plain'
@@ -222,24 +233,46 @@
 
   // ------------------------------------------------------------------ hand-painted pieces
   // a gondola heading down the canal (+gy: down-left on screen) or up it (-gy: up-right). kind: 'plain', 'royal', 'dark'
-  VA.gondola = function (kind, up) {
-    ia(); return once('gondola' + kind + !!up, function () {
-      var o = IA.cnv(72, 40), g = o.g, i, hull = kind === 'royal' ? 0x2a1a3a : 0x1a1620, trim = kind === 'royal' ? RAMP.gold[3] : kind === 'dark' ? 0x3a3a48 : 0xc89a34;
-      for (i = 0; i < 56; i++) {                                                   // the hull: a long diagonal (two px per step across, one down)
-        var x = 8 + i, y = up ? 30 - Math.round(i * 0.5) : 8 + Math.round(i * 0.5), w = 4 - Math.round(Math.abs(i - 28) / 10);
-        R(g, x, y, 1, w + 2, hull); P(g, x, y, trim); P(g, x, y + w + 2, 0x0a0a10);
+  // v33.1: gondolas are proper boats now, built along the canal they float in. dir: +1 (or false) = prow towards +b (heading +gy on the
+  //   Grand Canal), -1 (or true) = prow towards -b. axis 'a' turns the boat to run along gx (the side canal). The anchor is the boat's
+  //   middle at the waterline; .stern = how far behind the middle the gondolier stands (grid), .deck = his deck height (px, full res).
+  VA.gondola = function (kind, dir, axis) {
+    if (dir === true) dir = -1; else if (dir === false || dir == null) dir = 1;
+    axis = axis || 'b';
+    ia(); return once('gondola2' + kind + dir + axis, function () {
+      var HL = 0.78, HW = 0.22, hull = kind === 'royal' ? 0x2a1a3a : 0x14121c, trim = kind === 'royal' ? RAMP.gold[3] : kind === 'dark' ? 0x4a4a5a : 0xc89a34;
+      function split(a, b) { var u = axis === 'b' ? b : a, v = axis === 'b' ? a : b; return [u * dir, v]; }     // u: along the boat, prow at +u
+      function half(u) { var k = Math.abs(u) / HL; return k >= 1 ? 0 : HW * Math.sqrt(1 - k * k * k); }
+      function solid(a, b, z) {
+        var q = split(a, b), u = q[0], v = q[1], w = half(u), av = Math.abs(v);
+        if (z < 0) return 0;
+        if (u > HL - 0.16 && u < HL + 0.06 && av < 0.05 && z < 18) return z > 13 ? (Math.abs(u - HL + 0.02) < 0.05 ? 6 : 0) : (u > HL - 0.04 ? 6 : 1);   // the prow: a rising neck, the silver comb
+        if (u < -HL + 0.14 && u > -HL - 0.02 && av < 0.05 && z < 9) return 1;                                   // the stern post
+        if (av >= w) return 0;
+        var rimZ = 5 + Math.round(Math.pow(Math.abs(u) / HL, 4) * 5);                                           // the hull sweeps up at both ends
+        if (z < 2) return 2;                                                                                      // the bottom
+        if (z < rimZ && av > w - 0.06) return z === rimZ - 1 ? 3 : 1;                                             // the sides and the gold rim
+        if (u > -0.62 && u < -0.36 && z < 4) return 5;                                                            // the stern platform (the gondolier's)
+        if (kind === 'royal' && Math.abs(u) < 0.28 && z >= 5 && z < 16) return (z === 15 || z === 5 || av > w - 0.04) ? 3 : 7;   // the cabin
+        if (kind === 'royal' && Math.abs(u) < 0.06 && av < 0.05 && z >= 16 && z < 19) return 3;                 // a little crown on top
+        if (kind === 'royal' && Math.abs(u - 0.4) < 0.1 && z < 4) return 8;                                       // a cushion
+        if (kind === 'dark' && Math.abs(u - (HL - 0.3)) < 0.03 && av < 0.03 && z < 24) return z > 19 ? 9 : 4;     // a lantern on a pole
+        return z < 3 ? 4 : 0;
       }
-      var px = up ? 64 : 64, py = up ? 2 : 36;                                     // the curled prow at the far (heading) end
-      if (up) { IA.line(g, 62, 4, 66, 0, hull); R(g, 64, 0, 4, 2, 0xd8d8e0); } else { IA.line(g, 8, 8, 4, 4, hull); R(g, 2, 3, 4, 2, 0xd8d8e0); }
-      void px; void py;
-      if (kind === 'royal') {                                                      // a canopy in purple and gold
-        var cx = 34, cy = up ? 14 : 18;
-        R(g, cx - 9, cy - 10, 18, 8, 0x5a2a7a); R(g, cx - 9, cy - 10, 18, 1, RAMP.gold[3]); R(g, cx - 9, cy - 3, 18, 1, RAMP.gold[3]); R(g, cx - 8, cy - 2, 1, 5, RAMP.gold[2]); R(g, cx + 7, cy - 2, 1, 5, RAMP.gold[2]);
-        P(g, cx, cy - 11, RAMP.gold[4]); P(g, cx - 1, cy - 12, RAMP.gold[4]); P(g, cx + 1, cy - 12, RAMP.gold[4]);  // a little crown on top
-        R(g, cx - 6, cy - 1, 12, 3, 0x8a3a5a);                                     // the cushions, empty
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 1 || m === 2) return sh([0x0a0810, hull, hull + 0x101010, hull + 0x202024, 0x4a4458], top ? 'T' : face, m === 2 ? -0.4 : 0, hx, hy);
+        if (m === 3) return trim;
+        if (m === 4) return kind === 'royal' ? 0x5a2a3a : 0x5a3420;
+        if (m === 5) return sh([0x3a2414, 0x5a3420, 0x7a4a2c, 0x8a5a34, 0x9a6a3c], top ? 'T' : face, 0.1, hx, hy);
+        if (m === 6) return 0xd8d8e0;
+        if (m === 7) return sh([0x2a1040, 0x3a1a5a, 0x5a2a7a, 0x6a3a8a, 0x7a4a9a], top ? 'T' : face, 0, hx, hy);
+        if (m === 8) return 0x8a3a5a;
+        if (m === 9) return 0xa8d8f0;
+        return 0xff00ff;
       }
-      if (kind === 'dark') { var lx = up ? 18 : 54, ly = up ? 22 : 30; R(g, lx, ly - 12, 1, 12, 0x3a3a48); R(g, lx - 2, ly - 15, 5, 4, 0xa8d8f0); P(g, lx, ly - 14, 0xe8f8ff); }   // a pale lantern on a pole
-      IA.outlinePx(o, OUT); return { c: o.c, ax: 36, ay: 26 };
+      var R0 = HL + 0.1, o = IA.vox({ a0: -R0, a1: R0, b0: -R0, b1: R0, zmax: 26, solid: solid, color: color, outline: OUT });
+      o.stern = 0.48; o.deck = 8; o.dir = dir; o.axis = axis; return o;
     });
   };
   VA.stall = function (kind) {

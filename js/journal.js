@@ -221,6 +221,7 @@
     'cousin-letter': { t: 'Regards to Tuesday', r: ['Two cousins, wound by the same hand, in opposite directions.', 'Read what they pinned to the clockmaker\'s wall.'] },
     'raining-umbrella': { t: 'The Homesick', r: ['An umbrella shop with very unusual stock.', 'Open the one in the window, three times.'] },
     'drying-book': { t: 'Chapter One', r: ['In the leaning bookshop, books hang on a line like washing.', 'Unpeg the wettest one, and read its title.'] },
+    'rare-books': { t: 'Every Time', r: ['Up the rolling ladder, a cabinet of rare books under glass.', 'Tap it three times, and see what Volume Two has been doing.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -432,6 +433,7 @@
     { id: 'cousin-letter', room: 'velmarrow-clocks', label: 'Cogsworthy\'s letter, and Tockwell\'s reply, written backwards. Regards to Tuesday.' },
     { id: 'raining-umbrella', room: 'velmarrow-umbrellas', label: 'The Homesick: an umbrella that rains on you, indoors.' },
     { id: 'drying-book', room: 'velmarrow-books', label: '"How to Stay Dry", the wettest book on the line.' },
+    { id: 'rare-books', room: 'velmarrow-books-up', label: '"How to Stay Dry, Volume Two", kept under glass for a hundred years, and dripping wet.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -1042,6 +1044,7 @@
   ICONS['cousin-letter'] = paint16(function (a) { a.rect(1, 3, 6, 9, 'w'); a.rect(9, 3, 6, 9, 'w'); for (var i = 0; i < 3; i++) { a.rect(2, 5 + i * 2, 4, 1, 'k'); a.rect(10, 5 + i * 2, 4, 1, 'k'); } a.px(4, 3, 'y'); a.px(12, 3, 'y'); });
   ICONS['raining-umbrella'] = paint16(function (a) { a.blob(8, 5, 6, 3, 'b'); a.rect(8, 5, 1, 9, 'k'); a.px(9, 14, 'k'); for (var i = 0; i < 4; i++) a.px(4 + i * 3, 9 + (i % 2), 's'); });
   ICONS['drying-book'] = paint16(function (a) { a.line(0, 3, 15, 3, 'k'); a.rect(4, 4, 4, 6, 'R'); a.rect(8, 4, 4, 6, 'b'); a.px(8, 3, 'y'); a.px(6, 12, 's'); a.px(9, 14, 's'); });
+  ICONS['rare-books'] = paint16(function (a) { a.rect(2, 1, 12, 14, 'R'); a.rect(3, 2, 10, 12, 'c'); a.rect(6, 9, 4, 4, 'b'); a.px(8, 14, 's'); a.px(7, 15, 's'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });

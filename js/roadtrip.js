@@ -370,7 +370,7 @@
       return walking;
     }
     function drawWalker(a, time, extraDepth) {
-      var p = iso(a.x, a.y), lf = lift(a.x, a.y);
+      var p = iso(a.x, a.y), lf = a.liftAbs != null ? a.liftAbs : lift(a.x, a.y) + (a.liftAdd || 0);     // v33.1: liftAbs: a gondolier stands on his boat, whatever is overhead
       a.lift = lf;
       a.img.setPosition(Math.round(p.x), Math.round(p.y - lf + (a.anim === 'sit' ? 2 : 0))).setDepth(depth(a.x, a.y) + 3 + (lf > 0 ? 8 : 0) + (extraDepth || 0)).setFrame(frameName(a, time)).setAlpha(a.alpha).setVisible(S.active && a.alpha > 0.01);
       a.shadow.setPosition(p.x, p.y - lf).setAlpha(a.alpha * 0.8).setVisible(S.active && a.alpha > 0.01);

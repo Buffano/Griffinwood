@@ -83,6 +83,7 @@
   function tockOut(t) { return win(t, 0.74, 0.80); }                                 // winding the tower clock
   function mabelOut(t) { return win(t, 0.30, 0.36) || win(t, 0.78, 0.82); }          // putting the rack out, taking it in
   function quillonOut(t) { return win(t, 0.48, 0.54); }                              // looking for a book that fell in
+  function quillonUp(t) { return win(t, 0.36, 0.42) || win(t, 0.62, 0.70); }         // v33.1: up in the Gallery, reshelving
   function gossipOn(t) { return win(t, 0.28, 0.84); }
   function nibOn(t) { return win(t, 0.72, 0.86); }                                   // the lamp round
   function forwards(t) { return win(t, 0.60, 0.63); }                                // the same minute the Grand Canal runs backwards
@@ -103,6 +104,7 @@
   OldQ.tockOut = function (t) { return tockOut(t == null ? OldQ._state().t : t); };
   OldQ.mabelOut = function (t) { return mabelOut(t == null ? OldQ._state().t : t); };
   OldQ.quillonOut = function (t) { return quillonOut(t == null ? OldQ._state().t : t); };
+  OldQ.quillonUp = function (t) { return quillonUp(t == null ? OldQ._state().t : t); };
   OldQ.forwards = function (t) { return forwards(t == null ? OldQ._state().t : t); };
   OldQ.go = function (how) {                         // from the Grand Canal: 'lane' or 'gondola'
     return RT.hopTo('Canal', 'OldQ', how === 'gondola' ? 'gondola>OldQ' : 'Canal>OldQ', how === 'gondola' ? 'gondola' : 'oldq');
@@ -237,8 +239,8 @@
     S.ripKeys = [0, 1, 2].map(function (f) { return K.tex('vo-ripple' + f, VA.ripple(f).c); }); S.ripples = []; S.rr = K.IA.rng(7878);
     for (i = 0; i < 10; i++) S.ripples.push({ img: K.reg(sc.add.image(0, 0, S.ripKeys[0]).setScale(2).setDepth(-660).setAlpha(0.7)), gx: 5.5, gy: S.rr() * ROWS, t: S.rr() * 600 });
     // the Boatman's dark gondola (late evening, on the Ink Canal only)
-    var G0 = VA.gondola('dark', false);
-    S.dark = K.reg(sc.add.image(0, 0, K.tex('vo-gon-dd', G0.c)).setOrigin(G0.ax / G0.c.width, G0.ay / G0.c.height).setScale(2).setAlpha(0));
+    var G0 = VA.gondola('dark', 1);
+    S.dark = K.reg(sc.add.image(0, 0, K.tex('vo-gon2-dd', G0.c)).setOrigin(G0.ax / G0.c.width, G0.ay / G0.c.height).setScale(2).setAlpha(0));
     buildPeople(K); buildNewts(K);
   }
 
@@ -322,9 +324,9 @@
     // the Boatman, on the Ink Canal late in the evening (the Grand Canal hands him over at 0.82)
     var b = S.who.boatman, bon = win(t, L.boatman.w[0], L.boatman.w[1]);
     b.alpha = clamp(b.alpha + (bon ? dt : -dt) / 900, 0, 1); if (b.talk > 0) b.talk -= dt;
-    var bx = L.boatman.at[0], by = L.boatman.at[1], bp = K.iso(bx, by);
-    S.dark.setPosition(bp.x, bp.y + 4 + Math.sin(time * 0.0017) * 1.2).setDepth(K.depth(bx, by) + 2).setAlpha(b.alpha).setVisible(S.active && b.alpha > 0.02);
-    b.x = bx + 0.1; b.y = by - 0.7; b.face = 'down'; b.anim = 'idle'; b.act = 'Waiting in a dark gondola on the Ink Canal';
+    var bx = L.boatman.at[0], by = L.boatman.at[1], bp = K.iso(bx, by), bb = Math.sin(time * 0.0017) * 1.2;
+    S.dark.setPosition(bp.x, bp.y + 4 + bb).setDepth(K.depth(bx, by) + 2).setAlpha(b.alpha).setVisible(S.active && b.alpha > 0.02);
+    b.x = bx; b.y = by - 0.48; b.liftAbs = 4 + Math.round(bb); b.face = 'down'; b.anim = 'idle'; b.act = 'Waiting in a dark gondola on the Ink Canal';
     K.drawWalker(b, time);
     // the Gossip at their windows
     var gon = gossipOn(t), talk = S.gosTalk > 0; if (talk) S.gosTalk -= dt;

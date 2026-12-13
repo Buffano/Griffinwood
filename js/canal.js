@@ -75,6 +75,8 @@
     for (var k in BR) { var b = BR[k], u = b.axis === 'a' ? gx - b.gx : gy - b.gy, v = b.axis === 'a' ? gy - b.gy : gx - b.gx; if (u > -0.05 && u < b.L + 0.05 && v > 0.05 && v < b.W - 0.05) return { b: b, u: clamp(u, 0, b.L) }; }
     return null;
   }
+  // v33.1: in the water under a bridge or just upstream of it (behind it on screen): drawn behind that bridge
+  function behindBridge(gx, gy) { for (var k in BR) { var b = BR[k], u = b.axis === 'a' ? gx - b.gx : gy - b.gy, v = b.axis === 'a' ? gy - b.gy : gx - b.gx; if (u > -0.2 && u < b.L + 0.2 && v > -1.7 && v < b.W + 0.15) return b; } return null; }
   function underDeck(gx, gy) { for (var k in BR) { var b = BR[k], u = b.axis === 'a' ? gx - b.gx : gy - b.gy, v = b.axis === 'a' ? gy - b.gy : gx - b.gx; if (u > 0 && u < b.L && v > -0.3 && v < b.W + 0.3) return b; } return null; }
   function deckZ(b, u) { var rise = b.kind === 'heron' ? 9 : 6; return 6 + Math.round(rise * Math.sin(clamp(u / b.L, 0, 1) * Math.PI)); }
   function lift(K, gx, gy) { var d = onDeck(gx, gy); if (d) return deckZ(d.b, d.u) * 2; return inWater(gx, gy) ? -8 : 0; }
@@ -231,7 +233,7 @@
       else { K.zsay(z, 'The fountain burbles, considers, and spits a tiny damp card back out at your feet: "I.O.U. ONE (1) LUCK. NO RUSH. - THE FOUNTAIN." Someone named Pim would be proud.'); K.egg('fountain-rupee'); }
     } });
     // the royal gondola, moored and empty
-    S.royal = K.put('royal', VA.gondola('royal', true), L.royal.gx, L.royal.gy, K.depth(L.royal.gx, L.royal.gy) + 1);
+    S.royal = K.put('royal', VA.gondola('royal', -1), L.royal.gx, L.royal.gy, K.depth(L.royal.gx, L.royal.gy) + 1);   // v33.1: moored along the canal, prow to the palace
     var rp = K.iso(L.royal.gx, L.royal.gy); K.zone('royal', rp.x, rp.y - 30, 80, 50, { label: 'The royal gondola', pri: 4, lines: ['The royal gondola, moored at the head of the canal: purple and gold, a little gold crown on the canopy, cushions plumped. Empty. A small sign on the seat: "THE DUCHESS IS OUT. AT SEA. AGAIN."', 'The cushions in the royal gondola are perfectly dry. Everything else in Velmarrow is wet. You wonder how.'] });
     // the statue under the canal (egg: winks in the evening)
     var STA = VA.statue(); S.statue = K.creature('statue', STA, L.statue.gx, L.statue.gy); S.statue.img.setAlpha(0.5).setDepth(-700); S.statue.zh = 20;
@@ -274,8 +276,8 @@
     for (var y = 0; y < K.gh; y += 1) for (var x = 0; x < K.gw; x += 1) { var X = X0 + x + 0.5, Y = Y0 + y + 0.5, u = Y / 16 + X / 32, v = Y / 16 - X / 32; if (inSide(u, v) && u > -0.3) { var q = (y * K.gw + x) * 4, hh = K.IA.h2(x, y); d[q] = 200 + hh * 30; d[q + 1] = 216 + hh * 24; d[q + 2] = 236; d[q + 3] = hh < 0.04 ? 255 : 170; } }
     ig.putImageData(id, 0, 0); S.ice = K.reg(sc.add.image(B.x, B.y, K.tex('vc-ice', ice.c)).setOrigin(0, 0).setScale(2).setDepth(-1090).setVisible(false));
     // gondolas: Fennimore's, and the Boatman's
-    S.gKeys = { down: K.tex('vc-gon-d', VA.gondola('plain', false).c), up: K.tex('vc-gon-u', VA.gondola('plain', true).c), dd: K.tex('vc-gon-dd', VA.gondola('dark', false).c), du: K.tex('vc-gon-du', VA.gondola('dark', true).c) };
-    var G0 = VA.gondola('plain', false);
+    S.gKeys = { down: K.tex('vc-gon2-d', VA.gondola('plain', 1).c), up: K.tex('vc-gon2-u', VA.gondola('plain', -1).c), dd: K.tex('vc-gon2-dd', VA.gondola('dark', 1).c), du: K.tex('vc-gon2-du', VA.gondola('dark', true).c) };
+    var G0 = VA.gondola('plain', 1);
     S.gon = { img: K.reg(sc.add.image(0, 0, S.gKeys.down).setOrigin(G0.ax / G0.c.width, G0.ay / G0.c.height).setScale(2)), gy: 6, dir: 1, wait: 0 };
     S.dark = { img: K.reg(sc.add.image(0, 0, S.gKeys.dd).setOrigin(G0.ax / G0.c.width, G0.ay / G0.c.height).setScale(2).setAlpha(0)) };
     buildPeople(K); buildCreatures(K);
@@ -395,23 +397,27 @@
       if (g.wait > 0) g.wait -= dt;
       else { g.gy += (back ? -g.dir * 0.6 : g.dir) * dt * 0.0011; if (g.gy > L.stops[1]) { g.gy = L.stops[1]; g.dir = -1; g.wait = 7000; } if (g.gy < L.stops[0]) { g.gy = L.stops[0]; g.dir = 1; g.wait = 7000; } }
     } else { g.gy += (L.stops[1] - g.gy) * Math.min(1, dt * 0.002); g.dir = 1; }
-    var gx = L.gondola[0], gy = g.gy, gp = K.iso(gx, gy), under = underDeck(gx, gy), bob = Math.sin(time * 0.002) * 1.5;
+    var gx = L.gondola[0], gy = g.gy, gp = K.iso(gx, gy), under = behindBridge(gx, gy), bob = Math.sin(time * 0.002) * 1.5;
     var dd = under ? under.depth - 1 : K.depth(gx, gy) + 2;
     g.img.setTexture(g.dir > 0 ? S.gKeys.down : S.gKeys.up).setPosition(gp.x, gp.y + 4 + bob).setDepth(dd).setVisible(S.active);
     f.alpha = clamp(f.alpha + (on ? dt : -dt) / 700, 0, 1);
     if (f.talk > 0) f.talk -= dt;
-    f.x = gx + (g.dir > 0 ? -0.15 : 0.15); f.y = gy - (g.dir > 0 ? 0.9 : -0.9); f.face = g.dir > 0 ? 'down' : 'up'; f.anim = f.talk > 0 ? 'wave' : g.wait > 0 ? 'idle' : 'sweep';
+    // v33.1: Fennimore stands on the stern platform, in the boat, at deck height; under a bridge he crouches
+    var near = under || underDeck(gx, gy + 0.5 * g.dir) || underDeck(gx, gy - 0.5 * g.dir);
+    f.x = gx; f.y = gy - g.dir * 0.48; f.liftAbs = 4 + Math.round(bob); f.face = g.dir > 0 ? 'down' : 'up';
+    f.anim = near ? 'sit' : f.talk > 0 ? 'wave' : g.wait > 0 ? 'idle' : 'sweep';
     f.act = back ? 'Standing very still while the canal goes backwards' : g.wait > 0 ? 'Waiting at the gondola stop, humming' : 'Poling his gondola down the Grand Canal, singing (badly)';
-    K.drawWalker(f, time, under ? (under.depth - 1) - (K.depth(f.x, f.y) + 3) : 0);
+    var uf = behindBridge(f.x, f.y);                    // v33.1: under a bridge, the deck hides him (he ducks)
+    K.drawWalker(f, time, uf ? (uf.depth - 2) - (K.depth(f.x, f.y) + 3 + (f.liftAbs > 0 ? 8 : 0)) : 0);
     // the Boatman: at one of three canal spots by time of day, never two; none in the small hours
     var b = S.who.boatman, spot = null; L.boatman.forEach(function (q) { if (win(t, q.w[0], q.w[1])) spot = q; });
     b.alpha = clamp(b.alpha + (spot ? dt : -dt) / 900, 0, 1);
     if (spot && b.spot !== spot && b.alpha < 0.05) b.spot = spot;
     if (!b.spot) b.spot = spot || L.boatman[0];
-    var bx = b.spot.at[0], by = b.spot.at[1], bp = K.iso(bx, by);
-    S.dark.img.setPosition(bp.x, bp.y + 4 + Math.sin(time * 0.0017) * 1.2).setDepth(K.depth(bx, by) + 2).setAlpha(b.alpha).setVisible(S.active && b.alpha > 0.02);
+    var bx = b.spot.at[0], by = b.spot.at[1], bp = K.iso(bx, by), bb = Math.sin(time * 0.0017) * 1.2;
+    S.dark.img.setPosition(bp.x, bp.y + 4 + bb).setDepth(K.depth(bx, by) + 2).setAlpha(b.alpha).setVisible(S.active && b.alpha > 0.02);
     if (b.talk > 0) b.talk -= dt;
-    b.x = bx + 0.1; b.y = by - 0.7; b.face = 'down'; b.anim = 'idle'; b.act = 'Waiting in a dark gondola, saying nothing';
+    b.x = bx; b.y = by - 0.48; b.liftAbs = 4 + Math.round(bb); b.face = 'down'; b.anim = 'idle'; b.act = 'Waiting in a dark gondola, saying nothing';
     K.drawWalker(b, time);
   }
 
