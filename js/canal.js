@@ -40,7 +40,7 @@
     lamps: [[12.4, 3.0], [12.4, 10.0], [12.4, 13.0], [17.6, 3.2], [17.6, 10.4], [17.6, 13.4], [17.6, 21.0], [12.4, 21.0], [8.6, 13.6], [3.6, 13.6]],
     banners: [[19.2, 6.2], [27.6, 3.2], [11.2, 9.0], [6.6, 17.2], [12.2, 17.4]],
     gondola: [15.0, 1.8, 21.0], stops: [2.6, 20.6],
-    boatman: [{ w: [0.25, 0.45], at: [14.0, 4.4] }, { w: [0.45, 0.70], at: [16.0, 11.8] }, { w: [0.70, 0.95], at: [13.9, 21.2] }],
+    boatman: [{ w: [0.25, 0.45], at: [14.0, 4.4] }, { w: [0.45, 0.70], at: [16.0, 11.8] }, { w: [0.70, 0.82], at: [13.9, 21.2] }],
     cat: [[9.9, 21.2], [23.6, 4.7], [7.0, 5.1], [10.6, 19.9]]
   };
   // the houses: anchor, size, kit options (doors face the road)
@@ -92,7 +92,7 @@
     name: 'Canal', OX: 72000, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'vc', amb: 'north', snow: 0.3, rumour: 'velmarrow-rain',
     BOUNDS: { x: 72000 - 860, y: -380, w: 2040, h: 1380 },
     title: 'Velmarrow · The Grand Canal', role: 'The city that never dries, and never forgets', blurb: 'It is raining. It is always raining. The canals are full to the brim, and not one drop more.',
-    start: { east: [27.4, 5.4], west: [8.0, 9.2] }, tibbsSpan: [0, 1.6],
+    start: { east: [27.4, 5.4], west: [8.0, 9.2], oldq: [4.6, 12.3], gondola: [11.6, 3.7] }, tibbsSpan: [0, 1.6],
     tints: { winter: 0xdce4f4, autumn: 0xffd8b0 },
     lift: lift, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonFn, clear: clear,
     onEnter: function () { if (GW.VelUI && GW.VelUI.show) GW.VelUI.show('canal'); },
@@ -100,7 +100,7 @@
   });
   Canal.layout = L; Canal.inWater = inWater; Canal.inHouse = inHouse; Canal.onDeck = onDeck;
   Canal.ondineOut = function (t) { return ondineOut(t == null ? Canal._state().t : t); };
-  Canal.fennOut = function (t) { return fennOut(t == null ? Canal._state().t : t); };
+  Canal.fennOut = function (t) { var st = Canal._state(); return fennOut(t == null ? (st && st.t != null ? st.t : (RT.scene && RT.scene.timeOfDay) || 0) : t); };
   Canal.bettonyOut = function (t) { return bettonyOut(t == null ? Canal._state().t : t); };
 
   // ---------- ground: wet cobbles, quays, canals with a stone wall on the far side, fountain square, the lagoon in front, haze behind ----------
@@ -135,7 +135,7 @@
   var SIGN_LINES = ['A signpost by the Mesa Gate: THE ROAD (KETTLE ROCK, 1 DAY). And underneath, on a newer board: "GO HOME (IT IS DRY THERE)."'];
   var GATE_LINES = ['The Mesa Gate: two slate-roofed towers and an arch, the heron of Velmarrow over the keystone. Rain runs off the crest in two neat streams, like a fountain that has been asked to be quiet.'];
   var EXITS = {
-    oldq: ['A lane into the Old Quarter. A sign across it: "LANES BEING MADE CROOKEDER. PLEASE BE PATIENT." Somewhere in there, a clock is striking eleven, backwards.'],
+    oldq: ['A lane into the Old Quarter. The old sign, "LANES BEING MADE CROOKEDER", has a new board nailed under it: "FINISHED. MIND THE LEAN."'],
     cath: ['Steps up towards Cathedral Heights. A chain across them: "CLOSED FOR BELL PRACTICE." Far above, a bell rings, stops, and says sorry.'],
     crown: ['The water-gate at the head of the canal, towards the Crown. A sign: "BY INVITATION. YOU ARE NOT INVITED. YET." The "YET" has been added in gold paint.'],
     sunken: ['A stair going down towards the Sunken Ward. The bottom steps are underwater. A sign: "MIND THE WATER. NO, REALLY."']
@@ -191,7 +191,19 @@
     var ep = K.iso(ROAD[0][0] + 0.2, ROAD[0][1]); K.zone('east', ep.x, ep.y - 20, 100, 80, { label: 'Out through the Mesa Gate · back to the Mesas', pri: 4, act: function () { K.hop('east'); } });
     // district exits (not open yet)
     var XN = { oldq: 'To the Old Quarter (not yet open)', cath: 'To Cathedral Heights (closed for bell practice)', crown: 'To the Crown (by invitation)', sunken: 'Down to the Sunken Ward (mind the water)' };
-    Object.keys(L.exits).forEach(function (k, j) { var p = L.exits[k]; K.put('exit-' + k, VA.sign(j + 1), p[0], p[1]); var xp = K.iso(p[0], p[1]); K.zone('exit-' + k, xp.x, xp.y - 40, 60, 60, { label: XN[k], lines: EXITS[k], pri: 4 }); });
+    XN.oldq = 'The lane to the Old Quarter · tap to walk there';
+    Object.keys(L.exits).forEach(function (k, j) {
+      var p = L.exits[k]; K.put('exit-' + k, VA.sign(j + 1), p[0], p[1]); var xp = K.iso(p[0], p[1]);
+      if (k === 'oldq') K.zone('exit-oldq', xp.x, xp.y - 40, 70, 70, { label: XN.oldq, pri: 5, act: function (z) { K.zsay(z, EXITS.oldq[0]); if (GW.OldQ && GW.OldQ.go) GW.OldQ.go('lane'); } });
+      else K.zone('exit-' + k, xp.x, xp.y - 40, 60, 60, { label: XN[k], lines: EXITS[k], pri: 4 });
+    });
+    // v33: Fennimore's stop at the head of the canal: a ride to the Old Quarter while he is out on the water
+    K.put('ridesign', VA.sign(7), 12.3, 2.3); var rsp = K.iso(12.3, 2.3);
+    K.zone('ride', rsp.x, rsp.y - 40, 60, 60, { label: 'Gondola stop · a ride to the Old Quarter', pri: 5, act: function (z) {
+      if (!fennOut(S.t)) { K.zsay(z, 'Fennimore\'s gondola stop: "RIDES TO THE OLD QUARTER, WHEN I AM UP. - F." He is not up. He is in his hammock at the Guild, singing in his sleep.'); return; }
+      K.zsay(z, 'You wave. Fennimore poles over, singing, and holds the gondola steady for you. "The Old Quarter? Lovely. Nine verses. Sit tight."');
+      if (GW.OldQ && GW.OldQ.go) GW.OldQ.go('gondola');
+    } });
     // the bridges
     S.bridges = {};
     Object.keys(BR).forEach(function (k) {
@@ -251,7 +263,7 @@
     L.banners.forEach(function (p) { K.put('banner', VA.banner(), p[0], p[1]); });
     // rain over everything (sleet in winter), ripples on the water, mist in the morning
     var B = K.BOUNDS; S.rainKeys = [0, 1, 2].map(function (f) { return K.tex('vc-rain' + f, MA.rain(f, 170, 220).c); }); S.rain = [];
-    for (var ry = B.y - 100; ry < B.y + B.h; ry += 440) for (var rx = B.x; rx < B.x + B.w + 340; rx += 340) S.rain.push(K.reg(sc.add.image(rx, ry, S.rainKeys[0]).setOrigin(0.5, 0).setScale(2).setDepth(K.DEPTH.glow - 21).setAlpha(0.5)));
+    for (var ry = B.y - 100; ry < B.y + B.h; ry += 440) for (var rx = B.x; rx < B.x + B.w + 340; rx += 340) S.rain.push(K.reg(sc.add.image(rx, ry, S.rainKeys[0]).setOrigin(0.5, 0).setScale(2).setDepth(K.DEPTH.glow - 21).setAlpha(0.22)));
     S.ripKeys = [0, 1, 2].map(function (f) { return K.tex('vc-ripple' + f, VA.ripple(f).c); }); S.ripples = [];
     var rr = K.IA.rng(7272);
     for (i = 0; i < 36; i++) { var p = ripSpot(rr); S.ripples.push({ img: K.reg(sc.add.image(0, 0, S.ripKeys[0]).setScale(2).setDepth(-660).setAlpha(0.7)), gx: p[0], gy: p[1], t: rr() * 900 }); }
@@ -430,7 +442,7 @@
   function tickWorld(K, dt, time) {
     var S = K.S, t = S.t, nk = K.sstep(0.35, 0.8, S.night), winter = K.season() === 'winter', back = backwards(t);
     var fr = Math.floor(time / (winter ? 160 : 80)) % 3;
-    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.6 : 0.5) * (1 - 0.45 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
+    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.28 : 0.22) * (1 - 0.4 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
     S.ripples.forEach(function (r) {
       r.t += dt; var k = Math.floor(r.t / 220);
       if (k > 2) { r.t = 0; k = 0; var p = ripSpot(S.ripRng); r.gx = p[0]; r.gy = p[1]; }

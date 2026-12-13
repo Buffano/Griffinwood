@@ -18,7 +18,8 @@
     { id: 'backwards-canal', open: 32, t: 'The Canal Runs Backwards', l: 'For a minute every afternoon the Grand Canal flows the wrong way, and the gondoliers stand very still and let it. Something, somewhere, is being adjusted.', h: 'Watch the Grand Canal a little after the middle of the afternoon.' },
     { id: 'underwater-bell', open: 32, t: 'A Bell Under the Water', l: 'At midnight a soft bell rings from under the Grand Canal. Somebody down there is keeping time.', h: 'Listen to the canal at midnight.' },
     { id: 'crown-keyhole', open: 32, t: 'The Keyhole Crown', l: 'In the post office hangs a portrait of the Duchess in her crown. The blue stone is painted exactly like a keyhole. The painter was very particular about that.', h: 'Look at the portraits indoors.' },
-    { id: 'slot-5', open: 33 }, { id: 'slot-6', open: 33 }, { id: 'slot-7', open: 34 }, { id: 'slot-8', open: 34 },
+    { id: 'clocks-canal', open: 33, t: 'The Clocks Keep Time With the Water', l: 'For one minute every afternoon the backwards clocks of the Old Quarter run forwards: the very minute the Grand Canal runs backwards. "The water and the clocks keep each other honest," says Tockwell Pell.', h: 'Watch the clock tower (or the clock shop) at the minute the canal turns round.' },
+    { id: 'old-map', open: 33, t: 'The Old Map', l: 'In the Leaning Bookshop, a map of Velmarrow three hundred years old. The water is drawn far higher. Over the Sunken Ward someone has inked a small crown, with a keyhole where its stone should be.', h: 'Look at the maps in the bookshop.' }, { id: 'slot-7', open: 34 }, { id: 'slot-8', open: 34 },
     { id: 'slot-9', open: 35 }, { id: 'slot-10', open: 35 }, { id: 'slot-11', open: 36 }, { id: 'slot-12', open: 36 }
   ];
   var KEY = 'griffinwood-mystery-v1';
@@ -56,10 +57,20 @@
     { id: 'cathedral', name: 'The Cathedral', icon: '⌂', open: false, note: 'Bell practice' },
     { id: 'market', name: 'The Market', icon: '⚖', open: true, here: 'canal' },
     { id: 'canals', name: 'The Canals', icon: '⚓', open: true, here: 'canal' },
-    { id: 'oldq', name: 'The Old Quarter', icon: '☘', open: false, note: 'Being made crookeder' }
+    { id: 'oldq', name: 'The Old Quarter', icon: '☘', open: true, here: 'oldq' }
   ];
   UI.DISTRICTS = DISTRICTS;
   var el = null, folded = false, cur = null;
+  // v33: districts you have been to (the panel only travels to those)
+  var VKEY = 'griffinwood-velmarrow-visited-v1';
+  function visited() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function visit(d) { var v = visited(); if (v[d]) return; v[d] = true; try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  var MAPOF = { canal: 'Canal', oldq: 'OldQ' }, HOW = { 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'] };
+  function travel(to) {
+    var RT = GW.RoadTrip; if (!RT || !RT.hopTo || !cur || cur === to) return;
+    var h = HOW[cur + '>' + to] || [null, 'east']; RT.hopTo(MAPOF[cur], MAPOF[to], h[0], h[1]);
+  }
+  UI.travel = travel; UI.visited = visited;
   function css() {
     if (document.getElementById('gw-velui-css')) return;
     var s = document.createElement('style'); s.id = 'gw-velui-css';
@@ -93,14 +104,14 @@
     if (!el) return;
     var list = el.querySelector('.list'); list.innerHTML = '';
     DISTRICTS.forEach(function (d) {
-      var here = d.here === cur;
-      list.appendChild(row(d.icon, d.name, here ? 'here' : d.open ? '' : d.note, here ? 'here' : d.open ? '' : 'off', d.open && !here ? function () { /* travel between visited districts, from v33 */ } : null));
+      var here = d.here === cur, been = d.open && visited()[d.here];
+      list.appendChild(row(d.icon, d.name, here ? 'here' : !d.open ? d.note : been ? 'go' : 'not visited', here ? 'here' : been ? '' : 'off', been && !here ? function () { travel(d.here); } : null));
     });
     list.appendChild(row('?', 'Secrets…', (GW.Mystery ? GW.Mystery.count() : 0) + ' / 12', '', function () { if (GW.Journal && GW.Journal.open) GW.Journal.open('mystery'); }));
-    list.appendChild(row('←', 'The Road', 'Kettle Rock', '', function () { if (GW.RoadTrip && GW.RoadTrip.hop) GW.RoadTrip.hop('Canal', 'east'); }));
-    list.appendChild(row('⌂', 'Go home', 'Griffinwood', '', function () { if (GW.Canal && GW.Canal.leave) GW.Canal.leave(); }));
+    list.appendChild(row('←', 'The Road', 'Kettle Rock', '', function () { if (GW.RoadTrip && GW.RoadTrip.hop) GW.RoadTrip.hop(MAPOF[cur] || 'Canal', 'east'); }));
+    list.appendChild(row('⌂', 'Go home', 'Griffinwood', '', function () { var M = GW[MAPOF[cur] || 'Canal']; if (M && M.leave) M.leave(); }));
   }
-  UI.show = function (district) { safe(function () { cur = district; if (!build()) return; el.style.display = ''; render(); UI._n = GW.Mystery ? GW.Mystery.count() : 0; }); };
+  UI.show = function (district) { safe(function () { cur = district; visit(district); if (!build()) return; el.style.display = ''; render(); UI._n = GW.Mystery ? GW.Mystery.count() : 0; }); };
   UI.hide = function () { safe(function () { cur = null; if (el) el.style.display = 'none'; }); };
   UI.tick = function () { if (!el || el.style.display === 'none') return; var n = GW.Mystery ? GW.Mystery.count() : 0; if (n !== UI._n) { UI._n = n; safe(render); } };
   UI.visible = function () { return !!(el && el.style.display !== 'none'); };

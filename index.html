@@ -104,6 +104,7 @@
 <script src="js/mesa.js"></script>
 <script src="js/velmarrow-art.js"></script>
 <script src="js/canal.js"></script>
+<script src="js/oldquarter.js"></script>
 <script src="js/velmarrow-ui.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
@@ -123,6 +124,7 @@
 <script src="js/interior-ranch.js"></script>
 <script src="js/interior-caravan.js"></script>
 <script src="js/interior-velmarrow.js"></script>
+<script src="js/interior-velmarrow2.js"></script>
 <script src="js/interior-barracks.js"></script>
 <script src="js/interior-dungeon.js"></script>
 <script src="js/interior-dungeon3.js"></script>
@@ -371,7 +373,15 @@ const EGGS = [
   {id:'fountain-rupee', room:'canal', label:'An IOU for one luck from the heron fountain, in return for the idea of a rupee.'},
   {id:'letter-for-you', room:'velmarrow-post', label:'A letter in your own handwriting, addressed to you, redirected nine times: "Wish you were here."'},
   {id:'driest-cake', room:'velmarrow-cake', label:'The driest cake in Velmarrow, under its glass dome at the Dry Slice. Do not tell anyone. They will queue.'},
-  {id:'gondolier-song', room:'velmarrow-guild', label:'Fennimore\'s gondolier song, all nine verses: "...and the water never rises, and the water never tells."'}
+  {id:'gondolier-song', room:'velmarrow-guild', label:'Fennimore\'s gondolier song, all nine verses: "...and the water never rises, and the water never tells."'},
+  // v33: Velmarrow, the Old Quarter
+  {id:'tower-forwards', room:'oldq', label:'The backwards clock tower in Crooked Square going forwards, just for a moment, and the whole square looking up.'},
+  {id:'gossip-arch', room:'oldq', label:'What Widow Pruett and Mrs Haddow said about you, under the Gossip arch on Lean Street. Nice, and true.'},
+  {id:'regret-steps', room:'oldq', label:'The top of the Steps of Mild Regret, where you remembered exactly why you came up. Then came back down.'},
+  {id:'lamp-chat', room:'oldq', label:'Nib the lamplighter, chatting so long that the lamp he had just lit went out again.'},
+  {id:'cousin-letter', room:'velmarrow-clocks', label:'Cogsworthy Pell\'s letter and Tockwell Pell\'s reply, written backwards, saying the same thing. Regards to Tuesday.'},
+  {id:'raining-umbrella', room:'velmarrow-umbrellas', label:'The Homesick, Mabel Gamp\'s best seller: an umbrella that rains on you, indoors.'},
+  {id:'drying-book', room:'velmarrow-books', label:'"How to Stay Dry: A Complete Guide", the wettest book on the Leaning Bookshop\'s drying line.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
@@ -540,6 +550,7 @@ class Village extends Phaser.Scene {
         if (GW.Flats) try { GW.Flats.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('flats', e); }   // v31
         if (GW.Mesa) try { GW.Mesa.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('mesa', e); }
 if (GW.Canal) try { GW.Canal.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('canal', e); }   // v32
+if (GW.OldQ) try { GW.OldQ.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('oldq', e); }   // v33
       } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
@@ -651,10 +662,10 @@ if (GW.Canal) try { GW.Canal.install(scene, { getTime: () => scene.timeOfDay, is
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
     const onForest = (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active()); // v26/v27: nobody lives in the Old Wood or the Sunken Garden (yet)
-    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active();   // v31, v32
-    const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa || onCanal;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
+    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active(), onOldQ = GW.OldQ && GW.OldQ.active && GW.OldQ.active();   // v31, v32, v33
+    const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa || onCanal || onOldQ;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
     const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest || onRoad) ? [] : GW.Activities.list().filter(p => !p.hidden);
-    if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : onCanal ? GW.Canal : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
+    if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : onCanal ? GW.Canal : onOldQ ? GW.OldQ : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
@@ -685,6 +696,7 @@ if (GW.Canal) try { GW.Canal.install(scene, { getTime: () => scene.timeOfDay, is
     if (GW.Flats) { try { GW.Flats.update(time, delta); } catch (e) {} }     // v31
     if (GW.Mesa) { try { GW.Mesa.update(time, delta); } catch (e) {} }
     if (GW.Canal) { try { GW.Canal.update(time, delta); } catch (e) {} }     // v32
+    if (GW.OldQ) { try { GW.OldQ.update(time, delta); } catch (e) {} }       // v33
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }

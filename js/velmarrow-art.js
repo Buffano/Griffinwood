@@ -44,7 +44,7 @@
     ia(); o = o || {};
     var key = 'house' + JSON.stringify(o);
     return once(key, function () {
-      var A1 = o.A || 2, B1 = o.B || 1.6, FL = o.floors || 2, WALL = 6 + FL * 18, seed = o.seed || 1, rf = o.roof || 'steep';
+      var A1 = o.A || 2, B1 = o.B || 1.6, FL = o.floors || 2, WALL = 6 + FL * 18, seed = o.seed || 1, rf = o.roof || 'steep', LN = o.lean || 0;
       var Wr = RAMP[o.wall || 'stone'], Rr = RAMP[o.roofRamp || 'slate'], lit = o.lit == null ? 0.6 : o.lit;
       var RH = rf === 'steep' ? 26 + B1 * 4 : rf === 'mansard' ? 18 : rf === 'spire' ? 40 : 22;
       function roofTop(a, b) {
@@ -62,6 +62,7 @@
       }
       function solid(a, b, z) {
         if (z < 0) return 0;
+        a -= LN * z;                                    // v33: the Old Quarter's houses lean
         var inA = a > 0 && a < A1, inB = b > 0 && b < B1;
         // chimney and spire tip
         if (Math.abs(a - A1 * 0.75) < 0.07 && Math.abs(b - B1 * 0.3) < 0.07 && z < WALL + RH * 0.8 + 6 && z >= WALL) return 5;
@@ -83,6 +84,7 @@
         return 1;
       }
       function color(a, b, z, face, m, top) {
+        a -= LN * z;
         var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
         if (m === 3) { var tile = (Math.floor(z / 3) + Math.floor((face === 'L' ? a : b) * 8)) % 2; return sh(Rr, top ? 'T' : face, tile ? -0.25 : 0.1, hx, hy); }
         if (m === 4) { var lw = h2(Math.floor(a * 4) + seed * 7, Math.floor(b * 4) + Math.floor(z / 18) * 3) < lit; return Math.floor((face === 'L' ? a : b) * 20) % 5 === 0 ? 0x2a2234 : windowCol(seed + Math.floor(z / 18), lw); }
@@ -90,7 +92,7 @@
         if (m === 6) return RAMP.gold[3];
         if (m === 7) return 0x2a2a34;
         if (m === 8) return z === 14 || Math.abs((face === 'L' ? a : b) - (o.door != null ? o.door : o.doorA)) < 0.02 ? 0x1a1018 : sh([0x3a2418, 0x5a3420, 0x7a4a2c, 0x9a643c, 0xb8804e], face, 0, hx, hy);
-        if (m === 9) return z === 16 || z === 21 ? RAMP.gold[2] : o.shop === 'post' ? 0x3a5a9a : o.shop === 'cake' ? 0xc85a7a : 0x2a6a6a;
+        if (m === 9) return z === 16 || z === 21 ? RAMP.gold[2] : ({ post: 0x3a5a9a, cake: 0xc85a7a, clocks: 0x6a4a1a, umbrella: 0x3a6a9a, books: 0x5a2a3a })[o.shop] || 0x2a6a6a;
         // walls: dressed stone courses or plaster, a dark waterline band low down, moss creeping up the base
         var course = z % 6 === 0, base = z < 4;
         var dv = (course ? -0.35 : 0) + (base ? -0.5 : 0) + (h2(hx, hy) - 0.5) * 0.25;
@@ -99,7 +101,7 @@
         if (z === WALL - 1 || z === WALL - 2) return sh(RAMP.pale, face, 0.1, hx, hy);        // cornice
         return sh(Wr, top ? 'T' : face, dv, hx, hy);
       }
-      var out = IA.vox({ a0: -0.15, a1: A1 + 0.15, b0: -0.15, b1: B1 + 0.25, zmax: WALL + RH + 12, solid: solid, color: color, outline: OUT });
+      var ZM = WALL + RH + 12, out = IA.vox({ a0: -0.15 + Math.min(0, LN * ZM), a1: A1 + 0.15 + Math.max(0, LN * ZM), b0: -0.15, b1: B1 + 0.25, zmax: ZM, solid: solid, color: color, outline: OUT });
       out.door = o.door != null ? { a: o.door, b: B1 } : o.doorA != null ? { a: A1, b: o.doorA } : null; out.H = WALL; out.A = A1; out.B = B1;
       return out;
     });
@@ -375,6 +377,187 @@
         IA.outlinePx(o, 0x3a3448); return { c: o.c, ax: 10, ay: 17 };
       }
       return { frames: { sit: [fr('sit', 0), fr('sit', 1)], walk: [fr('walk', 0), fr('walk', 1)] } };
+    });
+  };
+
+  // ================================================================== v33: the Old Quarter
+  // the backwards clock tower: a tall square tower, a clock face on the +b face, a lantern stage and a pointed roof. .face = { a, b, z } of the clock's centre
+  VA.tower = function () {
+    ia(); return once('vtower', function () {
+      var A1 = 1.4, B1 = 1.4, H = 124, RH = 36, FZ = 92, FR = 0.42;
+      function solid(a, b, z) {
+        if (z < 0) return 0;
+        var inA = a > 0 && a < A1, inB = b > 0 && b < B1;
+        if (z >= H) { var e = Math.min(a + 0.08, A1 + 0.08 - a, b + 0.08, B1 + 0.08 - b), rt = H + RH * clamp(e / (A1 / 2 + 0.08), 0, 1); if (a > -0.08 && a < A1 + 0.08 && b > -0.08 && b < B1 + 0.08 && z < rt + 1 && z >= rt - 2) return 3; if (Math.abs(a - A1 / 2) < 0.04 && Math.abs(b - B1 / 2) < 0.04 && z >= H + RH - 1 && z < H + RH + 10) return 6; return 0; }
+        if (!inA || !inB) return 0;
+        if (z >= H - 14 && z < H - 2 && !(a < 0.12 || a > A1 - 0.12 || b < 0.12 || b > B1 - 0.12)) return 0;
+        if (z >= H - 14 && z < H - 2) { var u = (a < 0.12 || a > A1 - 0.12) ? b : a; if (Math.abs(u - A1 / 2) < 0.3) return Math.abs(u - A1 / 2) < 0.1 && z < H - 6 ? 10 : 0; }   // the open bell stage, a little bell inside
+        if (b > B1 - 0.1 && Math.hypot(a - A1 / 2, (z - FZ) / 26) < FR) return Math.hypot(a - A1 / 2, (z - FZ) / 26) > FR - 0.05 ? 6 : 9;   // the clock face
+        if (a > A1 - 0.1 && Math.hypot(b - B1 / 2, (z - FZ) / 26) < FR) return Math.hypot(b - B1 / 2, (z - FZ) / 26) > FR - 0.05 ? 6 : 9;
+        if (b > B1 - 0.1 && Math.abs(a - A1 / 2) < 0.18 && z < 16) return 8;                                     // the door
+        if (z === H - 15 || z === H - 16 || z === 40 || z === 41) return 4;
+        return 1;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 6) return RAMP.gold[3];
+        if (m === 9) return 0xf4e8c4;
+        if (m === 10) return RAMP.gold[2];
+        if (m === 8) return sh([0x3a2418, 0x5a3420, 0x7a4a2c, 0x9a643c, 0xb8804e], face, 0, hx, hy);
+        if (m === 4) return sh(RAMP.pale, face, 0.2, hx, hy);
+        return sh(RAMP.ochre, top ? 'T' : face, (z % 6 === 0 ? -0.35 : 0) + (z < 4 ? -0.5 : 0) + (h2(hx, hy) - 0.5) * 0.2, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.12, a1: A1 + 0.12, b0: -0.12, b1: B1 + 0.12, zmax: H + RH + 12, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.face = { a: A1 / 2, b: B1, z: FZ }; o.faceR = { a: A1, b: B1 / 2, z: FZ }; o.H = H; return o;
+    });
+  };
+  // a clock hand (hour or minute), drawn upright so Phaser can turn it
+  VA.hand = function (long) {
+    ia(); return once('vhand' + !!long, function () {
+      var L0 = long ? 10 : 7, o = IA.cnv(4, L0 * 2 + 2), g = o.g;
+      R(g, 1, 1, 2, L0 + 1, 0x1a1420); P(g, 1, L0 + 1, 0x1a1420);
+      return { c: o.c, ax: 2, ay: L0 + 1 };
+    });
+  };
+  // an archway over a lane (the Gossip): two leaning walls meeting overhead, plaster with a lantern. Spans b; the lane runs along a
+  VA.arch = function (B1) {
+    ia(); B1 = B1 || 2.0; return once('varch' + B1, function () {
+      var T = 0.45, H = 64;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > 0.7 || b < 0 || b > B1) return 0;
+        var side = b < T || b > B1 - T, k = (b - B1 / 2) / (B1 / 2 - T), arc = 30 + 14 * Math.sqrt(Math.max(0, 1 - k * k));
+        if (side) return z < H ? (z > 34 && z < 44 && Math.abs(a - 0.35) < 0.12 && (b < 0.1 || b > B1 - 0.1) ? 4 : 1) : (z < H + 10 ? 3 : 0);
+        if (z >= arc && z < H) return Math.abs(b - B1 / 2) < 0.1 && z < arc + 3 ? 6 : 1;
+        if (z >= H && z < H + 6 + 6 * (1 - Math.abs(k))) return 3;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 3 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 4) return WIN[1];
+        if (m === 6) return 0xffd890;
+        return sh(b < B1 / 2 ? RAMP.rose : RAMP.plum, top ? 'T' : face, (z < 4 ? -0.5 : 0) + (h2(hx, hy) - 0.5) * 0.25, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: 0.75, b0: -0.05, b1: B1 + 0.05, zmax: H + 16, solid: solid, color: color, outline: OUT });
+      o.B = B1; return o;
+    });
+  };
+  // the Steps of Mild Regret: a stone stair rising along a, with a little landing and a lamp at the top
+  VA.steps = function (L0) {
+    ia(); L0 = L0 || 2.4; return once('vsteps' + L0, function () {
+      var W = 0.9, N = 10, TOP = N * 4;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > L0 + 0.6 || b < 0 || b > W) return 0;
+        var top = a > L0 ? TOP : Math.floor(a / L0 * N + 1) * 4;
+        if (z < top) return (b < 0.08 || b > W - 0.08) ? 2 : 1;
+        if (a > L0 + 0.3 && b < 0.12 && z < TOP + 26) return z > TOP + 20 ? 6 : 7;
+        if ((b < 0.08 || b > W - 0.08) && z < top + 5) return 2;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 6) return 0xffd890; if (m === 7) return 0x2a2a34;
+        if (m === 2) return sh(RAMP.pale, top ? 'T' : face, -0.1, hx, hy);
+        return sh(RAMP.stone, top ? 'T' : face, (z % 4 === 3 ? 0.25 : -0.05) + (h2(hx, hy) < 0.1 ? -0.4 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: L0 + 0.65, b0: -0.05, b1: W + 0.05, zmax: TOP + 30, solid: solid, color: color, outline: OUT });
+      o.L = L0; o.W = W; o.TOP = TOP; return o;
+    });
+  };
+  // the well in Crooked Square: round stone kerb, a little slate roof on two posts, a bucket
+  VA.well = function () {
+    ia(); return once('vwell', function () {
+      function solid(a, b, z) {
+        if (z < 0) return 0;
+        var d = Math.hypot(a - 0.6, b - 0.6);
+        if (d < 0.55 && d > 0.38 && z < 10) return 1;
+        if (d <= 0.38 && z < 2) return 2;
+        if ((Math.abs(a - 0.6) < 0.05) && Math.abs(Math.abs(b - 0.6) - 0.5) < 0.05 && z < 34) return 4;
+        if (z >= 34 && z < 40) { var k = Math.abs(b - 0.6) / 0.7; if (Math.abs(a - 0.6) < 0.45 && k < 1 && z < 40 - k * 6 && z >= 37 - k * 6) return 3; }
+        if (Math.abs(a - 0.6) < 0.06 && Math.abs(b - 0.6) < 0.06 && z >= 14 && z < 20) return 5;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 2) return 0x1a2a44; if (m === 3) return sh(RAMP.slate, top ? 'T' : face, 0, hx, hy); if (m === 4) return 0x4a3020; if (m === 5) return 0x7a5232;
+        return sh(RAMP.stone, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0) + (h2(hx, hy) < 0.2 ? -0.3 : 0), hx, hy);
+      }
+      return IA.vox({ a0: -0.05, a1: 1.25, b0: -0.05, b1: 1.25, zmax: 44, solid: solid, color: color, outline: OUT });
+    });
+  };
+  // a washing line strung high across a lane, shirts and socks pegged on it
+  VA.washing = function (seed) {
+    ia(); return once('vwash' + seed, function () {
+      var o = IA.cnv(86, 30), g = o.g, i, C = [0xf4f0e8, 0xc85a7a, 0x3a6a9a, 0xe0bc54, 0x6a8a5a, 0x8a5aa8];
+      for (i = 0; i < 84; i++) P(g, 1 + i, 4 + Math.round(Math.sin(i / 84 * Math.PI) * 6), 0x3a3448);
+      for (i = 0; i < 7; i++) { var x = 6 + i * 11 + ((seed * 3 + i) % 3), y = 5 + Math.round(Math.sin(x / 84 * Math.PI) * 6), c = C[(seed + i * 2) % C.length], k = (seed + i) % 3;
+        if (k === 0) { R(g, x, y, 7, 9, c); R(g, x - 2, y, 2, 4, c); R(g, x + 7, y, 2, 4, c); }
+        else if (k === 1) { R(g, x, y, 3, 8, c); R(g, x, y + 7, 5, 2, c); }
+        else { R(g, x, y, 8, 6, c); R(g, x, y + 6, 3, 5, c); R(g, x + 5, y + 6, 3, 5, c); }
+        P(g, x + 1, y - 1, 0x8a6a3a); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 43, ay: 28 };
+    });
+  };
+  // Mabel Gamp's umbrella rack: odd umbrellas on a stand (one for sun, one upside down, one with a fish)
+  VA.umbrellas = function () {
+    ia(); return once('vumbrack', function () {
+      var o = IA.cnv(46, 50), g = o.g, i, U = [0xe0bc54, 0x5a2a7a, 0x3a6a9a, 0xd8483f, 0x2a6a4a];
+      R(g, 4, 34, 38, 3, 0x5a3420); R(g, 6, 37, 2, 11, 0x4a2a18); R(g, 38, 37, 2, 11, 0x4a2a18);
+      for (i = 0; i < 5; i++) { var x = 8 + i * 8, up = i === 3; R(g, x, 16, 1, 18, 0x2a2a2a); if (up) { disc(g, x, 32, 5, 3, U[i]); R(g, x - 5, 32, 10, 1, 0x1a1420); } else { disc(g, x, 14 - (i % 2) * 3, 6, 3, U[i]); R(g, x - 6, 15 - (i % 2) * 3, 12, 1, 0x1a1420); } }
+      disc(g, 16, 11, 2, 2, 0xfff0a0);                                              // a tiny sun painted on the sun umbrella
+      disc(g, 40, 9, 3, 1, 0xa8b8c8); P(g, 42, 9, 0x1a1a20);                         // a fish, riding on the last one
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 23, ay: 48 };
+    });
+  };
+  // the Gossip: a neighbour leaning out of a window with a flower box. k: 0 (Widow Pruett) or 1 (Mrs Haddow); f: 0 still, 1 talking
+  VA.gossip = function (k, f) {
+    ia(); return once('vgossip' + k + f, function () {
+      var o = IA.cnv(26, 26), g = o.g, skin = k ? 0xe8b890 : 0xd8a888, hair = k ? 0x8a5a3a : 0xd0d0d8, dress = k ? 0x2a6a6a : 0x6a3a5a, dx = k ? -1 : 1;
+      R(g, 2, 2, 22, 18, 0x2a2234); R(g, 3, 3, 20, 16, 0xffd890);
+      R(g, 8, 10, 10, 9, dress); disc(g, 13 + dx, 7, 4, 4, skin); disc(g, 13 + dx, 4, 4, 2, hair); P(g, 12 + dx * 2, 7, 0x2a1a20);
+      if (f) R(g, 13 + dx * 3, 9, 2, 1, 0x8a3a3a); else P(g, 13 + dx * 3, 9, 0x8a3a3a);
+      R(g, 18 * (k ? 0 : 1) + (k ? 3 : 0), 12, 4, 2, skin);                          // an elbow on the sill
+      R(g, 1, 19, 24, 5, 0x6a4028); for (var i = 0; i < 6; i++) disc(g, 4 + i * 4, 18, 2, 2, [0xd8483f, 0xf0cc30, 0xc85a7a][i % 3]);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 25 };
+    });
+  };
+  // Nib's lamplighting pole
+  VA.pole = function () {
+    ia(); return once('vpole', function () {
+      var o = IA.cnv(8, 56), g = o.g; R(g, 3, 6, 1, 48, 0x6a4a2a); R(g, 2, 2, 3, 5, 0x3a3a40); P(g, 3, 3, 0xffc050); P(g, 3, 1, 0xffe8a0);
+      return { c: o.c, ax: 3, ay: 54 };
+    });
+  };
+  // creatures: Tick Pigeons, Gutter Newts, Inkfish
+  VA.pigeon = function () {
+    ia(); return once('vpigeon', function () {
+      return { frames: { coo: [0, 1].map(function (f) {
+        var o = IA.cnv(14, 12), g = o.g;
+        disc(g, 7, 7, 4, 3, 0x8a8aa0); disc(g, f ? 10 : 9, 4, 2, 2, 0x9a9ab0); P(g, f ? 11 : 10, 3, 0x1a1a20); P(g, f ? 12 : 11, 4, 0xd8a040);
+        R(g, 6, 6, 3, 1, 0x6a8a7a); R(g, 2, 7, 3, 2, 0x6a6a80); R(g, 6, 10, 1, 2, 0xd87a60); R(g, 8, 10, 1, 2, 0xd87a60);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 7, ay: 11 };
+      }) } };
+    });
+  };
+  VA.newt = function () {
+    ia(); return once('vnewt', function () {
+      return { frames: { ride: [0, 1].map(function (f) {
+        var o = IA.cnv(12, 14), g = o.g;
+        R(g, 5, 3, 2, 8, 0xe86a20); R(g, 4, 2, 4, 2, 0xf08a30); P(g, 4, 2, 0x1a1a10); P(g, 7, 2, 0x1a1a10);
+        R(g, 3 + f, 5, 1, 2, 0xe86a20); R(g, 8 - f, 5, 1, 2, 0xe86a20); R(g, 3 + (1 - f), 9, 1, 2, 0xe86a20); R(g, 8 - (1 - f), 9, 1, 2, 0xe86a20); R(g, 6, 11, 1, 2, 0xd85a18);
+        IA.outlinePx(o, 0x3a1a10); return { c: o.c, ax: 6, ay: 13 };
+      }) } };
+    });
+  };
+  VA.inkfish = function () {
+    ia(); return once('vinkfish', function () {
+      return { frames: { swim: [0, 1].map(function (f) {
+        var o = IA.cnv(40, 14), g = o.g, i;
+        for (i = 0; i < 26; i++) P(g, 2 + i, 7 + Math.round(Math.sin((i + f * 3) * 0.6) * 3), i % 4 === 0 ? 0x2a2a48 : 0x1a1a34);   // the curly trail, like handwriting
+        disc(g, 32, 7, 4, 2, 0x1a1a2a); R(g, 27 + f, 5, 2, 5, 0x1a1a2a); P(g, 34, 6, 0x8aa4c8);
+        return { c: o.c, ax: 32, ay: 7 };
+      }) } };
     });
   };
 })();

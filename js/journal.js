@@ -214,6 +214,13 @@
     'letter-for-you': { t: 'Redirected Nine Times', r: ['Every letter in the city is stamped twice.', 'Somewhere in the sorting, one has your name on it.'] },
     'driest-cake': { t: 'The Driest Thing in Velmarrow', r: ['Under glass, in the rainiest city, something stays perfectly dry.', 'Tap the dome three times.'] },
     'gondolier-song': { t: 'Badly and Proudly', r: ['The gondoliers keep a hammock, a map and a song.', 'Ask the otter to sing it, all the way through.'] },
+    'tower-forwards': { t: 'The Right Way Round', r: ['In Crooked Square, a tower that tells the time backwards.', 'Tap it three times, and watch everyone look up.'] },
+    'gossip-arch': { t: 'Nice, and True', r: ['Two houses lean together over Lean Street to talk.', 'Stand under them twice, and listen to what they say about you.'] },
+    'regret-steps': { t: 'Now, What Were We Doing?', r: ['A stair that people climb halfway, then come back down.', 'Climb it three times to reach the top.'] },
+    'lamp-chat': { t: 'Lit, and Out Again', r: ['At dusk, a hedgehog lights the lamps, one by one.', 'Talk to him three times. The lamp will not wait.'] },
+    'cousin-letter': { t: 'Regards to Tuesday', r: ['Two cousins, wound by the same hand, in opposite directions.', 'Read what they pinned to the clockmaker\'s wall.'] },
+    'raining-umbrella': { t: 'The Homesick', r: ['An umbrella shop with very unusual stock.', 'Open the one in the window, three times.'] },
+    'drying-book': { t: 'Chapter One', r: ['In the leaning bookshop, books hang on a line like washing.', 'Unpeg the wettest one, and read its title.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -418,6 +425,13 @@
     { id: 'letter-for-you', room: 'velmarrow-post', label: 'A letter addressed to you, redirected nine times.' },
     { id: 'driest-cake', room: 'velmarrow-cake', label: 'The driest cake in Velmarrow, under its glass dome.' },
     { id: 'gondolier-song', room: 'velmarrow-guild', label: 'Fennimore\'s gondolier song, all the way through, badly and proudly.' },
+    { id: 'tower-forwards', room: 'oldq', label: 'The backwards clock tower going forwards, just for a moment, and the whole square looking up.' },
+    { id: 'gossip-arch', room: 'oldq', label: 'What the two neighbours over Lean Street said about you. Nice, and true.' },
+    { id: 'regret-steps', room: 'oldq', label: 'The top of the Steps of Mild Regret, and remembering why you came.' },
+    { id: 'lamp-chat', room: 'oldq', label: 'Nib the lamplighter, chatting so long the lamp went out.' },
+    { id: 'cousin-letter', room: 'velmarrow-clocks', label: 'Cogsworthy\'s letter, and Tockwell\'s reply, written backwards. Regards to Tuesday.' },
+    { id: 'raining-umbrella', room: 'velmarrow-umbrellas', label: 'The Homesick: an umbrella that rains on you, indoors.' },
+    { id: 'drying-book', room: 'velmarrow-books', label: '"How to Stay Dry", the wettest book on the line.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -515,6 +529,9 @@
     { id: 'lantern-carp', r: 'Uncommon \u00b7 The Grand Canal', g: 'velmarrow', n: 'Lantern Carp', l: 'Golden fish that glow under the canals at night, so the water can see where it is going. They are the lights you see under the bridges after dark, and they are very friendly.', h: 'Under the Grand Canal, at night.' },
     { id: 'choir-frogs', r: 'Common \u00b7 The Grand Canal', g: 'velmarrow', n: 'Choir Frogs', l: 'Three frogs on the canal steps who sing in three parts: low, middle and slightly flat. They sing louder when it rains harder, which in Velmarrow is always.', h: 'On the steps of the west quay, south of the Heron Bridge.' },
     { id: 'spout-gull', r: 'Common \u00b7 The Grand Canal', g: 'velmarrow', n: 'Spout Gull', l: 'A gull that drinks only from the gargoyle spouts on the gutters, never from puddles, and looks at you as if you drink from puddles.', h: 'On a corner of the post office roof.' },
+    { id: 'tick-pigeon', r: 'Common \u00b7 The Old Quarter', g: 'velmarrow', n: 'Tick Pigeons', l: 'Pigeons on the ledge of the backwards clock tower, who coo the hour the wrong way round: "Ooc. Ooc." They keep the tower\'s time, and its manners.', h: 'High on the clock tower in Crooked Square.' },
+    { id: 'gutter-newt', r: 'Uncommon \u00b7 The Old Quarter', g: 'velmarrow', n: 'Gutter Newts', l: 'Tiny orange newts that ride the rainwater down the drainpipes, plop onto the cobbles and climb straight back up for another go.', h: 'On a drainpipe south of Crooked Square.' },
+    { id: 'inkfish', r: 'Uncommon \u00b7 The Old Quarter', g: 'velmarrow', n: 'Inkfish', l: 'Small dark fish in the Ink Canal that leave a curly line on the water behind them, like handwriting. Sometimes it is a word. Usually it is "rain".', h: 'In the Ink Canal, by the bookshop.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1017,6 +1034,17 @@
   ICONS['lantern-carp'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); a.blob(8, 8, 6, 4, 'y', false); a.blob(8, 8, 4, 2, 'o'); a.rect(2, 6, 2, 5, 'o'); a.px(10, 7, 'k'); });
   ICONS['choir-frogs'] = paint16(function (a) { a.rect(0, 12, 16, 4, 's'); [3, 8, 13].forEach(function (x, i) { a.blob(x, 10 - i % 2, 2.4, 2, 'T'); a.px(x - 1, 8 - i % 2, 'k'); a.px(x + 1, 8 - i % 2, 'k'); }); a.px(5, 3, 'w'); a.px(10, 2, 'w'); });
   ICONS['spout-gull'] = paint16(function (a) { a.rect(0, 10, 8, 6, 'S'); a.rect(6, 8, 3, 3, 'S'); a.blob(11, 9, 3.4, 2.4, 'w'); a.blob(12, 5, 2, 2, 'w'); a.px(13, 5, 'k'); a.rect(14, 6, 2, 1, 'y'); a.px(8, 11, 'c'); });
+  // v33
+  ICONS['tower-forwards'] = paint16(function (a) { a.rect(5, 2, 6, 14, 'O'); a.blob(8, 6, 2.6, 2.6, 'w'); a.line(8, 6, 8, 4, 'k'); a.line(8, 6, 10, 6, 'k'); a.px(4, 1, 'y'); a.px(11, 1, 'y'); });
+  ICONS['gossip-arch'] = paint16(function (a) { a.rect(1, 3, 5, 13, 'R'); a.rect(10, 3, 5, 13, 'P'); a.rect(5, 2, 6, 3, 'S'); a.rect(2, 5, 3, 3, 'y'); a.rect(11, 5, 3, 3, 'y'); a.px(3, 6, 'c'); a.px(12, 6, 'c'); });
+  ICONS['regret-steps'] = paint16(function (a) { for (var i = 0; i < 6; i++) a.rect(1 + i * 2, 14 - i * 2, 14 - i * 2, 2, 'S'); a.rect(13, 1, 1, 4, 'k'); a.px(13, 1, 'y'); });
+  ICONS['lamp-chat'] = paint16(function (a) { a.rect(11, 3, 1, 12, 'k'); a.rect(9, 1, 5, 3, 'k'); a.px(11, 2, 'y'); a.blob(5, 11, 3, 3, 'O'); a.blob(5, 8, 2, 2, 'c'); a.line(3, 6, 7, 6, 'k'); });
+  ICONS['cousin-letter'] = paint16(function (a) { a.rect(1, 3, 6, 9, 'w'); a.rect(9, 3, 6, 9, 'w'); for (var i = 0; i < 3; i++) { a.rect(2, 5 + i * 2, 4, 1, 'k'); a.rect(10, 5 + i * 2, 4, 1, 'k'); } a.px(4, 3, 'y'); a.px(12, 3, 'y'); });
+  ICONS['raining-umbrella'] = paint16(function (a) { a.blob(8, 5, 6, 3, 'b'); a.rect(8, 5, 1, 9, 'k'); a.px(9, 14, 'k'); for (var i = 0; i < 4; i++) a.px(4 + i * 3, 9 + (i % 2), 's'); });
+  ICONS['drying-book'] = paint16(function (a) { a.line(0, 3, 15, 3, 'k'); a.rect(4, 4, 4, 6, 'R'); a.rect(8, 4, 4, 6, 'b'); a.px(8, 3, 'y'); a.px(6, 12, 's'); a.px(9, 14, 's'); });
+  ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
+  ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
+  ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
   ICONS['stairs-upside-reader'] = paint16(function (a) { a.rect(1, 1, 14, 3, 'g'); a.rect(1, 1, 14, 1, 'w'); a.rect(5, 4, 5, 6, 'p'); a.rect(6, 10, 3, 3, 's'); a.px(6, 11, 'k'); a.px(8, 11, 'k'); a.rect(5, 13, 5, 2, 'p'); a.px(7, 15, 'P'); a.rect(10, 6, 3, 3, 'r'); a.px(11, 6, 'w'); });
   ICONS['barn-loft-cat'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'R'); a.rect(3, 2, 10, 8, 'c'); a.blob(8, 7, 2.6, 2.4, 'g'); a.px(6, 4, 'g'); a.px(10, 4, 'g'); a.px(7, 6, 'y'); a.px(9, 6, 'y'); a.rect(4, 11, 8, 4, 'y'); a.rect(4, 12, 8, 1, 'o'); });
   ICONS['barn-houdini-latch'] = paint16(function (a) { a.rect(2, 6, 12, 9, 'n'); a.rect(3, 8, 10, 6, 'N'); a.rect(4, 11, 8, 2, 'y'); a.rect(12, 9, 2, 2, 'g'); a.px(6, 4, 'o'); a.px(8, 2, 'o'); a.px(7, 0, 'o'); a.px(5, 5, 'o'); a.px(9, 3, 'o'); });

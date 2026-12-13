@@ -1262,6 +1262,7 @@
   GW.Interior = {
     install: install, open: open, close: close, go: go, addRoom: addRoom, sight: sight,
     isOpen: function () { return !!S.open; },
+    time: function () { return timeNow(); },          // v33: the time of day, for room fixtures that change with it
     current: function () { return S.open ? S.room : null; },
     rooms: function () { return ORDER.slice(); },
     // v9: who is in a room right now (names + activity strings) for villager cards. Live data when the room is open, else the schedule.

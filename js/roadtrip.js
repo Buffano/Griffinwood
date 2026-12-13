@@ -41,7 +41,7 @@
   // v32: the Duchess's crew (Gully Brack, Puddle Splash) take shore leave in Velmarrow 0.76-0.86, between the dusk duel's aftermath and
   //   Gully's night watch; js/interior-pirate2.js keeps them off the deck then, so nobody is in two places at once
   RT.crewAshore = function (t) { return win(t, 0.76, 0.86); };
-  RT.catMap = function (day) { return ((day | 0) % 3 + 3) % 3 === 2 ? null : 'Canal'; };    // v32: Pocket, the black cat (more districts later)
+  RT.catMap = function (day) { return [ 'Canal', 'OldQ', null ][((day | 0) % 3 + 3) % 3]; };    // Pocket, the black cat: the Grand Canal, the Old Quarter (v33), then away
   RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
   RT.LOOK = {
     pim: { id: 'pim', style: 'beret', hat: 0x8a2a4a, coat: 0x3a6a5a, skin: 0xd8a07a, hair: 0x9a9aa4, accent: 0xf0cc30, sleeve: 0xd8c8a8, pants: 0x5a4a3a, shoe: 0x3a2a20 },
@@ -53,7 +53,8 @@
   RT.register = function (name, mod) { RT.maps[name] = mod; };
   function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
   RT.mod = mod;
-  RT.current = function () { for (var i = 0; i < ORDER.length; i++) { var m = mod(ORDER[i]); if (m && m.active && m.active()) return ORDER[i]; } return null; };
+  var DISTRICTS = RT.DISTRICTS = ['OldQ'];               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
+  RT.current = function () { var all = ORDER.concat(DISTRICTS); for (var i = 0; i < all.length; i++) { var m = mod(all[i]); if (m && m.active && m.active()) return all[i]; } return null; };
   RT.onRoad = function () { return !!RT.current(); };
   var CARDS = {
     'Road>Flats': ['Day 2 · The Sallow Flats', 'The sun is enormous out here.'],
@@ -61,7 +62,12 @@
     'Mesa>Flats': ['Back across the Sallow Flats', 'The road home is shorter. It knows the way.'],
     'Flats>Road': ['Back to Thistledown Way', 'Trees again. They look pleased to see you.'],
     'Mesa>Canal': ['Velmarrow \u00b7 The Grand Canal', 'It is raining. It is always raining. Welcome.'],
-    'Canal>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.']
+    'Canal>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.'],
+    'OldQ>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.'],
+    'Canal>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'The lanes are crooked. So, slightly, are you.'],
+    'OldQ>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Straight back to the wide water. It feels almost rude.'],
+    'gondola>OldQ': ['By gondola to the Old Quarter', 'Fennimore sings all the way. You arrive slightly damp, knowing all nine verses.'],
+    'gondola>Canal': ['By gondola to the Grand Canal', 'Fennimore comes round for you, singing verse ten. There is no verse ten.']
   };
   RT.CARDS = CARDS;
   RT.lastCard = null;
@@ -84,15 +90,22 @@
   function sceneOf() { var m = mod('Road'); try { return (m && m._state && m._state().scene) || RT.scene || null; } catch (e) { return RT.scene || null; } }
   RT.busy = false;
   RT.hop = function (from, dir) {                    // walk off one road map into the next
-    var i = ORDER.indexOf(from), to = ORDER[i + (dir === 'west' ? 1 : -1)], A = mod(from), B = mod(to);
-    if (RT.busy || !A || !B || !B.enter) return false;
+    var i = ORDER.indexOf(from), to = from === 'OldQ' && dir === 'east' ? 'Mesa' : ORDER[i + (dir === 'west' ? 1 : -1)];
+    return RT.hopTo(from, to, null, dir === 'west' ? 'east' : 'west');
+  };
+  // v33: hop between any two maps (the road's line, or Velmarrow's districts). card: a CARDS key (default from>to); start: the
+  //   arriving map's cfg.start key ('east', 'west', or a district's own, such as 'oldq' or 'gondola')
+  RT.hopTo = function (from, to, cardKey, start) {
+    var A = mod(from), B = mod(to);
+    if (RT.busy || !A || !B || !B.enter || from === to) return false;
     if (B.ready && !B.ready()) return false;
-    var sc = sceneOf(), cam = sc && sc.cameras && sc.cameras.main, done = false, card = CARDS[from + '>' + to];
+    var dir = start === 'west' ? 'east' : 'west';
+    var sc = sceneOf(), cam = sc && sc.cameras && sc.cameras.main, done = false, card = CARDS[cardKey || (from + '>' + to)];
     RT.busy = true;
     function swap() {
       if (done) return; done = true;
       safe('hop-leave', function () { A.leave({ fade: false, hop: true }); });
-      safe('hop-enter', function () { B.enter({ fade: false, hop: true, from: dir === 'west' ? 'east' : 'west' }); });
+      safe('hop-enter', function () { B.enter({ fade: false, hop: true, from: start || 'east' }); });
       if (card) RT.card(card[0], card[1]);
       root.setTimeout(function () { safe('fadeIn', function () { if (cam && cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); RT.busy = false; }, card ? 1300 : 200);
     }
@@ -288,6 +301,18 @@
       if (x1 < 0) return;
       function set(px2, py2, col) { if (px2 >= 0 && px2 < W2 && py2 >= 0 && py2 < b.h) b.p[py2 * W2 + px2] = col; }
       var dark = look.fur2 || 0x2a1a14, cx = Math.round((x0 + x1) / 2), ey = y0 - 1;
+      if (look.animal === 'heron') {                   // v33: heron folk: a long yellow beak and a crest, no ears
+        var bk = 0xe0b030;
+        if (view === 'front') { set(cx, y0 + 3, bk); set(cx, y0 + 4, bk); set(cx, y0 + 5, bk); set(cx, y0 + 6, 0xa87a18); }
+        else if (view === 'side') { var bx = left ? x0 - 1 : x1 + 1, sd = left ? -1 : 1; for (var q = 0; q < 4; q++) set(bx + sd * q, y0 + 3, q === 3 ? 0xa87a18 : bk); }
+        set(cx + (view === 'side' ? (left ? 2 : -2) : 0), ey, dark); set(cx + (view === 'side' ? (left ? 3 : -3) : 1), ey - 1, dark); set(cx + (view === 'side' ? (left ? 4 : -4) : 2), ey - 1, dark);
+        return;
+      }
+      if (look.animal === 'hedgehog') {                // v33: hedgehog folk: spines over the head and down the back
+        for (x = x0 - 1; x <= x1 + 1; x += 2) { set(x, ey, dark); set(x, ey - 1, (x & 2) ? dark : look.fur2b || 0x8a6a4a); }
+        if (view === 'back') for (y = y0; y < y1 + 6; y += 2) for (x = x0; x <= x1; x += 2) set(x + (y & 2 ? 1 : 0), y, dark);
+        else { set(view === 'side' ? (left ? x1 + 1 : x0 - 1) : x0 - 1, y0 + 1, dark); set(view === 'side' ? (left ? x1 + 1 : x0 - 1) : x1 + 1, y0 + 2, dark); }
+      }
       // ears
       if (view === 'side') { set(cx - 1, ey, sk); set(cx - 1, ey - 1, dark); set(cx, ey, sk); }
       else { set(x0, ey, sk); set(x0, ey - 1, dark); set(x1, ey, sk); set(x1, ey - 1, dark); }
@@ -524,14 +549,14 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {
       if (S.active) return;
       o = o || {};
       build();
-      var cam = camOf(), st = (cfg.start && cfg.start[o.from === 'west' ? 'west' : 'east']) || ROAD[0], a = iso(st[0], st[1]);
+      var cam = camOf(), st = (cfg.start && (cfg.start[o.from] || cfg.start[o.from === 'west' ? 'west' : 'east'])) || ROAD[0], a = iso(st[0], st[1]);
       if (!o.hop) safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) RT.homeVB = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
       safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
       S.active = true;
