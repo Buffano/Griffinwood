@@ -158,8 +158,8 @@
     });
   };
   // ------------------------------------------------------------------ the stone arch at the west end, gate shut, banner half-stitched
-  MA.arch = function () {
-    ia(); return once('arch', function () {
+  MA.arch = function (open) {                      // v32: open = the gate stands open (Velmarrow is open)
+    ia(); return once('arch' + !!open, function () {
       var B1 = 1.6, H = 58;
       function solid(a, b, z) {
         if (z < 0) return 0;
@@ -169,7 +169,8 @@
           var k = (b - B1 / 2) / (B1 / 2 - 0.32), arcTop = 36 + 10 * Math.sqrt(Math.max(0, 1 - k * k));
           if (z >= arcTop && z < H) return 1;
           if (z >= H && z < H + 4 && Math.floor(b * 10) % 2 === 0) return 1;                     // battlements
-          if (a > 0.2 && a < 0.3 && z < arcTop - 1) return 2;                                      // the gate
+          if (!open && a > 0.2 && a < 0.3 && z < arcTop - 1) return 2;
+          if (open && a > 0.2 && a < 0.3 && z < arcTop - 1 && (b < 0.42 || b > B1 - 0.42)) return 2;   // the gate leaves folded back                                      // the gate
         }
         return 0;
       }
@@ -183,10 +184,11 @@
     });
   };
   // the half-stitched welcome banner (hung across the arch): WELC... and a needle on a long thread
-  MA.banner = function () {
-    ia(); return once('banner', function () {
+  MA.banner = function (full) {                    // v32: full = finished, WELCOME stitched all the way across
+    ia(); return once('banner' + !!full, function () {
       var o = IA.cnv(56, 20), g = o.g, i;
-      for (i = 0; i < 52; i++) R(g, 2 + i, 4 + Math.round(Math.sin(i / 52 * Math.PI) * 3), 1, 11, i < 26 ? 0x3a5a9a : 0x5a7aba);
+      for (i = 0; i < 52; i++) R(g, 2 + i, 4 + Math.round(Math.sin(i / 52 * Math.PI) * 3), 1, 11, full ? 0x5a2a7a : i < 26 ? 0x3a5a9a : 0x5a7aba);
+      if (full) { for (i = 0; i < 7; i++) R(g, 6 + i * 6.4, 8 + Math.round(Math.sin((6 + i * 6.4) / 52 * Math.PI) * 3), 3, 4, 0xf0cc30); R(g, 2, 4, 52, 1, 0xf0cc30); IA.outlinePx(o, OUT); return { c: o.c, ax: 28, ay: 18 }; }
       for (i = 0; i < 4; i++) R(g, 6 + i * 5, 8 + Math.round(Math.sin((6 + i * 5) / 52 * Math.PI) * 3), 3, 4, 0xf0cc30);   // four letters stitched
       R(g, 28, 10, 2, 1, 0xf0cc30); IA.line(g, 30, 10, 38, 16, 0xf0cc30); R(g, 38, 16, 2, 1, 0xc0c0c8);                   // the needle hanging on its thread
       IA.outlinePx(o, OUT); return { c: o.c, ax: 28, ay: 18 };

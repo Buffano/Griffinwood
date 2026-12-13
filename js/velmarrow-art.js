@@ -1,0 +1,380 @@
+/* Griffinwood Village - js/velmarrow-art.js  (v32)  Art for Velmarrow (js/canal.js and the districts to come)
+ * Plain browser script; attaches GW.VelArt. Needs js/island-art.js (GW.IslandArt). Painted at half resolution, shown at scale 2.
+ * Every function returns { c, ax, ay } (vox pieces add data such as door or deck height) or { frames: { name: [{ c, ax, ay }] } }.
+ * The look: gothic and Venetian, rain-soaked; slate, rain blue, lavender, plum, aged stone, moss, with warm amber windows.
+ * house(o) is the shared, adjustable building kit; everything is original.
+ */
+(function () {
+  'use strict';
+  var root = typeof window !== 'undefined' ? window : globalThis;
+  var GW = (root.GW = root.GW || {});
+  var VA = (GW.VelArt = GW.VelArt || {});
+  var IA = null;
+  function ia() { if (!IA) IA = GW.IslandArt; return IA; }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function P(g, x, y, c) { IA.P(g, Math.round(x), Math.round(y), c); }
+  function R(g, x, y, w, h, c) { IA.R(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c); }
+  function h2(a, b) { return IA.h2(a, b); }
+  function sh(ramp, face, d, hx, hy) { return IA.shade(ramp, face, d, hx, hy); }
+  function disc(g, cx, cy, rx, ry, c) { for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(g, cx - w, cy + y, w * 2 + 1, 1, c); } }
+  var OUT = 0x1a1428;
+  var CACHE = {};
+  function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  var RAMP = VA.RAMP = {
+    stone: [0x3e384c, 0x544c64, 0x6e6680, 0x8a829c, 0xa8a0b8],
+    pale: [0x5e5a6a, 0x7a7488, 0x9a94a6, 0xb8b2c2, 0xd4d0dc],
+    rose: [0x5a3640, 0x7a4a54, 0x9a646c, 0xb8848a, 0xd0a4a6],
+    ochre: [0x5a4428, 0x7a5e38, 0x9a7a4c, 0xb89a66, 0xd4b886],
+    plum: [0x3a2440, 0x523458, 0x6c4874, 0x886290, 0xa480aa],
+    blue: [0x283448, 0x384a62, 0x4c627e, 0x667e9a, 0x8a9eb6],
+    moss: [0x2a3a2a, 0x3a4e36, 0x4e6644, 0x688454, 0x86a26a],
+    slate: [0x1e1e34, 0x2c2c48, 0x3c3c5e, 0x50507a, 0x6a6a98],
+    water: [0x1a2a44, 0x243856, 0x304a6a, 0x3e5c80, 0x527498],
+    gold: [0x6a4a18, 0x9a7024, 0xc89a34, 0xe0bc54, 0xf4dc8a]
+  };
+  var WIN = [0xd88a30, 0xf0b850, 0xffd890];
+  function windowCol(seed, lit) { return lit ? WIN[(seed % 3 + 3) % 3] : 0x2a3450; }
+
+  // ------------------------------------------------------------------ the building kit
+  // o: { A, B (grid), floors (1-4), roof: 'steep'|'mansard'|'spire'|'dome', wall: RAMP key, roofRamp: RAMP key, seed,
+  //      door: a-position on the +b face (or null), doorA: b-position on the +a face, lit: fraction of windows lit (0..1),
+  //      shop: 'post'|'cake'|'guild'|null (a painted sign over the door), balcony: true }
+  // Returns the vox piece plus .door = { a, b } (the doorstep in grid units relative to the anchor), .H (wall height).
+  VA.house = function (o) {
+    ia(); o = o || {};
+    var key = 'house' + JSON.stringify(o);
+    return once(key, function () {
+      var A1 = o.A || 2, B1 = o.B || 1.6, FL = o.floors || 2, WALL = 6 + FL * 18, seed = o.seed || 1, rf = o.roof || 'steep';
+      var Wr = RAMP[o.wall || 'stone'], Rr = RAMP[o.roofRamp || 'slate'], lit = o.lit == null ? 0.6 : o.lit;
+      var RH = rf === 'steep' ? 26 + B1 * 4 : rf === 'mansard' ? 18 : rf === 'spire' ? 40 : 22;
+      function roofTop(a, b) {
+        if (rf === 'steep') return WALL + RH * (1 - Math.abs(b - B1 / 2) / (B1 / 2 + 0.12));
+        if (rf === 'mansard') { var e = Math.min(a + 0.1, A1 + 0.1 - a, b + 0.1, B1 + 0.1 - b); return WALL + Math.min(RH, e * 70); }
+        if (rf === 'spire') { var e2 = Math.min(a + 0.1, A1 + 0.1 - a, b + 0.1, B1 + 0.1 - b), m = Math.min(A1, B1) / 2 + 0.1; return WALL + RH * clamp(e2 / m, 0, 1); }
+        var dx = (a - A1 / 2) / (A1 / 2 + 0.1), dy = (b - B1 / 2) / (B1 / 2 + 0.1); return WALL + RH * Math.sqrt(Math.max(0, 1 - dx * dx - dy * dy));
+      }
+      function isWin(u, z, len) {                     // u along the face; arched windows on a floor grid
+        var fl = Math.floor((z - 6) / 18), fz = (z - 6) - fl * 18;
+        if (fl < 0 || fl >= FL) return false;
+        var cols = Math.max(1, Math.round(len / 0.5)), cw = len / cols, cu = (u % cw) / cw;
+        var top = 14 - (Math.abs(cu - 0.5) < 0.12 ? 0 : 1);
+        return cu > 0.3 && cu < 0.7 && fz >= 5 && fz <= top;
+      }
+      function solid(a, b, z) {
+        if (z < 0) return 0;
+        var inA = a > 0 && a < A1, inB = b > 0 && b < B1;
+        // chimney and spire tip
+        if (Math.abs(a - A1 * 0.75) < 0.07 && Math.abs(b - B1 * 0.3) < 0.07 && z < WALL + RH * 0.8 + 6 && z >= WALL) return 5;
+        if (rf === 'spire' && Math.abs(a - A1 / 2) < 0.03 && Math.abs(b - B1 / 2) < 0.03 && z >= WALL + RH && z < WALL + RH + 10) return 6;
+        if (rf === 'dome' && Math.abs(a - A1 / 2) < 0.04 && Math.abs(b - B1 / 2) < 0.04 && z >= WALL + RH && z < WALL + RH + 6) return 6;
+        // roof (with a little overhang)
+        if (a > -0.1 && a < A1 + 0.1 && b > -0.12 && b < B1 + 0.12 && z >= WALL) { var rt = roofTop(a, b); if (z < rt + 1 && z >= rt - 2) return 3; if (z < rt && (a < 0.06 || a > A1 - 0.06) && inA && inB && rf === 'steep') return 1; return 0; }
+        // a balcony on the +b face, first floor
+        if (o.balcony && b > B1 && b < B1 + 0.2 && a > A1 * 0.25 && a < A1 * 0.75 && z >= 24 && z < 27) return 7;
+        if (o.balcony && b > B1 + 0.16 && b < B1 + 0.2 && a > A1 * 0.25 && a < A1 * 0.75 && z >= 27 && z < 32 && Math.floor(a * 20) % 2 === 0) return 7;
+        if (!inA || !inB || z >= WALL) return 0;
+        var shell = a < 0.08 || a > A1 - 0.08 || b < 0.08 || b > B1 - 0.08;
+        if (!shell) return 0;
+        if (o.door != null && b > B1 - 0.1 && Math.abs(a - o.door) < 0.2 && z < 15) return 8;
+        if (o.doorA != null && a > A1 - 0.1 && Math.abs(b - o.doorA) < 0.2 && z < 15) return 8;
+        if (o.shop && b > B1 - 0.1 && o.door != null && Math.abs(a - o.door) < 0.34 && z >= 16 && z < 22) return 9;
+        if (b > B1 - 0.1 && isWin(a, z, A1)) return 4;
+        if (a > A1 - 0.1 && isWin(b, z, B1)) return 4;
+        return 1;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) { var tile = (Math.floor(z / 3) + Math.floor((face === 'L' ? a : b) * 8)) % 2; return sh(Rr, top ? 'T' : face, tile ? -0.25 : 0.1, hx, hy); }
+        if (m === 4) { var lw = h2(Math.floor(a * 4) + seed * 7, Math.floor(b * 4) + Math.floor(z / 18) * 3) < lit; return Math.floor((face === 'L' ? a : b) * 20) % 5 === 0 ? 0x2a2234 : windowCol(seed + Math.floor(z / 18), lw); }
+        if (m === 5) return sh(RAMP.stone, face, -0.4, hx, hy);
+        if (m === 6) return RAMP.gold[3];
+        if (m === 7) return 0x2a2a34;
+        if (m === 8) return z === 14 || Math.abs((face === 'L' ? a : b) - (o.door != null ? o.door : o.doorA)) < 0.02 ? 0x1a1018 : sh([0x3a2418, 0x5a3420, 0x7a4a2c, 0x9a643c, 0xb8804e], face, 0, hx, hy);
+        if (m === 9) return z === 16 || z === 21 ? RAMP.gold[2] : o.shop === 'post' ? 0x3a5a9a : o.shop === 'cake' ? 0xc85a7a : 0x2a6a6a;
+        // walls: dressed stone courses or plaster, a dark waterline band low down, moss creeping up the base
+        var course = z % 6 === 0, base = z < 4;
+        var dv = (course ? -0.35 : 0) + (base ? -0.5 : 0) + (h2(hx, hy) - 0.5) * 0.25;
+        if (base && h2(hx * 3, hy) < 0.35) return sh(RAMP.moss, face, -0.2, hx, hy);
+        if (z >= 4 && z < 6) return sh(RAMP.pale, face, 0.2, hx, hy);                         // a pale string course above the waterline
+        if (z === WALL - 1 || z === WALL - 2) return sh(RAMP.pale, face, 0.1, hx, hy);        // cornice
+        return sh(Wr, top ? 'T' : face, dv, hx, hy);
+      }
+      var out = IA.vox({ a0: -0.15, a1: A1 + 0.15, b0: -0.15, b1: B1 + 0.25, zmax: WALL + RH + 12, solid: solid, color: color, outline: OUT });
+      out.door = o.door != null ? { a: o.door, b: B1 } : o.doorA != null ? { a: A1, b: o.doorA } : null; out.H = WALL; out.A = A1; out.B = B1;
+      return out;
+    });
+  };
+
+  // ------------------------------------------------------------------ the Rainmarket: arcaded stone hall under a glass barrel roof
+  VA.market = function () {
+    ia(); return once('market', function () {
+      var A1 = 4.0, B1 = 3.0, WALL = 26, RH = 22;
+      function roofZ(b) { var k = (b - B1 / 2) / (B1 / 2 + 0.05); return WALL + RH * Math.sqrt(Math.max(0, 1 - k * k)); }
+      function solid(a, b, z) {
+        if (z < 0) return 0;
+        var inA = a > 0 && a < A1, inB = b > 0 && b < B1;
+        if (a > -0.05 && a < A1 + 0.05 && b > -0.05 && b < B1 + 0.05 && z >= WALL) { var rz = roofZ(b); if (z < rz + 1 && z >= rz - 1) return Math.abs((a * 2.5) % 1 - 0.5) > 0.44 || Math.abs(b - B1 / 2) < 0.04 ? 3 : 2; return 0; }
+        if (!inA || !inB || z >= WALL) return 0;
+        if (!(a < 0.12 || a > A1 - 0.12 || b < 0.12 || b > B1 - 0.12)) return z < 2 ? 0 : (Math.abs(a - A1 / 2) < 1.2 && Math.abs(b - B1 / 2) < 0.8 && z < 10 ? 5 : 0);
+        var u = (a < 0.12 || a > A1 - 0.12) ? b : a, cu = (u * 1.25) % 1, arch = 18 + 4 * Math.sqrt(Math.max(0, 1 - Math.pow((cu - 0.5) / 0.32, 2)));
+        if (Math.abs(cu - 0.5) < 0.32 && z < arch) return 0;                               // arcade openings
+        return z > WALL - 3 ? 4 : 1;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 2) return h2(hx, hy) < 0.12 ? 0xe8f0f8 : sh([0x4a6a7a, 0x5e8292, 0x7aa0ae, 0x96bcc8, 0xbcd8e0], top ? 'T' : face, 0.1, hx, hy);
+        if (m === 3) return sh(RAMP.gold, top ? 'T' : face, -0.1, hx, hy);
+        if (m === 4) return sh(RAMP.pale, face, 0.2, hx, hy);
+        if (m === 5) return h2(hx, hy) < 0.5 ? (h2(hy, hx) < 0.5 ? 0xd8483f : 0x5a2a7a) : 0xe8c060;   // the stalls inside, glimpsed through the arches
+        return sh(RAMP.stone, face, (z % 6 === 0 ? -0.3 : 0) + (z < 4 ? -0.4 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: -0.1, a1: A1 + 0.1, b0: -0.1, b1: B1 + 0.1, zmax: WALL + RH + 3, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; return o;
+    });
+  };
+  // ------------------------------------------------------------------ the Mesa Gate: two towers and an arch over the road (the road runs along a; the arch spans b)
+  VA.gate = function () {
+    ia(); return once('gate', function () {
+      var B1 = 3.2, H = 70, T = 0.9;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > 0.9) return 0;
+        var tower = b < T || b > B1 - T;
+        if (tower) { var tc = b < T ? T / 2 : B1 - T / 2, e = Math.max(Math.abs(a - 0.45), Math.abs(b - tc)), rt = H + 22 * clamp(1 - e / 0.5, 0, 1); if (z < H) return Math.abs(b - tc) < 0.12 && z > 30 && z < 44 && Math.abs(a - 0.45) > 0.38 ? 4 : 1; if (z < rt) return 3; if (Math.abs(a - 0.45) < 0.04 && Math.abs(b - tc) < 0.04 && z < rt + 8) return 6; return 0; }
+        var k = (b - B1 / 2) / (B1 / 2 - T), arc = 34 + 12 * Math.sqrt(Math.max(0, 1 - k * k));
+        if (z >= arc && z < 56) return Math.abs(b - B1 / 2) < 0.22 && z > 44 && z < 54 && a > 0.82 ? 7 : 1;
+        if (z >= 56 && z < 60 && Math.floor(b * 8) % 2 === 0) return 1;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 4) return WIN[1];
+        if (m === 6) return RAMP.gold[3];
+        if (m === 7) return z === 49 && Math.abs(b - B1 / 2) < 0.08 ? 0xc89a34 : 0x5a2a7a;   // the crest: a purple shield, gold heron line
+        return sh(RAMP.stone, top ? 'T' : face, (z % 6 === 0 ? -0.35 : 0) + (z < 4 ? -0.45 : 0) + (h2(hx, hy) - 0.5) * 0.2, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: 0.95, b0: -0.05, b1: B1 + 0.05, zmax: H + 32, solid: solid, color: color, outline: OUT });
+      o.B = B1; return o;
+    });
+  };
+  // ------------------------------------------------------------------ stone bridges. kind: 'heron' (big arch, heron on the parapet, lamps), 'dry' (roofed), 'plain'
+  // axis 'a' (runs along gx) or 'b' (runs along gy). L = length, W = width. deckZ(u) = deck height at u along the span (half-res px).
+  VA.bridge = function (kind, L0, axis, W0) {
+    ia(); return once('bridge' + kind + L0 + axis + W0, function () {
+      var Wd = W0 || 1.0, rise = kind === 'heron' ? 9 : 6;
+      function deckZ(u) { var k = clamp(u / L0, 0, 1); return 6 + Math.round(rise * Math.sin(k * Math.PI)); }
+      function solid(a, b, z) {
+        var u = axis === 'a' ? a : b, v = axis === 'a' ? b : a;
+        if (u < -0.1 || u > L0 + 0.1 || v < -0.05 || v > Wd + 0.05 || z < 0) return 0;
+        var dz = deckZ(u), side = v < 0.1 || v > Wd - 0.1, k = (u - L0 / 2) / (L0 / 2 - 0.5), under = Math.abs(k) < 1 ? (dz - 3) * Math.sqrt(Math.max(0, 1 - k * k)) : -1;
+        if (z < under) return 0;                                                   // the arch's opening (water shows through)
+        if (z < dz) return 1;
+        if (side && z < dz + 6) return 2;                                           // parapets
+        if (kind === 'heron' && side && Math.abs(u - L0 / 2) < 0.08 && z < dz + 22) return z > dz + 14 ? 5 : 2;     // the heron on its plinth
+        if (kind === 'heron' && side && (Math.abs(u - 0.5) < 0.05 || Math.abs(u - L0 + 0.5) < 0.05) && z < dz + 20) return z > dz + 16 ? 6 : 7;   // lamps
+        if (kind === 'dry') {
+          if (side && Math.abs((u * 1.5) % 1 - 0.5) > 0.44 && z < dz + 24) return 7;                 // roof posts
+          var rk = Math.abs(v - Wd / 2) / (Wd / 2 + 0.15), rz = dz + 24 + 8 * (1 - rk);
+          if (u > -0.08 && u < L0 + 0.08 && v > -0.15 && v < Wd + 0.15 && z >= rz - 2 && z < rz) return 3;
+        }
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 3 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 5) return sh(RAMP.pale, face, 0.3, hx, hy);
+        if (m === 6) return 0xffd890;
+        if (m === 7) return 0x2a2a34;
+        if (m === 2) return sh(RAMP.pale, top ? 'T' : face, -0.1, hx, hy);
+        return sh(RAMP.stone, top ? 'T' : face, ((axis === 'a' ? a : b) * 4 % 1 < 0.08 ? -0.4 : 0) + (z < 3 ? -0.4 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: axis === 'a' ? -0.15 : -0.1, a1: axis === 'a' ? L0 + 0.15 : Wd + 0.1, b0: axis === 'a' ? -0.1 : -0.15, b1: axis === 'a' ? Wd + 0.1 : L0 + 0.15, zmax: 48, solid: solid, color: color, outline: OUT });
+      o.deckZ = deckZ; o.L = L0; o.W = Wd; o.axis = axis;
+      return o;
+    });
+  };
+  // ------------------------------------------------------------------ the fountain: a round basin, water, and the heron of Velmarrow on a column
+  VA.fountain = function () {
+    ia(); return once('fountain', function () {
+      var C = 1.0;
+      function solid(a, b, z) {
+        if (z < 0) return 0;
+        var d = Math.hypot(a - C, b - C);
+        if (d < 0.95 && d > 0.8 && z < 8) return 1;
+        if (d <= 0.8 && z < 4) return 2;
+        if (d < 0.14 && z < 30) return 1;
+        if (d < 0.32 && z >= 14 && z < 17) return 1;                               // the upper bowl
+        if (z >= 30 && z < 44) { var u = a - C, v = b - C; if (Math.abs(u + v) < 0.08 && Math.abs(u - v) < 0.18) return 3; if (z > 38 && Math.abs(u - v - 0.16) < 0.06 && Math.abs(u + v) < 0.06) return 3; }   // the heron
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 2) return h2(hx, hy) < 0.15 ? 0xd8e8f8 : sh(RAMP.water, 'T', 0.4, hx, hy);
+        if (m === 3) return sh(RAMP.gold, top ? 'T' : face, 0.1, hx, hy);
+        return sh(RAMP.pale, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: 0, a1: 2 * C, b0: 0, b1: 2 * C, zmax: 46, solid: solid, color: color, outline: OUT });
+      o.C = C; return o;
+    });
+  };
+
+  // ------------------------------------------------------------------ hand-painted pieces
+  // a gondola heading down the canal (+gy: down-left on screen) or up it (-gy: up-right). kind: 'plain', 'royal', 'dark'
+  VA.gondola = function (kind, up) {
+    ia(); return once('gondola' + kind + !!up, function () {
+      var o = IA.cnv(72, 40), g = o.g, i, hull = kind === 'royal' ? 0x2a1a3a : 0x1a1620, trim = kind === 'royal' ? RAMP.gold[3] : kind === 'dark' ? 0x3a3a48 : 0xc89a34;
+      for (i = 0; i < 56; i++) {                                                   // the hull: a long diagonal (two px per step across, one down)
+        var x = 8 + i, y = up ? 30 - Math.round(i * 0.5) : 8 + Math.round(i * 0.5), w = 4 - Math.round(Math.abs(i - 28) / 10);
+        R(g, x, y, 1, w + 2, hull); P(g, x, y, trim); P(g, x, y + w + 2, 0x0a0a10);
+      }
+      var px = up ? 64 : 64, py = up ? 2 : 36;                                     // the curled prow at the far (heading) end
+      if (up) { IA.line(g, 62, 4, 66, 0, hull); R(g, 64, 0, 4, 2, 0xd8d8e0); } else { IA.line(g, 8, 8, 4, 4, hull); R(g, 2, 3, 4, 2, 0xd8d8e0); }
+      void px; void py;
+      if (kind === 'royal') {                                                      // a canopy in purple and gold
+        var cx = 34, cy = up ? 14 : 18;
+        R(g, cx - 9, cy - 10, 18, 8, 0x5a2a7a); R(g, cx - 9, cy - 10, 18, 1, RAMP.gold[3]); R(g, cx - 9, cy - 3, 18, 1, RAMP.gold[3]); R(g, cx - 8, cy - 2, 1, 5, RAMP.gold[2]); R(g, cx + 7, cy - 2, 1, 5, RAMP.gold[2]);
+        P(g, cx, cy - 11, RAMP.gold[4]); P(g, cx - 1, cy - 12, RAMP.gold[4]); P(g, cx + 1, cy - 12, RAMP.gold[4]);  // a little crown on top
+        R(g, cx - 6, cy - 1, 12, 3, 0x8a3a5a);                                     // the cushions, empty
+      }
+      if (kind === 'dark') { var lx = up ? 18 : 54, ly = up ? 22 : 30; R(g, lx, ly - 12, 1, 12, 0x3a3a48); R(g, lx - 2, ly - 15, 5, 4, 0xa8d8f0); P(g, lx, ly - 14, 0xe8f8ff); }   // a pale lantern on a pole
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 36, ay: 26 };
+    });
+  };
+  VA.stall = function (kind) {
+    ia(); return once('stall' + kind, function () {
+      var o = IA.cnv(48, 46), g = o.g, i, A = kind === 'fish' ? [0xd8483f, 0xf4ead0] : kind === 'umbrella' ? [0x5a2a7a, 0xe0bc54] : [0x2a6a6a, 0xf4ead0];
+      R(g, 6, 14, 2, 28, 0x5a3420); R(g, 40, 14, 2, 28, 0x5a3420);
+      for (i = 0; i < 38; i++) { R(g, 5 + i, 8 + Math.round(i * 0.1), 1, 8, Math.floor(i / 5) % 2 ? A[0] : A[1]); }
+      for (i = 0; i < 38; i += 5) disc(g, 7 + i, 17 + Math.round(i * 0.1), 2, 1, Math.floor(i / 5) % 2 ? A[0] : A[1]);   // scalloped edge
+      R(g, 6, 30, 36, 4, 0x7a5232); R(g, 6, 34, 36, 8, 0x5a3a22);
+      if (kind === 'fish') for (i = 0; i < 6; i++) { disc(g, 10 + i * 5, 28, 2, 1, i % 2 ? 0xa8b8c8 : 0xd0a070); P(g, 12 + i * 5, 28, 0x1a1a20); }
+      if (kind === 'umbrella') for (i = 0; i < 4; i++) { var ux = 11 + i * 8, uc = [0x5a2a7a, 0x3a6a9a, 0xd8483f, 0x2a6a4a][i]; disc(g, ux, 24, 4, 2, uc); R(g, ux, 24, 1, 6, 0x3a2a1a); }
+      if (kind === 'candle') for (i = 0; i < 7; i++) { var hh = 3 + (i % 3) * 2; R(g, 9 + i * 5, 30 - hh, 2, hh, 0xf4ead0); P(g, 9 + i * 5, 29 - hh, 0xffc050); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 24, ay: 42 };
+    });
+  };
+  VA.lamp = function () {
+    ia(); return once('vlamp', function () {
+      var o = IA.cnv(14, 46), g = o.g;
+      R(g, 6, 10, 2, 34, 0x2a2a34); R(g, 4, 42, 6, 3, 0x2a2a34); R(g, 3, 4, 8, 7, 0x2a2a34); R(g, 4, 5, 6, 5, 0xffd890); R(g, 6, 1, 2, 3, 0x2a2a34); R(g, 2, 3, 10, 1, 0x2a2a34);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 7, ay: 44 };
+    });
+  };
+  VA.banner = function () {
+    ia(); return once('vbanner', function () {
+      var o = IA.cnv(18, 60), g = o.g, i;
+      R(g, 2, 2, 2, 56, 0x3a3a44); P(g, 2, 1, RAMP.gold[3]); R(g, 4, 6, 12, 1, 0x3a3a44);
+      R(g, 5, 7, 10, 26, 0x5a2a7a); R(g, 5, 7, 1, 26, 0x6c3a8c); for (i = 0; i < 5; i++) P(g, 6 + i * 2, 33 + (i % 2), 0x5a2a7a);
+      R(g, 5, 9, 10, 1, RAMP.gold[3]); R(g, 5, 30, 10, 1, RAMP.gold[3]);
+      IA.line(g, 8, 26, 10, 14, RAMP.gold[3]); IA.line(g, 10, 14, 12, 13, RAMP.gold[3]); P(g, 9, 19, RAMP.gold[4]); R(g, 9, 12, 5, 2, 0x8a9ab8);   // the heron under its little cloud
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 3, ay: 58 };
+    });
+  };
+  VA.sign = function (seed) {
+    ia(); return once('vsign' + seed, function () {
+      var o = IA.cnv(40, 44), g = o.g, i;
+      R(g, 18, 16, 3, 26, 0x4a3a2a); R(g, 4, 6, 32, 14, 0x3a2a1c); R(g, 5, 7, 30, 12, 0xd8c8a0); R(g, 2, 4, 36, 3, 0x2c2c48);
+      for (i = 0; i < 3; i++) R(g, 8, 10 + i * 3, 10 + ((seed * 7 + i * 5) % 14), 1, 0x3a2a1c);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 19, ay: 42 };
+    });
+  };
+  VA.queue = function () {                           // the queue for the Dry Bridge: four small figures with umbrellas, patient
+    ia(); return once('vqueue', function () {
+      var o = IA.cnv(56, 34), g = o.g, i, U = [0x5a2a7a, 0x3a6a9a, 0xd8483f, 0x2a6a4a];
+      for (i = 0; i < 4; i++) { var x = 6 + i * 12, y = 30 - i * 3; R(g, x, y - 12, 5, 12, [0x4a3a5a, 0x3a4a5a, 0x5a3a3a, 0x3a3a3a][i]); disc(g, x + 2, y - 15, 2, 2, 0xd8a888); disc(g, x + 2, y - 20, 6, 3, U[i]); R(g, x + 2, y - 20, 1, 6, 0x2a2a2a); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 28, ay: 32 };
+    });
+  };
+  // the statue beneath the canal at the Heron Bridge: a stone face, seen through the water (normal, wink, smile)
+  VA.statue = function () {
+    ia(); return once('vstatue', function () {
+      function fr(k) {
+        var o = IA.cnv(30, 26), g = o.g;
+        disc(g, 15, 13, 11, 11, 0x5a7a8a); disc(g, 14, 12, 9, 9, 0x6e8e9e); R(g, 5, 3, 20, 3, 0x5a7a8a); for (var i = 0; i < 5; i++) R(g, 7 + i * 4, 1, 2, 3, 0x6e8e9e);   // a stone crown
+        if (k === 1) { R(g, 9, 11, 4, 1, 0x2a3a4a); } else { R(g, 10, 10, 2, 2, 0x2a3a4a); }
+        R(g, 17, 10, 2, 2, 0x2a3a4a); R(g, 14, 13, 2, 3, 0x5a7a8a);
+        if (k === 2) { R(g, 11, 18, 8, 1, 0x2a3a4a); P(g, 10, 17, 0x2a3a4a); P(g, 19, 17, 0x2a3a4a); } else R(g, 12, 18, 6, 1, 0x2a3a4a);
+        return { c: o.c, ax: 15, ay: 24 };
+      }
+      return { frames: { look: [fr(0), fr(1), fr(2)] } };
+    });
+  };
+  // the skyline beyond the back edge: cathedral (left), clock tower, the palace with crown banners (right), and the heron tower
+  VA.skyline = function () {
+    ia(); return once('vskyline', function () {
+      var W = 560, H = 230, o = IA.cnv(W, H), g = o.g, i, base = 220;
+      var F = 0x4a4466, F2 = 0x5a5478, ROOF = 0x2c2a48;
+      function tower(x, w, h, roofH, win) { R(g, x, base - h, w, h, F); R(g, x, base - h, 1, h, F2); for (var k = 0; k < roofH; k++) R(g, x + Math.round(k * w / (2 * roofH)), base - h - k, Math.max(1, w - Math.round(k * w / roofH)), 1, ROOF);
+        for (var y = base - h + 8; y < base - 10; y += 9) for (var xx = x + 2; xx < x + w - 2; xx += 4) if (h2(xx, y) < win) R(g, xx, y, 2, 3, WIN[(xx + y) % 3]); }
+      // far houses along the bottom
+      for (i = 0; i < W; i += 14) tower(i, 13, 24 + (h2(i, 1) * 26 | 0), 8, 0.5);
+      // the cathedral (left): nave, rose window, two spires
+      tower(40, 70, 90, 20, 0.5); disc(g, 75, base - 70, 9, 9, 0x6a5a8a); disc(g, 75, base - 70, 6, 6, WIN[2]); for (i = 0; i < 8; i++) IA.line(g, 75, base - 70, Math.round(75 + Math.cos(i * 0.785) * 6), Math.round(base - 70 + Math.sin(i * 0.785) * 6), 0x6a5a8a);
+      tower(30, 14, 120, 40, 0.4); tower(106, 14, 128, 44, 0.4);
+      // the clock tower
+      tower(190, 18, 130, 16, 0.3); disc(g, 199, base - 112, 6, 6, 0xf4e0a0); R(g, 199, base - 116, 1, 4, 0x2a2a2a); R(g, 199, base - 112, 3, 1, 0x2a2a2a);
+      // the heron tower: tallest, thin, the gold heron on top catching the rain
+      tower(262, 12, 168, 12, 0.3); var hx = 268, hy = base - 186; IA.line(g, hx, hy + 6, hx + 1, hy, RAMP.gold[3]); IA.line(g, hx + 1, hy, hx + 5, hy - 2, RAMP.gold[3]); R(g, hx - 2, hy + 3, 4, 2, RAMP.gold[3]); R(g, hx - 1, hy + 7, 1, 4, RAMP.gold[2]);
+      // the palace (right): wide, domed, purple banners with gold crowns
+      tower(330, 190, 96, 10, 0.6); [360, 420, 480].forEach(function (x, k) { disc(g, x, base - 110, 18, 16, ROOF); R(g, x - 18, base - 104, 36, 10, F); R(g, x, base - 132, 1, 8, RAMP.gold[3]); if (k === 1) { disc(g, x, base - 128, 22, 20, ROOF); R(g, x - 1, base - 158, 3, 10, RAMP.gold[3]); P(g, x - 2, base - 160, RAMP.gold[4]); P(g, x + 2, base - 160, RAMP.gold[4]); } });
+      [350, 395, 445, 500].forEach(function (x) { R(g, x, base - 80, 12, 30, 0x5a2a7a); R(g, x, base - 80, 12, 1, RAMP.gold[3]); P(g, x + 6, base - 72, RAMP.gold[4]); P(g, x + 5, base - 73, RAMP.gold[4]); P(g, x + 7, base - 73, RAMP.gold[4]); });
+      return { c: o.c, ax: W / 2, ay: H - 2, heron: { x: hx - W / 2, y: hy - (H - 2) } };
+    });
+  };
+  VA.ripple = function (f) {
+    ia(); return once('vripple' + f, function () {
+      var o = IA.cnv(20, 10), g = o.g, rr = 3 + f * 3, i;
+      for (i = 0; i < 24; i++) { var a = i / 24 * Math.PI * 2; P(g, 10 + Math.cos(a) * rr, 5 + Math.sin(a) * rr * 0.45, f > 1 ? 0x8aa4c8 : 0xc8d8f0); }
+      return { c: o.c, ax: 10, ay: 5 };
+    });
+  };
+  VA.mist = function () {
+    ia(); return once('vmist', function () {
+      var o = IA.cnv(120, 40), g = o.g, i;
+      for (i = 0; i < 40; i++) { g.globalAlpha = 0.05; disc(g, 60 + Math.sin(i) * 40, 20 + Math.cos(i * 1.7) * 6, 30 - i * 0.5, 10 - i * 0.2, 0xe8f0f8); }
+      g.globalAlpha = 1; return { c: o.c, ax: 60, ay: 20 };
+    });
+  };
+  // ------------------------------------------------------------------ creatures and the cat
+  VA.carp = function () {
+    ia(); return once('vcarp', function () {
+      return { frames: { swim: [0, 1].map(function (f) {
+        var o = IA.cnv(24, 14), g = o.g; g.globalAlpha = 0.35; disc(g, 12, 7, 10, 6, 0xffd060); g.globalAlpha = 1;
+        disc(g, 12, 7, 5, 2, 0xf0b040); R(g, 4 + f, 5, 3, 5, 0xe8a030); P(g, 15, 6, 0x3a2a10); P(g, 10, 6, 0xffe8a0);
+        return { c: o.c, ax: 12, ay: 7 };
+      }) } };
+    });
+  };
+  VA.frog = function () {
+    ia(); return once('vfrog', function () {
+      return { frames: { sing: [0, 1].map(function (f) {
+        var o = IA.cnv(14, 12), g = o.g;
+        disc(g, 7, 7, 5, 3, 0x4a8a3a); disc(g, 5, 4, 2, 2, 0x5a9a44); disc(g, 9, 4, 2, 2, 0x5a9a44); P(g, 5, 4, 0x1a1a10); P(g, 9, 4, 0x1a1a10);
+        if (f) disc(g, 7, 8, 2, 2, 0xd8e8a0); else R(g, 5, 8, 4, 1, 0x2a4a20);
+        R(g, 2, 10, 3, 1, 0x3a6a2a); R(g, 9, 10, 3, 1, 0x3a6a2a);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 7, ay: 11 };
+      }) } };
+    });
+  };
+  VA.gull = function () {
+    ia(); return once('vgull', function () {
+      return { frames: { sit: [0, 1].map(function (f) {
+        var o = IA.cnv(18, 16), g = o.g;
+        disc(g, 8, 10, 5, 3, 0xe8e8ee); R(g, 4, 8, 8, 2, 0x8a8a9a); disc(g, f ? 11 : 12, 5, 3, 3, 0xf4f4f8); P(g, f ? 10 : 13, 4, 0x1a1a20); R(g, f ? 7 : 14, 5, 3, 1, 0xf0b030);
+        R(g, 7, 13, 1, 3, 0xd89a30); R(g, 10, 13, 1, 3, 0xd89a30);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 9, ay: 15 };
+      }) } };
+    });
+  };
+  VA.cat = function () {
+    ia(); return once('vcat', function () {
+      function fr(kind, f) {
+        var o = IA.cnv(22, 18), g = o.g, i;
+        if (kind === 'sit') { disc(g, 10, 12, 4, 4, 0x1a1620); disc(g, 10, 6, 3, 3, 0x1a1620); P(g, 8, 3, 0x1a1620); P(g, 12, 3, 0x1a1620); P(g, 9, 6, 0xd8e060); P(g, 11, 6, 0xd8e060); for (i = 0; i < 5; i++) P(g, 14 + i * 0.6, 15 - i * (f ? 1.2 : 0.8), 0x1a1620); }
+        else { disc(g, 10, 11, 6, 3, 0x1a1620); disc(g, 16, 8, 3, 3, 0x1a1620); P(g, 15, 5, 0x1a1620); P(g, 17, 5, 0x1a1620); P(g, 17, 8, 0xd8e060); R(g, 5 + f, 13, 1, 4, 0x1a1620); R(g, 8 - f, 13, 1, 4, 0x1a1620); R(g, 12 + f, 13, 1, 4, 0x1a1620); R(g, 15 - f, 13, 1, 4, 0x1a1620); for (i = 0; i < 5; i++) P(g, 4 - i * 0.5, 10 - i, 0x1a1620); }
+        IA.outlinePx(o, 0x3a3448); return { c: o.c, ax: 10, ay: 17 };
+      }
+      return { frames: { sit: [fr('sit', 0), fr('sit', 1)], walk: [fr('walk', 0), fr('walk', 1)] } };
+    });
+  };
+})();

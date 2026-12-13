@@ -261,7 +261,12 @@
     if (!here && (a.dw === 'in' || a.dw === 'enter')) a.dw = 'anchor';
     if (here && a.dw === 'anchor') a.dw = 'in';
     if (a.dw === 'anchor') {
-      if (stepTo(sc, a, an.x, an.y, an.z || 0, dt)) { a.dpath = D.via.map(function (q) { return { x: q[0], y: q[1] }; }).concat([{ x: D.at[0], y: D.at[1] }]); a.dw = 'out'; }
+      // v32: walk the plan's own stops round to the door's stop (the plan already routes round the mast; a straight line may not)
+      var ai = stops[a.i] ? a.i : (D.from || 0), tg = stops[ai];
+      if (stepTo(sc, a, tg.x, tg.y, tg.z || 0, dt)) {
+        if (ai === (D.from || 0) || (D.exits && D.exits.indexOf(ai) >= 0)) { a.dpath = D.via.map(function (q) { return { x: q[0], y: q[1] }; }).concat([{ x: D.at[0], y: D.at[1] }]); a.dw = 'out'; }
+        else { a.i = (ai + 1) % stops.length; }
+      }
       return true;
     }
     if (a.dw === 'enter' || a.dw === 'out') {
@@ -421,6 +426,10 @@
     for (i = -3; i <= 3; i++) line(g, mb[0] + 1, mb[1] + 1, mb[0] + 1 + i, mb[1] + 5, '#e8e0c8');
     var mr = boxRect(MOP.x - 0.45, MOP.y - 0.45, MOP.x + 0.45, MOP.y + 0.45, 0, 34, 2);
     art.statics.push({ id: 'mop', x: mr.x, y: mr.y, w: mr.w, h: mr.h, texts: ['Gully\'s mop. It has mopped this deck eleven thousand times. The deck remains wet. The mop remains hopeful.'] });
+    // ---- v32: a brass gauge by the helm, VELMARROW: LEVEL, needle dead in the middle (a hint: she keeps an eye on more than the weather)
+    var gz = P(DHELM.x0 - 0.15, DHELM.y0 + 0.1, 30); R(g, gz[0] - 6, gz[1] - 6, 12, 12, '#3a2a1c'); R(g, gz[0] - 5, gz[1] - 5, 10, 10, '#c8a040'); R(g, gz[0] - 4, gz[1] - 4, 8, 8, '#f4ead0');
+    R(g, gz[0], gz[1] - 3, 1, 4, '#3a2a2a'); R(g, gz[0] - 3, gz[1] + 2, 7, 1, '#3a6a9a'); var gp = P(DHELM.x0 - 0.15, DHELM.y0 + 0.1, 0); line(g, gp[0], gp[1], gz[0], gz[1] + 6, '#8a6a3a');
+    art.statics.push({ id: 'level-gauge', x: gz[0] - 8, y: gz[1] - 8, w: 16, h: 30, texts: ['A brass gauge on a post by the helm, labelled VELMARROW: LEVEL. The needle sits exactly in the middle. It has never moved. The Duchess polishes it every morning, and taps it, and looks relieved.', 'Under the gauge, a tiny plate: "IF THIS MOVES, TURN BACK AT ONCE." The Duchess says it is decorative. She says it a bit too quickly.'] });
     // ---- the chaise (the parasol is its own depth piece)
     shadowOn(g, 2.25, 4.8, 22, 9, 0.28);
     isoBoxOn(g, CHAISE.x0, CHAISE.y0, CHAISE.x1, CHAISE.y1, 0, 6, '#6a4a2a', '#5a3a22', '#4a2a18');
@@ -490,14 +499,15 @@
   }
   function ddMode(t) { var ph = duelPhase(t); return ph.after && ph.duel === 0 ? 'after' : (t >= 0.86 || t < 0.2) ? 'night' : 'day'; }
   function duchessHere(t) { return !(t >= 0.86 || t < 0.2); }
-  function wrenNest(t) { return t >= 0.22 && t < 0.82 && ddMode(t) !== 'after'; }
+  function wrenNest(t) { return t >= 0.22 && t < 0.76 && ddMode(t) !== 'after'; }   // v32: shore leave in Velmarrow 0.76-0.86
+  function crewAboard(t) { var RT = GW.RoadTrip; return !(RT && RT.crewAshore && RT.crewAshore(t)); }
   function wrenDeck(t) { return ddMode(t) === 'after'; }
   GW.Interior.addRoom(roomDef({
     key: 'duchess-deck', geom: GEOM_DD, title: 'Deck of the Slightly Damp Duchess', sub: 'Duchess Marisol Drenchwell\'s ship', subClosed: 'Night watch · lantern lit · still damp',
     paint: paintDD, overlays: winOverlays(GEOM_DD, DD_WINS(), 61, seaPano, ddSkyFix),
     closed: function (sc, t) { return t >= 0.86 || t < 0.2; },
     windowLine: function () { return 'The Purring Tempest, across the water. Someone over there is waving a paw rudely.'; },
-    extraPeople: peopleOf([{ id: 'duchess-marisol', present: duchessHere, act: 'Drying (it is not working)' }, { id: 'gully-brack', act: 'Mopping' }, { id: 'wren-splash', present: function (t) { return wrenNest(t) || wrenDeck(t); }, act: 'On lookout' }]),
+    extraPeople: peopleOf([{ id: 'duchess-marisol', present: duchessHere, act: 'Drying (it is not working)' }, { id: 'gully-brack', present: crewAboard, act: 'Mopping' }, { id: 'wren-splash', present: function (t) { return wrenNest(t) || wrenDeck(t); }, act: 'On lookout' }]),
     build: function (sc, art) {
       ambience(sc, 'pirate-ship');
       var A = sc.A, T0 = 'gwi-ddeck-', cr = L.crisp, st = sc.pir2 = { t: 0, actors: [] };
@@ -516,7 +526,7 @@
           night: [{ x: 8.0, y: 4.3, face: 'right', dwell: [9e9, 9e9], act: 'Asleep below' }]
         },
         chatter: ['"Puddle! Is it drier over THERE?"', '"Steer for the sun!"', '"Gully, my towel. A DRY one."'], chatterBy: { after: ['"We won. Technically. In spirit."', '"My HAT."', '"Goldmane will hear of this. Loudly."'] } }));
-      st.actors.push(makeActor(sc, { id: 'gully-brack', mode: ddMode, lines: lines('gully-brack', ['"Biscuit?"']), speed: 0.8,
+      st.actors.push(makeActor(sc, { id: 'gully-brack', present: crewAboard, listHere: crewAboard, listAct: 'Ashore in Velmarrow on shore leave', door: { at: [8.4, 6.15], from: 2, exits: [2, 3, 4], via: [[8.0, 5.45]] }, mode: ddMode, lines: lines('gully-brack', ['"Biscuit?"']), speed: 0.8,
         plans: {
           day: [{ x: 4.0, y: 1.9, anim: 'sweep', face: 'down', dwell: [5000, 8000], act: 'Mopping. The deck is winning.' }, { x: 7.4, y: 2.1, anim: 'sweep', face: 'down', dwell: [4000, 7000], act: 'Mopping round the cannons, gently' }, { x: 7.0, y: 3.6 }, { x: 6.4, y: 5.9, anim: 'sweep', face: 'left', dwell: [4000, 7000], act: 'Wringing out the mop. Into the sea. It comes back.' }, { x: 6.6, y: 3.9 }, { x: 6.0, y: 2.0 }],
           after: [{ x: 4.0, y: 1.9 }, { x: 6.2, y: 1.9, anim: 'sweep', face: 'up', dwell: [5000, 8000], act: 'Sweeping up after the duel (mostly socks)' }, { x: 3.9, y: 1.9, anim: 'sweep', face: 'up', dwell: [5000, 8000], act: 'Telling the cannons they did their best' }],

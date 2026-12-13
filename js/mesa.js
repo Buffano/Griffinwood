@@ -149,12 +149,21 @@
     K.put('switchsign', MA.switchSign(), L.switchSign.gx, L.switchSign.gy); var ssp = K.iso(L.switchSign.gx, L.switchSign.gy); K.zone('switchsign', ssp.x, ssp.y - 30, 50, 50, { label: 'The top of the switchback', lines: SWITCH_LINES, pri: 3 });
     var ep = K.iso(ROAD[0][0] + 0.3, ROAD[0][1] - 0.2); K.zone('east', ep.x, ep.y - 20, 110, 80, { label: 'Down the switchback · back to the Sallow Flats', pri: 4, act: function () { K.hop('east'); } });
     // the arch at the west end, gate shut, banner half-stitched (egg: three knocks)
-    K.put('arch', MA.arch(), L.arch.gx, L.arch.gy, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 2);
-    var ap = K.iso(L.arch.gx + 0.25, L.arch.gy + 0.8); K.putAt('banner', MA.banner(), ap.x, ap.y - 84, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 3); S.archN = 0;
-    K.zone('arch', ap.x, ap.y - 60, 110, 120, { label: 'The arch · Velmarrow, 1 day', pri: 4, act: function (z) {
+    // v32: the banner is finished and the gate stands open; through the arch is Velmarrow (GW.Canal). Fails soft to the v31 shut gate.
+    var open = !!(GW.Canal && GW.Canal.ready && GW.Canal.ready());
+    K.put('arch' + (open ? 'o' : ''), MA.arch(open), L.arch.gx, L.arch.gy, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 2);
+    var ap = K.iso(L.arch.gx + 0.25, L.arch.gy + 0.8); K.putAt('banner' + (open ? 'f' : ''), MA.banner(open), ap.x, ap.y - 84, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 3); S.archN = 0;
+    K.zone('arch', ap.x, ap.y - 40, 110, 90, { label: open ? 'The arch · into Velmarrow' : 'The arch · Velmarrow, 1 day', pri: 4, act: function (z) {
+      if (open && K.hop('west')) return;
       S.archN++; K.zsay(z, ARCH_LINES[(S.archN - 1) % ARCH_LINES.length]);
       if (S.archN % 3 === 0) K.egg('welcome-banner');
     } });
+    if (open) K.zone('banner', ap.x, ap.y - 100, 90, 30, { label: 'The welcome banner', pri: 5, act: function (z) {
+      S.archN++;
+      if (S.archN % 3 === 0) { K.zsay(z, '"Finished!" calls a voice from the far side of the arch. "Come in, come in! You are dripping on the banner!" The banner says WELCOME, in gold, all the way across. Nine years and a great deal of thread.'); K.egg('welcome-banner'); }
+      else K.zsay(z, ['The welcome banner, finished at last: WELCOME, in gold thread on purple, all the way across.', 'Somebody has stitched a tiny heron into the corner of the banner, under a tiny cloud.'][(S.archN - 1) % 2]);
+    } });
+    if (open) { var wp = K.iso(ROAD[ROAD.length - 1][0] + 0.2, ROAD[ROAD.length - 1][1] + 0.3); K.zone('west', wp.x, wp.y - 20, 100, 70, { label: 'Through the arch · into Velmarrow', pri: 3, act: function () { K.hop('west'); } }); }
     // Kettle Rock Waystation
     buildWaystation(K);
     buildPeople(K); buildHerd(K); buildEcho(K); buildCreatures(K); buildWeather(K); buildBeasts(K);
@@ -183,7 +192,8 @@
   var SABRA_LOOK = { id: 'sabra', style: 'knit', hat: 0x8a2a4a, coat: 0x3a6a6a, skin: 0x9a6040, hair: 0xe8e0d8, accent: 0xf0cc30, sleeve: 0xd8483f, pants: 0x5a3a4a, shoe: 0x3a2a20 };
   var SABRA_LINES = ['"Auntie Sabra Vell, Kettle Rock. Sit. Tea? Of course tea. There is always tea. That is the rock\'s whole job."',
     '"Wendell Pell? Lovely man. Eats too fast. Tibbs? Rides too fast. Pim? Talks too fast. You? I have not decided. Give me a minute."',
-    '"Velmarrow? Wet. Proud. Very good cake. The Duchess drinks her tea out of a rain gauge. I have told her. She will not be told."'];
+    '"Velmarrow? Wet. Proud. Very good cake. The Duchess drinks her tea out of a rain gauge. I have told her. She will not be told."',
+    '"They finished the banner. It only took them nine years and a great deal of thread. Go on, then. Mind the puddles. All of them."'];
   var SABRA_VERDICT = '"Right. I have decided." She looks you up and down. "You are the sort who taps on everything to see what it does. Good. The road needs people like that. Have the gold cup."';
   var S_SPOTS = {
     door: { at: [6.8, 7.0], act: 'On the caravan steps, watching the road', anim: 'idle', face: 'down' },

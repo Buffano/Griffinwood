@@ -14,7 +14,7 @@
   var root = typeof window !== 'undefined' ? window : globalThis;
   var GW = (root.GW = root.GW || {});
   var RT = (GW.RoadTrip = GW.RoadTrip || {});
-  var ORDER = RT.ORDER = ['Road', 'Flats', 'Mesa'];
+  var ORDER = RT.ORDER = ['Road', 'Flats', 'Mesa', 'Canal'];   // v32: Velmarrow's Grand Canal at the end of the road
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function sstep(a, b, x) { var k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
   function tm(t) { return ((t % 1) + 1) % 1; }
@@ -26,7 +26,7 @@
   // ---------- the cross-map schedule ----------
   RT.pimMap = function (day) { return ORDER[((day | 0) % 3 + 3) % 3]; };                       // Pim works one map a day: Road, Flats, Mesa, Road...
   RT.herdMap = function (day) { return ((day | 0) % 3 + 3) % 3 === 2 ? 'Mesa' : 'Flats'; };     // the herd is on the Flats, except every third day
-  var TIBBS = { Road: { w: [0.26, 0.34], e: [0.74, 0.82] }, Flats: { w: [0.34, 0.42], e: [0.66, 0.74] }, Mesa: { w: [0.42, 0.50], e: [0.58, 0.66] } };
+  var TIBBS = { Road: { w: [0.26, 0.34], e: [0.74, 0.82] }, Flats: { w: [0.34, 0.42], e: [0.66, 0.74] }, Mesa: { w: [0.42, 0.50], e: [0.58, 0.66] }, Canal: { w: [0.50, 0.54], e: [0.54, 0.58] } };   // v32: in the city, gate to post office and back
   RT.TIBBS = TIBBS;
   RT.tibbs = function (map, t) {                     // { dir: -1 riding west (east end to west end), +1 riding east; k: 0..1 along the map } or null
     var s = TIBBS[map]; if (!s) return null; t = tm(t);
@@ -36,8 +36,12 @@
   };
   RT.tibbsWhere = function (t) {                     // where Tibbs is right now, for the villager lists
     for (var i = 0; i < ORDER.length; i++) if (RT.tibbs(ORDER[i], t)) return ORDER[i];
-    t = tm(t); return t >= 0.50 && t < 0.58 ? 'Velmarrow' : 'Griffinwood';
+    return 'Griffinwood';
   };
+  // v32: the Duchess's crew (Gully Brack, Puddle Splash) take shore leave in Velmarrow 0.76-0.86, between the dusk duel's aftermath and
+  //   Gully's night watch; js/interior-pirate2.js keeps them off the deck then, so nobody is in two places at once
+  RT.crewAshore = function (t) { return win(t, 0.76, 0.86); };
+  RT.catMap = function (day) { return ((day | 0) % 3 + 3) % 3 === 2 ? null : 'Canal'; };    // v32: Pocket, the black cat (more districts later)
   RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
   RT.LOOK = {
     pim: { id: 'pim', style: 'beret', hat: 0x8a2a4a, coat: 0x3a6a5a, skin: 0xd8a07a, hair: 0x9a9aa4, accent: 0xf0cc30, sleeve: 0xd8c8a8, pants: 0x5a4a3a, shoe: 0x3a2a20 },
@@ -55,7 +59,9 @@
     'Road>Flats': ['Day 2 · The Sallow Flats', 'The sun is enormous out here.'],
     'Flats>Mesa': ['Day 3 · The Rumbleback Mesas', 'The ground starts arguing with the sky.'],
     'Mesa>Flats': ['Back across the Sallow Flats', 'The road home is shorter. It knows the way.'],
-    'Flats>Road': ['Back to Thistledown Way', 'Trees again. They look pleased to see you.']
+    'Flats>Road': ['Back to Thistledown Way', 'Trees again. They look pleased to see you.'],
+    'Mesa>Canal': ['Velmarrow \u00b7 The Grand Canal', 'It is raining. It is always raining. Welcome.'],
+    'Canal>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.']
   };
   RT.CARDS = CARDS;
   RT.lastCard = null;
@@ -264,11 +270,36 @@
         for (f = 0; f < 4; f++) list.push({ n: 'wave-' + f, b: draw({ anim: 'wave', dir: 'down', f: f }) });
         for (f = 0; f < 4; f++) list.push({ n: 'sweep-' + f, b: draw({ anim: 'sweep', dir: 'down', f: f }) });
       } catch (e) { if (!list.length) return null; }
+      if (look.animal) list.forEach(function (it) { safe('animal', function () { animalPass(look, it.b, it.n); }); });
       var o = IA.cnv(FW * list.length, FH), img = o.g.createImageData(FW * list.length, FH), d = img.data;
       list.forEach(function (it, i) { var b = it.b; if (!b) return; for (var y = 0; y < FH; y++) for (var x = 0; x < FW; x++) { var c = b.p[y * b.w + x]; if (c === null || c === undefined) continue; var q = (y * FW * list.length + i * FW + x) * 4; d[q] = (c >> 16) & 255; d[q + 1] = (c >> 8) & 255; d[q + 2] = c & 255; d[q + 3] = 255; } });
       o.g.putImageData(img, 0, 0);
       list.forEach(function (it, i) { it.x = i * FW; });
       return { c: o.c, frames: list };
+    }
+    // v32: animal folk (an otter, a badger...). look.animal = 'otter'|'badger'; look.skin is the fur. Ears on top of the head, a muzzle
+    //   and nose on the face, badger stripes, an otter's tail. Front, side and back views follow the frame name.
+    function animalPass(look, b, name) {
+      if (!b || !b.p) return;
+      var W2 = b.w, view = /-up-/.test(name) ? 'back' : /-(left|right)-/.test(name) ? 'side' : 'front', left = /-left-/.test(name);
+      var x0 = 99, y0 = 99, x1 = -1, y1 = -1, x, y, c, sk = look.skin;
+      function near(a, bb, tol) { return a != null && Math.abs(((a >> 16) & 255) - ((bb >> 16) & 255)) + Math.abs(((a >> 8) & 255) - ((bb >> 8) & 255)) + Math.abs((a & 255) - (bb & 255)) < tol; }
+      for (y = 3; y < 20; y++) for (x = 0; x < W2; x++) { c = b.p[y * W2 + x]; if (near(c, sk, 60)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < 0) return;
+      function set(px2, py2, col) { if (px2 >= 0 && px2 < W2 && py2 >= 0 && py2 < b.h) b.p[py2 * W2 + px2] = col; }
+      var dark = look.fur2 || 0x2a1a14, cx = Math.round((x0 + x1) / 2), ey = y0 - 1;
+      // ears
+      if (view === 'side') { set(cx - 1, ey, sk); set(cx - 1, ey - 1, dark); set(cx, ey, sk); }
+      else { set(x0, ey, sk); set(x0, ey - 1, dark); set(x1, ey, sk); set(x1, ey - 1, dark); }
+      if (look.animal === 'badger' && view !== 'back') {
+        for (y = y0; y <= Math.min(y1, y0 + 4); y++) { set(view === 'side' ? x1 - 1 : cx, y, 0xf4f0e8); if (view === 'front') { set(cx - 2, y, dark); set(cx + 2, y, dark); } }
+      }
+      if (view === 'front') { var my = y0 + 4; set(cx - 1, my, look.muzzle || 0xe8dcc8); set(cx, my, look.muzzle || 0xe8dcc8); set(cx + 1, my, look.muzzle || 0xe8dcc8); set(cx, my - 1, 0x1a1210); set(cx - 3, my, dark); set(cx + 3, my, dark); }
+      else if (view === 'side') { var nx = left ? x0 - 1 : x1 + 1, ny = y0 + 4; set(nx, ny, look.muzzle || 0xe8dcc8); set(nx + (left ? -1 : 1), ny - 1, 0x1a1210); }
+      if (look.animal === 'otter' && view !== 'front') {
+        var tx = view === 'side' ? (left ? x1 + 2 : x0 - 2) : cx, dir = view === 'side' ? (left ? 1 : -1) : 0;
+        for (var k = 0; k < 5; k++) set(tx + dir * Math.floor(k / 2), 25 + k, sk);
+      }
     }
     function personTex(id, look) {
       var sc = S.scene, key = PF + 'p-' + id, sh = sheet(look);
@@ -384,7 +415,7 @@
       var tb = S.tibbs; if (!tb) return;
       var tr = RT.tibbs(cfg.name, S.t);
       if (!tr) { tb.img.setVisible(false); tb.shadow.setVisible(false); tb.zone.off = true; if (S.rider) S.rider.setVisible(false); return; }
-      var L1 = ROAD.length - 1, s = tr.dir > 0 ? L1 * (1 - tr.k) : L1 * tr.k, p = roadAt(s), q = roadAt(s + (tr.dir > 0 ? -0.1 : 0.1)), w = iso(p[0], p[1]);
+      var sp = cfg.tibbsSpan || [0, ROAD.length - 1], s = tr.dir > 0 ? sp[0] + (sp[1] - sp[0]) * (1 - tr.k) : sp[0] + (sp[1] - sp[0]) * tr.k, p = roadAt(s), q = roadAt(s + (tr.dir > 0 ? -0.1 : 0.1)), w = iso(p[0], p[1]);
       var al = clamp(Math.min(tr.k, 1 - tr.k) / 0.06, 0, 1), lf = lift(p[0], p[1]);
       var fi = Math.floor(time / 95) % S.tibbsKeys.length, left = iso(q[0], q[1]).x < w.x, dd = depth(p[0], p[1]) + (lf > 0 ? 8 : 0);
       if (S.rider) { var st = S.tibbsSeat[fi], dx = (st[0] - S.ponyA[0]) * 2 * (left ? -1 : 1), dy = (st[1] - S.ponyA[1]) * 2;
@@ -493,7 +524,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {
@@ -517,6 +548,7 @@
       S.active = false; setHover(null);
       if (S.tip) { safe('tip', function () { S.tip.destroy(); }); S.tip = null; }
       setVisibleAll(false); moveGrade(false); amb(null);
+      if (cfg.onLeave) safe('onLeave', function () { cfg.onLeave(K, o); });
       if (!o.hop) RT.homeView(camOf());
     }
     function transition(swap) {
