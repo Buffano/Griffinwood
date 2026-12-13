@@ -912,8 +912,8 @@
       nightGuard(),
       passer({ name: 'Page Odo Fennick', role: 'Royal Page', look: PAGEL, dest: 'gd', wins: WALL_DAY, leaveAct: 'Carrying fresh towels to the guest room', awayAct: 'Running errands for the Steward',
         lines: { c1: ['Towels, towels, towels. Nobody ever thanks the towels.'], gd: ['Fresh towels! Fresh mint! ...Do not touch the mint.'], click: ['Odo Fennick, page. Excuse me, I am on a very important towel.', 'Do not tell the Steward I walked. He says pages should trot. It is a very long corridor for trotting.'], arrive: ['Towels! Make way for towels!'], leave: [] } }),
-      passer({ name: 'Seamstress Wren Tolliver', role: 'Royal Seamstress', look: WRENL, dest: 'tw', wins: [[0.40, 0.52], [0.58, 0.70]], leaveAct: 'Climbing to the sewing loft', awayAct: 'Mending in the sewing loft',
-        lines: { c2: ['Three more cuffs and a hem. The King eats with his sleeves, I swear it.'], tw: ['Up to the sewing loft, then. Mind your pins.'], click: ['Wren Tolliver. If you see the King, tell him the buttons are not edible.', 'A needle, a thimble, and a very long list. Good day to you.'], arrive: ['Mending, mending, always mending.'], leave: [] } })
+      passer({ name: 'Seamstress Agatha Tolliver', role: 'Royal Seamstress', look: WRENL, dest: 'tw', wins: [[0.40, 0.52], [0.58, 0.70]], leaveAct: 'Climbing to the sewing loft', awayAct: 'Mending in the sewing loft',
+        lines: { c2: ['Three more cuffs and a hem. The King eats with his sleeves, I swear it.'], tw: ['Up to the sewing loft, then. Mind your pins.'], click: ['Agatha Tolliver. If you see the King, tell him the buttons are not edible.', 'A needle, a thimble, and a very long list. Good day to you.'], arrive: ['Mending, mending, always mending.'], leave: [] } })
     ]
   });
   GW.Interior.EGGS.push(

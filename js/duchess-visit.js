@@ -1,7 +1,7 @@
 /* Griffinwood Village - js/duchess-visit.js  (v22, agent C)  The Slightly Damp Duchess pays the village a morning call
  * Every morning (time of day inside GW.PirateRival.VISIT, about t 0.215-0.385, before the 0.400 duel on Saltfang) the Duchess sails in
  * from the west along the bottom of the harbour, anchors off the south pier, and her dinghy rows the crew to the pier's T-head.
- * Duchess Marisol Drenchwell, Gully Brack and Wren Splash come ashore: Wren runs up to read the ferry sign; the Duchess and Gully stroll to
+ * Duchess Marisol Drenchwell, Gully Brack and Puddle Splash come ashore: Puddle runs up to read the ferry sign; the Duchess and Gully stroll to
  * the head of the pier and take in the village (Gully holds a very small umbrella over Her Grace; under it, her own very small rain cloud
  * keeps raining). Then back to the dinghy, and the Duchess reverses out of the harbour (with dignity) in time for the duel.
  * Everything is a function of the time of day, so it lines up with js/pirate-rival.js (GW.PirateRival.away(t)): she is never in both places.
@@ -43,7 +43,7 @@
   var NAMES = {
     'duchess-marisol': { name: 'Duchess Marisol Drenchwell', role: 'Captain of the Slightly Damp Duchess (visiting)' },
     'gully-brack': { name: 'Gully Brack', role: 'First mate of the Duchess (visiting; holding the umbrella)' },
-    'wren-splash': { name: 'Wren Splash', role: 'Cabin kid of the Duchess (visiting)' }
+    'wren-splash': { name: 'Puddle Splash', role: 'Cabin kid of the Duchess (visiting)' }
   };
   var CREW_IDS = ['wren-splash', 'duchess-marisol', 'gully-brack'];
   var LINES = {

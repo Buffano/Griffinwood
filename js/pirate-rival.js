@@ -10,7 +10,7 @@
  * js/pirate-life.js only walks the ids it has routines for, so these three stay aboard; their deck is js/interior-pirate2.js):
  *   duchess-marisol  Duchess Marisol Drenchwell (haughty captain, always slightly soggy)
  *   gully-brack      Gully Brack (enormous, gentle first mate)
- *   wren-splash      Wren Splash (cabin kid, lookout)
+ *   wren-splash      Puddle Splash (cabin kid, lookout)
  *
  * The cannon duel (time of day t, a game day is 120 s):
  *   t 0.400-0.500  the Duchess sails out from her mooring, trades broadsides with the Purring Tempest, then reverses home (with dignity)
@@ -49,7 +49,7 @@
     { id: 'gully-brack', name: 'Gully Brack', role: 'First mate of the Duchess (enormous, gentle)', style: 'knit', rival: true,
       skin: 0xb88262, hair: 0x2a2026, hat: 0x2f7a7a, coat: 0x6a3a8a, accent: 0xe8d8a8, sleeve: 0x6a3a8a, pants: 0x3a3048, shoe: 0x2a2020,
       lines: ['Gully Brack wrings out his beard very carefully, so as not to upset it.', '"Her Grace says we won. I say we all did our best. Biscuit?"', '"I load the cannons. Gently. They have feelings."'] },
-    { id: 'wren-splash', name: 'Wren Splash', role: 'Cabin kid and lookout of the Duchess', style: 'cap', rival: true,
+    { id: 'wren-splash', name: 'Puddle Splash', role: 'Cabin kid and lookout of the Duchess', style: 'cap', rival: true,
       skin: 0xf0c8a4, hair: 0x7a3a2a, hat: 0x7a46b0, coat: 0xe8d8b0, accent: 0x2f7a7a, pants: 0x4a4a6a, shoe: 0x4a3024,
       lines: ['"I can see the Tempest from here! And the Tempest\'s lookout! He is looking the wrong way!"', '"I am not a cabin kid, I am a cabin ADULT. Nearly."', '"Pip owes me a biscuit. Long story. Involves a bucket."'] }
   ];
@@ -370,7 +370,7 @@
 
   function clickShip() {
     var kit = S.kit, ph = phase(kit.getT()), p = S.pos, vp = visitPhase(kit.getT());
-    if (vp.mode !== 'home') { kit.say(p.x, p.y - 150, vp.mode === 'returning' ? 'The Duchess is reversing onto her mooring. With great dignity. Please do not watch.' : 'The Duchess is heading off to Griffinwood. Wren shouts from the rigging: "Back for the duel!"'); return; }
+    if (vp.mode !== 'home') { kit.say(p.x, p.y - 150, vp.mode === 'returning' ? 'The Duchess is reversing onto her mooring. With great dignity. Please do not watch.' : 'The Duchess is heading off to Griffinwood. Puddle shouts from the rigging: "Back for the duel!"'); return; }
     if (ph.mode !== 'moored') { kit.say(p.x, p.y - 150, ph.mode === 'back' ? 'The Duchess is reversing home. With great dignity. Please do not watch.' : 'Not now! The Duchess is busy losing a duel. (She says she is winning.)'); return; }
     kit.enterRoom('duchess-deck', p.x, p.y - 100, 'Gully Brack waves from the rail: "Her Grace is not receiving visitors. She is drying."');
   }

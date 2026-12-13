@@ -3,7 +3,7 @@
  * back to the isle with GW.Interior.close().
  *   'duchess-deck'  The deck of the Slightly Damp Duchess (js/pirate-rival.js): puddles everywhere, a parasol and a chaise where the
  *                   Duchess dries (it never works), a tea set bobbing in a bucket, laundry that will not dry, two purple-trimmed cannons.
- *                   Duchess Marisol Drenchwell, Gully Brack and Wren Splash, by time of day; after the afternoon duel the Duchess sulks.
+ *                   Duchess Marisol Drenchwell, Gully Brack and Puddle Splash, by time of day; after the afternoon duel the Duchess sulks.
  *   'dive-bow'      Inside the sunken bow (the wreck with the smiling figurehead): light through the broken planks, sand, kelp,
  *                   a drifting school of fish, rising bubbles, an octopus living in an old brass diving helmet.
  *   'dive-stern'    Inside the sunken stern of "The Unsinkable II": the drowned cabin, a desk, the stern windows glowing green,
@@ -275,6 +275,9 @@
   }
   function tickActor(sc, a, dt, t, time, boxes) {
     var o = a.o, here = o.present ? o.present(t) : true, m = o.mode ? o.mode(t) : 'day';
+    // v31.2: on the first tick, someone whose plan has changed since the room was built (opened at night, say) starts where that
+    //   plan rests, not at the day plan's first stop. Walking over from there could get Gully caught behind the mast.
+    if (!a.seeded) { a.seeded = true; if (m !== a.m && o.plans[m]) { var ps = o.plans[m], rs = ps[ps.length - 1]; a.m = m; a.i = ps.length - 1; a.dir = 1; a.x = rs.x; a.y = rs.y; a.z = rs.z || 0; a.moving = false; a.anim = rs.anim || 'idle'; a.face = rs.face || 'down'; if (rs.act) a.act = rs.act; a.dwell = rs.dwell ? rs.dwell[0] : 1500; } }
     if (m !== a.m && o.plans[m]) { a.m = m; a.i = 0; a.dir = 1; a.moving = true; a.dwell = 0; }
     var dw = doorTick(sc, a, here, dt, stopsOf(a), time);
     if (dw) a.talk = Math.max(0, a.talk - dt);
@@ -325,7 +328,7 @@
     { kind: 'circle', x: BUCKET.x, y: BUCKET.y, r: 0.4 }, { kind: 'circle', x: MOP.x, y: MOP.y, r: 0.4 }, { kind: 'rect', x0: 1.9, y0: 0, x1: 3.3, y1: 1.15 }, { kind: 'rect', x0: 6.3, y0: 0, x1: 7.7, y1: 1.15 }, { kind: 'rect', x0: 0, y0: 0, x1: 1.2, y1: 1.2 }];
   var DHATCH = { x0: 8.65, y0: 5.7, x1: 9.65, y1: 6.6 };        // v21.1: the companionway down to her cabin ("asleep below")
   OBST['duchess-deck'].push({ kind: 'rect', x0: DHATCH.x0, y0: DHATCH.y0, x1: DHATCH.x1, y1: DHATCH.y1 });
-  DOORS['duchess-deck'] = [[0.1, (GANG.u0 + GANG.w / 2) / 16], [(DHATCH.x0 + DHATCH.x1) / 2, (DHATCH.y0 + DHATCH.y1) / 2], [DMAST.x + 0.55, DMAST.y + 0.45]];   // gangway, companionway, the foot of the mast (Wren's ladder)
+  DOORS['duchess-deck'] = [[0.1, (GANG.u0 + GANG.w / 2) / 16], [(DHATCH.x0 + DHATCH.x1) / 2, (DHATCH.y0 + DHATCH.y1) / 2], [DMAST.x + 0.55, DMAST.y + 0.45]];   // gangway, companionway, the foot of the mast (Puddle's ladder)
   var DD = null, DMASTPC = null, DNESTPC = null, PARAPC = null;
   function ddFloor(ix, iy, x, y) {                  // teal-stained planks, always wet: puddles that hold the sky
     var row = Math.floor(iy / 0.34), fv = iy / 0.34 - row, off = (row * 1.7) % 3, seg = Math.floor((ix + off) / 3), fu = (ix + off) / 3 - seg;
@@ -512,23 +515,23 @@
           after: [{ x: 3.5, y: 4.4 }, { x: 2.3, y: 4.8, z: 9, anim: 'sit', dwell: [9e9, 9e9], act: 'Sulking under her parasol after the duel' }],
           night: [{ x: 8.0, y: 4.3, face: 'right', dwell: [9e9, 9e9], act: 'Asleep below' }]
         },
-        chatter: ['"Wren! Is it drier over THERE?"', '"Steer for the sun!"', '"Gully, my towel. A DRY one."'], chatterBy: { after: ['"We won. Technically. In spirit."', '"My HAT."', '"Goldmane will hear of this. Loudly."'] } }));
+        chatter: ['"Puddle! Is it drier over THERE?"', '"Steer for the sun!"', '"Gully, my towel. A DRY one."'], chatterBy: { after: ['"We won. Technically. In spirit."', '"My HAT."', '"Goldmane will hear of this. Loudly."'] } }));
       st.actors.push(makeActor(sc, { id: 'gully-brack', mode: ddMode, lines: lines('gully-brack', ['"Biscuit?"']), speed: 0.8,
         plans: {
           day: [{ x: 4.0, y: 1.9, anim: 'sweep', face: 'down', dwell: [5000, 8000], act: 'Mopping. The deck is winning.' }, { x: 7.4, y: 2.1, anim: 'sweep', face: 'down', dwell: [4000, 7000], act: 'Mopping round the cannons, gently' }, { x: 7.0, y: 3.6 }, { x: 6.4, y: 5.9, anim: 'sweep', face: 'left', dwell: [4000, 7000], act: 'Wringing out the mop. Into the sea. It comes back.' }, { x: 6.6, y: 3.9 }, { x: 6.0, y: 2.0 }],
           after: [{ x: 4.0, y: 1.9 }, { x: 6.2, y: 1.9, anim: 'sweep', face: 'up', dwell: [5000, 8000], act: 'Sweeping up after the duel (mostly socks)' }, { x: 3.9, y: 1.9, anim: 'sweep', face: 'up', dwell: [5000, 8000], act: 'Telling the cannons they did their best' }],
-          night: [{ x: 7.0, y: 3.6 }, { x: 8.0, y: 4.3, face: 'right', anim: 'idle', dwell: [9e9, 9e9], act: 'On night watch, humming to the cannons' }]
+          night: [{ x: 6.0, y: 2.0 }, { x: 7.0, y: 3.6 }, { x: 8.0, y: 4.3, face: 'right', anim: 'idle', dwell: [9e9, 9e9], act: 'On night watch, humming to the cannons' }]   // v31.2: round the mast's north side first
         },
         pingpong: false, chatter: ['"Mmm-hmm-hmm."', '"Wet again. Lovely."', '"There, there, cannon."'] }));
       st.actors.push(makeActor(sc, { id: 'wren-splash', present: wrenDeck, door: { at: [DMAST.x + 0.6, DMAST.y + 0.5], from: 0, via: [] }, listHere: function (t) { return wrenNest(t) || wrenDeck(t); }, listAct: 'On lookout in the crow\'s nest', mode: ddMode, lines: lines('wren-splash', ['"I am nearly an adult."']), speed: 1.3,
         plans: { after: [{ x: 8.7, y: 1.8, anim: 'wave', face: 'down', dwell: [9e9, 9e9], act: 'Waving rudely across the water at Pip' }], day: [{ x: 8.7, y: 1.8, anim: 'wave', face: 'down', dwell: [9e9, 9e9], act: 'Waving rudely at Pip' }], night: [{ x: 8.7, y: 1.8, dwell: [9e9, 9e9], act: 'Asleep below' }] },
         chatter: ['"PIP! YOUR AIM IS TERRIBLE!"', '"Ha!"'] }));
-      // Wren up in the crow's nest by day (drawn between the mast piece and the nest lip)
+      // Puddle up in the crow's nest by day (drawn between the mast piece and the nest lip)
       var ny = art.nestAt, wk = crewKey(sc, 'wren-splash');
       st.wren = A(sc.add.image(ny[0] + 2, ny[1] + 3, wk, 'idle-down-0').setOrigin(0.5, 1).setDepth(md + 0.2)); st.wrenKey = wk;
       A(sc.add.image(0, 0, T0 + 'nest').setOrigin(0, 0).setDepth(md + 0.3));
       actorHit(sc, st.actors);
-      var WREN_NEST = ['Wren, from the crow\'s nest: "I can see the Tempest\'s lookout! He is looking at a CLOUD!"', '"Ahoy below!" shouts Wren. A drip lands on your head. "Sorry! That was the sail!"'];
+      var WREN_NEST = ['Puddle, from the crow\'s nest: "I can see the Tempest\'s lookout! He is looking at a CLOUD!"', '"Ahoy below!" shouts Puddle. A drip lands on your head. "Sorry! That was the sail!"'];
       sc.dyn.push(function (ax, ay) { var im = st.wren; if (!im.visible || im.alpha < 0.5) return null; if (Math.abs(ax - im.x) < 9 && ay > im.y - 30 && ay < im.y + 6) return { kind: 'static', s: { x: im.x - 9, y: im.y - 30, w: 18, h: 34, kind: 'velda', texts: WREN_NEST, info: function () { var c = crewInfo('wren-splash'); return { name: c.name, role: c.role, activity: 'On lookout in the crow\'s nest' }; } } }; return null; });
       // drips off the parasol and the rigging
       var dk = 'gwi-ddeck-drip'; if (!sc.textures.exists(dk)) { var dc = mk(2, 3); R(dc.g, 0, 0, 2, 3, '#9ad8e8'); R(dc.g, 0, 0, 1, 1, '#e8fcff'); L.crisp(sc, dk, dc.c); }

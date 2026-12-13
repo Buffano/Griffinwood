@@ -76,7 +76,7 @@
       dusk: [{ spot: 'fire-s', anim: 'sit', act: 'Listening to the captain\'s tale, wide-eyed', dur: [16, 24] }, { spot: 'palm-shade', anim: 'idle', act: 'Pretending not to be scared of the dark', dur: [8, 12] }],
       night: [{ inside: 'tavern-door', act: 'At the Crooked Cutlass, insisting he is not tired' }],   // v21.1: the tavern shows him at night, so that is where he is
       duel: [{ inside: 'ship-gangplank', act: 'In the crow\'s nest, shouting where every shot lands (mostly the sea)' }],
-      after: [{ spot: 'beach-2', anim: 'wave', act: 'Doing a victory dance in the shallows', dur: [8, 12] }, { spot: 'beach-3', anim: 'wave', act: 'Waving rudely at Wren on the Duchess. Wren waves back, ruder.', dur: [8, 12] }]
+      after: [{ spot: 'beach-2', anim: 'wave', act: 'Doing a victory dance in the shallows', dur: [8, 12] }, { spot: 'beach-3', anim: 'wave', act: 'Waving rudely at Puddle on the Duchess. Puddle waves back, ruder.', dur: [8, 12] }]
     },
     'old-tarbeard': {
       morning: [{ spot: 'beach-1', anim: 'read', act: 'Drawing a treasure map of a very nice rock', dur: [12, 18] }],
@@ -90,7 +90,7 @@
   var AFTER_MUTTER = {
     roarick: ['VICTORY!', 'Did you SEE that broadside?', 'A draw is a win, if you roar it.'],
     'bosun-marla': ['It is a patch, not a hole.', 'Knitted. Waterproof. Mostly.'],
-    'pip-scuttle': ['We won! I think!', 'Wren owes me a biscuit!']
+    'pip-scuttle': ['We won! I think!', 'Puddle owes me a biscuit!']
   };
   function RVal() { return GW.PirateRival; }
   // v21: the duel and its aftermath come before the time-of-day band, for those who have such a plan
