@@ -199,6 +199,16 @@
       if (k === 'oldq') K.zone('exit-oldq', xp.x, xp.y - 40, 70, 70, { label: XN.oldq, pri: 5, act: function (z) { K.zsay(z, EXITS.oldq[0]); if (GW.OldQ && GW.OldQ.go) GW.OldQ.go('lane'); } });
       else K.zone('exit-' + k, xp.x, xp.y - 40, 60, 60, { label: XN[k], lines: EXITS[k], pri: 4 });
     });
+    // v33.2: the lower cable-car station, just outside the Mesa Gate; the cable rises out of the sky to the east. Tap to ride back up.
+    var LS = { gx: 31.7, gy: 5.7 }, LO = VA.lowerStation(), ldep = K.depth(LS.gx + LO.A, LS.gy + LO.B) + 2;   // in front of the gatehouse
+    K.put('lowstation', LO, LS.gx, LS.gy, ldep);
+    var rp0 = K.iso(LS.gx + LO.roof.a, LS.gy + LO.roof.b), rx = rp0.x, ry = rp0.y - LO.roof.z * 2, ex = K.BOUNDS.x + K.BOUNDS.w + 20, ey = K.BOUNDS.y - 20;
+    var lw = Math.ceil(ex - rx) + 4, lh = Math.ceil(ry - ey) + 4, lc = K.IA.cnv(Math.ceil(lw / 2), Math.ceil(lh / 2)), lg = lc.g;
+    for (var lq = 0; lq <= 300; lq++) { var lk = lq / 300, lx = lk * (lw / 2 - 2), ly = (lh / 2 - 2) * (1 - lk) + Math.sin(lk * Math.PI) * 6; K.IA.R(lg, Math.round(lx), Math.round(ly), 1, 1, 0x2a2430); K.IA.R(lg, Math.round(lx), Math.round(ly) - 3, 1, 1, 0x3a3440); }
+    K.putAt('lowcables', { c: lc.c, ax: 0, ay: lh / 2 - 2 }, rx, ry + 2, ldep - 1);
+    if (GW.MesaArt && GW.MesaArt.cableCar) { S.lowCar = K.reg(S.scene.add.image(rx, ry + 6, K.tex('vc-ccar', GW.MesaArt.cableCar().c)).setOrigin(0.5, 0).setScale(2).setDepth(ldep + 1)); }
+    var lsp = K.iso(LS.gx + LO.A * 0.5, LS.gy + LO.B * 0.5);
+    K.zone('lowstation', lsp.x, lsp.y - 40, 120, 100, { label: 'The cable car · up to the Rumbleback Mesas', pri: 5, act: function (z) { K.zsay(z, 'You ring the little bell on the landing stage. Somewhere very high up, a big wheel starts to turn.'); K.hop('east'); } });
     // v33: Fennimore's stop at the head of the canal: a ride to the Old Quarter while he is out on the water
     K.put('ridesign', VA.sign(7), 12.3, 2.3); var rsp = K.iso(12.3, 2.3);
     K.zone('ride', rsp.x, rsp.y - 40, 60, 60, { label: 'Gondola stop · a ride to the Old Quarter', pri: 5, act: function (z) {
@@ -264,7 +274,7 @@
     });
     L.banners.forEach(function (p) { K.put('banner', VA.banner(), p[0], p[1]); });
     // rain over everything (sleet in winter), ripples on the water, mist in the morning
-    var B = K.BOUNDS; S.rainKeys = [0, 1, 2].map(function (f) { return K.tex('vc-rain' + f, MA.rain(f, 170, 220).c); }); S.rain = [];
+    var B = K.BOUNDS; S.rainKeys = [0, 1, 2].map(function (f) { return K.tex('vc-rain2-' + f, MA.rain(f, 170, 220, 120).c); }); S.rain = [];
     for (var ry = B.y - 100; ry < B.y + B.h; ry += 440) for (var rx = B.x; rx < B.x + B.w + 340; rx += 340) S.rain.push(K.reg(sc.add.image(rx, ry, S.rainKeys[0]).setOrigin(0.5, 0).setScale(2).setDepth(K.DEPTH.glow - 21).setAlpha(0.22)));
     S.ripKeys = [0, 1, 2].map(function (f) { return K.tex('vc-ripple' + f, VA.ripple(f).c); }); S.ripples = [];
     var rr = K.IA.rng(7272);
@@ -446,6 +456,7 @@
 
   // ---------- weather, light, the canal's habits ----------
   function tickWorld(K, dt, time) {
+    if (K.S.lowCar && K.S.lowCar.setRotation) K.S.lowCar.setRotation(0.05 * Math.sin(time * 0.0016));   // v33.2: the waiting car sways a little
     var S = K.S, t = S.t, nk = K.sstep(0.35, 0.8, S.night), winter = K.season() === 'winter', back = backwards(t);
     var fr = Math.floor(time / (winter ? 160 : 80)) % 3;
     S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.28 : 0.22) * (1 - 0.4 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });

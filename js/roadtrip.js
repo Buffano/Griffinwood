@@ -53,7 +53,8 @@
   RT.register = function (name, mod) { RT.maps[name] = mod; };
   function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
   RT.mod = mod;
-  var DISTRICTS = RT.DISTRICTS = ['OldQ'];               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
+  var DISTRICTS = RT.DISTRICTS = ['OldQ'];
+  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
   RT.current = function () { var all = ORDER.concat(DISTRICTS); for (var i = 0; i < all.length; i++) { var m = mod(all[i]); if (m && m.active && m.active()) return all[i]; } return null; };
   RT.onRoad = function () { return !!RT.current(); };
   var CARDS = {
@@ -61,9 +62,9 @@
     'Flats>Mesa': ['Day 3 · The Rumbleback Mesas', 'The ground starts arguing with the sky.'],
     'Mesa>Flats': ['Back across the Sallow Flats', 'The road home is shorter. It knows the way.'],
     'Flats>Road': ['Back to Thistledown Way', 'Trees again. They look pleased to see you.'],
-    'Mesa>Canal': ['Velmarrow \u00b7 The Grand Canal', 'It is raining. It is always raining. Welcome.'],
-    'Canal>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.'],
-    'OldQ>Mesa': ['Back to the Rumbleback Mesas', 'The rain stays behind and waves.'],
+    'Mesa>Canal': ['Velmarrow \u00b7 The Grand Canal', 'By cable car. Your stomach arrives a moment later.'],
+    'Canal>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
+    'OldQ>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'Canal>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'The lanes are crooked. So, slightly, are you.'],
     'OldQ>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Straight back to the wide water. It feels almost rude.'],
     'gondola>OldQ': ['By gondola to the Old Quarter', 'Fennimore sings all the way. You arrive slightly damp, knowing all nine verses.'],
@@ -99,7 +100,13 @@
     var A = mod(from), B = mod(to);
     if (RT.busy || !A || !B || !B.enter || from === to) return false;
     if (B.ready && !B.ready()) return false;
-    var dir = start === 'west' ? 'east' : 'west';
+    // v33.2: between the Mesas and Velmarrow, ride the cable car first (GW.CableRide), then hop as usual
+    var ride = RIDES[from + '>' + to];
+    if (ride && !RT._noRide && GW.CableRide && GW.CableRide.play) {
+      RT.busy = true;
+      GW.CableRide.play(ride, function () { RT.busy = false; RT._noRide = true; try { RT.hopTo(from, to, cardKey, start); } finally { RT._noRide = false; } });
+      return true;
+    }
     var sc = sceneOf(), cam = sc && sc.cameras && sc.cameras.main, done = false, card = CARDS[cardKey || (from + '>' + to)];
     RT.busy = true;
     function swap() {

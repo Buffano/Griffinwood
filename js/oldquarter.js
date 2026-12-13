@@ -234,7 +234,7 @@
     L.lamps.forEach(function (p) { K.put('lamp', VA.lamp(), p[0], p[1]); var lp = K.iso(p[0], p[1]); S.lampGlows.push(K.glow(lp.x, lp.y - 80, 70, 70, '255,210,130')); S.lampS.push(K.nearestS(p[0], p[1])); });
     [[11.6, 9.6], [26.4, 11.0], [8.2, 4.8]].forEach(function (p) { K.put('banner', VA.banner(), p[0], p[1]); });
     // rain (softer under the eaves), ripples on the Ink Canal
-    var B = K.BOUNDS; S.rainKeys = [0, 1, 2].map(function (f) { return K.tex('vo-rain' + f, MA.rain(f, 170, 220).c); }); S.rain = [];
+    var B = K.BOUNDS; S.rainKeys = [0, 1, 2].map(function (f) { return K.tex('vo-rain2-' + f, MA.rain(f, 170, 220, 120).c); }); S.rain = [];
     for (var ry = B.y - 100; ry < B.y + B.h; ry += 440) for (var rx = B.x; rx < B.x + B.w + 340; rx += 340) S.rain.push(K.reg(sc.add.image(rx, ry, S.rainKeys[0]).setOrigin(0.5, 0).setScale(2).setDepth(K.DEPTH.glow - 21).setAlpha(0.18)));
     S.ripKeys = [0, 1, 2].map(function (f) { return K.tex('vo-ripple' + f, VA.ripple(f).c); }); S.ripples = []; S.rr = K.IA.rng(7878);
     for (i = 0; i < 10; i++) S.ripples.push({ img: K.reg(sc.add.image(0, 0, S.ripKeys[0]).setScale(2).setDepth(-660).setAlpha(0.7)), gx: 5.5, gy: S.rr() * ROWS, t: S.rr() * 600 });

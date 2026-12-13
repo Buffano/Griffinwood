@@ -8,7 +8,7 @@
  *   between them it is sunny and windy, with dust devils. On the far west horizon: Velmarrow, under its own rain cloud, always.
  * Kettle Rock Waystation: Auntie Sabra Vell's painted caravan and awning (room 'kettle-rock-caravan', js/interior-caravan.js).
  * The Echo Gang: two bandits on the canyon floor who shout demands up at you; the echo comes back politer each time.
- * West end: a stone arch, gate shut ("the Duchess hasn't finished the welcome banner").
+ * West end: the cable-car station on the cliff edge (v33.2; was a stone arch): ring the bell, ride down to Velmarrow.
  * Creatures (Bestiary group 'westroad'): stormhorn-goat, kite-lizard, thunder-snail; v31.1: ledge-wyrmling, dust-bunny. The wild herd grazes here every third day.
  * Eggs: echo-politeness, goat-cloud, rope-bridge-middle, sabra-opinions, welcome-banner (and velmarrow-rain-jar, in the caravan).
  */
@@ -24,7 +24,7 @@
   var L = {
     bridge: { gx: 11.7, gy: 8.0, L: 5.4 },
     caravan: { gx: 5.4, gy: 5.6 }, awning: { gx: 6.6, gy: 7.5 }, kettle: { gx: 8.3, gy: 7.6 },
-    arch: { gx: 2.4, gy: 13.0 }, sign: { gx: 26.4, gy: 2.2 }, switchSign: { gx: 25.6, gy: 6.9 },
+    arch: { gx: 2.4, gy: 13.0 }, station: { gx: 1.0, gy: 12.8 }, sign: { gx: 26.4, gy: 2.2 }, switchSign: { gx: 25.6, gy: 6.9 },
     goatRock: { gx: 21.2, gy: 2.4, h: 40 }, lizA: { gx: 9.6, gy: 3.6, h: 30 }, lizB: { gx: 18.6, gy: 11.4, h: 26 }, snailRock: { gx: 24.2, gy: 11.0 },
     meadow: [22.2, 13.4], pool: { gx: 20.2, gy: 15.2 },
     echo: [[15.2, 12.3], [15.7, 13.1]], wyrm: { gx: 11.1, gy: 6.5 },   // v31.1: the wyrmling's ledge
@@ -95,9 +95,9 @@
   var SWITCH_LINES = ['A sign at the top of the switchback: "FOURTEEN BENDS. WE COUNTED. THEN WE SAT DOWN."', 'Looking back down the switchback you can see the Sallow Flats, pale and flat and far away. A tiny windpump is turning.'];
   var VEL_LINES = ['On the far horizon: towers, spires, canal bridges. Velmarrow. Over it, and only over it, a little grey rain cloud. It is raining there. It is always raining there.',
     'The sun is shining everywhere except over Velmarrow. Over Velmarrow it is raining, steadily, as if by appointment.', 'If you squint, you can see a tiny gold heron on the tallest tower, catching the rain in its beak.'];
-  var ARCH_LINES = ['A stone arch across the road, gate shut. A sign: "VELMARROW, 1 DAY. CLOSED: the Duchess has not finished the welcome banner."',
-    'Up on the arch, the welcome banner: W, E, L, C, and then a needle hanging on a long gold thread. Someone has gone for more thread.',
-    'You knock on the gate. From somewhere far off, faintly: "Not yet! Nearly! Do you like gold? We are doing it in gold."'];
+  var ARCH_LINES = ['The cable-car station, its car hanging still. A sign: "VELMARROW, 1 DAY (BY CABLE, 1 MINUTE). CLOSED: the Duchess has not finished the welcome banner."',
+    'Up on the station, the welcome banner: W, E, L, C, and then a needle hanging on a long gold thread. Someone has gone for more thread.',
+    'You ring the bell. From a very long way down the cable, faintly: "Not yet! Nearly! Do you like gold? We are doing it in gold."'];
   function build(K) {
     var S = K.S, MA = GW.MesaArt, WR = K.WR, sc = S.scene, i;
     S.L = L;
@@ -121,7 +121,7 @@
     var cv = K.iso(14.6, 15.6); K.zone('canyon', cv.x, cv.y - 20, 120, 60, { pri: 1, lines: ['The canyon. Far down, a dry stream bed, and the stripes of a hundred thousand years of rock, rust and cream and brick and purple, like a cake nobody is allowed to eat.'] });
     // scenery: rocks and grass tufts on the plateau (off the road, the canyon and the waystation)
     var r = K.IA.rng(6606), placed = [];
-    var reserved = [[6.4, 6.6, 2.4], [8.3, 7.6, 1.2], [L.arch.gx, L.arch.gy + 0.8, 1.6], [L.sign.gx, L.sign.gy, 1.2], [L.switchSign.gx, L.switchSign.gy, 1.0], [L.goatRock.gx + 0.45, L.goatRock.gy + 0.4, 1.3],
+    var reserved = [[6.4, 6.6, 2.4], [8.3, 7.6, 1.2], [L.arch.gx - 0.3, L.arch.gy + 1.0, 2.6], [L.sign.gx, L.sign.gy, 1.2], [L.switchSign.gx, L.switchSign.gy, 1.0], [L.goatRock.gx + 0.45, L.goatRock.gy + 0.4, 1.3],
       [L.lizA.gx + 0.45, L.lizA.gy + 0.4, 1.2], [L.lizB.gx + 0.45, L.lizB.gy + 0.4, 1.2], [L.snailRock.gx, L.snailRock.gy, 1.4], [L.meadow[0], L.meadow[1], 2.8], [L.pool.gx, L.pool.gy, 1.2], [5.6, 8.4, 1.0], [24.0, 4.3, 0.8], [5.9, 11.6, 0.8], [19.4, 8.9, 0.8], [9.2, 9.3, 0.8], [7.0, 8.1, 0.8], [L.wyrm.gx, L.wyrm.gy, 1.0]];
     function free(gx, gy, rr) {
       if (K.segDist(gx, gy, ROAD) < 1.0 + rr || Math.abs(gx - chasmX(gy)) < HWID + 0.6 + rr) return false;
@@ -148,22 +148,49 @@
     var gp = K.iso(L.sign.gx, L.sign.gy); K.zone('signpost', gp.x, gp.y - 50, 70, 80, { label: 'Signpost · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, SIGN_LINES[0]); K.home(); } });
     K.put('switchsign', MA.switchSign(), L.switchSign.gx, L.switchSign.gy); var ssp = K.iso(L.switchSign.gx, L.switchSign.gy); K.zone('switchsign', ssp.x, ssp.y - 30, 50, 50, { label: 'The top of the switchback', lines: SWITCH_LINES, pri: 3 });
     var ep = K.iso(ROAD[0][0] + 0.3, ROAD[0][1] - 0.2); K.zone('east', ep.x, ep.y - 20, 110, 80, { label: 'Down the switchback · back to the Sallow Flats', pri: 4, act: function () { K.hop('east'); } });
-    // the arch at the west end, gate shut, banner half-stitched (egg: three knocks)
-    // v32: the banner is finished and the gate stands open; through the arch is Velmarrow (GW.Canal). Fails soft to the v31 shut gate.
-    var open = !!(GW.Canal && GW.Canal.ready && GW.Canal.ready());
-    K.put('arch' + (open ? 'o' : ''), MA.arch(open), L.arch.gx, L.arch.gy, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 2);
-    var ap = K.iso(L.arch.gx + 0.25, L.arch.gy + 0.8); K.putAt('banner' + (open ? 'f' : ''), MA.banner(open), ap.x, ap.y - 84, K.depth(L.arch.gx + 0.5, L.arch.gy + 1.6) + 3); S.archN = 0;
-    K.zone('arch', ap.x, ap.y - 40, 110, 90, { label: open ? 'The arch · into Velmarrow' : 'The arch · Velmarrow, 1 day', pri: 4, act: function (z) {
-      if (open && K.hop('west')) return;
+    // v33.2: the cable-car station on the cliff edge (replaces the arch, which did not stand up): ring the bell and ride down to Velmarrow.
+    //   Before Velmarrow is ready it stays shut (fails soft); the welcome banner and its egg are kept.
+    var open = !!(GW.Canal && GW.Canal.ready && GW.Canal.ready()), sc = S.scene, i;
+    var SG = L.station, STA = MA.station(), sdep = K.depth(SG.gx + STA.A * 0.5, SG.gy + STA.B * 0.5);
+    S.station = K.put('station', STA, SG.gx, SG.gy, sdep);
+    // the wheel over the lift-house (it turns while the car is moving) and the cables off the cliff edge, down towards the city
+    var wp = K.iso(SG.gx + STA.wheel.a, SG.gy + STA.wheel.b); S.wheelPos = { x: wp.x, y: wp.y - STA.wheel.z * 2 - 22 };
+    S.wheelKeys = [0, 1, 2, 3].map(function (f) { return K.tex('mw-wheel' + f, MA.cableWheel(f).c); });
+    S.wheel = K.reg(sc.add.image(S.wheelPos.x, S.wheelPos.y, S.wheelKeys[0]).setScale(2).setDepth(sdep + 1));
+    var hp = K.iso(SG.gx + STA.hole.a, SG.gy + STA.hole.b), x0 = S.wheelPos.x, y0 = S.wheelPos.y - 4, x1 = K.BOUNDS.x - 20, y1 = y0 + 190;
+    var cw = Math.ceil(x0 - x1) + 4, ch = Math.ceil(y1 - y0) + 40, cc = K.IA.cnv(Math.ceil(cw / 2), Math.ceil(ch / 2)), cg = cc.g;
+    for (var q = 0; q <= 400; q++) { var k = q / 400, cx = (1 - k) * (cw / 2 - 2), cy = 2 + k * (ch / 2 - 22) + Math.sin(k * Math.PI) * 10; K.IA.R(cg, Math.round(cx), Math.round(cy), 1, 1, 0x2a2430); K.IA.R(cg, Math.round(cx), Math.round(cy) + 3, 1, 1, 0x3a3440); }
+    K.putAt('cables', { c: cc.c, ax: cw / 2 - 2, ay: 2 }, x0, y0, sdep - 1);
+    S.cableArc = { x0: x0, y0: y0, w: cw, h: ch };
+    // the spare car, hanging on the cable just out over the drop; it sways (more in the storm)
+    var ck = 0.16, carX = x0 - ck * (cw - 4), carY = y0 + (2 + ck * (ch / 2 - 22) + Math.sin(ck * Math.PI) * 10) * 2 - 2;
+    S.car = K.reg(sc.add.image(carX, carY, K.tex('mw-car', MA.cableCar().c)).setOrigin(0.5, 0).setScale(2).setDepth(sdep + 0.5));
+    // the board (RING, THEN HOLD ON), the bell, the honesty box, the banner across the front posts
+    var BD = [SG.gx + 2.4, SG.gy - 0.3], HB = [SG.gx + 2.4, SG.gy + 2.25];
+    K.put('cboard', MA.cableBoard(), BD[0], BD[1]);
+    K.put('honesty', MA.honesty(), HB[0], HB[1]);
+    // the banner, hung along the front edge of the deck between the two posts: skewed to lie along the edge (it runs down-left on screen)
+    var p0 = K.iso(SG.gx + STA.A, SG.gy), p1 = K.iso(SG.gx + STA.A, SG.gy + STA.B), ban = MA.banner(open), bw = Math.round((p0.x - p1.x) / 2), bh = ban.c.height;
+    var sk = K.IA.cnv(bw + 2, bh + Math.ceil(bw / 2) + 2), sg = sk.g; sg.imageSmoothingEnabled = false;
+    for (var col = 0; col < bw; col++) { var sx = Math.floor(col / bw * ban.c.width); sg.drawImage(ban.c, sx, 0, 1, bh, col, Math.round((bw - col) / 2), 1, bh); }
+    K.putAt('banner' + (open ? 'f' : '') + 'sk', { c: sk.c, ax: 0, ay: 0 }, p1.x, p0.y - 100, sdep + 2);
+    var bp = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 - 100 + bh }; S.archN = 0;
+    var zp = K.iso(SG.gx + STA.wheel.a, SG.gy + STA.wheel.b);                            // the lift-house and its wheel (the banner has the front edge)
+    K.zone('arch', zp.x, zp.y - 70, 90, 120, { label: open ? 'The cable car · down to Velmarrow' : 'The cable car · not running yet', pri: 4, act: function (z) {
+      if (open) { K.zsay(z, 'You ring the bell. DING. The wheel creaks, the car swings in, you climb aboard and hold on, as instructed.'); S.spin = 6000; if (K.hop('west')) return; }
       S.archN++; K.zsay(z, ARCH_LINES[(S.archN - 1) % ARCH_LINES.length]);
       if (S.archN % 3 === 0) K.egg('welcome-banner');
     } });
-    if (open) K.zone('banner', ap.x, ap.y - 100, 90, 30, { label: 'The welcome banner', pri: 5, act: function (z) {
+    var bdp = K.iso(BD[0], BD[1]);
+    K.zone('cboard', bdp.x, bdp.y - 56, 60, 60, { label: 'RING, THEN HOLD ON', pri: 5, lines: ['A painted board: "VELMARROW CABLE CAR. RING, THEN HOLD ON. TICKETS: ONE RUPEE (HONESTY BOX). NO REFUNDS FOR RAIN."', 'Underneath, smaller: "THE CAR IS AUTOMATIC. IT KNOWS THE WAY. IT HAS NEVER ONCE BEEN LATE, OR EARLY, OR DRY."'] });
+    var hbp = K.iso(HB[0], HB[1]);
+    K.zone('honesty', hbp.x, hbp.y - 40, 40, 44, { label: 'The honesty box', pri: 5, lines: ['The honesty box. Tickets are one rupee. You peer in: it is full of little paper IOUs. "I.O.U. ONE RUPEE." "I.O.U. ONE RUPEE." "I.O.U. ONE GOAT." Somebody has had a very interesting trip.'] });
+    if (open) K.zone('banner', bp.x, bp.y - 6, 90, 40, { label: 'The welcome banner', pri: 6, act: function (z) {
       S.archN++;
-      if (S.archN % 3 === 0) { K.zsay(z, '"Finished!" calls a voice from the far side of the arch. "Come in, come in! You are dripping on the banner!" The banner says WELCOME, in gold, all the way across. Nine years and a great deal of thread.'); K.egg('welcome-banner'); }
-      else K.zsay(z, ['The welcome banner, finished at last: WELCOME, in gold thread on purple, all the way across.', 'Somebody has stitched a tiny heron into the corner of the banner, under a tiny cloud.'][(S.archN - 1) % 2]);
+      if (S.archN % 3 === 0) { K.zsay(z, '"Finished!" calls a voice, a very long way down the cable. "Come down, come down! You are dripping on the banner!" (You are not. You are on a dry mesa. It is the thought that counts.) The banner says WELCOME, in gold, all the way across. Nine years and a great deal of thread.'); K.egg('welcome-banner'); }
+      else K.zsay(z, ['The welcome banner, finished at last, strung across the cable-car station: WELCOME, in gold thread on purple.', 'Somebody has stitched a tiny heron into the corner of the banner, under a tiny cloud. And a tiny cable car.'][(S.archN - 1) % 2]);
     } });
-    if (open) { var wp = K.iso(ROAD[ROAD.length - 1][0] + 0.2, ROAD[ROAD.length - 1][1] + 0.3); K.zone('west', wp.x, wp.y - 20, 100, 70, { label: 'Through the arch · into Velmarrow', pri: 3, act: function () { K.hop('west'); } }); }
+    if (open) { var wq = K.iso(ROAD[ROAD.length - 1][0] + 0.2, ROAD[ROAD.length - 1][1] + 0.3); K.zone('west', wq.x, wq.y - 20, 100, 70, { label: 'The cable car to Velmarrow', pri: 3, act: function () { S.spin = 6000; K.hop('west'); } }); }
     // Kettle Rock Waystation
     buildWaystation(K);
     buildPeople(K); buildHerd(K); buildEcho(K); buildCreatures(K); buildWeather(K); buildBeasts(K);
@@ -427,10 +454,17 @@
   }
 
   // ---------- tick, list ----------
+  function tickStation(K, dt, time) {                // v33.2: the wheel turns while a car is moving; the spare car sways (harder in the storm)
+    var S = K.S; if (!S.wheel) return;
+    if (S.spin > 0) S.spin -= dt;
+    S.wheel.setTexture(S.wheelKeys[Math.floor(time / (S.spin > 0 ? 70 : 900)) % 4]).setVisible(S.active);
+    var sway = (0.04 + 0.12 * (S.storm || 0)) * Math.sin(time * (0.0018 + 0.002 * (S.storm || 0)));
+    if (S.car.setRotation) S.car.setRotation(sway); S.car.setVisible(S.active);
+  }
   function tick(K, dt, time) {
     var S = K.S, nk = K.sstep(0.35, 0.8, S.night);
     tickWeather(K, dt, time);
-    tickSabra(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickEcho(K, dt, time); tickCreatures(K, dt, time); tickBeasts(K, dt, time);
+    tickSabra(K, dt, time); K.tickPim(dt, time); K.tickTibbs(dt, time); tickHerd(K, dt, time); tickEcho(K, dt, time); tickCreatures(K, dt, time); tickBeasts(K, dt, time); tickStation(K, dt, time);
     S.kettleImg.setTexture(S.kettle[Math.floor(time / 150) % 3]);
     S.kettleGlow.setAlpha((0.25 + 0.1 * Math.sin(time * 0.01)) * Math.max(0.3, nk)); S.kettlePool.setAlpha(0.6 * nk);
     S.caravanGlow.setAlpha(!sabraOut(S.t) ? 0.3 + 0.6 * nk : 0.12 * nk);

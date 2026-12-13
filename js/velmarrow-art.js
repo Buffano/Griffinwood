@@ -170,6 +170,35 @@
       o.B = B1; o.D = D; return o;
     });
   };
+  // v33.2: the lower cable-car station, just outside the Mesa Gate: a stone landing stage, four posts, a purple roof with a gold edge
+  //   and the heron crest. The cable comes down to it out of the sky from the east. .roof = { a, b, z } of the roof's middle
+  VA.lowerStation = function () {
+    ia(); return once('lowstation', function () {
+      var A1 = 1.6, B1 = 2.6, ZR = 36;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > B1) return 0;
+        if (z < 4) return 1;
+        var post = (a < 0.14 || a > A1 - 0.14) && (b < 0.14 || b > B1 - 0.14);
+        if (post && z < ZR) return 2;
+        if (z >= ZR && z < ZR + 3) return (a < 0.06 || a > A1 - 0.06 || b < 0.06 || b > B1 - 0.06) ? 4 : 3;
+        if (z >= ZR + 3 && z < ZR + 8) { var e = Math.min(a, A1 - a, b, B1 - b); if (e > (z - ZR - 3) * 0.12) return z === ZR + 7 ? 4 : 3; }
+        if (a > A1 - 0.05 && Math.abs(b - B1 / 2) < 0.18 && z >= ZR - 8 && z < ZR) return 5;      // the crest on the front
+        if (b > B1 - 0.06 && a > 0.2 && a < A1 - 0.2 && z >= 4 && z < 10) return (Math.floor(a * 8) % 2 === 0 || z === 9) ? 2 : 0;   // a railing
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 1) return sh(RAMP.pale, top ? 'T' : face, ((Math.floor(a * 4) + Math.floor(b * 4)) % 2 ? -0.15 : 0.1), hx, hy);
+        if (m === 2) return sh(RAMP.stone, face, 0, hx, hy);
+        if (m === 3) return sh(RAMP.plum, top ? 'T' : face, 0, hx, hy);
+        if (m === 4) return RAMP.gold[3];
+        if (m === 5) return z === ZR - 4 || Math.abs(b - B1 / 2) < 0.04 ? RAMP.gold[3] : 0x5a2a7a;
+        return 0xff00ff;
+      }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: ZR + 10, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.roof = { a: A1 / 2, b: B1 / 2, z: ZR + 8 }; return o;
+    });
+  };
   // ------------------------------------------------------------------ stone bridges. kind: 'heron' (big arch, heron on the parapet, lamps), 'dry' (roofed), 'plain'
   // axis 'a' (runs along gx) or 'b' (runs along gy). L = length, W = width. deckZ(u) = deck height at u along the span (half-res px).
   VA.bridge = function (kind, L0, axis, W0) {

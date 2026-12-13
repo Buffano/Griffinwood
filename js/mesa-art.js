@@ -183,6 +183,79 @@
       return IA.vox({ a0: -0.05, a1: 0.55, b0: -0.05, b1: B1 + 0.05, zmax: H + 6, solid: solid, color: color, outline: OUT });
     });
   };
+  // v33.2: the cable-car station on the cliff edge (replaces the arch). A plank deck; a timber lift-house (open at the front, a hole in
+  //   the back wall for the cable) with a gable roof and the heron crest; a Velmarrow ticket booth (purple, gold dome); two banner posts.
+  MA.station = function () {
+    ia(); return once('station', function () {
+      var A1 = 2.2, B1 = 2.4, HB0 = 0.7, HB1 = 1.9, HA = 0.9, WALL = 40;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > B1) return 0;
+        if (z < 4) return 1;                                                                     // the deck
+        var inHouse = a < HA + 0.1 && b > HB0 - 0.1 && b < HB1 + 0.1;
+        if (inHouse && z >= WALL) { var zr = WALL + 14 * (1 - Math.abs(b - (HB0 + HB1) / 2) / ((HB1 - HB0) / 2 + 0.1)); if (z <= zr && z >= zr - 2) return 3; if (a > HA + 0.04 && z < zr && Math.abs(b - (HB0 + HB1) / 2) < 0.14 && z > WALL + 3 && z < WALL + 9) return 6; if (a > HA + 0.04 && z < zr - 2) return 2; return 0; }
+        if (a < 0.08 && b > HB0 && b < HB1 && z < WALL) return (b > 1.1 && b < 1.5 && z > 14 && z < 30) ? 0 : 2;   // the back wall, a hole for the cable
+        if ((Math.abs(b - HB0) < 0.05 || Math.abs(b - HB1) < 0.05) && a < HA && z < WALL) return 2;                 // the side walls
+        if (a > HA - 0.06 && a < HA && (Math.abs(b - HB0) < 0.06 || Math.abs(b - HB1) < 0.06) && z < WALL) return 4;  // corner posts
+        if (a > 1.5 && a < 2.1 && b > 1.85 && b < 2.35) {                                         // the ticket booth (nobody in it: it is automatic)
+          if (z < 28) return (a > 2.06 && z > 13 && z < 23 && b > 1.95 && b < 2.25) ? (z === 14 || z === 22 ? 6 : 7) : 5;
+          var d = Math.hypot(a - 1.8, b - 2.1); if (z < 28 + 8 * Math.sqrt(Math.max(0, 1 - (d / 0.3) * (d / 0.3)))) return 6; return 0;
+        }
+        if (a > A1 - 0.1 && (b < 0.1 || b > B1 - 0.1) && z < 52) return 4;                       // the banner posts at the front
+        if (b > B1 - 0.06 && a < 1.4 && z < 10 && z >= 4) return (Math.floor(a * 8) % 2 === 0 || z === 9) ? 4 : 0;   // a railing
+        if (b < 0.06 && a < A1 - 0.1 && z < 10 && z >= 4) return (Math.floor(a * 8) % 2 === 0 || z === 9) ? 4 : 0;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 1) return sh(IA.RAMP.wood, top ? 'T' : face, (Math.floor((top ? a : z) * (top ? 6 : 0.5)) % 2 ? -0.25 : 0.05), hx, hy);
+        if (m === 2) return sh(IA.RAMP.wood, face, (Math.floor(b * 10) % 2 ? -0.15 : 0.1) + (h2(hx, hy) - 0.5) * 0.2 - 0.2, hx, hy);
+        if (m === 3) return sh([0x3a1e18, 0x5a2e22, 0x7a3e2c, 0x9a5038, 0xb86448], top ? 'T' : face, (z % 3 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 4) return sh([0x2a1a10, 0x3a2414, 0x5a3820, 0x6a4428, 0x7a5232], face, 0, hx, hy);
+        if (m === 5) return sh([0x2a1040, 0x3a1a5a, 0x5a2a7a, 0x6a3a8a, 0x7a4a9a], top ? 'T' : face, 0, hx, hy);
+        if (m === 6) return 0xe0bc54;
+        if (m === 7) return 0x8ab4d8;
+        return 0xff00ff;
+      }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: 60, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.wheel = { a: HA * 0.5, b: (HB0 + HB1) / 2, z: WALL + 6 }; o.hole = { a: 0, b: 1.3, z: 22 }; return o;
+    });
+  };
+  MA.cableWheel = function (f) {                       // the big turning wheel over the lift-house (4 frames)
+    ia(); return once('cwheel' + f, function () {
+      var o = IA.cnv(34, 34), g = o.g, i, a0 = f * Math.PI / 8;
+      for (i = 0; i < 64; i++) { var t = i / 64 * Math.PI * 2; R(g, 17 + Math.round(Math.cos(t) * 14), 17 + Math.round(Math.sin(t) * 14), 2, 2, 0x5a3820); }
+      for (i = 0; i < 6; i++) { var s = a0 + i * Math.PI / 3; IA.line(g, 17, 17, 17 + Math.round(Math.cos(s) * 13), 17 + Math.round(Math.sin(s) * 13), 0x7a5232); }
+      R(g, 15, 15, 5, 5, 0x3a3a44); R(g, 16, 16, 3, 3, 0xc89a34);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 17, ay: 17 };
+    });
+  };
+  MA.cableCar = function () {                          // the spare car, hanging at the platform (timber cabin, Velmarrow purple-and-gold roof)
+    ia(); return once('ccar', function () {
+      var o = IA.cnv(28, 34), g = o.g, i;
+      R(g, 13, 0, 2, 10, 0x2a2430); R(g, 9, 0, 10, 2, 0x2a2430);
+      R(g, 2, 10, 24, 3, 0x5a2a7a); R(g, 2, 10, 24, 1, 0xc89a34);
+      R(g, 3, 13, 22, 17, 0xb8804e); R(g, 3, 28, 22, 2, 0x8a5a34);
+      for (i = 0; i < 3; i++) R(g, 5 + i * 7, 15, 5, 6, 0xffe0a0);
+      R(g, 22, 22, 1, 4, 0xc89a34);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 14, ay: 0 };
+    });
+  };
+  MA.cableBoard = function () {                        // RING, THEN HOLD ON: a painted board on a post, and a brass bell
+    ia(); return once('cboard', function () {
+      var o = IA.cnv(40, 46), g = o.g, i;
+      R(g, 18, 16, 3, 28, 0x6b4126); R(g, 3, 4, 34, 16, 0x3a2a1c); R(g, 4, 5, 32, 14, 0xe8d8b0);
+      for (i = 0; i < 3; i++) R(g, 7, 8 + i * 3, 26 - i * 5, 1, 0x5a2a7a);
+      R(g, 30, 20, 1, 4, 0x3a2a1c); R(g, 27, 24, 7, 6, 0xd8a838); R(g, 26, 29, 9, 2, 0xb88828); R(g, 30, 31, 1, 1, 0x6a4a18);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 20, ay: 44 };
+    });
+  };
+  MA.honesty = function () {                           // the honesty box (full of IOUs)
+    ia(); return once('chonest', function () {
+      var o = IA.cnv(16, 26), g = o.g;
+      R(g, 7, 12, 2, 13, 0x6b4126); R(g, 2, 3, 12, 10, 0x5a2a7a); R(g, 2, 3, 12, 2, 0xc89a34); R(g, 5, 6, 6, 1, 0x1a1020);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 8, ay: 25 };
+    });
+  };
   // the half-stitched welcome banner (hung across the arch): WELC... and a needle on a long thread
   MA.banner = function (full) {                    // v32: full = finished, WELCOME stitched all the way across
     ia(); return once('banner' + !!full, function () {
@@ -245,10 +318,10 @@
       return { c: o.c, ax: w / 2, ay: h };
     });
   };
-  MA.rain = function (f, w, h) {                     // a sheet of rain streaks (3 frames) to hang under a cloud
-    ia(); return once('mrain' + f + '_' + w + '_' + h, function () {
+  MA.rain = function (f, w, h, sparse) {             // a sheet of rain streaks (3 frames) to hang under a cloud; sparse: fewer streaks (v33.2, Velmarrow)
+    ia(); return once('mrain' + f + '_' + w + '_' + h + '_' + (sparse || 40), function () {
       var o = IA.cnv(w, h), g = o.g, i, r = IA.rng(5 + f * 31);
-      for (i = 0; i < w * h / 40; i++) { var x = r() * w, y = r() * h; R(g, x, y, 1, 3, r() < 0.5 ? 0xa8b8e0 : 0xc8d8f8); }
+      for (i = 0; i < w * h / (sparse || 40); i++) { var x = r() * w, y = r() * h; R(g, x, y, 1, 3, r() < 0.5 ? 0xa8b8e0 : 0xc8d8f8); }
       return { c: o.c, ax: w / 2, ay: 0 };
     });
   };
