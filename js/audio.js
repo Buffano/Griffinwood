@@ -668,6 +668,11 @@
       }
     }
   };
+  // v34: the five tower bells (Cathedral Heights), low to high: a struck partial plus a hum an octave down, long decay; 'bell0' is the clang of a wrong order
+  [55, 59, 62, 67, 71].forEach(function (m, i) {
+    SFX['bell' + (i + 1)] = function (g, t) { var f = mtof(m); tone(g, g.sfx, t, 'sine', f, 0, 0.16, 0.004, 2.2); tone(g, g.sfx, t, 'sine', f * 2.4, 0, 0.05, 0.004, 0.9); tone(g, g.sfx, t, 'sine', f / 2, 0, 0.08, 0.01, 2.6); };
+  });
+  SFX.bell0 = function (g, t) { tone(g, g.sfx, t, 'square', 220, 180, 0.04, 0.003, 0.4); tone(g, g.sfx, t + 0.02, 'square', 233, 190, 0.04, 0.003, 0.4); };
 
   // ------------------------------------------------------------------------------------------
   // Live engine

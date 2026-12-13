@@ -16,11 +16,11 @@
   var CLUES = [
     { id: 'old-waterlines', open: 32, t: 'Old Waterlines', l: 'Three lines scratched high on a wall by Fountain Square, far above your head. Once, the canals came up to here. Now they stop exactly at the top of the quay.', h: 'Look at the walls round Fountain Square.' },
     { id: 'backwards-canal', open: 32, t: 'The Canal Runs Backwards', l: 'For a minute every afternoon the Grand Canal flows the wrong way, and the gondoliers stand very still and let it. Something, somewhere, is being adjusted.', h: 'Watch the Grand Canal a little after the middle of the afternoon.' },
-    { id: 'underwater-bell', open: 32, t: 'A Bell Under the Water', l: 'At midnight a soft bell rings from under the Grand Canal. Somebody down there is keeping time.', h: 'Listen to the canal at midnight.' },
+    { id: 'underwater-bell', open: 32, t: 'A Bell Under the Water', l: 'At midnight a soft bell rings from under the Grand Canal: four notes, the lowest, then a high one, then the middle, then the highest. Somebody down there is keeping time.', h: 'Listen to the canal at midnight.' },
     { id: 'crown-keyhole', open: 32, t: 'The Keyhole Crown', l: 'In the post office hangs a portrait of the Duchess in her crown. The blue stone is painted exactly like a keyhole. The painter was very particular about that.', h: 'Look at the portraits indoors.' },
     { id: 'clocks-canal', open: 33, t: 'The Clocks Keep Time With the Water', l: 'For one minute every afternoon the backwards clocks of the Old Quarter run forwards: the very minute the Grand Canal runs backwards. "The water and the clocks keep each other honest," says Tockwell Pell.', h: 'Watch the clock tower (or the clock shop) at the minute the canal turns round.' },
-    { id: 'old-map', open: 33, t: 'The Old Map', l: 'In the Leaning Bookshop, a map of Velmarrow three hundred years old. The water is drawn far higher. Over the Sunken Ward someone has inked a small crown, with a keyhole where its stone should be.', h: 'Look at the maps in the bookshop.' }, { id: 'slot-7', open: 34 }, { id: 'slot-8', open: 34 },
-    { id: 'slot-9', open: 35 }, { id: 'slot-10', open: 35 }, { id: 'slot-11', open: 36 }, { id: 'slot-12', open: 36 }
+    { id: 'old-map', open: 33, t: 'The Old Map', l: 'In the Leaning Bookshop, a map of Velmarrow three hundred years old. The water is drawn far higher. Over the Sunken Ward someone has inked a small crown, with a keyhole where its stone should be.', h: 'Look at the maps in the bookshop.' }, { id: 'great-rising', open: 34, t: 'The Great Rising', l: 'A brass plaque high on a pillar of the cathedral nave marks where the water once reached, above the pews, three hundred years ago: "THE YEAR THE RAIN AGREED."', h: 'Look up, inside the cathedral.' }, { id: 'bells-answer', open: 34, t: 'The Bells Answer', l: 'Ring the five tower bells as the water rings (the lowest, the fourth, the middle, the highest) and, far below the city, the bells under the Grand Canal ring the same notes back.', h: 'In the bell tower, ring as the water rings. Listen to the canal at midnight first.' },
+    { id: 'keepers-ledger', open: 34, t: 'The Keepers of the Level', l: 'In the Archives, a ledger lists every Duchess for three hundred years, each called "Keeper of the Level", each signing in the same place, in the same words: "Key: kept."', h: 'Ask the archivist what is kept in the Archives.' }, { id: 'slot-10', open: 35 }, { id: 'slot-11', open: 36 }, { id: 'slot-12', open: 36 }
   ];
   var KEY = 'griffinwood-mystery-v1';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -54,7 +54,7 @@
   var UI = GW.VelUI = GW.VelUI || {};
   var DISTRICTS = [
     { id: 'crown', name: 'The Crown', icon: '♛', open: false, note: 'By invitation' },
-    { id: 'cathedral', name: 'The Cathedral', icon: '⌂', open: false, note: 'Bell practice' },
+    { id: 'cathedral', name: 'The Cathedral', icon: '⌂', open: true, here: 'heights' },
     { id: 'market', name: 'The Market', icon: '⚖', open: true, here: 'canal' },
     { id: 'canals', name: 'The Canals', icon: '⚓', open: true, here: 'canal' },
     { id: 'oldq', name: 'The Old Quarter', icon: '☘', open: true, here: 'oldq' }
@@ -65,7 +65,8 @@
   var VKEY = 'griffinwood-velmarrow-visited-v1';
   function visited() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}') || {}; } catch (e) { return {}; } }
   function visit(d) { var v = visited(); if (v[d]) return; v[d] = true; try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-  var MAPOF = { canal: 'Canal', oldq: 'OldQ' }, HOW = { 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'] };
+  var MAPOF = { canal: 'Canal', oldq: 'OldQ', heights: 'Heights' }, HOW = { 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'],
+    'oldq>heights': ['OldQ>Heights', 'oldq'], 'heights>oldq': ['Heights>OldQ', 'heights'], 'canal>heights': ['Canal>Heights', 'oldq'], 'heights>canal': ['Heights>Canal', 'oldq'] };
   function travel(to) {
     var RT = GW.RoadTrip; if (!RT || !RT.hopTo || !cur || cur === to) return;
     var h = HOW[cur + '>' + to] || [null, 'east']; RT.hopTo(MAPOF[cur], MAPOF[to], h[0], h[1]);

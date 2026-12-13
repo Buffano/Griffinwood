@@ -13,7 +13,8 @@
  *   Pocket the black cat (2 days in 3), the Boatman. The Duchess is away; her royal gondola waits, empty.
  * Creatures (Bestiary group 'velmarrow'): lantern-carp, choir-frogs, spout-gull.
  * Eggs: heron-tower, statue-wink, dry-bridge-queue, noble-cloud, fountain-rupee (+ three in the rooms, js/interior-velmarrow.js).
- * Mystery clues (GW.Mystery, js/velmarrow-ui.js): old-waterlines, backwards-canal, underwater-bell (+ crown-keyhole in the post office).
+ * Mystery clues (GW.Mystery, js/velmarrow-ui.js): old-waterlines, backwards-canal, underwater-bell (its four notes are the bell-tower
+ *   puzzle's answer, v34) (+ crown-keyhole in the post office).
  */
 (function () {
   'use strict';
@@ -44,6 +45,7 @@
     cat: [[9.9, 21.2], [23.6, 4.7], [7.0, 5.1], [10.6, 19.9]]
   };
   // the houses: anchor, size, kit options (doors face the road)
+  var CAT_STOPS = [1.3, 4.0, 7.5, 11.5, 15.2];                  // Pocket's stopping points along the road (road s values)
   var HOUSES = [
     { id: 'post', gx: 21.6, gy: 2.0, o: { A: 2.6, B: 2.0, floors: 2, roof: 'mansard', wall: 'blue', door: 1.3, shop: 'post', lit: 0.8, seed: 3 } },
     { id: 'h1', gx: 18.0, gy: 0.4, o: { A: 2.4, B: 2.0, floors: 3, roof: 'steep', wall: 'plum', lit: 0.5, seed: 5 } },
@@ -256,7 +258,7 @@
     var bp = K.iso(L.bell.gx, L.bell.gy);
     S.bellRings = [0, 1, 2].map(function (j) { return K.reg(sc.add.image(bp.x, bp.y, K.tex('vc-ripple' + j, VA.ripple(j).c)).setScale(3).setDepth(-650).setAlpha(0)); });
     K.zone('bell', bp.x, bp.y - 10, 80, 40, { label: 'The canal', pri: 3, act: function (z) {
-      if (bellTime(S.t)) { K.zsay(z, 'Bong. Very softly, from somewhere under the Grand Canal: a bell. Rings spread out across the water from right here. You listen for the next one, but there is only the rain. Somebody down there is keeping time.'); clue('underwater-bell'); }
+      if (bellTime(S.t)) { K.zsay(z, 'Very softly, from somewhere under the Grand Canal, a bell. Four notes: BONG (the deepest), ding (a high one), dong (the middle), DING (the highest). Rings spread out across the water from right here. Then only the rain. Somebody down there is keeping time, and playing a tune.'); clue('underwater-bell'); }
       else if (backwards(S.t)) { K.zsay(z, 'The canal is flowing BACKWARDS. The gondolas drift the wrong way, the ripples run upstream, and the gondoliers stand very still and pretend not to notice. In a moment it turns round again, as if nothing happened.'); clue('backwards-canal'); }
       else K.zsay(z, 'The Grand Canal, full exactly to the brim. Rain falls into it all day and all night, and it never rises. Not one drop.');
     } });
@@ -398,11 +400,13 @@
     // Pocket the cat (on cat days): walks between four spots
     var c = S.cat, catOn = RT.catMap(K.dayIndex()) === 'Canal';
     c.zone.off = !catOn; c.img.setVisible(S.active && catOn); c.shadow.setVisible(S.active && catOn);
-    if (catOn) { K.walkBetween(c, L.cat, dt, 0.0007, 10000); c.img.setTexture(c.moving ? c.keys.walk[Math.floor(time / 160) % 2] : c.keys.sit[Math.floor(time / 1400) % 2]); var cpp = K.iso(c.gx, c.gy); c.shadow.setPosition(cpp.x, cpp.y); }
+    if (catOn) { K.walkRoad(c, CAT_STOPS, dt, 0.0007, 10000);   /* v34: along the streets and over the bridges, never across the water */ c.img.setTexture(c.moving ? c.keys.walk[Math.floor(time / 160) % 2] : c.keys.sit[Math.floor(time / 1400) % 2]); var cpp = K.iso(c.gx, c.gy); c.shadow.setPosition(cpp.x, cpp.y); }
   }
   function tickGondolas(K, dt, time) {
     var S = K.S, t = S.t, g = S.gon, f = S.who.fenn, back = backwards(t), on = fennOut(t);
     // the gondola runs the Grand Canal between the two stops; it pauses at each; at 0.60 the canal briefly runs backwards
+    var hush = GW.bellsAnswered && Date.now() - GW.bellsAnswered < 8000;   // v34: when the tower bells are rung as the water rings, every gondola stops for a moment
+    if (hush) dt = 0;
     if (on) {
       if (g.wait > 0) g.wait -= dt;
       else { g.gy += (back ? -g.dir * 0.6 : g.dir) * dt * 0.0011; if (g.gy > L.stops[1]) { g.gy = L.stops[1]; g.dir = -1; g.wait = 7000; } if (g.gy < L.stops[0]) { g.gy = L.stops[0]; g.dir = 1; g.wait = 7000; } }

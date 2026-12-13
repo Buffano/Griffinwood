@@ -622,4 +622,175 @@
       }) } };
     });
   };
+
+  // ================================================================== v34: Cathedral Heights
+  // The hill: terraces rising to the back (small gy). T = { W, levels: [{ g, h }] (gy < g is at least h half-res px up; highest first),
+  //   stairs: [{ a0, a1, g, len }] } (a stair cut into the edge at gy = g, climbing back over len tiles). terraceZ is shared with the
+  //   map's height function, so people always stand on what is drawn.
+  VA.terraceZ = function (T, a, b) {
+    function level(bb) { var z = 0; T.levels.forEach(function (L) { if (bb < L.g && L.h > z) z = L.h; }); return z; }
+    var z = level(b);
+    (T.stairs || []).forEach(function (S) {
+      if (a < S.a0 || a > S.a1 || b < S.g - S.len || b >= S.g) return;
+      var lo = level(S.g + 0.001), hi = level(S.g - 0.001), k = (S.g - b) / S.len;
+      z = Math.min(z, lo + Math.ceil(k * 8) / 8 * (hi - lo));                                       // eight treads up from the level in front
+    });
+    return z;
+  };
+  VA.terraces = function (T) {
+    ia(); return once('terr' + JSON.stringify(T), function () {
+      var A1 = T.W, B1 = T.levels[T.levels.length - 1].g + 0.2, ZM = T.levels[0].h + 2;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0) return 0;
+        var top = VA.terraceZ(T, a, b); if (z >= top) return 0;
+        var onStair = (T.stairs || []).some(function (S) { return a >= S.a0 && a <= S.a1 && b < S.g && b >= S.g - S.len; });
+        if (onStair) return (z >= top - 1) ? 3 : 4;
+        return (z >= top - 2) ? 1 : 2;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z), n = h2(hx, hy);
+        if (m === 1 && top) { var cu = a * 3 + (Math.floor(b * 3) % 2) * 0.5, seam = (cu % 1) < 0.08 || ((b * 3) % 1) < 0.1; return seam ? 0x6a6478 : [0x9a92a8, 0xa49cb0, 0x928aa0][(Math.floor(cu) + Math.floor(b * 3)) % 3]; }
+        if (m === 3) return top ? 0xb8b0c4 : 0x6a6278;
+        if (m === 4) return sh(RAMP.stone, face, -0.2, hx, hy);
+        // the retaining walls: big stones, ivy near the top, rain stains running down
+        var lvl = VA.terraceZ(T, a, b - 0.3), fromTop = lvl - z, ivy = fromTop < 6 + Math.floor(h2(Math.floor(a * 5), 9) * 10) && h2(Math.floor(a * 6), Math.floor(z / 2)) < 0.55;
+        if (ivy) return n < 0.4 ? 0x3e6a3a : 0x4e7e46;
+        var brick = (z % 5 === 0) || ((Math.floor(a * 3 + (Math.floor(z / 5) % 2) * 0.5) % 1) === 0 && ((a * 3 + (Math.floor(z / 5) % 2) * 0.5) % 1) < 0.1);
+        var stain = h2(Math.floor(a * 7), 3) < 0.25 && fromTop < 20;
+        return sh(RAMP.stone, face, (brick ? -0.55 : 0) + (stain ? -0.3 : 0) + (n - 0.5) * 0.25, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.02, a1: A1 + 0.02, b0: -0.02, b1: B1, zmax: ZM, solid: solid, color: color, outline: OUT });
+      o.T = T; return o;
+    });
+  };
+  // the cathedral: a long nave (front face +b, onto the square), a tall gable front with a round rose window, great doors, two turrets,
+  //   buttresses, lancet windows down the side. .doors = { a, b } (the middle of the doors on the front), .rose = { a, b, z }
+  VA.cathedral = function () {
+    ia(); return once('cathedral', function () {
+      var A1 = 10, B1 = 4.2, WALL = 70, RIDGE = 98, FRONT = 3.8;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > B1) return 0;
+        var turret = (a < 1.1 || a > A1 - 1.1) && b > B1 - 1.3;
+        if (turret) { var tc = a < 1.1 ? 0.55 : A1 - 0.55, d = Math.max(Math.abs(a - tc), Math.abs(b - (B1 - 0.65))); if (z < 112) return d < 0.55 ? 1 : 0; var sp = 112 + 30 * (1 - d / 0.55); if (d < 0.55 && z < sp) return 3; if (d < 0.05 && z < 148) return 6; return 0; }
+        if (b > FRONT) {                                                                          // the front: gable and buttresses
+          if (b > B1 - 0.12 && ((Math.abs(a - 3.1) < 0.18 || Math.abs(a - 6.9) < 0.18)) && z < 80) return 1;
+          if (b > B1 - 0.12) return 0;
+          var gz = 104 - Math.abs(a - A1 / 2) * 9; if (z < Math.min(gz, 118) && a > 1.1 && a < A1 - 1.1) {
+            if (Math.abs(a - A1 / 2) < 0.8 && z < 34 && z < 22 + 12 * Math.sqrt(Math.max(0, 1 - ((a - A1 / 2) / 0.8) * ((a - A1 / 2) / 0.8)))) return 8;   // the doors
+            var rd = Math.hypot((a - A1 / 2) / 1.15, (z - 66) / 22); if (rd < 1) return rd > 0.9 ? 6 : 9;                                                    // the rose window
+            if (z >= gz - 2) return 6;
+            return 1;
+          }
+          if (Math.abs(a - A1 / 2) < 0.06 && z >= Math.min(gz, 118) && z < Math.min(gz, 118) + 12) return 6;                                                // a gold finial
+          return 0;
+        }
+        // the nave
+        if (z < WALL) { if (a > A1 - 0.08 && z > 24 && z < 58 && (Math.floor(b * 3) % 2 === 1) && Math.abs((b * 3) % 1 - 0.5) < 0.22) return 9; return 1; }
+        var rz = WALL + (RIDGE - WALL) * (1 - Math.abs(b - FRONT / 2) / (FRONT / 2 + 0.1)); if (z < rz) return z >= rz - 2 ? 3 : 0 || 3;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 6) return RAMP.gold[3];
+        if (m === 8) return (Math.abs(a - A1 / 2) < 0.04) ? 0x1a0e08 : (z % 8 === 4 && (Math.floor(a * 6) % 2)) ? 0xc89a34 : 0x4a2a18;
+        if (m === 9) { var ang = Math.atan2(z - 66, (a - A1 / 2) * 20), seg = Math.floor((ang + Math.PI) / (Math.PI / 6)); return face === 'R' ? WIN[1] : [0x5a2a7a, 0xe0bc54, 0x3a6aa8, 0xc85a7a, 0x6a3a8a, 0x3a8a8a][seg % 6]; }
+        var block = (z % 6 === 0) || (((a + b) * 4 + Math.floor(z / 6) * 0.5) % 1 < 0.08);
+        return sh(RAMP.pale, top ? 'T' : face, (block ? -0.4 : 0) + (z < 4 ? -0.5 : 0) + (h2(hx, hy) - 0.5) * 0.18, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: 152, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.doors = { a: A1 / 2, b: B1 }; o.rose = { a: A1 / 2, b: FRONT, z: 66 }; return o;
+    });
+  };
+  // the bell tower: a square stone shaft, an open belfry with a bell inside, a slate spire and the gold heron. .belfry = { a, b, z }
+  VA.belltower = function () {
+    ia(); return once('belltower', function () {
+      var A1 = 2.2, B1 = 2.2, SH = 128, BF = 150, SP = 196, c = A1 / 2;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > B1) return 0;
+        var e = Math.max(Math.abs(a - c), Math.abs(b - c));
+        if (z < SH) { if (b > B1 - 0.08 && Math.abs(a - c) < 0.3 && z < 26) return 8; if ((b > B1 - 0.08 || a > A1 - 0.08) && z > 60 && z < 76 && Math.abs((b > B1 - 0.08 ? a : b) - c) < 0.14) return 7; return (z === 40 || z === 96) ? 2 : 1; }
+        if (z < BF) { var u = b > B1 - 0.2 ? a : b; if (e > c - 0.2 && Math.abs(u - c) > 0.62) return 1; if (e > c - 0.2 && z >= BF - 6) return 1; var bd = Math.hypot(a - c, b - c); if (bd < 0.42 - (BF - 4 - z) * 0.012 && z > SH + 4 && z < BF - 4) return 6; return 0; }
+        if (z < BF + 3) return e < c + 0.02 ? 2 : 0;
+        var sz = BF + 3 + (SP - BF - 3) * (1 - e / (c + 0.02)); if (z < sz) return 3;
+        if (e < 0.05 && z < SP + 10) return 6;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.slate, top ? 'T' : face, (z % 4 === 0 ? -0.3 : 0.1), hx, hy);
+        if (m === 6) return RAMP.gold[3];
+        if (m === 7) return WIN[1];
+        if (m === 8) return 0x3a2014;
+        if (m === 2) return sh(RAMP.pale, face, 0.2, hx, hy);
+        return sh(RAMP.pale, top ? 'T' : face, ((z % 6 === 0) ? -0.4 : 0) + (h2(hx, hy) - 0.5) * 0.18, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: SP + 12, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.belfry = { a: c, b: c, z: (SH + BF) / 2 }; o.door = { a: c, b: B1 }; o.H = SP + 10; return o;
+    });
+  };
+  VA.gargoyle = function (umb) {                       // a crouching gargoyle with a spout (umb: holding a tiny umbrella, not using it)
+    ia(); return once('garg' + !!umb, function () {
+      var o = IA.cnv(20, 18), g = o.g;
+      R(g, 4, 8, 10, 7, 0x8a8298); R(g, 3, 5, 6, 5, 0x9a92a8); P(g, 4, 6, 0x2a2234); R(g, 1, 4, 2, 2, 0x8a8298); R(g, 8, 3, 2, 3, 0x7a7288);
+      R(g, 0, 9, 4, 2, 0x6a6478); R(g, 12, 6, 4, 2, 0x7a7288); R(g, 6, 15, 2, 2, 0x7a7288); R(g, 11, 15, 2, 2, 0x7a7288);
+      if (umb) { R(g, 15, 2, 1, 10, 0x3a2a1c); disc(g, 15, 2, 4, 2, 0xc85a7a); R(g, 11, 2, 9, 1, 0x8a3a5a); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 10, ay: 17 };
+    });
+  };
+  VA.spout = function (f, len) {                       // the stream of rain pouring from a gargoyle's mouth (3 frames)
+    ia(); return once('spout' + f + '_' + len, function () {
+      var o = IA.cnv(8, len), g = o.g, r = IA.rng(11 + f * 7);
+      for (var y = 0; y < len; y++) { var w = y < 4 ? 1 : 2, x = 2 + Math.round(y * y / (len * 6)); R(g, x, y, w, 1, (y + f * 2) % 5 === 0 ? 0xe8f0ff : 0xa8c0e0); if (r() < 0.08) P(g, x + 3, y, 0xc8d8f0); }
+      return { c: o.c, ax: 2, ay: 0 };
+    });
+  };
+  VA.hedge = function (L) {                            // a clipped box hedge along a (L tiles long)
+    ia(); return once('hedge' + L, function () {
+      function solid(a, b, z) { if (z < 0 || a < 0 || a > L || b < 0 || b > 0.5) return 0; var e = Math.min(b, 0.5 - b, a, L - a); return z < 10 + Math.min(3, e * 14) ? 1 : 0; }
+      function color(a, b, z, face, m, top) { var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z); return sh(RAMP.moss, top ? 'T' : face, (h2(hx, hy) - 0.5) * 0.5, hx, hy); }
+      return IA.vox({ a0: -0.02, a1: L + 0.02, b0: -0.02, b1: 0.52, zmax: 15, solid: solid, color: color, outline: OUT });
+    });
+  };
+  VA.roses = function (seed) {                         // a wet rose bush
+    ia(); return once('roses' + seed, function () {
+      var o = IA.cnv(22, 16), g = o.g, r = IA.rng(seed), i;
+      disc(g, 11, 9, 10, 6, 0x3e6a3a); disc(g, 10, 8, 8, 4, 0x4e7e46);
+      for (i = 0; i < 9; i++) { var x = 3 + r() * 16, y = 4 + r() * 8; disc(g, x, y, 1, 1, [0xd8483f, 0xc85a7a, 0xf0e0e8][(r() * 3) | 0]); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 11, ay: 15 };
+    });
+  };
+  VA.bench = function () {
+    ia(); return once('vbench', function () {
+      var o = IA.cnv(26, 14), g = o.g; R(g, 2, 5, 22, 3, 0x7a5232); R(g, 2, 2, 22, 2, 0x8a6240); R(g, 4, 8, 2, 5, 0x3a3440); R(g, 20, 8, 2, 5, 0x3a3440);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 13 };
+    });
+  };
+  VA.trough = function () {                            // the horse trough on the lower terrace, full of rain
+    ia(); return once('vtrough', function () {
+      function solid(a, b, z) { if (z < 0 || a < 0 || a > 1.4 || b < 0 || b > 0.6) return 0; if (z < 2) return 1; var inner = a > 0.1 && a < 1.3 && b > 0.1 && b < 0.5; if (inner) return z < 7 ? 2 : 0; return z < 9 ? 1 : 0; }
+      function color(a, b, z, face, m, top) { var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z); return m === 2 ? (h2(hx, hy) < 0.15 ? 0xa8c0e0 : 0x5a7aa8) : sh(RAMP.stone, top ? 'T' : face, 0, hx, hy); }
+      return IA.vox({ a0: -0.02, a1: 1.42, b0: -0.02, b1: 0.62, zmax: 10, solid: solid, color: color, outline: OUT });
+    });
+  };
+  // creatures: Spout Sparrows, Staff Snails, Bell Moths
+  VA.sparrow = function () {
+    ia(); return once('vsparrow', function () {
+      return { frames: { sit: [0, 1].map(function (f) { var o = IA.cnv(12, 10), g = o.g; disc(g, 6, 6, 3, 2, 0x8a6a4a); disc(g, f ? 8 : 9, 3, 2, 2, 0x9a7a5a); P(g, f ? 9 : 10, 2, 0x1a1a20); P(g, f ? 10 : 11, 3, 0xd8a040); R(g, 2, 6, 2, 2, 0x6a4a3a); R(g, 5, 8, 1, 2, 0xd87a60); IA.outlinePx(o, OUT); return { c: o.c, ax: 6, ay: 9 }; }) } };
+    });
+  };
+  VA.snail = function () {
+    ia(); return once('vsnail', function () {
+      return { frames: { crawl: [0, 1].map(function (f) { var o = IA.cnv(40, 14), g = o.g, i;
+        for (i = 0; i < 5; i++) R(g, 0, 3 + i * 2, 28, 1, 0xc8d0e0);                                   // the stave it leaves behind
+        R(g, 6, 4, 2, 2, 0x2a2234); R(g, 14, 6, 2, 2, 0x2a2234); R(g, 21, 3, 2, 2, 0x2a2234); R(g, 8, 4, 1, 5, 0x2a2234);   // and some notes
+        disc(g, 33, 7, 4, 4, 0xa86a3a); disc(g, 33, 7, 2, 2, 0xd89a5a); R(g, 28 + f, 10, 10, 2, 0xc8b89a); R(g, 37 + f, 7, 1, 3, 0xc8b89a);
+        return { c: o.c, ax: 34, ay: 12 }; }) } };
+    });
+  };
+  VA.moth = function () {
+    ia(); return once('vmoth', function () {
+      return { frames: { fly: [0, 1].map(function (f) { var o = IA.cnv(10, 8), g = o.g; R(g, 4, 2, 2, 4, 0x8a7a6a); if (f) { R(g, 0, 1, 4, 3, 0xe8d8b8); R(g, 6, 1, 4, 3, 0xe8d8b8); } else { R(g, 1, 3, 3, 2, 0xe8d8b8); R(g, 6, 3, 3, 2, 0xe8d8b8); } IA.outlinePx(o, OUT); return { c: o.c, ax: 5, ay: 4 }; }) } };
+    });
+  };
 })();

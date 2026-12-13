@@ -31,6 +31,7 @@
     cat: [[12.0, 8.6], [21.6, 9.4], [7.6, 11.0], [14.6, 6.2]],
     newt: { house: 'h5' }
   };
+  var CAT_STOPS = [1.2, 4.6, 6.4, 9.6];                  // Pocket's stopping points along the road (road s values)
   var HOUSES = [
     { id: 'clocks', gx: 12.9, gy: 3.6, o: { A: 2.6, B: 2.0, floors: 2, roof: 'steep', wall: 'ochre', door: 1.4, shop: 'clocks', lit: 0.8, seed: 41, lean: 0.0036 } },
     { id: 'h1', gx: 15.8, gy: 3.0, o: { A: 2.4, B: 2.2, floors: 3, roof: 'steep', wall: 'plum', lit: 0.5, seed: 43, lean: 0.0072 } },
@@ -93,7 +94,7 @@
     name: 'OldQ', OX: 78000, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'vo', amb: 'north', snow: 0.4, rumour: 'velmarrow-rain',
     BOUNDS: { x: 78000 - 800, y: -420, w: 1880, h: 1300 },
     title: 'Velmarrow · The Old Quarter', role: 'Crooked lanes, a backwards clock, and the gossip', blurb: 'The houses lean together to talk. The clock tower runs backwards. The rain is softer here; you hear it more than see it.',
-    start: { east: [27.4, 9.8], oldq: [27.4, 9.8], gondola: [7.2, 4.8] },
+    start: { east: [27.4, 9.8], oldq: [27.4, 9.8], gondola: [7.2, 4.8], heights: [3.4, 16.6] },
     tints: { winter: 0xdce4f4, autumn: 0xffd8b0 },
     lift: lift, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: clear,
     onEnter: function () { if (GW.VelUI && GW.VelUI.show) GW.VelUI.show('oldq'); },
@@ -141,7 +142,7 @@
 
   // ---------- build ----------
   var EXIT_LINES = ['The lane back to the Grand Canal. It is the straightest lane in the Old Quarter, which is to say it only bends twice.'];
-  var CATH_LINES = ['Through an arch, steps climb towards Cathedral Heights: spires in the rain, very high up. A chain across the steps: "CLOSED FOR BELL PRACTICE." A bell rings, wrongly, and apologises.'];
+  var CATH_LINES = ['Up the long steps towards Cathedral Heights. The chain is down; a new sign hangs on it: "BELL PRACTICE CONTINUING. ENTER ANYWAY." A bell rings, wrongly, and apologises.'];
   function clue(id) { try { if (GW.Mystery && GW.Mystery.clue) GW.Mystery.clue(id); } catch (e) { /* optional */ } }
   function build(K) {
     var S = K.S, VA = GW.VelArt, MA = GW.MesaArt, sc = S.scene, i;
@@ -228,7 +229,7 @@
     var ep = K.iso(L.exitE.gx, L.exitE.gy); K.put('exitsign', VA.sign(3), L.exitE.gx, L.exitE.gy);
     K.zone('east', ep.x, ep.y - 40, 90, 70, { label: 'The lane to the Grand Canal', pri: 5, act: function (z) { K.zsay(z, EXIT_LINES[0]); RT.hopTo('OldQ', 'Canal', 'OldQ>Canal', 'oldq'); } });
     var cpp = K.iso(L.cath.gx, L.cath.gy); K.put('cathsign', VA.sign(5), L.cath.gx, L.cath.gy);
-    K.zone('exit-cath', cpp.x, cpp.y - 40, 60, 60, { label: 'To Cathedral Heights (closed for bell practice)', pri: 4, lines: CATH_LINES });
+    K.zone('exit-cath', cpp.x, cpp.y - 40, 70, 70, { label: 'Up the steps to Cathedral Heights', pri: 5, act: function (z) { K.zsay(z, CATH_LINES[0]); RT.hopTo('OldQ', 'Heights', 'OldQ>Heights', 'oldq'); } });   // v34: open
     // lamps (lit in order by Nib on his round), banners
     S.lampGlows = []; S.lampS = [];
     L.lamps.forEach(function (p) { K.put('lamp', VA.lamp(), p[0], p[1]); var lp = K.iso(p[0], p[1]); S.lampGlows.push(K.glow(lp.x, lp.y - 80, 70, 70, '255,210,130')); S.lampS.push(K.nearestS(p[0], p[1])); });
@@ -334,7 +335,7 @@
     // Pocket (Old Quarter days only)
     var c = S.cat, catOn = RT.catMap(K.dayIndex()) === 'OldQ';
     c.zone.off = !catOn; c.img.setVisible(S.active && catOn); c.shadow.setVisible(S.active && catOn);
-    if (catOn) { K.walkBetween(c, L.cat, dt, 0.0007, 10000); c.img.setTexture(c.moving ? c.keys.walk[Math.floor(time / 160) % 2] : c.keys.sit[Math.floor(time / 1400) % 2]); var cpp = K.iso(c.gx, c.gy); c.shadow.setPosition(cpp.x, cpp.y); }
+    if (catOn) { K.walkRoad(c, CAT_STOPS, dt, 0.0007, 10000);   /* v34: along the streets and over the bridges, never across the water */ c.img.setTexture(c.moving ? c.keys.walk[Math.floor(time / 160) % 2] : c.keys.sit[Math.floor(time / 1400) % 2]); var cpp = K.iso(c.gx, c.gy); c.shadow.setPosition(cpp.x, cpp.y); }
   }
 
   // ---------- world: the clock, the lamps, the rain, the creatures ----------

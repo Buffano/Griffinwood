@@ -222,6 +222,13 @@
     'raining-umbrella': { t: 'The Homesick', r: ['An umbrella shop with very unusual stock.', 'Open the one in the window, three times.'] },
     'drying-book': { t: 'Chapter One', r: ['In the leaning bookshop, books hang on a line like washing.', 'Unpeg the wettest one, and read its title.'] },
     'rare-books': { t: 'Every Time', r: ['Up the rolling ladder, a cabinet of rare books under glass.', 'Tap it three times, and see what Volume Two has been doing.'] },
+    'wrong-bell': { t: 'Once, Right', r: ['On the heights, the bells get the tune wrong.', 'Wave up at them three times. Encouragement helps.'] },
+    'gargoyle-umbrella': { t: 'Priorities', r: ['High on the bell tower, one stone face holds something small.', 'It is not for him.'] },
+    'frog-chorus': { t: 'From the Back', r: ['At noon, the choir walks the square.', 'Look behind them. Lower.'] },
+    'rose-window': { t: 'Colours on the Cobbles', r: ['The great round window, when the day turns gold.', 'Look at it at dusk.'] },
+    'choir-finish': { t: 'The Last Note', r: ['In the nave, a choir that never reaches the end.', 'Sit in the stalls and listen. Then listen again. Then once more.'] },
+    'smallest-bell': { t: 'For Cats Only', r: ['In the tower, the smallest bell of all, by the window.', 'You will not hear it. Somebody else might.'] },
+    'overdue-book': { t: 'One Rupee', r: ['In the Archives, something came back very late.', 'Look on the returns trolley.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -434,6 +441,13 @@
     { id: 'raining-umbrella', room: 'velmarrow-umbrellas', label: 'The Homesick: an umbrella that rains on you, indoors.' },
     { id: 'drying-book', room: 'velmarrow-books', label: '"How to Stay Dry", the wettest book on the line.' },
     { id: 'rare-books', room: 'velmarrow-books-up', label: '"How to Stay Dry, Volume Two", kept under glass for a hundred years, and dripping wet.' },
+    { id: 'wrong-bell', room: 'heights', label: 'The cathedral bells getting the tune right. Once.' },
+    { id: 'gargoyle-umbrella', room: 'heights', label: 'A gargoyle keeping a tiny umbrella dry.' },
+    { id: 'frog-chorus', room: 'heights', label: 'The Choir Frogs singing at the back of the noon procession.' },
+    { id: 'rose-window', room: 'heights', label: 'A heron of coloured light on the wet square, at dusk.' },
+    { id: 'choir-finish', room: 'velmarrow-nave', label: 'The Damp Choir finishing a song, for the first time in eleven years.' },
+    { id: 'smallest-bell', room: 'velmarrow-belltower', label: 'The smallest bell, which only rings for cats.' },
+    { id: 'overdue-book', room: 'velmarrow-archives', label: 'A book three hundred years overdue, and an IOU for one rupee.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -534,6 +548,9 @@
     { id: 'tick-pigeon', r: 'Common \u00b7 The Old Quarter', g: 'velmarrow', n: 'Tick Pigeons', l: 'Pigeons on the ledge of the backwards clock tower, who coo the hour the wrong way round: "Ooc. Ooc." They keep the tower\'s time, and its manners.', h: 'High on the clock tower in Crooked Square.' },
     { id: 'gutter-newt', r: 'Uncommon \u00b7 The Old Quarter', g: 'velmarrow', n: 'Gutter Newts', l: 'Tiny orange newts that ride the rainwater down the drainpipes, plop onto the cobbles and climb straight back up for another go.', h: 'On a drainpipe south of Crooked Square.' },
     { id: 'inkfish', r: 'Uncommon \u00b7 The Old Quarter', g: 'velmarrow', n: 'Inkfish', l: 'Small dark fish in the Ink Canal that leave a curly line on the water behind them, like handwriting. Sometimes it is a word. Usually it is "rain".', h: 'In the Ink Canal, by the bookshop.' },
+    { id: 'spout-sparrow', r: 'Common \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Spout Sparrow', l: 'Little brown sparrows that nest in the gargoyles\' mouths and take turns being poured out onto the roofs, then hop back in for another go.' },
+    { id: 'staff-snail', r: 'Uncommon \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Staff Snail', l: 'Leaves its silvery trail in five neat lines, like a music stave. Sometimes there are notes. It has been to rehearsals.' },
+    { id: 'bell-moth', r: 'Uncommon \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Bell Moth', l: 'Fuzzy pale moths that dance in circles round the belfry, faster whenever the bells ring, as if the bells were a lamp you could hear.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1045,6 +1062,16 @@
   ICONS['raining-umbrella'] = paint16(function (a) { a.blob(8, 5, 6, 3, 'b'); a.rect(8, 5, 1, 9, 'k'); a.px(9, 14, 'k'); for (var i = 0; i < 4; i++) a.px(4 + i * 3, 9 + (i % 2), 's'); });
   ICONS['drying-book'] = paint16(function (a) { a.line(0, 3, 15, 3, 'k'); a.rect(4, 4, 4, 6, 'R'); a.rect(8, 4, 4, 6, 'b'); a.px(8, 3, 'y'); a.px(6, 12, 's'); a.px(9, 14, 's'); });
   ICONS['rare-books'] = paint16(function (a) { a.rect(2, 1, 12, 14, 'R'); a.rect(3, 2, 10, 12, 'c'); a.rect(6, 9, 4, 4, 'b'); a.px(8, 14, 's'); a.px(7, 15, 's'); });
+  ICONS['wrong-bell'] = paint16(function (a) { a.rect(7, 1, 2, 2, 'k'); a.blob(8, 7, 4, 5, 'y'); a.rect(3, 11, 10, 2, 'o'); a.px(8, 14, 'k'); a.px(13, 3, 'r'); a.px(14, 2, 'r'); });
+  ICONS['gargoyle-umbrella'] = paint16(function (a) { a.blob(7, 11, 5, 4, 'g'); a.px(5, 10, 'k'); a.px(9, 10, 'k'); a.line(11, 4, 11, 10, 'k'); a.blob(11, 4, 3, 2, 'p'); });
+  ICONS['frog-chorus'] = paint16(function (a) { for (var i = 0; i < 3; i++) { a.blob(3 + i * 5, 11, 2, 2, 't'); a.px(2 + i * 5, 9, 'w'); a.px(4 + i * 5, 9, 'w'); } a.px(4, 3, 'k'); a.line(4, 3, 4, 6, 'k'); a.px(10, 2, 'k'); a.line(10, 2, 10, 5, 'k'); });
+  ICONS['rose-window'] = paint16(function (a) { a.blob(8, 8, 7, 7, 'P'); a.blob(8, 8, 5, 5, 'v'); a.blob(8, 8, 3, 3, 'b'); a.blob(8, 8, 1, 1, 'y'); a.line(1, 8, 15, 8, 'k'); a.line(8, 1, 8, 15, 'k'); });
+  ICONS['choir-finish'] = paint16(function (a) { a.rect(2, 4, 12, 9, 'w'); a.line(3, 6, 12, 6, 'S'); a.line(3, 8, 12, 8, 'S'); a.line(3, 10, 12, 10, 'S'); a.px(5, 7, 'k'); a.px(8, 9, 'k'); a.rect(12, 5, 1, 6, 'k'); a.rect(13, 5, 1, 6, 'k'); });
+  ICONS['smallest-bell'] = paint16(function (a) { a.line(8, 1, 8, 5, 'o'); a.blob(8, 7, 2, 2, 'y'); a.blob(4, 12, 3, 2, 'k'); a.px(2, 10, 'k'); a.px(5, 10, 'k'); a.px(3, 12, 'y'); });
+  ICONS['overdue-book'] = paint16(function (a) { a.rect(2, 3, 10, 11, 'R'); a.rect(3, 4, 8, 9, 'l'); a.rect(9, 9, 6, 5, 'w'); a.line(10, 11, 14, 11, 'k'); a.px(10, 10, 'k'); });
+  ICONS['spout-sparrow'] = paint16(function (a) { a.blob(8, 11, 6, 4, 'g'); a.blob(9, 6, 3, 2, 'n'); a.px(10, 5, 'k'); a.px(12, 6, 'o'); a.line(1, 12, 3, 15, 'c'); a.line(2, 12, 4, 15, 'c'); });
+  ICONS['staff-snail'] = paint16(function (a) { for (var i = 0; i < 5; i++) a.line(0, 3 + i * 2, 15, 3 + i * 2, 'c'); a.px(4, 5, 'k'); a.px(7, 9, 'k'); a.blob(11, 12, 3, 2, 'n'); a.rect(6, 14, 8, 1, 'g'); });
+  ICONS['bell-moth'] = paint16(function (a) { a.blob(5, 8, 3, 4, 'E'); a.blob(11, 8, 3, 4, 'E'); a.rect(8, 5, 1, 7, 'N'); a.px(7, 4, 'k'); a.px(9, 4, 'k'); a.px(13, 2, 'y'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });

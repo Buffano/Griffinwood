@@ -41,7 +41,7 @@
   // v32: the Duchess's crew (Gully Brack, Puddle Splash) take shore leave in Velmarrow 0.76-0.86, between the dusk duel's aftermath and
   //   Gully's night watch; js/interior-pirate2.js keeps them off the deck then, so nobody is in two places at once
   RT.crewAshore = function (t) { return win(t, 0.76, 0.86); };
-  RT.catMap = function (day) { return [ 'Canal', 'OldQ', null ][((day | 0) % 3 + 3) % 3]; };    // Pocket, the black cat: the Grand Canal, the Old Quarter (v33), then away
+  RT.catMap = function (day) { return ['Canal', 'OldQ', 'Heights', null][((day | 0) % 4 + 4) % 4]; };   // v34: four days: Canal, Old Quarter, Heights, away    // Pocket, the black cat: the Grand Canal, the Old Quarter (v33), then away
   RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
   RT.LOOK = {
     pim: { id: 'pim', style: 'beret', hat: 0x8a2a4a, coat: 0x3a6a5a, skin: 0xd8a07a, hair: 0x9a9aa4, accent: 0xf0cc30, sleeve: 0xd8c8a8, pants: 0x5a4a3a, shoe: 0x3a2a20 },
@@ -53,8 +53,8 @@
   RT.register = function (name, mod) { RT.maps[name] = mod; };
   function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
   RT.mod = mod;
-  var DISTRICTS = RT.DISTRICTS = ['OldQ'];
-  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
+  var DISTRICTS = RT.DISTRICTS = ['OldQ', 'Heights'];
+  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up', 'Heights>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
   RT.current = function () { var all = ORDER.concat(DISTRICTS); for (var i = 0; i < all.length; i++) { var m = mod(all[i]); if (m && m.active && m.active()) return all[i]; } return null; };
   RT.onRoad = function () { return !!RT.current(); };
   var CARDS = {
@@ -65,6 +65,11 @@
     'Mesa>Canal': ['Velmarrow \u00b7 The Grand Canal', 'By cable car. Your stomach arrives a moment later.'],
     'Canal>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'OldQ>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
+    'Heights>Mesa': ['Back up to the Rumbleback Mesas', 'The bells ring you out of town. Slightly wrong. Fondly.'],
+    'OldQ>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Up the long steps. The bells are practising. So is the choir.'],
+    'Heights>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'Down the long steps. The bells wave you off, wrongly.'],
+    'Canal>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Through the lanes and up the long steps. The bells are practising.'],
+    'Heights>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Down the long steps and through the lanes, to the wide water.'],
     'Canal>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'The lanes are crooked. So, slightly, are you.'],
     'OldQ>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Straight back to the wide water. It feels almost rude.'],
     'gondola>OldQ': ['By gondola to the Old Quarter', 'Fennimore sings all the way. You arrive slightly damp, knowing all nine verses.'],
@@ -91,7 +96,7 @@
   function sceneOf() { var m = mod('Road'); try { return (m && m._state && m._state().scene) || RT.scene || null; } catch (e) { return RT.scene || null; } }
   RT.busy = false;
   RT.hop = function (from, dir) {                    // walk off one road map into the next
-    var i = ORDER.indexOf(from), to = from === 'OldQ' && dir === 'east' ? 'Mesa' : ORDER[i + (dir === 'west' ? 1 : -1)];
+    var i = ORDER.indexOf(from), to = DISTRICTS.indexOf(from) >= 0 && dir === 'east' ? 'Mesa' : ORDER[i + (dir === 'west' ? 1 : -1)];
     return RT.hopTo(from, to, null, dir === 'west' ? 'east' : 'west');
   };
   // v33: hop between any two maps (the road's line, or Velmarrow's districts). card: a CARDS key (default from>to); start: the
@@ -476,7 +481,21 @@
       place(c, c.from[0] + (c.to[0] - c.from[0]) * c.u, c.from[1] + (c.to[1] - c.from[1]) * c.u);
       if (c.u >= 1) { c.moving = false; c.wait = pause; }
     }
-    Object.assign(K, { frames: frames, creature: creature, place: place, walkBetween: walkBetween });
+    // v34: walk a creature along the map's road between stopping points (road s values), so it keeps to the streets and bridges
+    function walkRoad(c, stops, dt, speed, pause) {
+      if (c.s == null) { c.s = stops[0]; c.leg = 0; c.wait = pause; }
+      if (!c.moving) { c.wait -= dt; if (c.wait <= 0) { c.moving = true; c.leg = (c.leg + 1) % stops.length; c.target = stops[c.leg]; } }
+      if (c.moving) {
+        var dir = c.target > c.s ? 1 : -1, seg = Math.max(0, Math.min(ROAD.length - 2, Math.floor(c.s - (dir < 0 ? 1e-6 : 0)))), a = ROAD[seg], b = ROAD[seg + 1];
+        var len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        c.s += dir * dt * speed / len;
+        if ((dir > 0 && c.s >= c.target) || (dir < 0 && c.s <= c.target)) { c.s = c.target; c.moving = false; c.wait = pause; }
+      }
+      var p0 = roadAt(c.s);
+      if (c.moving) { var pn = roadAt(c.s + (c.target < c.s ? -0.05 : 0.05)); c.img.setFlipX(iso(pn[0], pn[1]).x < iso(p0[0], p0[1]).x); }
+      place(c, p0[0], p0[1]);
+    }
+    Object.assign(K, { frames: frames, creature: creature, place: place, walkBetween: walkBetween, walkRoad: walkRoad });
 
     // ---------- input ----------
     function installInput() {
@@ -556,7 +575,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {
