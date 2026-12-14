@@ -229,6 +229,14 @@
     'choir-finish': { t: 'The Last Note', r: ['In the nave, a choir that never reaches the end.', 'Sit in the stalls and listen. Then listen again. Then once more.'] },
     'smallest-bell': { t: 'For Cats Only', r: ['In the tower, the smallest bell of all, by the window.', 'You will not hear it. Somebody else might.'] },
     'overdue-book': { t: 'One Rupee', r: ['In the Archives, something came back very late.', 'Look on the returns trolley.'] },
+    'stilt-late': { t: 'Half a Step', r: ['Three times a day, the guard changes on the square.', 'Watch the tallest one while they march.'] },
+    'topiary-duck': { t: 'Completely Unplanned', r: ['In the royal gardens, a hedge has been clipped into somebody\'s ship.', 'Look at its bill.'] },
+    'dry-fountain': { t: 'Never Switched On', r: ['The palace fountain has three tiers and one secret.', 'Ask yourself: is it on?'] },
+    'maze-centre': { t: 'Still Wet', r: ['The hedges on the island hide a middle.', 'Get to it. Read the sign.'] },
+    'balcony-wave': { t: 'The Royal Wave', r: ['Some nights, somebody steps out above the great doors.', 'Wave. Politely.'] },
+    'throne-towel': { t: 'Protocol', r: ['In the throne room there is one seat you should not sit in.', 'Sit in it.'] },
+    'portrait-cloud': { t: 'A Wandering Cloud', r: ['Nine Duchesses, nine little clouds. Or are there?', 'Keep looking along the gallery wall.'] },
+    'sock-ledger': { t: 'Four Hundred Pairs', r: ['On the Duchess\'s desk, the household accounts.', 'What does a cannon need?'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -448,6 +456,14 @@
     { id: 'choir-finish', room: 'velmarrow-nave', label: 'The Damp Choir finishing a song, for the first time in eleven years.' },
     { id: 'smallest-bell', room: 'velmarrow-belltower', label: 'The smallest bell, which only rings for cats.' },
     { id: 'overdue-book', room: 'velmarrow-archives', label: 'A book three hundred years overdue, and an IOU for one rupee.' },
+    { id: 'stilt-late', room: 'crown', label: 'Corporal Stilt, half a step behind in the changing of the guard.' },
+    { id: 'topiary-duck', room: 'crown', label: 'A topiary duck in a crown, dripping from the bill.' },
+    { id: 'dry-fountain', room: 'crown', label: 'The royal fountain that has never been switched on.' },
+    { id: 'maze-centre', room: 'crown', label: 'The middle of the hedge maze: "WELL DONE. YOU ARE STILL WET."' },
+    { id: 'balcony-wave', room: 'crown', label: 'The Duchess\'s royal wave from her balcony.' },
+    { id: 'throne-towel', room: 'crown-throne', label: 'A towel on a silver tray, for sitting on the throne.' },
+    { id: 'portrait-cloud', room: 'crown-gallery', label: 'A painted cloud that wanders from portrait to portrait.' },
+    { id: 'sock-ledger', room: 'crown-study', label: 'The accounts: "SOCKS (FOR CANNON): 400 PAIRS."' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -551,6 +567,9 @@
     { id: 'spout-sparrow', r: 'Common \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Spout Sparrow', l: 'Little brown sparrows that nest in the gargoyles\' mouths and take turns being poured out onto the roofs, then hop back in for another go.' },
     { id: 'staff-snail', r: 'Uncommon \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Staff Snail', l: 'Leaves its silvery trail in five neat lines, like a music stave. Sometimes there are notes. It has been to rehearsals.' },
     { id: 'bell-moth', r: 'Uncommon \u00b7 Cathedral Heights', g: 'velmarrow', n: 'Bell Moth', l: 'Fuzzy pale moths that dance in circles round the belfry, faster whenever the bells ring, as if the bells were a lamp you could hear.' },
+    { id: 'royal-koi', r: 'Uncommon \u00b7 The Crown', g: 'velmarrow', n: 'Royal Koi', l: 'Gold and purple fish in the palace moat. When the Duchess is home, they line up in the shape of a crown.' },
+    { id: 'drizzle-peacock', r: 'Rare \u00b7 The Crown', g: 'velmarrow', n: 'Drizzle Peacock', l: 'Its tail is a fan of raindrops, each with a little blue eye of sky in it. It shows it off, then puts it away before anyone gets ideas.' },
+    { id: 'moat-newt', r: 'Common \u00b7 The Crown', g: 'velmarrow', n: 'Moat Newt', l: 'Tiny orange newts on the palace bridge. During the changing of the guard they sit up very straight, at attention.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1072,6 +1091,17 @@
   ICONS['spout-sparrow'] = paint16(function (a) { a.blob(8, 11, 6, 4, 'g'); a.blob(9, 6, 3, 2, 'n'); a.px(10, 5, 'k'); a.px(12, 6, 'o'); a.line(1, 12, 3, 15, 'c'); a.line(2, 12, 4, 15, 'c'); });
   ICONS['staff-snail'] = paint16(function (a) { for (var i = 0; i < 5; i++) a.line(0, 3 + i * 2, 15, 3 + i * 2, 'c'); a.px(4, 5, 'k'); a.px(7, 9, 'k'); a.blob(11, 12, 3, 2, 'n'); a.rect(6, 14, 8, 1, 'g'); });
   ICONS['bell-moth'] = paint16(function (a) { a.blob(5, 8, 3, 4, 'E'); a.blob(11, 8, 3, 4, 'E'); a.rect(8, 5, 1, 7, 'N'); a.px(7, 4, 'k'); a.px(9, 4, 'k'); a.px(13, 2, 'y'); });
+  ICONS['stilt-late'] = paint16(function (a) { a.rect(3, 6, 3, 8, 'v'); a.rect(10, 5, 3, 8, 'v'); a.blob(4, 4, 2, 2, 'y'); a.blob(11, 3, 2, 2, 'y'); a.px(13, 14, 'o'); a.px(5, 15, 'k'); a.px(12, 14, 'k'); });
+  ICONS['topiary-duck'] = paint16(function (a) { a.blob(8, 10, 5, 4, 't'); a.blob(5, 6, 3, 3, 't'); a.rect(1, 6, 2, 1, 'o'); a.rect(4, 1, 4, 2, 'y'); a.px(2, 8, 'b'); a.px(2, 10, 'b'); a.rect(5, 14, 7, 2, 'S'); });
+  ICONS['dry-fountain'] = paint16(function (a) { a.rect(2, 12, 12, 3, 'S'); a.rect(5, 8, 6, 2, 'S'); a.rect(7, 4, 2, 9, 'S'); a.rect(6, 3, 4, 1, 'y'); a.px(4, 12, 'b'); a.px(11, 13, 'b'); });
+  ICONS['maze-centre'] = paint16(function (a) { a.rect(1, 1, 14, 14, 't'); a.rect(3, 3, 10, 10, 'E'); a.rect(5, 5, 6, 6, 't'); a.rect(7, 7, 2, 2, 'w'); a.rect(7, 13, 2, 2, 'E'); a.rect(11, 5, 2, 2, 'E'); });
+  ICONS['balcony-wave'] = paint16(function (a) { a.rect(6, 1, 4, 2, 'y'); a.px(8, 0, 'y'); a.blob(8, 5, 2, 2, 'n'); a.rect(5, 8, 6, 5, 'v'); a.rect(11, 4, 1, 4, 'n'); a.rect(2, 13, 12, 1, 'y'); a.px(8, 2, 'b'); });
+  ICONS['throne-towel'] = paint16(function (a) { a.rect(4, 1, 8, 9, 'y'); a.rect(5, 2, 6, 7, 'v'); a.rect(3, 9, 10, 3, 'y'); a.rect(4, 12, 1, 3, 'y'); a.rect(11, 12, 1, 3, 'y'); a.rect(5, 9, 6, 1, 'w'); });
+  ICONS['portrait-cloud'] = paint16(function (a) { a.rect(1, 3, 6, 9, 'y'); a.rect(2, 4, 4, 7, 'N'); a.rect(9, 3, 6, 9, 'y'); a.rect(10, 4, 4, 7, 'N'); a.blob(8, 2, 2, 1, 'w'); a.px(7, 4, 'b'); a.px(9, 4, 'b'); });
+  ICONS['sock-ledger'] = paint16(function (a) { a.rect(2, 2, 10, 12, 'E'); a.line(4, 5, 10, 5, 'k'); a.line(4, 8, 10, 8, 'k'); a.rect(10, 9, 3, 5, 'R'); a.rect(12, 12, 3, 2, 'R'); });
+  ICONS['royal-koi'] = paint16(function (a) { a.blob(8, 8, 5, 2, 'y'); a.rect(6, 7, 2, 2, 'v'); a.rect(1, 6, 2, 5, 'o'); a.px(12, 7, 'k'); a.rect(5, 2, 6, 1, 'y'); a.px(5, 1, 'y'); a.px(8, 1, 'y'); a.px(10, 1, 'y'); });
+  ICONS['drizzle-peacock'] = paint16(function (a) { for (var i = 0; i < 5; i++) { a.line(8, 12, 2 + i * 3, 2, 'b'); a.px(2 + i * 3, 2, 'w'); } a.blob(9, 12, 2, 2, 'B'); a.px(11, 9, 'B'); a.px(12, 9, 'o'); });
+  ICONS['moat-newt'] = paint16(function (a) { a.rect(7, 3, 2, 9, 'o'); a.rect(6, 2, 4, 2, 'o'); a.px(6, 2, 'k'); a.px(9, 2, 'k'); a.px(5, 6, 'o'); a.px(10, 6, 'o'); a.px(5, 10, 'o'); a.px(10, 10, 'o'); a.px(8, 13, 'o'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });

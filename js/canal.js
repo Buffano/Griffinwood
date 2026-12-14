@@ -96,7 +96,7 @@
     name: 'Canal', OX: 72000, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'vc', amb: 'north', snow: 0.3, rumour: 'velmarrow-rain',
     BOUNDS: { x: 72000 - 860, y: -380, w: 2040, h: 1380 },
     title: 'Velmarrow · The Grand Canal', role: 'The city that never dries, and never forgets', blurb: 'It is raining. It is always raining. The canals are full to the brim, and not one drop more.',
-    start: { east: [27.4, 5.4], west: [8.0, 9.2], oldq: [4.6, 12.3], gondola: [11.6, 3.7] }, tibbsSpan: [0, 1.6],
+    start: { east: [27.4, 5.4], west: [8.0, 9.2], oldq: [4.6, 12.3], gondola: [11.6, 3.7], crown: [12.2, 2.4] }, tibbsSpan: [0, 1.6],
     tints: { winter: 0xdce4f4, autumn: 0xffd8b0 },
     lift: lift, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonFn, clear: clear,
     onEnter: function () { if (GW.VelUI && GW.VelUI.show) GW.VelUI.show('canal'); },
@@ -199,6 +199,11 @@
     Object.keys(L.exits).forEach(function (k, j) {
       var p = L.exits[k]; K.put('exit-' + k, VA.sign(j + 1), p[0], p[1]); var xp = K.iso(p[0], p[1]);
       if (k === 'oldq') K.zone('exit-oldq', xp.x, xp.y - 40, 70, 70, { label: XN.oldq, pri: 5, act: function (z) { K.zsay(z, EXITS.oldq[0]); if (GW.OldQ && GW.OldQ.go) GW.OldQ.go('lane'); } });
+      else if (k === 'crown') K.zone('exit-crown', xp.x, xp.y - 40, 70, 70, { label: 'The royal lane to the Crown', pri: 5, act: function (z) {         // v35: open with an invitation
+        var CI = GW.CrownInvite;
+        if (CI && CI.invited()) { K.zsay(z, 'Up the royal lane, under the purple banners, with your invitation held carefully out of the rain.'); RT.hopTo('Canal', 'Crown', 'Canal>Crown', 'canal'); return; }
+        K.zsay(z, CI && CI.canInvite() ? 'The royal lane to the Crown. A guard taps a sign: "BY INVITATION." "The post comes at midday," he adds, which seems unrelated, but he winks.' : EXITS.crown[(S.crownN = ((S.crownN || 0) + 1)) % EXITS.crown.length]);
+      } });
       else K.zone('exit-' + k, xp.x, xp.y - 40, 60, 60, { label: XN[k], lines: EXITS[k], pri: 4 });
     });
     // v33.2: the lower cable-car station, just outside the Mesa Gate; the cable rises out of the sky to the east. Tap to ride back up.
@@ -366,7 +371,7 @@
       case 'drum': return win(t, 0.25, 0.85);
       case 'mantle': return win(t, 0.30, 0.78);
       case 'umbrella': case 'candle': return win(t, 0.28, 0.80);
-      case 'gully': case 'puddle': return RT.crewAshore(t);
+      case 'gully': case 'puddle': return RT.crewAshore(t) && !(RT.crewAtCrown && RT.crewAtCrown(t));   // v35: 0.86-0.92 they walk Her Grace home to the Crown
       default: return false;
     }
   }

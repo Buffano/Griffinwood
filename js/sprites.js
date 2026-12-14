@@ -60,7 +60,8 @@
     toque:     { body: 'dress', legs: 'sock', hair: 'bun', wide: 1, bare: 1 },
     helm:      { body: 'tunic', legs: 'greaves', hair: 'none' },
     tall:      { body: 'robe', legs: 'robe', hair: 'bob', glasses: 2, mid: 1, cuff: 1 },
-    souwester: { body: 'tunic', legs: 'boots', hair: 'short', beard: 2 }
+    souwester: { body: 'tunic', legs: 'boots', hair: 'short', beard: 2 },
+    crown:     { body: 'dress', legs: 'sock', hair: 'long' }          // v35: the Duchess at home, in the crown with the blue stone
   };
 
   // Sheet rows: idle and walk have 4 directions, the rest face the viewer.
@@ -619,6 +620,12 @@
         b.part(); sym(b, H - 3, [4, 5, 5, 5], c);
         b.hline(H, 8, 17, P.accent); b.px(side ? 9 : 16, H - 1, RED); b.px(side ? 8 : 17, H, RED); b.px(side ? 9 : 16, H, 0xf6a0b0);
         b.pxs([[10, H - 2], [13, H - 1], [15, H - 2]], STRAW_D);
+        break;
+      case 'crown':                                                                       // v35: a gold crown, five points, the blue stone in front
+        b.part(); b.rows(H - 1, [[8, 17], [8, 17]], GOLD); b.hline(H, 8, 17, GOLD_D);
+        [8, 10, 12, 13, 15, 17].forEach(function (cx, k) { b.px(cx, H - 2, GOLD); if (k !== 2 && k !== 3) b.px(cx, H - 3, GOLD); });
+        b.px(12, H - 4, GOLD); b.px(13, H - 4, GOLD); b.px(12, H - 5, GOLD_D);
+        if (!back) { b.px(side ? 15 : 12, H - 1, 0x3a7ae0); b.px(side ? 16 : 13, H - 1, 0x2a5ab8); b.px(side ? 15 : 12, H - 2, 0x8ab8f8); }
         break;
       case 'knit':
         b.part(); sym(b, H - 3, [3, 5, 6], c);

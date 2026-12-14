@@ -40,7 +40,9 @@
   };
   // v32: the Duchess's crew (Gully Brack, Puddle Splash) take shore leave in Velmarrow 0.76-0.86, between the dusk duel's aftermath and
   //   Gully's night watch; js/interior-pirate2.js keeps them off the deck then, so nobody is in two places at once
-  RT.crewAshore = function (t) { return win(t, 0.76, 0.86); };
+  RT.crewAshore = function (t) { return win(t, 0.76, 0.92); };          // v35: shore leave on the Grand Canal 0.76-0.86, then they walk Her Grace home to the Crown, 0.86-0.92
+  RT.crewAtCrown = function (t) { return win(t, 0.86, 0.92); };
+  RT.duchessHome = function (t) { return win(t, 0.86, 0.20); };        // v35: at the Crown whenever she is not aboard (her cabin is empty 0.86-0.20)
   RT.catMap = function (day) { return ['Canal', 'OldQ', 'Heights', null][((day | 0) % 4 + 4) % 4]; };   // v34: four days: Canal, Old Quarter, Heights, away    // Pocket, the black cat: the Grand Canal, the Old Quarter (v33), then away
   RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
   RT.LOOK = {
@@ -53,8 +55,8 @@
   RT.register = function (name, mod) { RT.maps[name] = mod; };
   function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
   RT.mod = mod;
-  var DISTRICTS = RT.DISTRICTS = ['OldQ', 'Heights'];
-  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up', 'Heights>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
+  var DISTRICTS = RT.DISTRICTS = ['OldQ', 'Heights', 'Crown'];
+  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up', 'Heights>Mesa': 'up', 'Crown>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
   RT.current = function () { var all = ORDER.concat(DISTRICTS); for (var i = 0; i < all.length; i++) { var m = mod(all[i]); if (m && m.active && m.active()) return all[i]; } return null; };
   RT.onRoad = function () { return !!RT.current(); };
   var CARDS = {
@@ -66,6 +68,13 @@
     'Canal>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'OldQ>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'Heights>Mesa': ['Back up to the Rumbleback Mesas', 'The bells ring you out of town. Slightly wrong. Fondly.'],
+    'Crown>Mesa': ['Back up to the Rumbleback Mesas', 'The guards salute. A drop of rain salutes too.'],
+    'Canal>Crown': ['Velmarrow \u00b7 The Crown', 'Up the royal lane, under the banners. The rain gets heavier. Somebody important must be near.'],
+    'Crown>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Back down the royal lane to the wide water.'],
+    'OldQ>Crown': ['Velmarrow \u00b7 The Crown', 'Through the lanes, along the Grand Canal and up the royal lane.'],
+    'Heights>Crown': ['Velmarrow \u00b7 The Crown', 'Down the long steps, across the Grand Canal and up the royal lane.'],
+    'Crown>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'Down the royal lane, along the Canal and into the crooked lanes.'],
+    'Crown>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Down the royal lane, across the Canal and up the long steps.'],
     'OldQ>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Up the long steps. The bells are practising. So is the choir.'],
     'Heights>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'Down the long steps. The bells wave you off, wrongly.'],
     'Canal>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Through the lanes and up the long steps. The bells are practising.'],
@@ -444,7 +453,7 @@
       S.rider = rider ? reg(sc.add.image(0, 0, rider).setOrigin(0.5, 1).setScale(2)) : null;
       S.tibbs = { img: reg(sc.add.image(0, 0, S.tibbsKeys[0]).setOrigin(F0.ax / F0.c.width, F0.ay / F0.c.height).setScale(2)), shadow: shadow(0, 0, 60, 20) };
       S.tibbs.zone = zone('tibbs', 0, 0, 70, 80, { label: 'Tibbs, the postal rider', pri: 6, act: function (z) {
-        var tr = RT.tibbs(cfg.name, S.t); zsay(z, cyc(lines, z));
+        var tr = RT.tibbs(cfg.name, S.t), inv = null; try { inv = RT.onTibbsTap ? RT.onTibbsTap() : null; } catch (e) { inv = null; } zsay(z, inv || cyc(lines, z));   // v35: the Crown invitation
         info('tibbs', 'Tibbs', 'Postal rider of the West Road', tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post');
       } });
     };
@@ -575,7 +584,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {

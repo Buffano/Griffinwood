@@ -20,7 +20,7 @@
     { id: 'crown-keyhole', open: 32, t: 'The Keyhole Crown', l: 'In the post office hangs a portrait of the Duchess in her crown. The blue stone is painted exactly like a keyhole. The painter was very particular about that.', h: 'Look at the portraits indoors.' },
     { id: 'clocks-canal', open: 33, t: 'The Clocks Keep Time With the Water', l: 'For one minute every afternoon the backwards clocks of the Old Quarter run forwards: the very minute the Grand Canal runs backwards. "The water and the clocks keep each other honest," says Tockwell Pell.', h: 'Watch the clock tower (or the clock shop) at the minute the canal turns round.' },
     { id: 'old-map', open: 33, t: 'The Old Map', l: 'In the Leaning Bookshop, a map of Velmarrow three hundred years old. The water is drawn far higher. Over the Sunken Ward someone has inked a small crown, with a keyhole where its stone should be.', h: 'Look at the maps in the bookshop.' }, { id: 'great-rising', open: 34, t: 'The Great Rising', l: 'A brass plaque high on a pillar of the cathedral nave marks where the water once reached, above the pews, three hundred years ago: "THE YEAR THE RAIN AGREED."', h: 'Look up, inside the cathedral.' }, { id: 'bells-answer', open: 34, t: 'The Bells Answer', l: 'Ring the five tower bells as the water rings (the lowest, the fourth, the middle, the highest) and, far below the city, the bells under the Grand Canal ring the same notes back.', h: 'In the bell tower, ring as the water rings. Listen to the canal at midnight first.' },
-    { id: 'keepers-ledger', open: 34, t: 'The Keepers of the Level', l: 'In the Archives, a ledger lists every Duchess for three hundred years, each called "Keeper of the Level", each signing in the same place, in the same words: "Key: kept."', h: 'Ask the archivist what is kept in the Archives.' }, { id: 'slot-10', open: 35 }, { id: 'slot-11', open: 36 }, { id: 'slot-12', open: 36 }
+    { id: 'keepers-ledger', open: 34, t: 'The Keepers of the Level', l: 'In the Archives, a ledger lists every Duchess for three hundred years, each called "Keeper of the Level", each signing in the same place, in the same words: "Key: kept."', h: 'Ask the archivist what is kept in the Archives.' }, { id: 'same-crown', open: 35, t: 'The Same Crown, Every Time', l: 'In the Portrait Gallery every Duchess for three hundred years wears the same crown, with the blue stone at the front. In the oldest portrait the crown is off, and in one corner, painted very small, the blue stone sits in a keyhole in a stone wall under the water.', h: 'Look closely at the oldest portrait in the palace.' }, { id: 'model-glass', open: 35, t: 'The Model Under Glass', l: 'In the Duchess\'s study, a model of the canals under a glass dome has a tiny keyhole at its centre, under the Sunken Ward. Her note beside it: "Turn at midnight, once a year. Say thank you. It likes that."', h: 'The Duchess keeps a model in her private study.' }, { id: 'slot-12', open: 36 }
   ];
   var KEY = 'griffinwood-mystery-v1';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -53,7 +53,7 @@
   // ---------------------------------------------------------------- the district panel
   var UI = GW.VelUI = GW.VelUI || {};
   var DISTRICTS = [
-    { id: 'crown', name: 'The Crown', icon: '♛', open: false, note: 'By invitation' },
+    { id: 'crown', name: 'The Crown', icon: '♛', open: false, note: 'By invitation', here: 'crown' },
     { id: 'cathedral', name: 'The Cathedral', icon: '⌂', open: true, here: 'heights' },
     { id: 'market', name: 'The Market', icon: '⚖', open: true, here: 'canal' },
     { id: 'canals', name: 'The Canals', icon: '⚓', open: true, here: 'canal' },
@@ -65,7 +65,9 @@
   var VKEY = 'griffinwood-velmarrow-visited-v1';
   function visited() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}') || {}; } catch (e) { return {}; } }
   function visit(d) { var v = visited(); if (v[d]) return; v[d] = true; try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-  var MAPOF = { canal: 'Canal', oldq: 'OldQ', heights: 'Heights' }, HOW = { 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'],
+  var MAPOF = { canal: 'Canal', oldq: 'OldQ', heights: 'Heights', crown: 'Crown' }, HOW = {
+    'canal>crown': ['Canal>Crown', 'canal'], 'crown>canal': ['Crown>Canal', 'crown'], 'oldq>crown': ['OldQ>Crown', 'canal'], 'heights>crown': ['Heights>Crown', 'canal'],
+    'crown>oldq': ['Crown>OldQ', 'crown'], 'crown>heights': ['Crown>Heights', 'crown'], 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'],
     'oldq>heights': ['OldQ>Heights', 'oldq'], 'heights>oldq': ['Heights>OldQ', 'heights'], 'canal>heights': ['Canal>Heights', 'oldq'], 'heights>canal': ['Heights>Canal', 'oldq'] };
   function travel(to) {
     var RT = GW.RoadTrip; if (!RT || !RT.hopTo || !cur || cur === to) return;
@@ -105,8 +107,9 @@
     if (!el) return;
     var list = el.querySelector('.list'); list.innerHTML = '';
     DISTRICTS.forEach(function (d) {
-      var here = d.here === cur, been = d.open && visited()[d.here];
-      list.appendChild(row(d.icon, d.name, here ? 'here' : !d.open ? d.note : been ? 'go' : 'not visited', here ? 'here' : been ? '' : 'off', been && !here ? function () { travel(d.here); } : null));
+      var open = d.id === 'crown' ? CR.invited() : d.open, here = d.here === cur, been = open && visited()[d.here];
+      var note = d.id === 'crown' && !open ? (CR.invited() ? 'Invited' : d.note) : d.note;
+      list.appendChild(row(d.icon, d.name, here ? 'here' : !open ? note : been ? 'go' : 'not visited', here ? 'here' : been ? '' : 'off', been && !here ? function () { travel(d.here); } : null));
     });
     list.appendChild(row('?', 'Secrets…', (GW.Mystery ? GW.Mystery.count() : 0) + ' / 12', '', function () { if (GW.Journal && GW.Journal.open) GW.Journal.open('mystery'); }));
     list.appendChild(row('←', 'The Road', 'Kettle Rock', '', function () { if (GW.RoadTrip && GW.RoadTrip.hop) GW.RoadTrip.hop(MAPOF[cur] || 'Canal', 'east'); }));
@@ -115,5 +118,47 @@
   UI.show = function (district) { safe(function () { cur = district; visit(district); if (!build()) return; el.style.display = ''; render(); UI._n = GW.Mystery ? GW.Mystery.count() : 0; }); };
   UI.hide = function () { safe(function () { cur = null; if (el) el.style.display = 'none'; }); };
   UI.tick = function () { if (!el || el.style.display === 'none') return; var n = GW.Mystery ? GW.Mystery.count() : 0; if (n !== UI._n) { UI._n = n; safe(render); } };
+  // ---------------------------------------------------------------- v35: the Crown, by invitation
+  //   1. Once the bells under the canal have answered (clue bells-answer), Tibbs carries a purple-sealed invitation on his post round
+  //      (RT.onTibbsTap). 2. At the palace bridge, Captain Sternwater asks one riddle about the city (UI.riddle). Right: admitted.
+  //   Saved in 'griffinwood-crown-v1'; cleared by Reset Easter eggs (CR.clear).
+  var CKEY = 'griffinwood-crown-v1';
+  function cload() { try { return JSON.parse(localStorage.getItem(CKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function csave(h) { try { localStorage.setItem(CKEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }
+  var CR = GW.CrownInvite = {
+    invited: function () { return !!cload().invited; }, admitted: function () { return !!cload().admitted; },
+    canInvite: function () { return !!(GW.Mystery && GW.Mystery.has('bells-answer')) && !cload().invited; },
+    invite: function () { var h = cload(); if (h.invited) return false; h.invited = true; csave(h); safe(function () { toast('An invitation to the Crown!'); }); safe(function () { if (GW.Journal && GW.Journal.refresh) GW.Journal.refresh(); }); if (el) safe(render); return true; },
+    admit: function () { var h = cload(); if (h.admitted) return false; h.invited = true; h.admitted = true; csave(h); if (el) safe(render); return true; },
+    clear: function () { try { localStorage.removeItem(CKEY); } catch (e) { /* private mode */ } },
+    TEXT: 'Tibbs fishes in his saddlebag and hands you a heavy envelope sealed in purple wax with a gold heron: "HER GRACE THE DUCHESS OF VELMARROW REQUESTS THE PLEASURE. THE CROWN. BRING AN UMBRELLA. BRING TWO." "Came special," says Tibbs. "It was raining on it. Only on it."'
+  };
+  (function hook() { var RT = GW.RoadTrip; if (!RT) return; RT.onTibbsTap = function () { if (!CR.canInvite()) return null; CR.invite(); return CR.TEXT; }; })();
+  // the riddle card: one of three questions about the city, three answers each; right -> onRight(), wrong -> a friendly line
+  var RIDDLES = [
+    { q: 'What does the water of Velmarrow never do?', a: ['Rise', 'Sing', 'Stop'], r: 0 },
+    { q: 'When the tower rings as the water rings, who rings back?', a: ['The gulls', 'The bells under the canal', 'The Duchess'], r: 1 },
+    { q: 'How does every Duchess sign the Keepers\' ledger?', a: ['"Yours damply"', '"Key: kept"', '"Back soon"'], r: 1 }
+  ];
+  UI.RIDDLES = RIDDLES;
+  UI.riddle = function (n, onRight, onWrong) {
+    return safe(function () {
+      if (typeof document === 'undefined' || !document.body) return null;
+      var R0 = RIDDLES[((n | 0) % RIDDLES.length + RIDDLES.length) % RIDDLES.length], old = document.getElementById('gw-riddle'); if (old) old.parentNode.removeChild(old);
+      css();
+      var d = document.createElement('div'); d.id = 'gw-riddle';
+      d.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9050;background:linear-gradient(#3a2a63,#2a1c4a);border:2px solid #c8a040;border-radius:12px;box-shadow:0 0 0 2px #1a1030,0 6px 22px rgba(0,0,0,.5);padding:14px 16px;color:#f4e8c8;font:15px Georgia,serif;max-width:min(340px,86vw);text-align:center';
+      d.innerHTML = '<div style="color:#f0c860;font-size:13px;letter-spacing:1px;margin-bottom:6px">♛ CAPTAIN STERNWATER ASKS</div><div class="q" style="margin-bottom:10px"></div><div class="a"></div>';
+      d.querySelector('.q').textContent = R0.q;
+      R0.a.forEach(function (txt, i) {
+        var b = document.createElement('button'); b.textContent = txt;
+        b.style.cssText = 'display:block;width:100%;margin:6px 0;padding:10px;border-radius:8px;border:1px solid #c8a040;background:rgba(240,200,96,.1);color:#f4e8c8;font:15px Georgia,serif;cursor:pointer';
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (d.parentNode) d.parentNode.removeChild(d); safe(function () { if (i === R0.r) { CR.admit(); if (onRight) onRight(); } else if (onWrong) onWrong(); }); });
+        d.querySelector('.a').appendChild(b);
+      });
+      ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      document.body.appendChild(d); return d;
+    });
+  };
   UI.visible = function () { return !!(el && el.style.display !== 'none'); };
 })();
