@@ -506,6 +506,7 @@
       if (Math.abs(t) > w || z > tz + 3) return 0;
       if (z > tz) { if (Math.abs(t) > w - 0.06 && (Math.floor((s + 4) * 5) % 2 === 0 || z === tz + 3)) return 2; return 0; }   // rail
       if (Math.abs(t) > w - 0.07) return 1;
+      if (s > HL - 0.1) return 1;                                                          // v35.1: the transom (the stern was open below the cabin)
       if (s > 1.7 && z > 20 && s < HL - 0.08) return 1;                                   // stern cabin bulk
       if (z === tz || z === tz - 1) return 4;                                              // deck
       return 0;
@@ -532,6 +533,7 @@
         var gp = ((s + 2.4) % 0.7 + 0.7) % 0.7;
         if (gp > 0.2 && gp < 0.42) return (gp < 0.24 || gp > 0.38 || z === 7 || z === 11) ? sh(R.gold, face, -0.4, hx, hy) : 0x140c10;
       }
+      if (s > HL - 0.1 && face === back && z >= 17 && z < 21 && Math.abs(t) < 0.55) return ((Math.floor((t + 0.55) * 22) % 3) && z !== 17 && z !== 20) ? sh(R.gold, face, 0.5, hx, hy) : sh(R.hull, face, -0.4, hx, hy);   // v35.1: the name on the transom
       if (s > 1.7 && z > 22 && face === back) {                                               // stern cabin windows (glow at night)
         var wq = ((t + 1) % 0.45 + 0.45) % 0.45;
         if (z > 25 && z < 32 && wq > 0.1 && wq < 0.33) return [sh(IA.RAMP.glass, face, 0, hx, hy), 0xffcf6a];

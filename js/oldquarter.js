@@ -341,7 +341,7 @@
   // ---------- world: the clock, the lamps, the rain, the creatures ----------
   function tickWorld(K, dt, time) {
     var S = K.S, t = S.t, nk = K.sstep(0.35, 0.8, S.night), winter = K.season() === 'winter', fr = Math.floor(time / (winter ? 160 : 80)) % 3;
-    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.24 : 0.18) * (1 - 0.4 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
+    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.24 : 0.18) * (1 - 0.4 * nk) * (RT.rainHush ? RT.rainHush() : 1)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
     S.ripples.forEach(function (r) { r.t += dt; var k = Math.floor(r.t / 220); if (k > 2) { r.t = 0; k = 0; r.gy = S.rr() * ROWS; r.gx = INK[0] + 0.2 + S.rr() * 0.6; } var p = K.iso(r.gx, r.gy); r.img.setTexture(S.ripKeys[k]).setPosition(p.x, p.y).setVisible(S.active); });
     // the clock: backwards, except at 0.60-0.63 (and for a moment after the egg)
     var fwd = forwards(t) || S.fwdT > 0; if (S.fwdT > 0) S.fwdT -= dt;

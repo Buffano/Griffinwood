@@ -1027,4 +1027,143 @@
       return { frames: { walk: [fr(false, 0), fr(false, 1)], fan: [fr(true, 0), fr(true, 1)] } };
     });
   };
+
+  // ================================================================== v36: the Sunken Ward
+  // the old sea wall with the round stone door (the mechanism gate): wall along a (W tiles), the door at its middle, half under the
+  //   water line, with a keyhole the shape of the blue stone. .door {a, b} at the wall's front face.
+  VA.seaWall = function (W) {
+    ia(); return once('seawall' + W, function () {
+      var D = 0.9, H = 70, C = W / 2, DR = 1.05;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > W || b < 0 || b > D) return 0;
+        var top = H + (Math.floor(a * 2) % 2 === 0 ? 6 : 0);
+        if (z >= top) return 0;
+        if (b > D - 0.12) { var dx = a - C, dz = (z - 18) / 32; if (Math.hypot(dx / DR, dz) < 1) { if (Math.hypot(dx / DR, dz) > 0.86) return 2; if (Math.hypot(dx * 3, z - 26) < 3 || (Math.abs(dx) < 0.05 && z > 18 && z < 26)) return 4; return 3; } }
+        if (z < 10 && b > D - 0.2) return 5;
+        return 1;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 2) return sh(RAMP.gold, face, -0.2, hx, hy);
+        if (m === 3) return sh(RAMP.stone, face, ((Math.floor(Math.atan2(z - 18, a - C) * 3) % 2) ? -0.2 : 0.15), hx, hy);
+        if (m === 4) return 0x3a7ae0;
+        if (m === 5) return sh(RAMP.moss, face, (h2(hx, hy) - 0.5) * 0.6, hx, hy);
+        var block = (z % 8 === 0) || ((a * 2 + Math.floor(z / 8) * 0.5) % 1 < 0.06);
+        return sh(RAMP.stone, top ? 'T' : face, (block ? -0.4 : 0.05) + (h2(hx, hy) - 0.5) * 0.25 + (z < 12 ? -0.3 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: W + 0.05, b0: -0.05, b1: D + 0.05, zmax: H + 8, solid: solid, color: color, outline: OUT });
+      o.W = W; o.D = D; o.door = { a: C, b: D }; return o;
+    });
+  };
+  // the open round door (drawn over the wall's door when the gate opens): a dark round opening with warm light inside
+  VA.roundDoorOpen = function () {
+    ia(); return once('rounddooropen', function () {
+      var o = IA.cnv(40, 40), g = o.g; disc(g, 20, 20, 17, 17, 0x1a1420); disc(g, 20, 24, 12, 10, 0x6a4a2a); g.globalAlpha = 0.5; disc(g, 20, 26, 10, 8, 0xffd080); g.globalAlpha = 1;
+      return { c: o.c, ax: 20, ay: 36 };
+    });
+  };
+  // the Bell Dome: a small round building with a green copper dome and a bell on top, standing on its islet
+  VA.bellDome = function () {
+    ia(); return once('belldome', function () {
+      var C = 1.2, R0 = 1.1;
+      function solid(a, b, z) {
+        if (z < 0) return 0; var d = Math.hypot(a - C, b - C) / R0;
+        if (d > 1) return 0;
+        if (z < 40) { if (d > 0.84 && z > 6 && z < 30 && b > C + 0.2 && Math.abs(a - C) < 0.3) return z > 26 ? 2 : 6; if (d > 0.84 && z > 14 && z < 26 && Math.abs(a - b) < 0.2 && a > C) return 4; return z === 39 || z === 38 ? 2 : 1; }
+        var dz = 40 + 28 * Math.sqrt(Math.max(0, 1 - d * d)); if (z < dz) return 3;
+        if (d < 0.1 && z < 76) return 2; if (d < 0.14 && z >= 76 && z < 82) return 5;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 3) return sh(RAMP.moss, top ? 'T' : face, ((Math.floor(Math.atan2(b - C, a - C) * 4) % 2) ? 0.35 : 0.05), hx, hy) & 0xffffff;
+        if (m === 2) return sh(RAMP.gold, face, 0.1, hx, hy);
+        if (m === 4) return WIN[2];
+        if (m === 5) return RAMP.gold[3];
+        if (m === 6) return 0x4a2a1a;
+        return sh(RAMP.pale, top ? 'T' : face, (z % 6 === 0 ? -0.3 : 0.1) + (z < 8 ? -0.4 : 0), hx, hy);
+      }
+      var o = IA.vox({ a0: 0, a1: 2 * C, b0: 0, b1: 2 * C, zmax: 84, solid: solid, color: color, outline: OUT });
+      o.C = C; o.door = { a: C, b: C + R0 }; return o;
+    });
+  };
+  // Hob's level gauge: a tall post standing in the water, painted in marks, with one line "HERE. ALWAYS."
+  VA.gauge = function () {
+    ia(); return once('gauge', function () {
+      var o = IA.cnv(16, 46), g = o.g, i;
+      R(g, 6, 4, 5, 40, 0xe8e0d0); for (i = 6; i < 42; i += 4) R(g, 6, i, i % 12 === 2 ? 5 : 3, 1, 0x2a2a3a);
+      R(g, 4, 30, 9, 2, 0xc83a3a); R(g, 5, 0, 7, 5, 0xc89a34); R(g, 7, 42, 3, 4, 0x5a5a6a);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 8, ay: 44 };
+    });
+  };
+  // the rain ferry: a little blunt-bowed boat with a striped canopy, a funnel that only lets out rain, and a bell
+  VA.rainFerry = function () {
+    ia(); return once('rainferry', function () {
+      var L0 = 3.0, W0 = 1.2;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > L0 || b < 0 || b > W0) return 0;
+        var u = a / L0, half = W0 / 2 * (u > 0.82 ? 1 - (u - 0.82) * 2.4 : 1), v = Math.abs(b - W0 / 2);
+        if (v > half) return 0;
+        if (z < 10) return v > half - 0.08 || z < 2 || z === 9 ? 1 : (z === 8 ? 2 : 0);
+        if (z >= 10 && z < 14 && v > half - 0.08 && (Math.floor(a * 6) % 2 === 0)) return 2;
+        if (u > 0.2 && u < 0.62) { if ((Math.abs(a - L0 * 0.2) < 0.05 || Math.abs(a - L0 * 0.62) < 0.05) && v > half - 0.12 && z < 34) return 2; if (z >= 34 && z < 37 && v < half + 0.02) return (Math.floor(b * 8) % 2) ? 3 : 4; }
+        if (Math.hypot(a - L0 * 0.75, b - W0 / 2) < 0.12 && z < 32) return z > 28 ? 2 : 5;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 2) return sh(RAMP.gold, face, 0, hx, hy);
+        if (m === 3) return 0x5a2a7a;
+        if (m === 4) return 0xe8e0d0;
+        if (m === 5) return 0x2a2a34;
+        if (top) return (hx + hy) & 2 ? 0x8a6a42 : 0x7a5a36;
+        return sh(RAMP.plum, face, z < 3 ? -0.5 : 0.1, hx, hy);
+      }
+      var o = IA.vox({ a0: -0.05, a1: L0 + 0.05, b0: -0.05, b1: W0 + 0.05, zmax: 40, solid: solid, color: color, outline: OUT });
+      o.L = L0; o.W = W0; return o;
+    });
+  };
+  // the statue under the canal: a friendly stone face in the clear water. frames: calm, wink, smile, surprised
+  VA.statue = function () {
+    ia(); return once('vstatue', function () {
+      function fr(k) {
+        var o = IA.cnv(30, 34), g = o.g;
+        disc(g, 15, 16, 11, 13, 0x8a94a4); disc(g, 15, 14, 9, 10, 0x9aa4b4); R(g, 6, 4, 18, 4, 0x7a8494); R(g, 9, 1, 12, 4, 0x7a8494);
+        if (k === 1) { R(g, 9, 13, 4, 1, 0x2a3040); } else R(g, 10, 12, 2, 2 + (k === 3 ? 1 : 0), 0x2a3040);
+        R(g, 18, 12, 2, 2 + (k === 3 ? 1 : 0), 0x2a3040);
+        if (k === 0) R(g, 12, 20, 6, 1, 0x4a5464);
+        if (k === 1 || k === 2) { R(g, 11, 20, 8, 1, 0x4a5464); P(g, 10, 19, 0x4a5464); P(g, 19, 19, 0x4a5464); }
+        if (k === 3) disc(g, 15, 21, 2, 2, 0x2a3040);
+        R(g, 14, 15, 2, 4, 0x7a8494); R(g, 3, 28, 24, 6, 0x6a7484);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 15, ay: 33 };
+      }
+      return { frames: { face: [fr(0), fr(1), fr(2), fr(3)] } };
+    });
+  };
+  VA.bubbles = function (f) {
+    ia(); return once('vbubbles' + f, function () {
+      var o = IA.cnv(20, 24), g = o.g, r = IA.rng(90 + f), i;
+      for (i = 0; i < 6; i++) { var x = 4 + r() * 12, y = ((r() * 20 + f * 6) % 20) + 2, s2 = 1 + (r() < 0.4 ? 1 : 0); g.globalAlpha = 0.8; disc(g, x, y, s2 + 1, s2 + 1, 0xd8eef8); g.globalAlpha = 1; P(g, Math.round(x - 1), Math.round(y - 1), 0xffffff); }
+      return { c: o.c, ax: 10, ay: 22 };
+    });
+  };
+  // creatures: Lamp Eels (swim, glowing), Puddle Crabs (scuttle)
+  VA.eel = function () {
+    ia(); return once('veel', function () {
+      return { frames: { swim: [0, 1].map(function (f) {
+        var o = IA.cnv(28, 12), g = o.g, i; g.globalAlpha = 0.35; disc(g, 14, 6, 13, 5, 0xffe090); g.globalAlpha = 1;
+        for (i = 0; i < 20; i++) R(g, 4 + i, 5 + Math.round(Math.sin(i * 0.6 + f * 1.6) * 1.5), 2, 2, i > 15 ? 0x6a8ac0 : 0x3a5a8a);
+        P(g, 24, 5, 0xffe090); P(g, 23, 4, 0xffffff);
+        return { c: o.c, ax: 14, ay: 6 };
+      }) } };
+    });
+  };
+  VA.crab = function () {
+    ia(); return once('vcrab', function () {
+      return { frames: { walk: [0, 1].map(function (f) {
+        var o = IA.cnv(12, 9), g = o.g; disc(g, 6, 5, 4, 2, 0xd86a4a); R(g, 1 + f, 6, 1, 2, 0xb84a3a); R(g, 10 - f, 6, 1, 2, 0xb84a3a); R(g, 0, 3, 2, 2, 0xd86a4a); R(g, 10, 3, 2, 2, 0xd86a4a); P(g, 5, 2, 0x1a1a1a); P(g, 7, 2, 0x1a1a1a);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 6, ay: 8 };
+      }) } };
+    });
+  };
 })();

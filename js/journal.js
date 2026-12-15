@@ -237,6 +237,15 @@
     'throne-towel': { t: 'Protocol', r: ['In the throne room there is one seat you should not sit in.', 'Sit in it.'] },
     'portrait-cloud': { t: 'A Wandering Cloud', r: ['Nine Duchesses, nine little clouds. Or are there?', 'Keep looking along the gallery wall.'] },
     'sock-ledger': { t: 'Four Hundred Pairs', r: ['On the Duchess\'s desk, the household accounts.', 'What does a cannon need?'] },
+    'telescope-pier': { t: 'The Other Hat', r: ['Upstairs at the Crown, something brass points at the sea.', 'Look through it. Look for home.'] },
+    'statue-wink': { t: 'Under the Water', r: ['In the Sunken Ward, an old face looks up from the canal.', 'Look at it more than once.'] },
+    'door-on-water': { t: 'Please Knock', r: ['Some front doors in the Ward open straight onto the water.', 'Knock. Somebody likes it.'] },
+    'passage-under': { t: 'Lost and Found', r: ['The little stone bridge in the Ward hides something underneath.', 'Look under it.'] },
+    'diver-wave': { t: 'A Wave from Below', r: ['Somebody polishes the lights under the water.', 'Follow her bubbles. Patiently.'] },
+    'level-gauge': { t: 'Here. Always.', r: ['Hob checks the water every morning.', 'Read his gauge on the square.'] },
+    'level-bubble': { t: 'Perfectly Level', r: ['Behind the round door, something small is perfectly centred.', 'Look by the door, on the wall.'] },
+    'bells-hum': { t: 'They Remember', r: ['Under a green dome, five bells.', 'Sit down and wait.'] },
+    'ferry-timetable': { t: 'Departs: Whenever', r: ['By the rain ferry, a board of times.', 'Read it.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -464,6 +473,15 @@
     { id: 'throne-towel', room: 'crown-throne', label: 'A towel on a silver tray, for sitting on the throne.' },
     { id: 'portrait-cloud', room: 'crown-gallery', label: 'A painted cloud that wanders from portrait to portrait.' },
     { id: 'sock-ledger', room: 'crown-study', label: 'The accounts: "SOCKS (FOR CANNON): 400 PAIRS."' },
+    { id: 'telescope-pier', room: 'crown-balcony', label: 'Her other hat, on a bollard at Griffinwood pier, through the telescope.' },
+    { id: 'statue-wink', room: 'sunken', label: 'The stone face under the water, winking.' },
+    { id: 'door-on-water', room: 'sunken', label: 'Mrs Pennywhistle, rowing out of her front door to say hello.' },
+    { id: 'passage-under', room: 'sunken', label: 'The shop of LOST UMBRELLAS, under the little bridge.' },
+    { id: 'diver-wave', room: 'sunken', label: 'Marigold\'s bubbles, rising in the shape of a wave.' },
+    { id: 'level-gauge', room: 'sunken', label: 'Hob\'s gauge: "HERE. ALWAYS."' },
+    { id: 'level-bubble', room: 'sunken-mechanism', label: 'A spirit level, perfectly centred for three hundred years.' },
+    { id: 'bells-hum', room: 'sunken-bells', label: 'The bells under the city, humming the tower tune.' },
+    { id: 'ferry-timetable', room: 'sunken-ferryhouse', label: '"Departs: whenever. Arrives: eventually. Rain: included."' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -570,6 +588,9 @@
     { id: 'royal-koi', r: 'Uncommon \u00b7 The Crown', g: 'velmarrow', n: 'Royal Koi', l: 'Gold and purple fish in the palace moat. When the Duchess is home, they line up in the shape of a crown.' },
     { id: 'drizzle-peacock', r: 'Rare \u00b7 The Crown', g: 'velmarrow', n: 'Drizzle Peacock', l: 'Its tail is a fan of raindrops, each with a little blue eye of sky in it. It shows it off, then puts it away before anyone gets ideas.' },
     { id: 'moat-newt', r: 'Common \u00b7 The Crown', g: 'velmarrow', n: 'Moat Newt', l: 'Tiny orange newts on the palace bridge. During the changing of the guard they sit up very straight, at attention.' },
+    { id: 'lamp-eel', r: 'Uncommon \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Lamp Eel', l: 'Gentle glowing eels that nose the underwater lights about, so every drowned street has one. Very civic.' },
+    { id: 'puddle-crab', r: 'Common \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Puddle Crab', l: 'A crab no bigger than a button. Each one has a favourite rain puddle on the planks, and visits the others.' },
+    { id: 'gauge-frog', r: 'Uncommon \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Gauge Frog', l: 'A frog on every level gauge in the Ward, each one sitting at exactly the same height. They are very particular.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1102,6 +1123,18 @@
   ICONS['royal-koi'] = paint16(function (a) { a.blob(8, 8, 5, 2, 'y'); a.rect(6, 7, 2, 2, 'v'); a.rect(1, 6, 2, 5, 'o'); a.px(12, 7, 'k'); a.rect(5, 2, 6, 1, 'y'); a.px(5, 1, 'y'); a.px(8, 1, 'y'); a.px(10, 1, 'y'); });
   ICONS['drizzle-peacock'] = paint16(function (a) { for (var i = 0; i < 5; i++) { a.line(8, 12, 2 + i * 3, 2, 'b'); a.px(2 + i * 3, 2, 'w'); } a.blob(9, 12, 2, 2, 'B'); a.px(11, 9, 'B'); a.px(12, 9, 'o'); });
   ICONS['moat-newt'] = paint16(function (a) { a.rect(7, 3, 2, 9, 'o'); a.rect(6, 2, 4, 2, 'o'); a.px(6, 2, 'k'); a.px(9, 2, 'k'); a.px(5, 6, 'o'); a.px(10, 6, 'o'); a.px(5, 10, 'o'); a.px(10, 10, 'o'); a.px(8, 13, 'o'); });
+  ICONS['telescope-pier'] = paint16(function (a) { a.line(2, 12, 11, 4, 'y'); a.line(3, 12, 12, 4, 'o'); a.rect(11, 2, 3, 3, 'b'); a.line(6, 9, 4, 15, 'k'); a.line(6, 9, 9, 15, 'k'); a.blob(12, 12, 3, 1, 'v'); });
+  ICONS['statue-wink'] = paint16(function (a) { a.blob(8, 8, 6, 7, 'S'); a.rect(4, 6, 3, 1, 'k'); a.px(10, 6, 'k'); a.px(11, 6, 'k'); a.line(5, 11, 11, 11, 'k'); a.px(4, 10, 'k'); a.px(12, 10, 'k'); a.rect(1, 14, 14, 1, 'b'); });
+  ICONS['door-on-water'] = paint16(function (a) { a.rect(4, 1, 8, 10, 'E'); a.rect(5, 2, 6, 9, 'R'); a.px(9, 6, 'y'); a.rect(0, 11, 16, 5, 'b'); a.blob(8, 12, 3, 1, 'E'); });
+  ICONS['passage-under'] = paint16(function (a) { a.rect(1, 3, 14, 3, 'S'); a.rect(1, 6, 3, 8, 'S'); a.rect(12, 6, 3, 8, 'S'); a.line(6, 8, 6, 12, 'v'); a.blob(6, 8, 2, 1, 'v'); a.line(10, 8, 10, 12, 'v'); a.blob(10, 8, 2, 1, 'P'); a.rect(1, 14, 14, 2, 'b'); });
+  ICONS['diver-wave'] = paint16(function (a) { a.rect(0, 9, 16, 7, 'b'); a.blob(4, 4, 1, 1, 'w'); a.blob(7, 2, 1, 1, 'w'); a.blob(10, 4, 1, 1, 'w'); a.blob(13, 2, 1, 1, 'w'); a.blob(8, 12, 2, 2, 'y'); });
+  ICONS['level-gauge'] = paint16(function (a) { a.rect(6, 0, 4, 16, 'w'); for (var i = 1; i < 15; i += 3) a.px(7, i, 'k'); a.rect(5, 8, 6, 1, 'R'); a.rect(0, 9, 16, 7, 'b'); });
+  ICONS['level-bubble'] = paint16(function (a) { a.rect(1, 6, 14, 5, 'E'); a.rect(5, 7, 6, 3, 't'); a.rect(7, 8, 2, 1, 'w'); });
+  ICONS['bells-hum'] = paint16(function (a) { a.blob(4, 7, 2, 3, 'y'); a.blob(8, 6, 3, 4, 'y'); a.blob(12, 7, 2, 3, 'y'); a.rect(2, 13, 12, 2, 'E'); a.px(2, 2, 'w'); a.px(14, 1, 'w'); });
+  ICONS['ferry-timetable'] = paint16(function (a) { a.rect(2, 2, 12, 12, 'E'); a.rect(3, 3, 10, 10, 'w'); a.line(4, 5, 11, 5, 'k'); a.line(4, 8, 11, 8, 'k'); a.line(4, 11, 8, 11, 'R'); });
+  ICONS['lamp-eel'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'N'); for (var i = 0; i < 12; i++) a.px(2 + i, 8 + Math.round(Math.sin(i * 0.7) * 2), 'B'); a.blob(13, 7, 2, 2, 'y'); });
+  ICONS['puddle-crab'] = paint16(function (a) { a.blob(8, 12, 6, 2, 'b'); a.blob(8, 9, 4, 2, 'R'); a.px(3, 7, 'R'); a.px(13, 7, 'R'); a.px(7, 7, 'k'); a.px(9, 7, 'k'); });
+  ICONS['gauge-frog'] = paint16(function (a) { a.rect(7, 6, 3, 10, 'w'); a.blob(8, 4, 3, 2, 't'); a.px(6, 2, 'w'); a.px(10, 2, 'w'); a.rect(6, 11, 5, 1, 'R'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
@@ -1455,7 +1488,7 @@
       L.map(function (c) {
         if (c.found) return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(c.t) + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
         return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.open ? c.h : 'Somewhere in Velmarrow, not yet reached.') + '</p></div></div>';
-      }).join('') + '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The Duchess, of course, is saying nothing.</p>';
+      }).join('') + (n >= L.length ? '<p class="gwj-note"><b>Solved.</b> A city that never dries, and never forgets. And now, neither will you.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The Duchess, of course, is saying nothing.</p>');   // v36
   }
   function pageHTML(p, i, side) {
     var inner = p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :

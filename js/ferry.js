@@ -91,10 +91,13 @@
     saltfang: { mod: function () { return GW.Pirate; }, name: 'Saltfang Key', role: 'A pirate isle', shore: 'pirate',
       arrive: 'Welcome ashore, matey. Tap the ferry landing to sail home.' },
     cay: { mod: function () { return GW.Cay; }, name: 'Mournwhistle Cay', role: 'A foggy, haunted sandbar', shore: 'cay', speaker: 'Captain Roarick Goldmane',
-      arrive: 'Welcome ashore. Mind the ghost: he means well. Tap the jetty to sail home with Roarick.' }
+      arrive: 'Welcome ashore. Mind the ghost: he means well. Tap the jetty to sail home with Roarick.' },
+    // v36: the rain ferry to Velmarrow (the Sunken Ward). GW.SunkenFerry (js/sunken.js) builds the Velmarrow maps on first use.
+    velmarrow: { mod: function () { return GW.SunkenFerry; }, name: 'Velmarrow · The Sunken Ward', role: 'The city in the rain', shore: 'velmarrow', speaker: 'Captain Wenna Drizzle',
+      arrive: 'Welcome to Velmarrow. It is raining. It is always raining. Tap the rain ferry at the quay to sail home.' }
   };
-  var DEST_ORDER = ['brinehaven', 'saltfang', 'cay'];
-  var SHORT = { brinehaven: 'Brinehaven', saltfang: 'Saltfang', cay: 'the Cay' };
+  var DEST_ORDER = ['brinehaven', 'saltfang', 'cay', 'velmarrow'];
+  var SHORT = { brinehaven: 'Brinehaven', saltfang: 'Saltfang', cay: 'the Cay', velmarrow: 'Velmarrow' };
   function destReady(k) { var d = DESTS[k], I = d && d.mod(); return !!(I && typeof I.enter === 'function' && typeof I.leave === 'function' && (typeof I.ready !== 'function' || I.ready())); }
   function readyDests() { return DEST_ORDER.filter(destReady); }
   function islandReady() { return readyDests().length > 0; }
@@ -382,7 +385,10 @@
   var LINES_CAY_BACK = [['Home! Not running. Sailing briskly. There is a difference.', 'Did anyone else hear him say "sorry" after the boo? Lovely manners, for a ghost.'],
     ['Out of the fog, into the sun. I was never worried.', 'I may write the ghost a letter. A short one. From very far away.'],
     ['Tell nobody I hid behind the barrel.', 'It was a tactical barrel. Tactically excellent.']];
+  var LINES_VEL_OUT = ['To Velmarrow! Hood up. The rain starts exactly halfway. It is very punctual.', 'The Sunken Ward, next stop. Mind the planks when we land. And the crabs.', 'There is the edge of the rain, look. Like a curtain. In we go.'];
+  var LINES_VEL_BACK = ['Home to Griffinwood. The rain will see us to the edge of the sky, then wave.', 'Off we go. Somebody wave to the statue. He likes it.', 'Out of the rain in about two minutes. You will miss it. Everyone does.'];
   function pickLine(dir, dest) {
+    if (dest === 'velmarrow') { var VP = dir === 'out' ? LINES_VEL_OUT : LINES_VEL_BACK; return VP[Math.floor(Math.random() * VP.length)]; }
     if (dest === 'cay') { var CP = dir === 'out' ? LINES_CAY_OUT : LINES_CAY_BACK; return CP[Math.floor(Math.random() * CP.length)].slice(); }
     var salt = dest === 'saltfang', LO = salt ? LINES_SALT_OUT : LINES_OUT, LB = salt ? LINES_SALT_BACK : LINES_BACK;
     var n = nightOf(timeNow()) > 0.5, pool = n ? LINES_NIGHT.concat(dir === 'out' ? LO.slice(0, 2) : LB.slice(0, 2)) : (dir === 'out' ? LO : LB);
@@ -487,6 +493,13 @@
     var c = a && copyCanvas(a.c);
     if (c && hasPixels(c) && isFinite(a.ax) && isFinite(a.ay)) S.ship = { c: c, ax: a.ax, ay: a.ay, k: Math.min(1, 130 / Math.max(1, c.height)) };
     return S.ship;                         // null now means "try again next frame", not "never"
+  }
+  function drawRainCross(o, X, ms) {
+    var g = o.g, W = o.cv.width, H = o.cv.height, p = Math.min(1, Math.max(0, (ms - T_FADE_IN) / T_SAIL)), k = X.dir === 'out' ? Math.min(1, Math.max(0, (p - 0.35) / 0.3)) : 1 - Math.min(1, Math.max(0, (p - 0.35) / 0.3));
+    if (k <= 0) return;
+    g.save(); g.globalAlpha = 0.55 * k; g.fillStyle = '#b8c8e8';
+    for (var i = 0; i < 90 * k; i++) { var x = ((i * 53 + Math.floor(ms / 40) * 7) % W), y = ((i * 97 + Math.floor(ms / 25) * 5) % H); g.fillRect(x, y, 1, 3); }
+    g.globalAlpha = 0.18 * k; g.fillStyle = '#3a3a5a'; g.fillRect(0, 0, W, Math.round(H * 0.3)); g.restore();
   }
   function drawSea(o, X, ms) {           // X = crossing state, ms = elapsed
     var cvs = o.cv, el = o.el, px = Math.max(2, Math.round(Math.min(window.innerWidth, (window.innerHeight || 700) * 1.2) / 300)), W = Math.max(80, Math.ceil(el.clientWidth / px || window.innerWidth / px)), H = Math.max(60, Math.ceil((el.clientHeight || window.innerHeight) / px));
@@ -612,6 +625,7 @@
     setOpacity(o, op);
     X.t = timeNow();
     if (!first || true) safe(function () { drawSea(o, X, ms); }, 'sea');
+    if (X.dest === 'velmarrow') safe(function () { drawRainCross(o, X, ms); }, 'rain');   // v36: it rains on the Velmarrow half of the crossing
     var showLine = ms > T_FADE_IN + 350 && ms < T_FADE_IN + T_SAIL - 250, spk = (DESTS[X.dest] && DESTS[X.dest].speaker) || 'Captain Barnaby Brun';
     var lineNow = Array.isArray(X.line) ? X.line[ms > T_FADE_IN + T_SAIL * 0.52 ? 1 : 0] : X.line;   // v21: the Cay has two lines, brave then jumpy
     if (showLine && X.lineShown !== lineNow) { X.lineShown = lineNow; o.line.innerHTML = '<b style="font-style:normal;color:#8a3a1a;letter-spacing:1px">' + spk + '</b><br>' + lineNow; sfx('bubble'); }
@@ -634,6 +648,7 @@
   // ------------------------------------------------------------------ public API
   F.sail = function (dest) {
     if (S.busy || roomOpen()) return false;
+    if (S.away && !onIsland() && S.where === 'velmarrow') { S.away = false; S.where = null; if (S.boat) S.boat.setVisible(true); }   // v36: you came home from Velmarrow by road
     if (S.away || onIsland()) return F.sailBack();
     dest = DESTS[dest] ? dest : 'brinehaven';
     if (!destReady(dest)) { rest(); return false; }

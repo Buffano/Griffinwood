@@ -242,7 +242,7 @@
   // ---------- world ----------
   function tickWorld(K, dt, time) {
     var S = K.S, t = S.t, nk = K.sstep(0.35, 0.8, S.night), winter = K.season() === 'winter', fr = Math.floor(time / (winter ? 160 : 80)) % 3;
-    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.26 : 0.2) * (1 - 0.4 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
+    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.26 : 0.2) * (1 - 0.4 * nk) * (RT.rainHush ? RT.rainHush() : 1)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
     S.spouts.forEach(function (sp, j) { sp.img.setTexture(sp.keys[Math.floor((time + j * 90) / 110) % 3]).setVisible(S.active); });
     S.sparrows.forEach(function (b) { b.img.setTexture(b.keys.sit[Math.floor((time + b.ph) / 900) % 2]).setVisible(S.active); });
     if (S.ring > 0) S.ring -= dt;

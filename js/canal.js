@@ -96,7 +96,7 @@
     name: 'Canal', OX: 72000, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'vc', amb: 'north', snow: 0.3, rumour: 'velmarrow-rain',
     BOUNDS: { x: 72000 - 860, y: -380, w: 2040, h: 1380 },
     title: 'Velmarrow · The Grand Canal', role: 'The city that never dries, and never forgets', blurb: 'It is raining. It is always raining. The canals are full to the brim, and not one drop more.',
-    start: { east: [27.4, 5.4], west: [8.0, 9.2], oldq: [4.6, 12.3], gondola: [11.6, 3.7], crown: [12.2, 2.4] }, tibbsSpan: [0, 1.6],
+    start: { east: [27.4, 5.4], west: [8.0, 9.2], oldq: [4.6, 12.3], gondola: [11.6, 3.7], crown: [12.2, 2.4], sunken: [7.6, 18.2] }, tibbsSpan: [0, 1.6],
     tints: { winter: 0xdce4f4, autumn: 0xffd8b0 },
     lift: lift, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonFn, clear: clear,
     onEnter: function () { if (GW.VelUI && GW.VelUI.show) GW.VelUI.show('canal'); },
@@ -203,6 +203,10 @@
         var CI = GW.CrownInvite;
         if (CI && CI.invited()) { K.zsay(z, 'Up the royal lane, under the purple banners, with your invitation held carefully out of the rain.'); RT.hopTo('Canal', 'Crown', 'Canal>Crown', 'canal'); return; }
         K.zsay(z, CI && CI.canInvite() ? 'The royal lane to the Crown. A guard taps a sign: "BY INVITATION." "The post comes at midday," he adds, which seems unrelated, but he winks.' : EXITS.crown[(S.crownN = ((S.crownN || 0) + 1)) % EXITS.crown.length]);
+      } });
+      else if (k === 'sunken') K.zone('exit-sunken', xp.x, xp.y - 40, 70, 70, { label: 'Down the low passage to the Sunken Ward', pri: 5, act: function (z) {      // v36: open
+        if (GW.Sunken && GW.Sunken.ready && GW.Sunken.ready()) { K.zsay(z, 'Down the low passage, ducking under the old arch. The bottom steps are underwater, but somebody has laid planks.'); RT.hopTo('Canal', 'Sunken', 'Canal>Sunken', 'canal'); return; }
+        K.zsay(z, EXITS.sunken[0]);
       } });
       else K.zone('exit-' + k, xp.x, xp.y - 40, 60, 60, { label: XN[k], lines: EXITS[k], pri: 4 });
     });
@@ -468,7 +472,7 @@
     if (K.S.lowCar && K.S.lowCar.setRotation) K.S.lowCar.setRotation(0.05 * Math.sin(time * 0.0016));   // v33.2: the waiting car sways a little
     var S = K.S, t = S.t, nk = K.sstep(0.35, 0.8, S.night), winter = K.season() === 'winter', back = backwards(t);
     var fr = Math.floor(time / (winter ? 160 : 80)) % 3;
-    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.28 : 0.22) * (1 - 0.4 * nk)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
+    S.rain.forEach(function (r, j) { r.setTexture(S.rainKeys[(fr + j) % 3]).setAlpha((winter ? 0.28 : 0.22) * (1 - 0.4 * nk) * (RT.rainHush ? RT.rainHush() : 1)).setVisible(S.active); if (winter) r.setTint(0xf4f8ff); else r.clearTint(); });
     S.ripples.forEach(function (r) {
       r.t += dt; var k = Math.floor(r.t / 220);
       if (k > 2) { r.t = 0; k = 0; var p = ripSpot(S.ripRng); r.gx = p[0]; r.gy = p[1]; }

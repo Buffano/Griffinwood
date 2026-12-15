@@ -42,6 +42,7 @@
   //   Gully's night watch; js/interior-pirate2.js keeps them off the deck then, so nobody is in two places at once
   RT.crewAshore = function (t) { return win(t, 0.76, 0.92); };          // v35: shore leave on the Grand Canal 0.76-0.86, then they walk Her Grace home to the Crown, 0.86-0.92
   RT.crewAtCrown = function (t) { return win(t, 0.86, 0.92); };
+  RT.rainHush = function () { var h = GW.rainHushAt; return h && Date.now() - h < 20000 ? 0.35 + 0.65 * (Date.now() - h) / 20000 : 1; };   // v36: the rain softens after the Bargain is found
   RT.duchessHome = function (t) { return win(t, 0.86, 0.20); };        // v35: at the Crown whenever she is not aboard (her cabin is empty 0.86-0.20)
   RT.catMap = function (day) { return ['Canal', 'OldQ', 'Heights', null][((day | 0) % 4 + 4) % 4]; };   // v34: four days: Canal, Old Quarter, Heights, away    // Pocket, the black cat: the Grand Canal, the Old Quarter (v33), then away
   RT.dayIndex = function (sc) { try { return sc.dayCount != null ? sc.dayCount : Math.floor((sc.time && sc.time.now || 0) / 600000); } catch (e) { return 0; } };
@@ -55,8 +56,8 @@
   RT.register = function (name, mod) { RT.maps[name] = mod; };
   function mod(n) { return n === 'Road' ? GW.Road : RT.maps[n] || GW[n]; }
   RT.mod = mod;
-  var DISTRICTS = RT.DISTRICTS = ['OldQ', 'Heights', 'Crown'];
-  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up', 'Heights>Mesa': 'up', 'Crown>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
+  var DISTRICTS = RT.DISTRICTS = ['OldQ', 'Heights', 'Crown', 'Sunken'];
+  var RIDES = { 'Mesa>Canal': 'down', 'Canal>Mesa': 'up', 'OldQ>Mesa': 'up', 'Heights>Mesa': 'up', 'Crown>Mesa': 'up', 'Sunken>Mesa': 'up' };   // v33.2: hops that go by cable car               // v33: Velmarrow districts beyond the Grand Canal (off the road's line)
   RT.current = function () { var all = ORDER.concat(DISTRICTS); for (var i = 0; i < all.length; i++) { var m = mod(all[i]); if (m && m.active && m.active()) return all[i]; } return null; };
   RT.onRoad = function () { return !!RT.current(); };
   var CARDS = {
@@ -69,6 +70,15 @@
     'OldQ>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'Heights>Mesa': ['Back up to the Rumbleback Mesas', 'The bells ring you out of town. Slightly wrong. Fondly.'],
     'Crown>Mesa': ['Back up to the Rumbleback Mesas', 'The guards salute. A drop of rain salutes too.'],
+    'Sunken>Mesa': ['Back up to the Rumbleback Mesas', 'Up out of the water, through the city, and into the sky.'],
+    'Canal>Sunken': ['Velmarrow \u00b7 The Sunken Ward', 'Down the low passage, ducking under the old arch. The water comes up to meet you. Politely.'],
+    'Sunken>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Up the low passage, back to the wide water and the gondolas.'],
+    'OldQ>Sunken': ['Velmarrow \u00b7 The Sunken Ward', 'Through the lanes, along the Canal and down the low passage.'],
+    'Heights>Sunken': ['Velmarrow \u00b7 The Sunken Ward', 'Down the long steps, along the Canal and down the low passage.'],
+    'Crown>Sunken': ['Velmarrow \u00b7 The Sunken Ward', 'Down the royal lane, along the Canal and down the low passage.'],
+    'Sunken>OldQ': ['Velmarrow \u00b7 The Old Quarter', 'Up the low passage, along the Canal and into the crooked lanes.'],
+    'Sunken>Heights': ['Velmarrow \u00b7 Cathedral Heights', 'Up the low passage, across the Canal and up the long steps.'],
+    'Sunken>Crown': ['Velmarrow \u00b7 The Crown', 'Up the low passage, along the Canal and up the royal lane.'],
     'Canal>Crown': ['Velmarrow \u00b7 The Crown', 'Up the royal lane, under the banners. The rain gets heavier. Somebody important must be near.'],
     'Crown>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Back down the royal lane to the wide water.'],
     'OldQ>Crown': ['Velmarrow \u00b7 The Crown', 'Through the lanes, along the Grand Canal and up the royal lane.'],
@@ -584,7 +594,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {

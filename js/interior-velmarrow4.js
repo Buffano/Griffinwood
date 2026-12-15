@@ -87,27 +87,42 @@
     if (!opts.noCloud) { F(cx - 5, z + h - 6, 10, 3, '#a8a8c4'); F(cx - 3, z + h - 4, 6, 2, '#b8b8d0'); for (var i = 0; i < 4; i++) F(cx - 4 + i * 3, z + h - 9, 1, 2, '#8aa4c8'); }
   }
 
-  // =================================================================== The Throne Room
+  // =================================================================== The Throne Room (v35.1: 12 x 8, a door to the Gallery, stairs up)
+  function archDoor(F, u0, w, h, wood) {          // an arched door painted on a wall (u0 along the wall, w wide, h tall), gold frame
+    for (var z = 0; z < h + 4; z++) { var k = z > h - w / 2 ? Math.sqrt(Math.max(0, 1 - Math.pow((z - (h - w / 2)) / (w / 2 + 2), 2))) : 1, hw = Math.round((w / 2 + 2) * k); F(u0 + w / 2 - hw, z, hw * 2, 1, '#c89a34'); }
+    for (z = 0; z < h; z++) { var k2 = z > h - w / 2 ? Math.sqrt(Math.max(0, 1 - Math.pow((z - (h - w / 2)) / (w / 2), 2))) : 1, hw2 = Math.round((w / 2) * k2); F(u0 + w / 2 - hw2, z, hw2 * 2, 1, z % 6 === 0 ? '#3a1a10' : wood); }
+    F(u0 + w / 2, 0, 1, h - 2, '#2a1008'); F(u0 + w / 2 + 3, h * 0.45, 2, 2, '#e0bc54');
+  }
+  function goRoomLater(from, to, ms) { setTimeout(function () { try { if (GW.Interior.isOpen() && GW.Interior.current() === from) GW.Interior.go(to); } catch (e) { /* stays */ } }, ms || 600); }
   (function () {
-    var GEOM = { nx: 10, ny: 6, wh: 160 }, DU = 34, DOORY = DU / 16 + 0.75, ART = null, sitN = 0;
-    var DAIS = { x0: 4.2, y0: 0.2, x1: 6.2, y1: 1.4 }, THRONE = { x0: 4.75, y0: 0.3, x1: 5.65, y1: 0.95 }, PILLARS = [[1.8, 1.2], [8.2, 1.2], [0.6, 4.6]];
+    var GEOM = { nx: 12, ny: 8, wh: 170 }, DU = 34, DOORY = DU / 16 + 0.75, ART = null, sitN = 0;
+    var GDOOR = 92, SDOOR = 130;                   // the Gallery door (left wall, u px) and the stairs door (right wall, u px)
+    var DAIS = { x0: 5.0, y0: 0.2, x1: 7.4, y1: 1.6 }, THRONE = { x0: 5.75, y0: 0.3, x1: 6.65, y1: 0.95 }, PILLARS = [[2.2, 1.4], [11.3, 1.6], [2.2, 6.0]];
     function paint() {
       L.setGeom(GEOM);
       if (ART && !ART._freed) return ART;
       var K = L.roomKit({ seed: 3501, door: { u0: DU }, noWindow: true, planks: ['#b8b2c2', '#a49eb0', '#8a849a', '#6a647a', '#d4d0dc'],
-        floorFn: function (ix, iy) { var c = ((Math.floor(ix * 1.5) + Math.floor(iy * 1.5)) & 1) ? '#b8b2c2' : '#9a94a6'; if ((iy > 2.55 && iy < 3.25 && ix < 5.6) || (ix > 4.75 && ix < 5.65 && iy > 1.3 && iy < 3.25)) c = (Math.abs(iy - 2.6) < 0.06 || Math.abs(iy - 3.2) < 0.06 || Math.abs(ix - 4.8) < 0.06 || Math.abs(ix - 5.6) < 0.06) ? '#e0bc54' : '#5a2a7a'; return c; },
+        floorFn: function (ix, iy) {
+          var c = ((Math.floor(ix * 1.5) + Math.floor(iy * 1.5)) & 1) ? '#b8b2c2' : '#9a94a6';
+          var car = (iy > 2.55 && iy < 3.25 && ix < 6.6) || (ix > 5.75 && ix < 6.65 && iy > 1.5 && iy < 3.25);
+          if (car) c = (Math.abs(iy - 2.6) < 0.06 || Math.abs(iy - 3.2) < 0.06 || Math.abs(ix - 5.8) < 0.06 || Math.abs(ix - 6.6) < 0.06) ? '#e0bc54' : '#5a2a7a';
+          return c;
+        },
         wallPaint: crownWalls(['#d4d0dc', '#b8b2c2', '#e8e4ee'], ['#5a2a7a', '#4a1a6a']),
         decor: function (WR, WL) {
-          [24, 120].forEach(function (u) { for (var z = 44; z < 136; z++) { var w = z > 128 ? Math.max(0, 8 - (z - 128)) : 8; WR.F(u - w, z, w * 2, 1, z % 10 ? '#8aa4c8' : '#c89a34'); } });
+          [30, 160].forEach(function (u) { for (var z = 44; z < 146; z++) { var w = z > 138 ? Math.max(0, 8 - (z - 138)) : 8; WR.F(u - w, z, w * 2, 1, z % 10 ? '#8aa4c8' : '#c89a34'); } });
           // the great crest over the throne: the gold heron under a raincloud
-          WR.F(68, 104, 24, 2, '#c89a34'); WR.F(74, 108, 12, 6, '#a8a8c4'); for (var k = 0; k < 4; k++) WR.F(75 + k * 3, 100, 1, 3, '#8aa4c8'); WR.F(74, 84, 10, 5, '#e0bc54'); WR.F(72, 86, 3, 2, '#e0bc54'); for (var q = 0; q < 8; q++) WR.F(82 + (q >> 1), 89 + q, 2, 1, '#e0bc54'); WR.F(85, 97, 5, 2, '#e0bc54'); WR.F(89, 97, 3, 1, '#c89a34'); WR.F(76, 78, 1, 6, '#c89a34'); WR.F(80, 78, 1, 6, '#c89a34');   // the gold heron (legs, body, long neck, bill)
+          var cu = 96; WR.F(cu - 12, 120, 24, 2, '#c89a34'); WR.F(cu - 6, 124, 12, 6, '#a8a8c4'); for (var k = 0; k < 4; k++) WR.F(cu - 5 + k * 3, 116, 1, 3, '#8aa4c8');
+          WR.F(cu - 6, 100, 10, 5, '#e0bc54'); WR.F(cu - 8, 102, 3, 2, '#e0bc54'); for (var q = 0; q < 8; q++) WR.F(cu + 2 + (q >> 1), 105 + q, 2, 1, '#e0bc54'); WR.F(cu + 5, 113, 5, 2, '#e0bc54'); WR.F(cu + 9, 113, 3, 1, '#c89a34'); WR.F(cu - 4, 94, 1, 6, '#c89a34'); WR.F(cu, 94, 1, 6, '#c89a34');
+          // the stairs door (right wall), with three painted steps going up behind it
+          archDoor(WR.F, SDOOR, 22, 52, '#6a3a2a'); WR.F(SDOOR + 4, 56, 14, 6, '#e8e4ee'); for (k = 0; k < 3; k++) WR.F(SDOOR + 5 + k, 57 + k, 3, 1, '#c89a34');
+          // the Gallery door (left wall), with a little portrait over it
+          archDoor(WL.F, GDOOR, 22, 52, WL.D('#6a3a2a')); WL.F(GDOOR + 6, 62, 10, 12, '#c89a34'); WL.F(GDOOR + 7, 63, 8, 10, '#3a3a5a'); WL.F(GDOOR + 9, 65, 4, 5, '#6a3a8a'); WL.F(GDOOR + 9, 70, 4, 1, '#e0bc54');
           // banners on the left wall
-          [58, 82].forEach(function (u) { WL.F(u, 60, 12, 60, WL.D('#5a2a7a')); WL.F(u, 62, 12, 1, '#e0bc54'); WL.F(u, 116, 12, 1, '#e0bc54'); WL.F(u + 5, 80, 2, 20, '#e0bc54'); });
+          [64, 124].forEach(function (u) { WL.F(u, 70, 12, 60, WL.D('#5a2a7a')); WL.F(u, 72, 12, 1, '#e0bc54'); WL.F(u, 126, 12, 1, '#e0bc54'); WL.F(u + 5, 90, 2, 20, '#e0bc54'); });
         } });
       var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; };
-      // gold pillars
-      PILLARS.forEach(function (pp) { box(g, pp[0] - 0.2, pp[1] - 0.2, pp[0] + 0.2, pp[1] + 0.2, 0, 150, '#e0bc54', '#c89a34', '#9a7024'); var b0 = P(pp[0], pp[1] + 0.2, 0); L.line(g, b0[0] - 2, b0[1] - 2, b0[0] - 2, b0[1] - 140, 'rgba(255,240,180,0.5)'); });
-      // the dais and the throne, with a folded towel on the seat
+      PILLARS.forEach(function (pp) { box(g, pp[0] - 0.2, pp[1] - 0.2, pp[0] + 0.2, pp[1] + 0.2, 0, 160, '#e0bc54', '#c89a34', '#9a7024'); var b0 = P(pp[0], pp[1] + 0.2, 0); L.line(g, b0[0] - 2, b0[1] - 2, b0[0] - 2, b0[1] - 150, 'rgba(255,240,180,0.5)'); });
       box(g, DAIS.x0, DAIS.y0, DAIS.x1, DAIS.y1, 0, 6, '#5a2a7a', '#4a1a6a', '#3a1a5a');
       box(g, THRONE.x0, THRONE.y0, THRONE.x1, THRONE.y1, 6, 18, '#6a3a8a', '#c89a34', '#9a7024');
       box(g, THRONE.x0, THRONE.y0, THRONE.x1, THRONE.y0 + 0.15, 18, 58, '#e0bc54', '#c89a34', '#9a7024');
@@ -122,11 +137,15 @@
           : 'You sit on the throne, just for a second. It is damp. Of course it is damp. On the arm, a folded towel and a card in neat writing: "PROTOCOL."', tw[0], tw[1] - 30, 'parch');
         sc.findEgg('throne-towel');
       } });
-      // a footstool, a side table with a bell, puddles from the roof
-      box(g, 6.6, 0.5, 7.0, 0.9, 0, 10, '#6a4a2a', '#4a2a18', '#3a1a10');
-      var bl = P(6.8, 0.7, 10); ell(g, bl[0], bl[1] - 3, 3, 3, '#e0bc54');
+      box(g, 7.8, 0.5, 8.2, 0.9, 0, 10, '#6a4a2a', '#4a2a18', '#3a1a10');
+      var bl = P(8.0, 0.7, 10); ell(g, bl[0], bl[1] - 3, 3, 3, '#e0bc54');
       add({ x: bl[0] - 10, y: bl[1] - 14, w: 20, h: 18, texts: ['A little silver bell beside the throne, for summoning towels.'] });
-      [[3.0, 4.0], [7.2, 3.4]].forEach(function (pd) { var pp = P(pd[0], pd[1], 0); ell(g, pp[0], pp[1], 12, 4, 'rgba(120,150,200,0.4)'); });
+      [[3.6, 4.6], [9.0, 4.0], [5.0, 6.4]].forEach(function (pd) { var pp = P(pd[0], pd[1], 0); ell(g, pp[0], pp[1], 12, 4, 'rgba(120,150,200,0.4)'); });
+      // the two inner doors
+      var gd = W('L', (GDOOR + 11) / 16, 0, 0);
+      add({ id: 'gallery-in', x: gd[0] - 16, y: gd[1] - 58, w: 30, h: 56, fn: function (sc) { sc.say('Through the arched door into the Portrait Gallery. Nine Duchesses look up as you come in.', gd[0], gd[1] - 64, 'parch'); L.sfx('door'); goRoomLater('crown-throne', 'crown-gallery', 550); } });
+      var sd = W('R', (SDOOR + 11) / 16, 0, 0);
+      add({ id: 'stairs-up', x: sd[0] - 16, y: sd[1] - 58, w: 30, h: 56, fn: function (sc) { sc.say('Up the grand stairs, round and round, to the Duchess\'s sitting room. The carpet gets thicker. So does the rain on the windows.', sd[0], sd[1] - 64, 'parch'); L.sfx('door'); goRoomLater('crown-throne', 'crown-balcony', 650); } });
       doorStatic(add, 'throne-door', 'crown-throne', 'Out through the great doors and down the steps. The rain notices you again at once.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
@@ -139,21 +158,100 @@
       build: function (sc) { ambOn(sc); }, tick: function (sc) { if (sc.closing && sc.ambOff) sc.ambOff(); },
       people: [{ name: 'Chamberlain Aldous Dropwhistle', role: 'Chamberlain of the Crown', look: DROP, leaveAct: 'Out to the palace steps to greet arrivals', awayAct: 'On the palace steps with a towel on a tray, or gone to bed',
         present: function (t) { return win(t, 0.24, 0.86) && !(GW.Crown && GW.Crown.dropOut ? GW.Crown.dropOut(t) : (win(t, 0.26, 0.32) || win(t, 0.70, 0.74))); }, start: function () { return 'side'; },
-        spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 3.4, y: 2.0, face: 'down', act: 'Gliding across the throne room', wait: [600, 900] },
-          side: { x: 3.6, y: 1.0, face: 'right', act: 'Standing beside the dais with a towel on a silver tray, in case', wait: [8000, 12000] },
-          table: { x: 7.2, y: 1.2, face: 'up', anim: 'reach', act: 'Polishing the towel bell', wait: [4000, 6000] },
-          window: { x: 2.6, y: 0.9, face: 'up', act: 'Watching the rain on the windows, disapprovingly', wait: [5000, 7000] } },
-        edges: { door: ['mid'], mid: ['door', 'side', 'table', 'window'], side: ['mid', 'window'], table: ['mid'], window: ['mid', 'side'] },
-        next: function (at) { var pool = ['side', 'table', 'window'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
-        lines: { side: ['"A towel? Always have a towel, at court. Protocol."'], table: ['"The towel bell must shine. Her Grace may ring it. She never has. She may."'], window: ['"Rain. Again. How very... traditional."'], mid: ['"Do mind the carpet. It is purple for a reason. The reason is: it was on sale."'],
-          click: ['"Aldous Dropwhistle, Chamberlain. Welcome to the Crown. Her Grace is not receiving. Her Grace is never receiving. You may look at the throne. Do not sit on the throne."', '"Where is Her Grace? Wherever her cloud is. I have learned not to ask the cloud."'],
+        spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 4.0, y: 2.0, face: 'down', act: 'Gliding across the throne room', wait: [600, 900] },
+          side: { x: 4.4, y: 1.1, face: 'right', act: 'Standing beside the dais with a towel on a silver tray, in case', wait: [8000, 12000] },
+          table: { x: 8.6, y: 1.3, face: 'up', anim: 'reach', act: 'Polishing the towel bell', wait: [4000, 6000] },
+          window: { x: 2.0, y: 0.6, face: 'up', act: 'Watching the rain on the windows, disapprovingly', wait: [5000, 7000] },
+          gallery: { x: 0.7, y: 6.6, face: 'left', act: 'Straightening a portrait by the Gallery door', wait: [4000, 6000] } },
+        edges: { door: ['mid'], mid: ['door', 'side', 'table', 'window', 'gallery'], side: ['mid', 'window'], table: ['mid'], window: ['mid', 'side'], gallery: ['mid'] },
+        next: function (at) { var pool = ['side', 'table', 'window', 'gallery'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+        lines: { side: ['"A towel? Always have a towel, at court. Protocol."'], table: ['"The towel bell must shine. Her Grace may ring it. She never has. She may."'], window: ['"Rain. Again. How very... traditional."'], mid: ['"Do mind the carpet. It is purple for a reason. The reason is: it was on sale."'], gallery: ['"Her Grace\'s great-great-great-grandmother was crooked again. Portraits do that, in the damp."'],
+          click: ['"Aldous Dropwhistle, Chamberlain. Welcome to the Crown. Her Grace is not receiving. Her Grace is never receiving. You may look at the throne. Do not sit on the throne."', '"The Gallery is through the arched door. Upstairs is Her Grace\'s sitting room. Do knock. The cloud may answer."'],
           arrive: ['"Back to my post. The throne will not guard itself. Well. It might. It is a very serious throne."'], leave: ['"To the steps! Somebody may arrive. Somebody wet."'] } }]
+    });
+  })();
+
+  // =================================================================== The Balcony Sitting Room (v35.1, upstairs)
+  (function () {
+    var GEOM = { nx: 7, ny: 5, wh: 130 }, DU = 34, DOORY = DU / 16 + 0.75, ART = null, scopeN = 0, finchN = 0;
+    var BDOOR = 54;                                                    // the tall balcony doors (right wall, u px)
+    var SOFA = { x0: 1.4, y0: 3.4, x1: 3.4, y1: 4.2 }, TEA = { x0: 2.0, y0: 2.4, x1: 2.8, y1: 2.9 }, DESK = { x0: 5.9, y0: 0.3, x1: 6.8, y1: 1.0 }, SCOPE = { x: 6.2, y: 3.4 }, CAGE = { x: 0.6, y: 0.6 };
+    function paint() {
+      L.setGeom(GEOM);
+      if (ART && !ART._freed) return ART;
+      var K = L.roomKit({ seed: 3504, door: { u0: DU }, noWindow: true, planks: ['#7a5a3a', '#6a4a2a', '#5a3a22', '#4a2a1a', '#9a7a52'],
+        wallPaint: crownWalls(['#c4b8d0', '#a89cb8', '#d8cce4'], ['#5a2a7a', '#4a1a6a']),
+        decor: function (WR, WL) {
+          // the tall balcony doors: glass panes with the rain and the city lights beyond
+          WR.F(BDOOR - 2, 0, 40, 104, '#c89a34');
+          for (var z = 0; z < 100; z++) for (var u = 0; u < 36; u++) { var c = z > 40 && ((u * 7 + z * 3) % 29 === 0) ? '#ffd890' : (z % 12 === 0 || u === 17 || u === 18 ? '#c89a34' : ((u + z) % 9 === 0 ? '#8aa4c8' : '#3a4a6a')); WR.F(BDOOR + u, z, 1, 1, c); }
+          WR.F(BDOOR + 6, 108, 24, 3, '#5a2a7a');
+          // a mirror and a portrait of a duck in a crown
+          WL.F(70, 60, 20, 30, WL.D('#c89a34')); WL.F(72, 62, 16, 26, '#b8c8e0'); WL.F(74, 80, 6, 6, '#d8e4f0');
+          WL.F(16, 66, 16, 18, WL.D('#c89a34')); WL.F(17, 67, 14, 16, '#3a5a4a'); WL.F(21, 70, 7, 5, '#f0c040'); WL.F(22, 76, 5, 2, '#e8a030'); WL.F(22, 66, 5, 2, '#e0bc54');
+        } });
+      var g = K.g, gg = K.gg, art = K.art, add = function (s) { art.statics.push(s); return s; }, i;
+      // the sofa and the tea table (the teacup's home)
+      box(g, SOFA.x0, SOFA.y0, SOFA.x1, SOFA.y1, 0, 12, '#6a3a8a', '#5a2a7a', '#4a1a6a'); box(g, SOFA.x0, SOFA.y1 - 0.2, SOFA.x1, SOFA.y1, 12, 26, '#7a4a9a', '#5a2a7a', '#4a1a6a');
+      box(g, TEA.x0, TEA.y0, TEA.x1, TEA.y1, 0, 14, '#c89a34', '#9a7024', '#7a5418');
+      var tc = P(2.4, 2.65, 14); R(g, tc[0] - 3, tc[1] - 4, 6, 4, '#f4f0f8'); R(g, tc[0] - 3, tc[1] - 4, 6, 1, '#e0bc54'); R(g, tc[0] - 5, tc[1], 10, 1, '#f0e8f0');
+      var tz = boxRect(TEA.x0, TEA.y0, TEA.x1, TEA.y1, 0, 20, 4);
+      add({ x: tz.x, y: tz.y, w: tz.w, h: tz.h, texts: ['The tea table, and the teacup with the little purple heron. This is where it lives when it is not out on the terrace, being warm and mysterious.'] });
+      var sz = boxRect(SOFA.x0, SOFA.y0, SOFA.x1, SOFA.y1, 0, 26, 2);
+      add({ x: sz.x, y: sz.y, w: sz.w, h: sz.h, texts: ['A purple velvet sofa with one dent in it, exactly the size of a Duchess, and a folded rug for wet evenings.'] });
+      // the writing desk
+      box(g, DESK.x0, DESK.y0, DESK.x1, DESK.y1, 0, 22, '#5a3a2a', '#4a2a1a', '#3a1a10');
+      var dp = P(6.35, 0.65, 22); R(g, dp[0] - 6, dp[1] - 3, 12, 5, '#f0e8d8'); L.line(g, dp[0] + 6, dp[1] - 2, dp[0] + 9, dp[1] - 10, '#f4f0e8');
+      var dz = boxRect(DESK.x0, DESK.y0, DESK.x1, DESK.y1, 0, 26, 2);
+      add({ x: dz.x, y: dz.y, w: dz.w, h: dz.h, texts: ['Her writing desk. A postcard, half written: "Dear Roarick, your socks are safe with me. Mostly. M." It has not been posted. It may never be.'] });
+      // the telescope (egg)
+      var sp = P(SCOPE.x, SCOPE.y, 0); L.line(g, sp[0], sp[1], sp[0] - 6, sp[1] - 30, '#3a2a1a'); L.line(g, sp[0], sp[1], sp[0] + 6, sp[1] - 30, '#3a2a1a'); L.line(g, sp[0], sp[1], sp[0], sp[1] - 32, '#3a2a1a');
+      for (i = 0; i < 18; i++) R(g, sp[0] - 8 + i, sp[1] - 38 - Math.round(i * 0.45), 3, 3, i > 14 ? '#8aa4c8' : '#c89a34');
+      art.eggs['telescope-pier'] = { sx: sp[0] + 6, sy: sp[1] - 46 };
+      add({ x: sp[0] - 16, y: sp[1] - 50, w: 36, h: 52, fn: function (sc) {
+        scopeN++;
+        if (scopeN === 1 || scopeN % 3 === 0) { sc.say('You put your eye to the brass telescope. Past the rooftops, past the rain, across the sea... Griffinwood\'s south pier, tiny and sunny. And on one bollard, waiting patiently, a purple sun hat. Her other hat. It is not raining on it. It looks almost lonely.', sp[0], sp[1] - 60, 'parch'); sc.findEgg('telescope-pier'); return; }
+        sc.say('The telescope is pointed at the sea, and has been for a very long time. Somebody likes to know where her ship is.', sp[0], sp[1] - 60, 'parch');
+      } });
+      // the rain-finches in a gold cage (the cage door is open; they stay because it is dry)
+      var cg = P(CAGE.x, CAGE.y, 60); for (i = 0; i < 6; i++) L.line(g, cg[0] - 8 + i * 3, cg[1] - 18, cg[0] - 8 + i * 3, cg[1], '#c89a34'); ell(g, cg[0], cg[1] - 18, 9, 3, '#c89a34'); R(g, cg[0] - 9, cg[1], 18, 2, '#9a7024');
+      R(g, cg[0] - 4, cg[1] - 8, 3, 2, '#8aa4c8'); R(g, cg[0] + 2, cg[1] - 11, 3, 2, '#a8c0e0'); L.line(g, cg[0], cg[1] - 21, cg[0], cg[1] - 60, '#9a7024');
+      add({ x: cg[0] - 14, y: cg[1] - 26, w: 28, h: 30, fn: function (sc) { finchN++; sc.say(['Two rain-finches in a gold cage. The cage door is wide open. They stay anyway. It is the only dry room in Velmarrow.', 'The finches sing a little tune. It sounds a lot like the tower bells, if the tower bells had feathers.'][finchN % 2], cg[0], cg[1] - 30, 'parch'); } });
+      // the balcony doors: step out for the view
+      var bd = W('R', (BDOOR + 18) / 16, 0, 0);
+      add({ id: 'balcony-out', x: bd[0] - 30, y: bd[1] - 110, w: 50, h: 108, fn: function (sc) {
+        sc.say('You step out onto the balcony. The whole of Velmarrow in the rain: the Grand Canal shining like a ribbon, the bridges, the crooked roofs of the Old Quarter, the cathedral on its hill, the little cable car swinging up to the Mesa, and the grey sea beyond. Down on the square a guard looks up, sees you, and salutes. You step back in, a little wetter.', bd[0], bd[1] - 120, 'parch');
+      } });
+      // the stairs back down
+      var sd = W('L', DOORY, 0, 0);
+      add({ id: 'stairs-down', x: sd[0] - 14, y: sd[1] - 56, w: 26, h: 52, stop: true, fn: function (sc) { sc.say('Back down the grand stairs to the throne room.', sd[0], sd[1] - 62, 'parch'); L.sfx('door'); goRoomLater('crown-balcony', 'crown-throne', 550); } });
+      L.finishKit(K); art.keepOut = []; ART = art; return art;
+    }
+    var DUCHESS = L.prep({ key: 'crown-duchess2', skin: 0xf0d0b8, hair: 0x2a1a2a, dress: 0x6a3a8a, hem: 0xe0bc54, shawl: 0x5a2a7a, shoe: 0x2a1a2a, hat: 0xe0bc54, beard: null, short: false, apron: null, glasses: false, pin: 0x3a7ae0, sprig: 0xe0bc54, eye: 0x1a1420 });
+    GW.Interior.addRoom({
+      key: 'crown-balcony', geom: GEOM,
+      building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
+      title: 'The Balcony Sitting Room', sub: 'Upstairs at the Crown', subClosed: 'The sofa, the telescope, the finches, and the rain on the balcony doors.',
+      paint: paint, overlays: overlays, closed: function () { return false; }, windowLine: function () { return 'Through the balcony doors: the whole city, and the rain.'; },
+      build: function (sc) { ambOn(sc); }, tick: function (sc) { if (sc.closing && sc.ambOff) sc.ambOff(); },
+      people: [{ name: 'Duchess Marisol Drenchwell', role: 'Duchess of Velmarrow', look: DUCHESS, leaveAct: 'Out onto the balcony', awayAct: 'On the balcony, at sea, or somewhere she will not explain',
+        // she sits here just before and just after her balcony moment (the balcony itself is on the map, 0.885-0.91)
+        present: function (t) { var day = 0; try { day = GW.Crown._K.dayIndex(); } catch (e) { /* 0 */ } return (win(t, 0.880, 0.885) || win(t, 0.912, 0.95)) && ((day % 2) + 2) % 2 === 0; }, start: function () { return 'sofa'; },
+        spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 3.6, y: 2.0, face: 'down', act: 'Crossing the sitting room', wait: [600, 900] },
+          sofa: { x: 2.4, y: 3.2, face: 'down', anim: 'sit', act: 'On the velvet sofa with her tea, crown and all', wait: [8000, 12000] },
+          scope: { x: 5.8, y: 3.0, face: 'right', anim: 'reach', act: 'At the telescope, looking for her ship', wait: [5000, 8000] },
+          doors: { x: 4.4, y: 0.9, face: 'up', act: 'At the balcony doors, talking quietly to her cloud', wait: [5000, 8000] } },
+        edges: { door: ['mid'], mid: ['door', 'sofa', 'scope', 'doors'], sofa: ['mid'], scope: ['mid', 'doors'], doors: ['mid', 'scope'] },
+        next: function (at) { var pool = ['sofa', 'scope', 'doors'].filter(function (s) { return s !== at; }); return pool[(Math.random() * pool.length) | 0]; },
+        lines: { sofa: ['"Tea. In the rain. Inside. Which is to say: tea."'], scope: ['"There she is. My ship. Roarick is losing, I see. Good."'], doors: ['"Yes, yes. I am coming out. Do not rain harder."'], mid: ['"Mind the finches. They are very important finches."'],
+          click: ['The Duchess, in her crown with the blue stone, raises an eyebrow. "A visitor, upstairs. How determined of you." She pours you a cup of tea. It is very good tea.', '"The view? Yes. I come up here to look at it. And so it can look at me. It is only fair."'],
+          arrive: ['"Ah. My sofa."'], leave: ['"Excuse me. The balcony. The city expects it."'] } }]
     });
   })();
 
   // =================================================================== The Portrait Gallery
   (function () {
-    var GEOM = { nx: 10, ny: 4, wh: 140 }, DU = 26, DOORY = DU / 16 + 0.75, ART = null, oldN = 0, pN = 0;
+    var GEOM = { nx: 10, ny: 4, wh: 140 }, DU = 6, DOORY = DU / 16 + 0.75, ART = null, oldN = 0, pN = 0;
     var SEATS = [[3.0, 0.25, 4.4, 0.7], [6.6, 0.25, 8.0, 0.7]];
     function paint() {
       L.setGeom(GEOM);
@@ -161,6 +259,7 @@
       var K = L.roomKit({ seed: 3502, door: { u0: DU }, noWindow: true, planks: ['#7a5a3a', '#6a4a2a', '#5a3a22', '#4a2a1a', '#9a7a52'],
         wallPaint: crownWalls(['#c4b8d0', '#a89cb8', '#d8cce4'], ['#4a2a5a', '#3a1a4a']),
         decor: function (WR, WL) {
+          archDoor(WL.F, 40, 18, 46, WL.D('#6a3a2a'));          // v35.1: the arched door back into the Throne Room
           // nine Duchesses along the long wall, oldest on the left. The oldest has no crown on: it sits in a keyhole, under the water, painted small in a corner
           for (var i = 0; i < 9; i++) {
             var u = 6 + i * 17, z = 56;
@@ -170,7 +269,6 @@
             else portrait(WR.F, u, z, 13, 30, i);
           }
           // two big windows on the left wall, with rain
-          [6, 50].forEach(function (u) { WL.F(u, 40, 18, 70, WL.D('#3a4a6a')); for (var z = 42; z < 108; z += 6) WL.F(u + 2 + (z % 5), z, 1, 3, '#8aa4c8'); WL.F(u + 8, 40, 2, 70, WL.D('#c89a34')); WL.F(u, 74, 18, 2, WL.D('#c89a34')); });
         } });
       var g = K.g, art = K.art, add = function (s) { art.statics.push(s); return s; };
       SEATS.forEach(function (s) { box(g, s[0], s[1], s[2], s[3], 0, 10, '#6a3a8a', '#5a2a7a', '#4a1a6a'); });
@@ -192,6 +290,8 @@
       art.eggs['portrait-cloud'] = { sx: o1.x + o1.w * 0.62, sy: o1.y + 10 };
       var sz = boxRect(SEATS[0][0], SEATS[0][1], SEATS[0][2], SEATS[0][3], 0, 10, 2);
       add({ x: sz.x, y: sz.y, w: sz.w, h: sz.h, texts: ['A window seat, purple velvet, for sitting and being looked at by three hundred years of Duchesses.'] });
+      var td = W('L', 49 / 16, 0, 0);
+      add({ id: 'throne-in', x: td[0] - 14, y: td[1] - 50, w: 26, h: 48, fn: function (sc) { sc.say('Through the arched door, back into the Throne Room.', td[0], td[1] - 56, 'parch'); L.sfx('door'); goRoomLater('crown-gallery', 'crown-throne', 550); } });
       doorStatic(add, 'gallery-door', 'crown-gallery', 'Out of the gallery. Behind you, nine Duchesses go on looking knowing.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }

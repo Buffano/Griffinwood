@@ -20,7 +20,7 @@
     { id: 'crown-keyhole', open: 32, t: 'The Keyhole Crown', l: 'In the post office hangs a portrait of the Duchess in her crown. The blue stone is painted exactly like a keyhole. The painter was very particular about that.', h: 'Look at the portraits indoors.' },
     { id: 'clocks-canal', open: 33, t: 'The Clocks Keep Time With the Water', l: 'For one minute every afternoon the backwards clocks of the Old Quarter run forwards: the very minute the Grand Canal runs backwards. "The water and the clocks keep each other honest," says Tockwell Pell.', h: 'Watch the clock tower (or the clock shop) at the minute the canal turns round.' },
     { id: 'old-map', open: 33, t: 'The Old Map', l: 'In the Leaning Bookshop, a map of Velmarrow three hundred years old. The water is drawn far higher. Over the Sunken Ward someone has inked a small crown, with a keyhole where its stone should be.', h: 'Look at the maps in the bookshop.' }, { id: 'great-rising', open: 34, t: 'The Great Rising', l: 'A brass plaque high on a pillar of the cathedral nave marks where the water once reached, above the pews, three hundred years ago: "THE YEAR THE RAIN AGREED."', h: 'Look up, inside the cathedral.' }, { id: 'bells-answer', open: 34, t: 'The Bells Answer', l: 'Ring the five tower bells as the water rings (the lowest, the fourth, the middle, the highest) and, far below the city, the bells under the Grand Canal ring the same notes back.', h: 'In the bell tower, ring as the water rings. Listen to the canal at midnight first.' },
-    { id: 'keepers-ledger', open: 34, t: 'The Keepers of the Level', l: 'In the Archives, a ledger lists every Duchess for three hundred years, each called "Keeper of the Level", each signing in the same place, in the same words: "Key: kept."', h: 'Ask the archivist what is kept in the Archives.' }, { id: 'same-crown', open: 35, t: 'The Same Crown, Every Time', l: 'In the Portrait Gallery every Duchess for three hundred years wears the same crown, with the blue stone at the front. In the oldest portrait the crown is off, and in one corner, painted very small, the blue stone sits in a keyhole in a stone wall under the water.', h: 'Look closely at the oldest portrait in the palace.' }, { id: 'model-glass', open: 35, t: 'The Model Under Glass', l: 'In the Duchess\'s study, a model of the canals under a glass dome has a tiny keyhole at its centre, under the Sunken Ward. Her note beside it: "Turn at midnight, once a year. Say thank you. It likes that."', h: 'The Duchess keeps a model in her private study.' }, { id: 'slot-12', open: 36 }
+    { id: 'keepers-ledger', open: 34, t: 'The Keepers of the Level', l: 'In the Archives, a ledger lists every Duchess for three hundred years, each called "Keeper of the Level", each signing in the same place, in the same words: "Key: kept."', h: 'Ask the archivist what is kept in the Archives.' }, { id: 'same-crown', open: 35, t: 'The Same Crown, Every Time', l: 'In the Portrait Gallery every Duchess for three hundred years wears the same crown, with the blue stone at the front. In the oldest portrait the crown is off, and in one corner, painted very small, the blue stone sits in a keyhole in a stone wall under the water.', h: 'Look closely at the oldest portrait in the palace.' }, { id: 'model-glass', open: 35, t: 'The Model Under Glass', l: 'In the Duchess\'s study, a model of the canals under a glass dome has a tiny keyhole at its centre, under the Sunken Ward. Her note beside it: "Turn at midnight, once a year. Say thank you. It likes that."', h: 'The Duchess keeps a model in her private study.' }, { id: 'bargain', open: 36, t: 'The Bargain with the Rain', l: 'Under the Sunken Ward, a great carved stone tells it all, in pictures and plain words. Long ago the rain agreed to keep falling, and the old wheels agreed to keep the water level, so Velmarrow would never flood and never dry. Once a year, at midnight, the Keeper turns the crown-key and says thank you, and the rain says you are welcome. It is all very polite.', h: 'Behind the round door in the old sea wall. It opens when the city trusts you.' }
   ];
   var KEY = 'griffinwood-mystery-v1';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -38,7 +38,33 @@
   };
   M.list = function () { var h = load(); return CLUES.map(function (c) { return { id: c.id, t: c.t || '', l: c.l || '', h: c.h || '', found: !!h[c.id], open: !!c.t }; }); };
   M.count = function () { var h = load(); return CLUES.filter(function (c) { return h[c.id]; }).length; };
-  M.reset = function () { save({}); };
+  M.reset = function () { save({}); try { localStorage.removeItem('griffinwood-finale-v1'); } catch (e) { /* private mode */ } };
+  M.trusted = function () { var h = load(); return CLUES.filter(function (c) { return c.id !== 'bargain' && h[c.id]; }).length >= 11; };   // v36: the round door opens
+  // v36: the finale card, shown once (when the Bargain is found)
+  M.finale = function (force) {
+    return safe(function () {
+      if (typeof document === 'undefined' || !document.body) return null;
+      var seen = false; try { seen = localStorage.getItem('griffinwood-finale-v1') === 'seen'; } catch (e) { /* private mode */ }
+      if (seen && !force) return null;
+      try { localStorage.setItem('griffinwood-finale-v1', 'seen'); } catch (e) { /* private mode */ }
+      var d = document.createElement('div'); d.id = 'gw-finale';
+      d.style.cssText = 'position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;background:rgba(20,12,40,.72);opacity:0;transition:opacity .8s';
+      d.innerHTML = '<div style="max-width:min(360px,86vw);text-align:center;background:linear-gradient(#3a2a63,#2a1c4a);border:2px solid #c8a040;border-radius:14px;padding:18px 18px 14px;color:#f4e8c8;font:15px Georgia,serif;box-shadow:0 0 0 2px #1a1030,0 8px 30px rgba(0,0,0,.6)">'
+        + '<canvas width="48" height="40" style="width:96px;height:80px;image-rendering:pixelated;display:block;margin:0 auto 8px"></canvas>'
+        + '<div style="color:#f0c860;letter-spacing:2px;font-size:13px">THE VELMARROW MYSTERY · SOLVED</div>'
+        + '<div style="margin:10px 0 12px;line-height:1.45">A city that never dries, and never forgets.<br><i>And now, neither will you.</i></div>'
+        + '<div style="font-size:12px;opacity:.75">12 of 12 secrets · tap to close</div></div>';
+      var c = d.querySelector('canvas'), g = c.getContext('2d');
+      function px(x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+      px(10, 4, 28, 7, '#a8a8c4'); px(14, 2, 20, 4, '#b8b8d0'); for (var i = 0; i < 6; i++) px(13 + i * 4, 12 + (i % 2) * 2, 1, 3, '#8aa4c8');
+      px(16, 22, 12, 6, '#e0bc54'); px(13, 24, 4, 2, '#e0bc54'); for (i = 0; i < 8; i++) px(27 + (i >> 1), 28 + i, 2, 1, '#e0bc54'); px(30, 35, 6, 2, '#e0bc54'); px(19, 28, 1, 8, '#c89a34'); px(23, 28, 1, 8, '#c89a34'); px(8, 37, 32, 2, '#5a8ac8');
+      d.addEventListener('click', function (e) { e.stopPropagation(); d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 800); });
+      ['pointerdown', 'pointerup', 'touchstart'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      document.body.appendChild(d); setTimeout(function () { d.style.opacity = '1'; }, 30);
+      try { if (GW.Audio && GW.Audio.sfx) { GW.Audio.sfx('bell1'); setTimeout(function () { GW.Audio.sfx('bell4'); }, 400); setTimeout(function () { GW.Audio.sfx('bell3'); }, 800); setTimeout(function () { GW.Audio.sfx('bell5'); }, 1200); } } catch (e) { /* audio is optional */ }
+      return d;
+    });
+  };
 
   // ---------------------------------------------------------------- a small toast (clue found)
   function toast(text) {
@@ -57,7 +83,8 @@
     { id: 'cathedral', name: 'The Cathedral', icon: '⌂', open: true, here: 'heights' },
     { id: 'market', name: 'The Market', icon: '⚖', open: true, here: 'canal' },
     { id: 'canals', name: 'The Canals', icon: '⚓', open: true, here: 'canal' },
-    { id: 'oldq', name: 'The Old Quarter', icon: '☘', open: true, here: 'oldq' }
+    { id: 'oldq', name: 'The Old Quarter', icon: '☘', open: true, here: 'oldq' },
+    { id: 'sunken', name: 'The Sunken Ward', icon: '≈', open: true, here: 'sunken' }
   ];
   UI.DISTRICTS = DISTRICTS;
   var el = null, folded = false, cur = null;
@@ -65,7 +92,9 @@
   var VKEY = 'griffinwood-velmarrow-visited-v1';
   function visited() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}') || {}; } catch (e) { return {}; } }
   function visit(d) { var v = visited(); if (v[d]) return; v[d] = true; try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } }
-  var MAPOF = { canal: 'Canal', oldq: 'OldQ', heights: 'Heights', crown: 'Crown' }, HOW = {
+  var MAPOF = { canal: 'Canal', oldq: 'OldQ', heights: 'Heights', crown: 'Crown', sunken: 'Sunken' }, HOW = {
+    'canal>sunken': ['Canal>Sunken', 'canal'], 'sunken>canal': ['Sunken>Canal', 'sunken'], 'oldq>sunken': ['OldQ>Sunken', 'canal'], 'heights>sunken': ['Heights>Sunken', 'canal'], 'crown>sunken': ['Crown>Sunken', 'canal'],
+    'sunken>oldq': ['Sunken>OldQ', 'sunken'], 'sunken>heights': ['Sunken>Heights', 'sunken'], 'sunken>crown': ['Sunken>Crown', 'sunken'],
     'canal>crown': ['Canal>Crown', 'canal'], 'crown>canal': ['Crown>Canal', 'crown'], 'oldq>crown': ['OldQ>Crown', 'canal'], 'heights>crown': ['Heights>Crown', 'canal'],
     'crown>oldq': ['Crown>OldQ', 'crown'], 'crown>heights': ['Crown>Heights', 'crown'], 'canal>oldq': ['Canal>OldQ', 'oldq'], 'oldq>canal': ['OldQ>Canal', 'oldq'],
     'oldq>heights': ['OldQ>Heights', 'oldq'], 'heights>oldq': ['Heights>OldQ', 'heights'], 'canal>heights': ['Canal>Heights', 'oldq'], 'heights>canal': ['Heights>Canal', 'oldq'] };
