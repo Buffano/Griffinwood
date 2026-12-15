@@ -354,12 +354,15 @@
     if (destReady('brinehaven')) btn('Brinehaven Isle', 'Fishing village, lighthouse, chowder', function () { closePicker(); F.sail('brinehaven'); });
     if (destReady('saltfang')) btn('Saltfang Key', 'Pirates. "Keep your eyes off that lighthouse."', function () { closePicker(); F.sail('saltfang'); });
     if (destReady('cay')) btn('Mournwhistle Cay', 'Captain Roarick sails you there. He insists he is not scared.', function () { closePicker(); F.sail('cay'); });
-    // v29: the Velmarrow ferry, listed but never sailing: it only sails in the rain, by order of the Duchess, and it is never raining hard enough
-    var vb = btn('Velmarrow · CANCELLED', velmarrowWhy(), function () {
-      PICK.vel = (PICK.vel || 0) + 1; vb.innerHTML = 'Velmarrow · CANCELLED<br><span style="font-size:12px;opacity:.85">' + velmarrowWhy(PICK.vel) + '</span>';
-      try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-ferry'); } catch (e) { /* journal is optional */ }
-    }, true);
-    vb.style.textDecoration = 'none'; vb.style.opacity = '0.9';
+    // v36: the rain ferry to Velmarrow sails now. (v29's joke row, "CANCELLED, not raining hard enough", is kept only as a fallback.)
+    if (destReady('velmarrow')) btn('Velmarrow · The Sunken Ward', 'The rain ferry. Captain Drizzle takes you. Bring a coat.', function () { closePicker(); F.sail('velmarrow'); });
+    else {
+      var vb = btn('Velmarrow · CANCELLED', velmarrowWhy(), function () {
+        PICK.vel = (PICK.vel || 0) + 1; vb.innerHTML = 'Velmarrow · CANCELLED<br><span style="font-size:12px;opacity:.85">' + velmarrowWhy(PICK.vel) + '</span>';
+        try { if (GW.Journal && GW.Journal.rumour) GW.Journal.rumour('velmarrow-ferry'); } catch (e) { /* journal is optional */ }
+      }, true);
+      vb.style.textDecoration = 'none'; vb.style.opacity = '0.9';
+    }
     btn('Cancel', '', function () { closePicker(); }, true);
     card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     ov.addEventListener('pointerdown', function (e) { if (e.target === ov) { e.preventDefault(); closePicker(); } });
