@@ -1,0 +1,41 @@
+/* Griffinwood Village - js/star-ui.js  (v37)  The Falling Star: the mystery of the Road North
+ * GW.StarMystery keeps the clues (localStorage 'griffinwood-star-v1') and shows a small slate-and-gold toast when one is found;
+ * the journal draws its page ("The Falling Star", js/journal.js). Twelve slots; each opens with the version that adds it (open).
+ * Fail soft: no storage or no DOM just means no saving or no toast.
+ */
+(function () {
+  'use strict';
+  var root = typeof window !== 'undefined' ? window : globalThis;
+  var GW = (root.GW = root.GW || {});
+  function safe(f) { try { return f(); } catch (e) { if (root.console) console.warn('StarMystery:', e && e.message); return null; } }
+  var KEY = 'griffinwood-star-v1';
+  var CLUES = [
+    { id: 'reflection', open: 37, t: 'The Reflection', l: 'Ferris Pike saw the falling star in Larch Lake before he saw it in the sky, which is backwards. At night its trail still shows in the water, long after the sky has cleared.', h: 'Ask the fisher on the jetty at Mossback Rise.' },
+    { id: 'glowing-moss', open: 37, t: 'The Glowing Moss', l: 'One side of the Mossback\'s mossy back has glowed faintly ever since the night the star fell. The side that was facing the mountain.', h: 'Something big and shy lives in Larch Lake. Look at it when it surfaces.' },
+    { id: 'warm-letters', open: 37, t: 'The Warm Letters', l: 'Tibbs rode under the star\'s trail on his evening round. His post bag has been warm on that side ever since. The letters inside are toasty.', h: 'Catch Tibbs on his evening post, north of the orchard.' },
+    { id: 'slot-4' }, { id: 'slot-5' }, { id: 'slot-6' }, { id: 'slot-7' }, { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
+  ];
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function save(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }
+  var M = GW.StarMystery = { CLUES: CLUES, KEY: KEY };
+  M.has = function (id) { return !!load()[id]; };
+  M.clue = function (id) {
+    var c = CLUES.filter(function (x) { return x.id === id && x.t; })[0]; if (!c) return false;
+    var h = load(); if (h[id]) return false; h[id] = true; save(h);
+    safe(function () { if (GW.Audio && GW.Audio.sfx) GW.Audio.sfx('egg'); });
+    safe(function () { toast('A clue for the Falling Star: ' + c.t); });
+    safe(function () { if (GW.Journal && GW.Journal.refresh) GW.Journal.refresh(); });
+    return true;
+  };
+  M.list = function () { var h = load(); return CLUES.map(function (c) { return { id: c.id, t: c.t || '', l: c.l || '', h: c.h || '', found: !!h[c.id], open: !!c.t }; }); };
+  M.count = function () { var h = load(); return CLUES.filter(function (c) { return h[c.id]; }).length; };
+  M.reset = function () { save({}); };
+  function toast(text) {
+    if (typeof document === 'undefined' || !document.body) return;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:9060;padding:10px 16px;border-radius:10px;background:linear-gradient(#3a4256,#262c3c);border:2px solid #d8b450;color:#f2eedc;font:15px Georgia,serif;box-shadow:0 4px 16px rgba(0,0,0,.45);opacity:0;transition:opacity .4s;pointer-events:none;max-width:86vw;text-align:center';
+    d.textContent = '\u2605 ' + text; document.body.appendChild(d);
+    setTimeout(function () { d.style.opacity = '1'; }, 20);
+    setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 500); }, 3200);
+  }
+})();

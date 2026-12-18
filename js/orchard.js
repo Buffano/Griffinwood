@@ -252,7 +252,12 @@
     zone('old-tree', op.x, op.y - 84, 120, 104, { label: 'Old Pippin, the oldest tree', pri: 2, act: oldTreeTap });
     // the fence along the front of the orchard, with its stile, and the autumn ladder and baskets
     var F = L.fence; put('fence', OA.fence(F.len, true, F.stile), F.gx, F.gy);
-    var sp = iso(F.gx + F.stile, F.gy); zone('stile', sp.x, sp.y - 14, 50, 40, { label: 'Stile', pri: 3, lines: ['A wooden stile over the orchard fence. The top step is worn smooth by a hundred years of "upsy-daisy".', 'Someone has carved on it: "SHEEP: NO. HARES: FINE. CROWS: WE KNOW WHAT YOU DID."'] });
+    var sp = iso(F.gx + F.stile, F.gy); zone('stile', sp.x, sp.y - 14, 60, 44, { label: 'The north stile · the Road North', pri: 5, act: function (z) {      // v37: over the stile to Mossback Rise
+      var RT = GW.RoadTrip;
+      try { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); } catch (e) { /* built already */ }
+      if (RT && GW.Mossback && GW.Mossback.ready && GW.Mossback.ready() && RT.hopTo('Orchard', 'Mossback', 'Orchard>Mossback', 'orchard')) { zsay(z, 'Over the stile. A new sign on the far side: "NORTH. MIND THE GOATS."'); return; }
+      zsay(z, cyc(['A wooden stile over the orchard fence. The top step is worn smooth by a hundred years of "upsy-daisy".', 'Someone has carved on it: "SHEEP: NO. HARES: FINE. CROWS: WE KNOW WHAT YOU DID."'], S.stileN || (S.stileN = { n: 0 })));
+    } });
     S.autumn = [put('ladder', OA.ladder(), L.ladder.gx, L.ladder.gy)].concat(L.baskets.map(function (b) { return put('basket', OA.basket(true), b[0], b[1]); }));
     S.notWinter = [S.autumn[0]];
     var bp = iso(L.baskets[0][0], L.baskets[0][1]); S.basketZone = zone('basket', bp.x, bp.y - 14, 40, 34, { label: 'Basket of apples', pri: 3, lines: ['A basket of apples, picked this morning. They smell like the whole of autumn in one go.', 'There is a tag on the handle: "FOR CIDER. NOT FOR CROWS. (THIS MEANS YOU.)"'] });

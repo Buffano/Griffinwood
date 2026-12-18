@@ -246,6 +246,13 @@
     'level-bubble': { t: 'Perfectly Level', r: ['Behind the round door, something small is perfectly centred.', 'Look by the door, on the wall.'] },
     'bells-hum': { t: 'They Remember', r: ['Under a green dome, five bells.', 'Sit down and wait.'] },
     'ferry-timetable': { t: 'Departs: Whenever', r: ['By the rain ferry, a board of times.', 'Read it.'] },
+    'hat-goats': { t: 'All the Hats', r: ['North of the orchard, three goats in borrowed hats.', 'Find where they sit to admire them.'] },
+    'mossback-boulder': { t: 'A Blinking Boulder', r: ['A mossy boulder out in the lake.', 'Boulders do not usually blink. Tap it until it does.'] },
+    'skate-figure': { t: 'A Perfect Eight', r: ['When the lake freezes, the slowest bear skates.', 'Watch him in the evening, in winter.'] },
+    'star-rock': { t: 'A Star Rock', r: ['A cub collects pieces of the star.', 'Say hello. He wants to share.'] },
+    'guest-book': { t: 'Signed in Hoofprints', r: ['In the lodge, everyone signs the book.', 'Read every page.'] },
+    'seventh-pancake': { t: 'Have an Eighth', r: ['In the lodge kitchen, the pancakes never end.', 'Count them. Hazel is.'] },
+    'boot-catch': { t: 'The One That Didn\'t Get Away', r: ['The fisher\'s finest catch hangs on his wall.', 'Look at it closely.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -482,6 +489,13 @@
     { id: 'level-bubble', room: 'sunken-mechanism', label: 'A spirit level, perfectly centred for three hundred years.' },
     { id: 'bells-hum', room: 'sunken-bells', label: 'The bells under the city, humming the tower tune.' },
     { id: 'ferry-timetable', room: 'sunken-ferryhouse', label: '"Departs: whenever. Arrives: eventually. Rain: included."' },
+    { id: 'hat-goats', room: 'mossback', label: 'The Hat Goats on their boulder, wearing everyone\'s hats.' },
+    { id: 'mossback-boulder', room: 'mossback', label: 'The boulder in the lake that blinked.' },
+    { id: 'skate-figure', room: 'mossback', label: 'Orvald\'s very slow, perfect figure eight on the ice.' },
+    { id: 'star-rock', room: 'mossback', label: 'Tumble\'s star rock (a very nice pebble).' },
+    { id: 'guest-book', room: 'north-lodge', label: 'The lodge guest book, signed by goats.' },
+    { id: 'seventh-pancake', room: 'north-kitchen', label: '"That\'s your seventh. Have an eighth."' },
+    { id: 'boot-catch', room: 'north-fishhut', label: 'Ferris\'s prize catch: a boot, with a fish living in it.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -509,7 +523,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -591,6 +605,9 @@
     { id: 'lamp-eel', r: 'Uncommon \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Lamp Eel', l: 'Gentle glowing eels that nose the underwater lights about, so every drowned street has one. Very civic.' },
     { id: 'puddle-crab', r: 'Common \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Puddle Crab', l: 'A crab no bigger than a button. Each one has a favourite rain puddle on the planks, and visits the others.' },
     { id: 'gauge-frog', r: 'Uncommon \u00b7 The Sunken Ward', g: 'velmarrow', n: 'Gauge Frog', l: 'A frog on every level gauge in the Ward, each one sitting at exactly the same height. They are very particular.' },
+    { id: 'mossback', r: 'Rare \u00b7 Mossback Rise', g: 'north', n: 'The Mossback', l: 'A huge, shy, gentle lake creature with a mossy back like a little island. It is often mistaken for a boulder, and does not mind. One side of its moss has glowed since the star fell.' },
+    { id: 'mirror-trout', r: 'Uncommon \u00b7 Mossback Rise', g: 'north', n: 'Mirror Trout', l: 'Trout whose scales show the sky above them, clouds and all. Very hard to catch. They see you coming.' },
+    { id: 'cone-hopper', r: 'Common \u00b7 Mossback Rise', g: 'north', n: 'Cone Hopper', l: 'A frog that looks exactly like a pinecone until it hops. It thinks this is hilarious.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1135,6 +1152,16 @@
   ICONS['lamp-eel'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'N'); for (var i = 0; i < 12; i++) a.px(2 + i, 8 + Math.round(Math.sin(i * 0.7) * 2), 'B'); a.blob(13, 7, 2, 2, 'y'); });
   ICONS['puddle-crab'] = paint16(function (a) { a.blob(8, 12, 6, 2, 'b'); a.blob(8, 9, 4, 2, 'R'); a.px(3, 7, 'R'); a.px(13, 7, 'R'); a.px(7, 7, 'k'); a.px(9, 7, 'k'); });
   ICONS['gauge-frog'] = paint16(function (a) { a.rect(7, 6, 3, 10, 'w'); a.blob(8, 4, 3, 2, 't'); a.px(6, 2, 'w'); a.px(10, 2, 'w'); a.rect(6, 11, 5, 1, 'R'); });
+  ICONS['hat-goats'] = paint16(function (a) { a.blob(5, 11, 3, 2, 'w'); a.blob(11, 11, 3, 2, 'w'); a.rect(3, 6, 5, 2, 'v'); a.rect(9, 6, 5, 2, 'y'); a.rect(1, 13, 14, 2, 'S'); });
+  ICONS['mossback-boulder'] = paint16(function (a) { a.rect(0, 10, 16, 6, 'b'); a.blob(8, 9, 6, 3, 't'); a.px(12, 8, 'w'); a.px(12, 8, 'k'); a.px(5, 7, 'y'); });
+  ICONS['skate-figure'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'w'); a.blob(5, 8, 3, 3, 'b'); a.blob(11, 8, 3, 3, 'b'); a.blob(5, 8, 2, 2, 'w'); a.blob(11, 8, 2, 2, 'w'); });
+  ICONS['star-rock'] = paint16(function (a) { a.blob(8, 10, 4, 3, 'S'); a.px(7, 9, 'w'); a.px(8, 3, 'y'); a.px(7, 4, 'y'); a.px(9, 4, 'y'); a.px(8, 5, 'y'); });
+  ICONS['guest-book'] = paint16(function (a) { a.rect(2, 3, 12, 10, 'w'); a.line(8, 3, 8, 12, 'k'); a.px(4, 6, 'E'); a.px(5, 8, 'E'); a.px(10, 6, 'E'); a.px(11, 8, 'E'); });
+  ICONS['seventh-pancake'] = paint16(function (a) { for (var i = 0; i < 7; i++) a.rect(3, 13 - i * 2, 10, 1, i % 2 ? 'o' : 'y'); a.blob(8, 2, 2, 1, 'y'); });
+  ICONS['boot-catch'] = paint16(function (a) { a.rect(4, 2, 5, 10, 'E'); a.rect(4, 10, 9, 3, 'E'); a.blob(11, 6, 2, 1, 'b'); a.px(12, 5, 'k'); });
+  ICONS['mossback'] = paint16(function (a) { a.rect(0, 11, 16, 5, 'b'); a.blob(7, 10, 6, 3, 't'); a.blob(14, 9, 2, 2, 'g'); a.px(3, 8, 'y'); a.px(5, 8, 'y'); });
+  ICONS['mirror-trout'] = paint16(function (a) { a.blob(8, 8, 6, 2, 'b'); a.rect(4, 7, 7, 1, 'w'); a.rect(1, 6, 2, 4, 'B'); a.px(13, 7, 'k'); });
+  ICONS['cone-hopper'] = paint16(function (a) { a.blob(8, 9, 4, 5, 'E'); for (var i = 0; i < 4; i++) a.rect(5, 6 + i * 2, 7, 1, 'o'); a.px(6, 5, 'w'); a.px(10, 5, 'w'); a.rect(2, 13, 3, 1, 't'); a.rect(11, 13, 3, 1, 't'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
@@ -1380,6 +1407,7 @@
     GROUPS.forEach(function (gr) { pages.push({ kind: 'beasts', title: gr[1], ids: CREATURES.filter(function (c) { return c.g === gr[0]; }).map(function (c) { return c.id; }) }); });
     pages.push({ kind: 'rumours' });                                       // v29: rumours of places not yet reached
     if (GW.Mystery && GW.Mystery.list) pages.push({ kind: 'mystery' });      // v32: the Velmarrow Mystery
+    if (GW.StarMystery && GW.StarMystery.list) pages.push({ kind: 'star' }); // v37: the Falling Star
     return pages;
   }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
@@ -1468,7 +1496,8 @@
     { id: 'velmarrow-ferry', t: 'The Rain Ferry', h: 'A crossing that never sails.', l: 'A ferry to Velmarrow is on the south pier\'s list, and always cancelled: it sails only in the rain, by order of the Duchess, and it is never raining hard enough.' },
     { id: 'velmarrow-letter', t: 'A Damp Letter', h: 'Somewhere the post is sorted.', l: 'A pale blue letter in the Owlery, sealed with a gold heron under a raincloud. Postmark: VELMARROW. The owls will not fly that far west.' },
     { id: 'velmarrow-rain', t: 'Rain by Appointment', h: 'Heard somewhere past the desert.', l: 'They say it never stops raining in Velmarrow. They say that is on purpose. The Duchess keeps a small grey cloud, and it is very loyal.' },
-    { id: 'velmarrow-towers', t: 'Towers on the Horizon', h: 'Seen from very high up, one day from the city.', l: 'From the Rumbleback Mesas you can see Velmarrow: towers, spires, canal bridges, and a gold heron on the tallest roof, catching the rain in its beak.' }
+    { id: 'velmarrow-towers', t: 'Towers on the Horizon', h: 'Seen from very high up, one day from the city.', l: 'From the Rumbleback Mesas you can see Velmarrow: towers, spires, canal bridges, and a gold heron on the tallest roof, catching the rain in its beak.' },
+    { id: 'north-star', t: 'The Falling Star', h: 'Heard north of the orchard.', l: 'Everyone saw it: a star that fell into the great peak to the north, and lit the mountain from inside. It is still glowing. The dwarves of the hold are saying nothing. Gruffly.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -1490,8 +1519,17 @@
         return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.open ? c.h : 'Somewhere in Velmarrow, not yet reached.') + '</p></div></div>';
       }).join('') + (n >= L.length ? '<p class="gwj-note"><b>Solved.</b> A city that never dries, and never forgets. And now, neither will you.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The Duchess, of course, is saying nothing.</p>');   // v36
   }
+  // v37: the Falling Star (js/star-ui.js, GW.StarMystery): the same layout as the Velmarrow page
+  function starHTML() {
+    var L = [], n = 0; try { L = GW.StarMystery.list(); n = GW.StarMystery.count(); } catch (e) { /* no store */ }
+    return '<h2 class="gwj-h">The Falling Star</h2><div class="gwj-rule"></div><p class="gwj-sub">Everyone saw it fall into the mountain.<br>Nobody agrees on why it is still glowing.</p>' +
+      L.map(function (c) {
+        if (c.found) return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(c.t) + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
+        return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.open ? c.h : 'Somewhere further up the road north.') + '</p></div></div>';
+      }).join('') + '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The dwarves are, of course, saying nothing. Gruffly.</p>';
+  }
   function pageHTML(p, i, side) {
-    var inner = p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
+    var inner = p.kind === 'star' ? starHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
       p.kind === 'beasts' ? '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.ids.map(beastHTML).join('') :
       '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.idx.map(entryHTML).join('');
     return '<section class="gwj-page ' + side + (p.idx && p.idx.length > 4 ? ' gwj-dense' : '') + '"><div class="gwj-body">' + inner + '</div><div class="gwj-foot">— ' + (i + 1) + ' —</div></section>';

@@ -24,9 +24,9 @@
   RT._u = { clamp: clamp, sstep: sstep, tm: tm, win: win, safe: safe };
 
   // ---------- the cross-map schedule ----------
-  RT.pimMap = function (day) { return ORDER[((day | 0) % 3 + 3) % 3]; };                       // Pim works one map a day: Road, Flats, Mesa, Road...
+  RT.pimMap = function (day) { return ['Road', 'Flats', 'Mesa', 'Mossback'][((day | 0) % 4 + 4) % 4]; };   // v37: Pim works one map a day: Road, Flats, Mesa, Mossback Rise...                       // Pim works one map a day: Road, Flats, Mesa, Road...
   RT.herdMap = function (day) { return ((day | 0) % 3 + 3) % 3 === 2 ? 'Mesa' : 'Flats'; };     // the herd is on the Flats, except every third day
-  var TIBBS = { Road: { w: [0.26, 0.34], e: [0.74, 0.82] }, Flats: { w: [0.34, 0.42], e: [0.66, 0.74] }, Mesa: { w: [0.42, 0.50], e: [0.58, 0.66] }, Canal: { w: [0.50, 0.54], e: [0.54, 0.58] } };   // v32: in the city, gate to post office and back
+  var TIBBS = { Road: { w: [0.26, 0.34], e: [0.74, 0.82] }, Flats: { w: [0.34, 0.42], e: [0.66, 0.74] }, Mesa: { w: [0.42, 0.50], e: [0.58, 0.66] }, Canal: { w: [0.50, 0.54], e: [0.54, 0.58] }, Mossback: { w: [0.82, 0.86], e: [0.86, 0.90] } };   // v37: the evening post, north   // v32: in the city, gate to post office and back
   RT.TIBBS = TIBBS;
   RT.tibbs = function (map, t) {                     // { dir: -1 riding west (east end to west end), +1 riding east; k: 0..1 along the map } or null
     var s = TIBBS[map]; if (!s) return null; t = tm(t);
@@ -36,6 +36,7 @@
   };
   RT.tibbsWhere = function (t) {                     // where Tibbs is right now, for the villager lists
     for (var i = 0; i < ORDER.length; i++) if (RT.tibbs(ORDER[i], t)) return ORDER[i];
+    if (RT.tibbs('Mossback', t)) return 'Mossback';
     return 'Griffinwood';
   };
   // v32: the Duchess's crew (Gully Brack, Puddle Splash) take shore leave in Velmarrow 0.76-0.86, between the dusk duel's aftermath and
@@ -70,6 +71,8 @@
     'OldQ>Mesa': ['Back up to the Rumbleback Mesas', 'The rain waves you off, then gives up and stays.'],
     'Heights>Mesa': ['Back up to the Rumbleback Mesas', 'The bells ring you out of town. Slightly wrong. Fondly.'],
     'Crown>Mesa': ['Back up to the Rumbleback Mesas', 'The guards salute. A drop of rain salutes too.'],
+    'Orchard>Mossback': ['Day 1 \u00b7 Mossback Rise', 'The air smells of pine and something faintly singed.'],
+    'Mossback>Orchard': ['Back down to Applecross Hill', 'The windmill waves. The goats do not.'],
     'Sunken>Mesa': ['Back up to the Rumbleback Mesas', 'Up out of the water, through the city, and into the sky.'],
     'Canal>Sunken': ['Velmarrow \u00b7 The Sunken Ward', 'Down the low passage, ducking under the old arch. The water comes up to meet you. Politely.'],
     'Sunken>Canal': ['Velmarrow \u00b7 The Grand Canal', 'Up the low passage, back to the wide water and the gondolas.'],
@@ -463,8 +466,10 @@
       S.rider = rider ? reg(sc.add.image(0, 0, rider).setOrigin(0.5, 1).setScale(2)) : null;
       S.tibbs = { img: reg(sc.add.image(0, 0, S.tibbsKeys[0]).setOrigin(F0.ax / F0.c.width, F0.ay / F0.c.height).setScale(2)), shadow: shadow(0, 0, 60, 20) };
       S.tibbs.zone = zone('tibbs', 0, 0, 70, 80, { label: 'Tibbs, the postal rider', pri: 6, act: function (z) {
-        var tr = RT.tibbs(cfg.name, S.t), inv = null; try { inv = RT.onTibbsTap ? RT.onTibbsTap() : null; } catch (e) { inv = null; } zsay(z, inv || cyc(lines, z));   // v35: the Crown invitation
-        info('tibbs', 'Tibbs', 'Postal rider of the West Road', tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post');
+        var tr = RT.tibbs(cfg.name, S.t), inv = null; try { inv = RT.onTibbsTap ? RT.onTibbsTap() : null; } catch (e) { inv = null; }
+        if (!inv && cfg.tibbsTap) { try { inv = cfg.tibbsTap(K, z, tr); } catch (e) { inv = null; } }                // v37: a map can have its own Tibbs line (Mossback: the warm letters)
+        zsay(z, inv || cyc(lines, z));   // v35: the Crown invitation
+        info('tibbs', 'Tibbs', 'Postal rider of the West Road' + (cfg.tibbsRole ? ' (and ' + cfg.tibbsRole + ')' : ''), cfg.tibbsAct ? cfg.tibbsAct(tr) : tr && tr.dir > 0 ? 'Riding east with the Velmarrow post' : 'Riding west to Velmarrow with the Griffinwood post');
       } });
     };
     K.tickTibbs = function (dt, time) {
@@ -594,7 +599,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {
