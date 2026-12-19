@@ -29,7 +29,7 @@
   var GOLD = 0xe0bc54, LAMP = [0xd88a30, 0xf0b850, 0xffe0a0];
 
   HA.cavern = function (o) {
-    ia(); return once('cavern' + o.W + 'x' + o.H, function () {
+    ia(); return once('cavern' + (o.key || '') + o.W + 'x' + o.H, function () {
       var W = o.W, H = o.H, ox = o.ox, oy = o.oy, cv = IA.cnv(W, H), g = cv.g, x, y;
       function bottom(x) { return Math.abs(x - ox) / 2 + oy; }
       var stal = []; for (var i = 0; i < 40; i++) stal.push([h2(i, 3) * W, 10 + h2(3, i) * 40, 2 + h2(i, 9) * 4]);
@@ -52,7 +52,7 @@
         }
       }
       // crystal veins: short bright diagonals
-      for (i = 0; i < 12; i++) { var vx = 40 + h2(i, 41) * (W - 80), vy = 90 + h2(41, i) * (H * 0.45), col = i % 3 ? 0x6ad8e8 : GOLD; if (vy > bottom(vx) - 80) continue; for (var t = 0; t < 8; t++) { P(g, vx + t, vy + t * 1.3, col); if (t % 4 === 0) P(g, vx + t + 1, vy + t * 1.3, 0xf2f6fa); } }
+      for (i = 0; i < (o.veins || 12); i++) { var vx = 40 + h2(i, 41) * (W - 80), vy = 90 + h2(41, i) * (H * 0.45), col = i % 3 ? 0x6ad8e8 : GOLD; if (vy > bottom(vx) - 80) continue; for (var t = 0; t < 8; t++) { P(g, vx + t, vy + t * 1.3, col); if (t % 4 === 0) P(g, vx + t + 1, vy + t * 1.3, 0xf2f6fa); } }
       // stalactites
       stal.forEach(function (s) { for (var yy = 0; yy < s[1]; yy++) { var w = Math.round(s[2] * (1 - yy / s[1])); R(g, s[0] - w, yy, w * 2 + 1, 1, yy > s[1] - 3 ? ROCK[2] : ROCK[1]); } });
       // the great door, from the inside: a carved arch with the two leaves and a bar
@@ -63,9 +63,11 @@
           if (cc == null) continue; g.fillStyle = hex(cc); g.fillRect(cx + xx, by + yy, 1, 1);
         }
       }
-      arch(o.door[0], o.door[1], 20, 52, function (xx, yy) { if (xx === 0) return 0x1a1008; if (Math.abs(yy + 20) < 2) return 0x3a3a42; return (Math.abs(xx) % 6 === 0) ? 0x4a2e18 : 0x6e4828; });
+      if (o.doorUp) arch(o.door[0], o.door[1], 20, 52, function (xx, yy) { var d = -yy; return mix(0x8a8a96, 0x2a2c34, Math.min(1, d / 50)) + 0 * xx + ((d % 5 === 0) ? 0 : 0); });       // the great stair arriving from above
+      else arch(o.door[0], o.door[1], 20, 52, function (xx, yy) { if (xx === 0) return 0x1a1008; if (Math.abs(yy + 20) < 2) return 0x3a3a42; return (Math.abs(xx) % 6 === 0) ? 0x4a2e18 : 0x6e4828; });
       // the great stair down to the Forge Deeps: an arch onto steps going down into a warm orange glow
-      arch(o.stair[0], o.stair[1], 18, 46, function (xx, yy) { var d = -yy; if (d < 26) { var step = Math.floor(d / 4); return mix(0xffa040, 0x3a2a24, Math.min(1, step / 6 + 0.25)); } return mix(0xff9040, 0x2a1a14, Math.min(1, (d - 20) / 30)); });
+      if (o.flue) arch(o.stair[0], o.stair[1], 10, 40, function (xx, yy) { var d = -yy; if ((d + 1) % 5 === 0) return 0x5c5c6a; return mix(0x3a3a44, 0xffd890, Math.min(1, d / 44) * 0.85); });     // the Old Flue: narrow steps going UP, warm light from above
+      else arch(o.stair[0], o.stair[1], 18, 46, function (xx, yy) { var d = -yy; if (d < 26) { var step = Math.floor(d / 4); return mix(0xffa040, 0x3a2a24, Math.min(1, step / 6 + 0.25)); } return mix(0xff9040, 0x2a1a14, Math.min(1, (d - 20) / 30)); });
       return { c: cv.c, ax: ox, ay: oy };
     });
   };
@@ -147,4 +149,56 @@
   HA.glowfish = function (gold) { ia(); return once('gfish' + (gold ? 'g' : 'b'), function () { var o = IA.cnv(12, 7), g = o.g, c = gold ? [0xe0bc54, 0xfff0b0] : [0x3a8aa8, 0xa8ecf4]; disc(g, 6, 3, 4, 2, c[0]); R(g, 1, 2, 2, 3, c[0]); R(g, 4, 3, 4, 1, c[1]); P(g, 9, 2, 0x14161a); return { c: o.c, ax: 6, ay: 4 }; }); };
   HA.moth = function (f) { ia(); return once('hmoth' + f, function () { var o = IA.cnv(9, 7), g = o.g; R(g, 4, 2, 1, 4, 0x8a7a5a); if (f) { R(g, 0, 1, 4, 3, 0xe8dcc0); R(g, 5, 1, 4, 3, 0xe8dcc0); } else { R(g, 1, 3, 3, 3, 0xd8ccb0); R(g, 5, 3, 3, 3, 0xd8ccb0); } return { c: o.c, ax: 4, ay: 4 }; }); };
   HA.cricket = function () { ia(); return once('hcricket', function () { var o = IA.cnv(12, 8), g = o.g; R(g, 3, 3, 6, 3, 0x6a5a3a); P(g, 9, 3, 0x14161a); R(g, 1, 1, 1, 4, 0x6a5a3a); R(g, 10, 1, 1, 3, 0x8a7a5a); R(g, 4, 6, 1, 2, 0x4a3a2a); R(g, 7, 6, 1, 2, 0x4a3a2a); return { c: o.c, ax: 6, ay: 7 }; }); };
+  // ---------- the Forge Deeps (v40) ----------
+  HA.forge = function (blue) {               // the great forge: a stone block with a huge glowing mouth and a chimney up into the dark
+    ia(); return once('forge' + (blue ? 'b' : ''), function () {
+      var A1 = 3.4, B1 = 2.6, WALL = 40, FIRE = blue ? [0x2a5aa8, 0x5a9ae8, 0xc8ecfa] : [0xa83a10, 0xf08a30, 0xffe08a];
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > B1) return 0;
+        if (z < WALL) { if (b > B1 - 0.06 && Math.abs(a - A1 / 2) < 0.9 && z < 22) return z < 4 ? 3 : 4; if (b > B1 - 0.06 && Math.abs(a - 0.45) < 0.18 && z < 20) return 5; return 1; }
+        if (z < WALL + 3) return 2;
+        if (z < WALL + 34 && Math.abs(a - A1 * 0.7) < 0.35 && Math.abs(b - B1 * 0.35) < 0.35) return 6;
+        return 0;
+      }
+      function color(a, b, z, face, m, top) {
+        var hx = Math.floor((a - b) * 16), hy = Math.floor((a + b) * 8 - z);
+        if (m === 1) { var row = Math.floor(z / 6), br = Math.floor((a + b) * 5 + (row % 2) * 0.5); return IA.shade(CUT, face, (h2(br, row) - 0.5) * 0.4 + (z % 6 === 0 ? -0.4 : 0.1), hx, hy); }
+        if (m === 2) return top ? ((Math.floor(a * 6) + Math.floor(b * 6)) % 2 ? CUT[3] : CUT[2]) : 0x8a6a2a;
+        if (m === 3) return 0x2a1a14;
+        if (m === 4) { var f = (z + Math.floor(a * 8)) % 6; return FIRE[f < 2 ? 0 : f < 5 ? 1 : 2]; }
+        if (m === 5) return z === 10 ? 0xc89a34 : 0x4a2e18;
+        if (m === 6) return IA.shade(CUT, face, (z % 5 === 0) ? -0.4 : 0.05, hx, hy);
+        return 0x888888;
+      }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: B1 + 0.05, zmax: WALL + 36, solid: solid, color: color, outline: OUT });
+      o.A = A1; o.B = B1; o.door = { a: 0.45, b: B1 }; o.mouth = { a: A1 / 2, b: B1, z: 10 }; o.chim = { a: A1 * 0.7, b: B1 * 0.35, z: WALL + 34 }; return o;
+    });
+  };
+  HA.cart = function () {
+    ia(); return once('mcart', function () {
+      function fr(full) {
+        var o = IA.cnv(26, 20), g = o.g; R(g, 3, 6, 20, 9, 0x5a5a66); R(g, 3, 6, 20, 2, 0x8a8a96); R(g, 5, 8, 16, 6, 0x3a3a44);
+        R(g, 2, 9, 22, 1, 0x8a6a2a); disc(g, 7, 16, 2, 2, 0x2a2a30); disc(g, 19, 16, 2, 2, 0x2a2a30); P(g, 7, 16, 0x8a8a96); P(g, 19, 16, 0x8a8a96);
+        if (full === 1) { disc(g, 13, 6, 7, 3, 0x2a2420); P(g, 10, 5, 0xff9a40); P(g, 15, 4, 0xff9a40); }
+        if (full === 2) { disc(g, 13, 6, 6, 2, 0x6ad8e8); P(g, 11, 4, 0xc8f4fa); }
+        if (full === 3) { R(g, 10, 0, 6, 7, 0xe0bc54); disc(g, 13, 1, 3, 2, 0xd8a070); P(g, 12, 1, 0x1a1a1e); P(g, 14, 1, 0x1a1a1e); }   // you, riding
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 18 };
+      }
+      return { frames: { coal: [fr(1)], crystal: [fr(2)], empty: [fr(0)], you: [fr(3)] } };
+    });
+  };
+  HA.platform = function () {
+    ia(); return once('platform', function () {
+      var o = IA.cnv(56, 30), g = o.g; R(g, 2, 14, 52, 8, CUT[2]); R(g, 2, 14, 52, 2, CUT[4]); R(g, 2, 22, 52, 4, CUT[0]);
+      R(g, 6, 2, 2, 13, 0x4a2e18); R(g, 3, 1, 14, 5, 0xe8dcc0); R(g, 4, 2, 12, 1, 0x3a2a1a); R(g, 4, 4, 8, 1, 0x3a2a1a);   // a sign: "RIDES"
+      R(g, 46, 6, 2, 9, 0x4a2e18); disc(g, 47, 5, 3, 3, GOLD);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 28, ay: 24 };
+    });
+  };
+  HA.bucket = function () { ia(); return once('cbucket', function () { var o = IA.cnv(10, 10), g = o.g; R(g, 2, 3, 6, 6, 0x5a5a66); R(g, 2, 3, 6, 1, 0x8a8a96); R(g, 3, 2, 4, 1, 0xff9a40); P(g, 4, 1, 0xffe08a); R(g, 1, 0, 1, 4, 0x3a3a42); R(g, 8, 0, 1, 4, 0x3a3a42); R(g, 1, 0, 8, 1, 0x3a3a42); return { c: o.c, ax: 5, ay: 9 }; }); };
+  HA.flueSign = function () { ia(); return once('fluesign', function () { var o = IA.cnv(30, 34), g = o.g; R(g, 13, 12, 3, 22, 0x4a2e18); R(g, 2, 2, 26, 12, 0xe8dcc0); R(g, 4, 5, 22, 1, 0x3a2a1a); R(g, 6, 8, 18, 1, 0x3a2a1a); R(g, 2, 13, 26, 1, 0x8a7a5a); IA.outlinePx(o, OUT); return { c: o.c, ax: 14, ay: 33 }; }); };
+  HA.spark = function (f) { ia(); return once('spark' + f, function () { var o = IA.cnv(4, 4), g = o.g; R(g, 1, 1, 2, 2, f ? 0xffe08a : 0xff9a40); if (f) P(g, 0, 1, 0xf08a30); return { c: o.c, ax: 2, ay: 2 }; }); };
+  HA.steam = function () { ia(); return once('steam', function () { var o = IA.cnv(16, 12), g = o.g; disc(g, 8, 6, 7, 5, 0xd8d8e0); disc(g, 6, 5, 4, 3, 0xf2f2f8); return { c: o.c, ax: 8, ay: 6 }; }); };
+  HA.beetle = function (f) { ia(); return once('ebeetle' + f, function () { var o = IA.cnv(8, 6), g = o.g; disc(g, 4, 3, 3, 2, f ? 0xffb050 : 0xd86a20); P(g, 4, 1, 0xffe08a); R(g, 1, 5, 1, 1, 0x2a1a14); R(g, 6, 5, 1, 1, 0x2a1a14); return { c: o.c, ax: 4, ay: 5 }; }); };
+  HA.snail = function () { ia(); return once('csnail', function () { var o = IA.cnv(12, 8), g = o.g; disc(g, 7, 3, 3, 3, 0x6ad8e8); P(g, 7, 3, 0xc8f4fa); R(g, 1, 5, 9, 2, 0x8a8a96); R(g, 1, 3, 1, 2, 0x8a8a96); return { c: o.c, ax: 6, ay: 7 }; }); };
 })();

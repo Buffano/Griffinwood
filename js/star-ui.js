@@ -17,7 +17,10 @@
     { id: 'warm-lantern', open: 38, t: 'The Warm Lantern', l: 'A small brass dwarf lantern, found in the Bellmeadow grass the morning after. There is no flame in it and nothing to burn, but it is warm, and it glows faintly gold. Ambrose says it is "too fancy" to be his.', h: 'The shepherd at Bellmeadow found something in the grass. It is in his bothy.' },
     { id: 'oldest-statue', open: 39, t: 'The Oldest Statue', l: 'The first ancestor of the hold, the oldest statue in the Gate Hall, holds a small carved star in its cupped hands. Whoever carved it, long ago, had seen a star like this before.', h: 'Look closely at the statues in the Gate Hall of the hold.' },
     { id: 'golden-fish', open: 39, t: 'The Golden Fish', l: 'The glowfish of the hold\'s underground lake have always glowed blue. Since the night the star came down, every one of them glows gold.', h: 'Look into the underground lake in the Gate Hall.' },
-    { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
+    { id: 'humming-veins', open: 40, t: 'The Humming Veins', l: 'Deep in the hold, the crystal veins hum, slow and even, in and out, like something breathing in its sleep. The hum is loudest by the Old Flue, a narrow stair that goes up toward the top of the mountain.', h: 'Listen to the crystal in the walls of the Forge Deeps.' },
+    { id: 'coal-bucket', open: 40, t: 'The Coal Bucket', l: 'Every night, Ingrid the forge-master, who says the star is stealing her heat, carries a bucket of warm coals up the "disused" Old Flue, and comes back with it empty and a smile she pretends she has not got.', h: 'Watch the forge-master late at night, when the fires burn blue.' },
+    { id: 'lullaby', open: 40, t: 'The Lullaby', l: 'Tamsa, the cook in the miners\' kitchen, hums a very old dwarf lullaby, "the one for the little light". It is written in the oldest recipe book in the hold, between the bread and the stew.', h: 'In the miners\' kitchen in the Forge Deeps, find the oldest book.' },
+    { id: 'slot-11' }, { id: 'slot-12' }
   ];
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }

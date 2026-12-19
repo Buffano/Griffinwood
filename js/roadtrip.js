@@ -77,6 +77,8 @@
     'Bellmeadow>Mossback': ['Back down to Mossback Rise', 'Into the pines, and the smell of pancakes.'],
     'Bellmeadow>Corkscrew': ['Day 3 \u00b7 The Corkscrew', 'The road runs out at a wall of rock. Look up.'],
     'Corkscrew>GateHall': ['Day 4 \u00b7 The Gate Hall', 'You climb the Corkscrew. All of it. Brannoc does not offer to help.'],
+    'GateHall>Deeps': ['Day 5 \u00b7 The Forge Deeps', 'A thousand steps down. Thank you, Ketil.'],
+    'Deeps>GateHall': ['Back up to the Gate Hall', 'A thousand steps up. Ketil, why.'],
     'GateHall>Corkscrew': ['Back down the Corkscrew', 'Down and down. The rocks say hello. Then sorry.'],
     'Corkscrew>Bellmeadow': ['Back down to Bellmeadow', 'The bells again. The rocks wave goodbye. (Rocks cannot wave.)'],
     'Sunken>Mesa': ['Back up to the Rumbleback Mesas', 'Up out of the water, through the city, and into the sky.'],
@@ -605,7 +607,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {

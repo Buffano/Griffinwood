@@ -18,6 +18,10 @@
   H.admitted = function () { return !!load().admitted; };
   H.admit = function (how) { var h = load(); h.admitted = true; h.how = how || h.how; save(h); };
   H.reset = function () { save({}); };
+  // v40: the great stair down to the Forge Deeps, opened when Dorrit and Hamm agree (after the two Gate Hall clues)
+  H.deepsOpen = function () { return !!load().deeps; };
+  H.openDeeps = function () { var h = load(); h.deeps = true; save(h); };
+  H.canAgree = function () { return !!safe(function () { var M = GW.StarMystery; return M && M.has && M.has('oldest-statue') && M.has('golden-fish'); }); };
   H.hasLantern = function () { return !!safe(function () { return GW.StarMystery && GW.StarMystery.has && GW.StarMystery.has('warm-lantern'); }); };
   var RIDDLES = [
     { q: 'I have roots that nobody sees, I am taller than trees, up, up I go, and yet I never grow. What am I?', a: ['A mountain', 'A beard', 'A dwarf'], r: 0 },

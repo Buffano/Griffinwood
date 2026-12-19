@@ -42,9 +42,9 @@
 
   var GH = GW.GateHall = RT.kit({
     name: 'GateHall', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'gh', amb: 'north', snow: 0, rumour: 'gatehall-theories',
-    BOUNDS: { x: OX - 700, y: -560, w: 1560, h: 1100 },
+    BOUNDS: { x: OX - 700, y: -560, w: 1560, h: 1340 },
     title: 'The Gate Hall', role: 'The Road North, Day 4: the hold', blurb: 'Inside the mountain. Lanterns, statues, a lake that glows, and a great many opinions.',
-    start: { door: [1.4, 14.2], south: [1.4, 14.2], east: [1.4, 14.2], north: [12.2, 2.4] },
+    start: { door: [1.4, 14.2], south: [1.4, 14.2], east: [1.4, 14.2], north: [12.2, 2.4], deeps: [12.2, 2.6] },
     tints: {},
     lift: function (K, gx, gy) { return onJetty(gx, gy) ? 4 : inLake(gx, gy) ? -6 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
     onEnter: function () { }, onLeave: function () { }
@@ -136,9 +136,13 @@
       K.zone('door-' + b[1], d.x, d.y - 26, 40, 48, { label: b[2] + ' · tap to go in', pri: 5, act: function (z) { K.goIn(b[1], z, b[3]); } });
     });
     // the great stair (roped off), the great door, the waystone home
-    K.put('rope', HA.rope(), L.rope[0], L.rope[1]);
+    S.ropeImg = K.put('rope', HA.rope(), L.rope[0], L.rope[1]);
     var rp = K.iso(L.rope[0], L.rope[1]);
-    K.zone('stair', rp.x, rp.y - 60, 110, 100, { label: 'The great stair down', pri: 4, lines: ['The great stair, going down and down into a warm orange glow, roped off. A sign on the rope: "THE DEEPS: SHUT FOR... REASONS." From far below comes the ring of hammers, and a smell like hot metal and toast.', 'You lean over the rope. Far below, a thousand steps down, something glows gold, and hums. "NO LEANING," say both gatekeepers at once.'] });
+    K.zone('stair', rp.x, rp.y - 60, 110, 100, { label: 'The great stair down', pri: 4, act: function (z) {
+      if (hold().deepsOpen && hold().deepsOpen()) { K.zsay(z, 'Down the great stair, a thousand steps, into the warm orange light. "Thank you, Ketil," you say, at step four hundred. Everybody does.'); RT.hopTo('GateHall', 'Deeps', 'GateHall>Deeps', 'stair'); return; }
+      if (hold().canAgree && hold().canAgree() && keepersOn(S.t)) { agree(K, z); return; }
+      K.zsay(z, ['The great stair, going down and down into a warm orange glow, roped off. A sign on the rope: "THE DEEPS: SHUT FOR... REASONS." From far below comes the ring of hammers, and a smell like hot metal and toast.', 'You lean over the rope. Far below, something glows gold, and hums. "NO LEANING," say both gatekeepers at once. "Find out what the old statue\'s holding," mutters Dorrit, "and what the fish know," mutters Hamm, "and MAYBE," they say together, "we\'ll agree on something." They glare at each other for saying it together.'][(S.stairN = ((S.stairN || 0) + 1)) % 2]);
+    } });
     var dp = K.iso(L.door[0], L.door[1]);
     K.zone('door-out', dp.x - 30, dp.y - 80, 90, 120, { label: 'The great door · back down the Corkscrew', pri: 4, act: function (z) { K.zsay(z, 'Out through the little door in the great door, into the wind and the light, and all the way down the Corkscrew.'); RT.hopTo('GateHall', 'Corkscrew', 'GateHall>Corkscrew', 'lift'); } });
     K.put('waystone', HA.waystone(), L.way[0], L.way[1]);
@@ -164,6 +168,7 @@
     S.duoN = 0;
     ['dorrit', 'hamm'].forEach(function (id) {
       var c = S.dw[id]; c.zone = K.zone('dw-' + id, 0, 0, 40, 50, { label: id === 'dorrit' ? 'Dorrit Ironmantle' : 'Hamm Stonebuckle', pri: 8, act: function (z) {
+        if (hold().canAgree && hold().canAgree() && !(hold().deepsOpen && hold().deepsOpen())) { agree(K, z); return; }
         S.duoN++; S.talkT = 2600; K.zsay(z, DUO[(S.duoN - 1) % DUO.length]); if (S.duoN === 1) K.egg('gatekeeper-halt');
         K.info(id, id === 'dorrit' ? 'Dorrit Ironmantle' : 'Hamm Stonebuckle', 'Gatekeeper of the hold (dwarf)', 'At the great stair, arguing with ' + (id === 'dorrit' ? 'Hamm' : 'Dorrit'));
       } }); c.zh = 46;
@@ -180,6 +185,14 @@
     var ck = K.iso(L.cricket[0], L.cricket[1]); S.cricket = K.reg(sc.add.image(ck.x, ck.y, K.tex('gh-cricket', HA.cricket().c)).setOrigin(0.5, 1).setScale(2).setDepth(K.depth(L.cricket[0], L.cricket[1]) + 2));
     K.zone('cricket', ck.x, ck.y - 10, 40, 30, { label: 'Chirping', pri: 6, act: function (z) { K.sight('cave-cricket'); K.zsay(z, 'A cave cricket, chirping. If you listen, it chirps exactly in time with a faint ringing from far below: the forge hammers in the Deeps. It has been keeping time for them its whole life. Nobody asked it to.'); } });
   }
+  function hold() { return GW.Hold || {}; }
+  // v40: Dorrit and Hamm agree, for the first time in forty years, and unhook the rope
+  function agree(K, z) {
+    var S = K.S; S.talkT = 4000;
+    K.zsay(z, 'The gatekeepers start to argue, as usual, and then stop. Dorrit looks at you. "...You\'ve seen what the old statue\'s holding." Hamm: "And the fish." A long, long pause. Then, both at once: "...Let them down." They look at each other in horror. "We AGREED." "We agreed." "Don\'t tell ANYONE." And together, very carefully, they unhook the rope.');
+    if (hold().openDeeps) hold().openDeeps(); K.egg('they-agreed'); if (S.ropeImg) S.ropeImg.setVisible(false);
+  }
+  GH._agree = agree;
   function clueTry(id) { try { if (GW.StarMystery) GW.StarMystery.clue(id); } catch (e) { /* optional */ } }
 
   function tick(K, dt, time) {
@@ -202,7 +215,7 @@
     // moths
     var cp = K.iso(L.chand[0], L.chand[1]);
     S.moths.forEach(function (m, j) { var k = time * 0.0022 + j * 1.05; m.setPosition(cp.x + Math.cos(k) * 70, cp.y - 256 + Math.sin(k) * 14 + Math.sin(k * 3) * 4).setTexture(S.mothKeys[Math.floor(time / 90 + j) % 2]); });
-    S.cricket.y = S.cricket.y + 0;
+    S.ropeImg.setVisible(!(hold().deepsOpen && hold().deepsOpen()));
   }
   function ambient(K) { var S = K.S, t = tm(S.t), night = !win(t, 0.24, 0.78); S.wash.setTint(night ? 0x1a1430 : 0x2a1e18).setAlpha(night ? 0.22 : 0.12).setBlendMode(0); }
   function list(K) {

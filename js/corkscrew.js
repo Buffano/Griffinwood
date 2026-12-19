@@ -36,7 +36,7 @@
 
   var CK = GW.Corkscrew = RT.kit({
     name: 'Corkscrew', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'ck', amb: 'north', snow: 0.9, rumour: 'corkscrew-door',
-    BOUNDS: { x: OX - 760, y: -820, w: 1700, h: 1300 },
+    BOUNDS: { x: OX - 760, y: -820, w: 1700, h: 1620 },
     title: 'The Corkscrew', role: 'The Road North, Day 3', blurb: 'The road runs out at a wall of rock. Up there, very high, a carved door. It is shut.',
     start: { south: [13.4, 18.8], east: [13.4, 18.8], north: [3.4, 1.8], lift: [12.4, 2.0] },
     tints: { winter: 0xdce6f2, autumn: 0xffe0a8 },
