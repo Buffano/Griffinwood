@@ -759,7 +759,7 @@
     S.bracken.forEach(function (b) { b.setVisible(S.active && s !== 'spring'); });
   }
   function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-  function onOtherMap() { try { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; } }
+  function onOtherMap() { try { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders'].some(function (k) { var M = GW[k]; return !!(M && M.active && M.active()); }); } catch (e) { return false; } }
   Road.canEnter = function () { return !onOtherMap(); };
   function swapIn(o) {
     if (S.active) return;

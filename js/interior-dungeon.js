@@ -996,6 +996,15 @@
     art.eggs['vault-spare-key'] = { sx: np[2][0] + 24, sy: np[2][1] - 52 };
     glow(mg, np[2][0] + 24, np[2][1] - 38, 14, '#ffe49a', 0.32);
     art.glintPts.push([np[0][0] + 24, np[0][1] - 32], [np[1][0] + 17, np[1][1] - 12], [np[1][0] + 24, np[1][1] - 12]);
+    // ---- v43: a loose flagstone (front of the room): a warm draught, a smell of toast, and the way down to Underneath (js/under-ui.js)
+    var FS = [6.0, 7.25], fsq = function (dx, dy, z) { return P(FS[0] + dx, FS[1] + dy, z); };
+    poly(g, [fsq(-0.48, -0.42, 0), fsq(0.46, -0.46, 0), fsq(0.5, 0.44, 0), fsq(-0.44, 0.48, 0)], '#26232e');
+    poly(g, [fsq(-0.44, -0.36, 2), fsq(0.44, -0.42, 1), fsq(0.46, 0.4, 1), fsq(-0.4, 0.44, 2)], '#6e6a80');
+    poly(g, [fsq(-0.36, -0.28, 2), fsq(0.36, -0.34, 2), fsq(0.38, 0.3, 2), fsq(-0.32, 0.36, 2)], '#7c788e');
+    var fc = fsq(0.0, 0.0, 2); line(g, fc[0] - 9, fc[1] - 1, fc[0] + 6, fc[1] + 2, '#3a364a'); line(g, fc[0] + 1, fc[1] - 4, fc[0] - 2, fc[1] + 3, '#3a364a');
+    var fe = fsq(0.5, 0.44, 0); R(g, fe[0] - 6, fe[1] - 2, 5, 1, '#e8a050'); glow(gg, fe[0] - 4, fe[1] - 2, 10, '#ffb860', 0.22);
+    art.flagR = rectOf([fsq(-0.5, -0.5, 0), fsq(0.5, -0.5, 0), fsq(0.5, 0.5, 0), fsq(-0.5, 0.5, 0)]);
+    art.flagN = 0;
     // ---- statics (eggs first so they win clicks)
     var keyR = { x: nr[2].x + 12, y: nr[2].y + 18, w: 24, h: 44 };
     art.statics.unshift({ x: keyR.x, y: keyR.y, w: keyR.w, h: keyR.h, egg: 'vault-spare-key', kind: 'parch', text: 'A spare key hangs on a nail, tagged SPARE. Under it, a note: "The real key lives with the stag. This one opens nothing. Sorry."' });
@@ -1010,6 +1019,14 @@
     add({ x: sf.x, y: sf.y + 4, w: 14, h: 62, texts: ['The Staff of Mild Inconvenience. Wave it and someone, somewhere, mislays their keys. Briefly.', 'A staff with a glowing blue orb and a tag that says OOPS. Several things have been written under the tag, and crossed out.'] });
     add({ x: pq.x, y: pq.y, w: pq.w, h: pq.h, text: 'A plaque: "WATCH YOUR LOOT." Someone has crossed out "HEAD" and written "LOOT". Both are good advice.' });
     add({ x: sa.x, y: sa.y, w: sa.w, h: sa.h, id: 'stair', stop: true, fn: function (sc) { sc.def.up(sc, sa); } });
+    art.statics.unshift({ x: art.flagR.x - 4, y: art.flagR.y - 8, w: art.flagR.w + 8, h: art.flagR.h + 10, id: 'flagstone', stop: true, fn: function (sc) {
+      var r = art.flagR, x = r.x + r.w / 2, y = r.y - 4, U = GW.Under, found = !!(U && U.found && U.found('vault'));
+      art.flagN++;
+      if (!found && art.flagN === 1) { sc.say('One flagstone near the front rocks under your foot, tock, tock. A warm draught comes up round its edge, smelling of earth, lamp oil and, unmistakably, toast.', x, y, 'parch'); return; }
+      sc.say(found ? 'You lift the loose flagstone and go down the cold steps into the warm.' : 'You get your fingers under the edge and lift. The flagstone comes up like a lid. Underneath: stone steps going down, and down, into a warm brown dark, and lamplight, and a very faint smell of toast.', x, y, 'parch');
+      sc.findEgg('loose-flagstone');
+      if (U && U.down) U.down('vault', 1300);
+    } });
     var slr = rectOf([P(3.3, 0.05, 40), P(3.7, 0.05, 40), P(3.3, 0.05, 96), P(3.7, 0.05, 96)]);
     add({ x: slr.x, y: slr.y, w: slr.w, h: slr.h, texts: ['A thin slit high in the wall. At night a stripe of moonlight slips through and lands exactly on the chest, as if rehearsed.', 'The slit lets in a draught and, after dark, a thin white line of moon.'] });
     var seal = rectOf([P(SEAL[0] - 2.2, SEAL[1], 0), P(SEAL[0] + 2.2, SEAL[1], 0), P(SEAL[0], SEAL[1] - 2.2, 0), P(SEAL[0], SEAL[1] + 2.2, 0)]);

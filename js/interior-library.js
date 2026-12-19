@@ -154,6 +154,20 @@
     }
     // ground floor stacks (left wall leaves room for the door to the Hall and the ladder)
     bookcase('L', 0.15, 2.4, 0, 4, 15, false, 6); bookcase('L', 3.6, 5.2, 0, 4, 15, false, 7);
+    // v43: one book on the left stacks that will not come off the shelf: pull it, and the whole case swings (Underneath, js/under-ui.js)
+    (function () {
+      var bp = W('L', 4.9, 0.3, 15), hb = 13;
+      R(g, bp[0] - 2, bp[1] - hb, 5, hb, OUT); R(g, bp[0] - 1, bp[1] - hb + 1, 3, hb - 1, '#5e3a26'); R(g, bp[0] - 1, bp[1] - hb + 3, 3, 1, GOLDH); R(g, bp[0], bp[1] - 6, 1, 2, GOLD);
+      halo(mg, bp[0], bp[1] - 7, 5, '#ffd070', 0.25);
+      var n = 0;
+      art.statics.unshift({ id: 'swing-book', x: bp[0] - 7, y: bp[1] - hb - 6, w: 14, h: hb + 10, stop: true, fn: function (sc) {
+        var U = GW.Under, found = !!(U && U.found && U.found('library')); n++;
+        if (!found && n === 1) { sc.say('A book that will not come off the shelf: "A VERY SHORT HISTORY OF UNDERNEATH." It is glued in. Or hinged. You pull it a little, and something behind the case goes click.', bp[0], bp[1] - hb - 8, 'parch'); return; }
+        sc.say(found ? 'You tip the very short history, the case swings, and down the wooden steps you go. Shh.' : 'You pull the book all the way. With a long, polite creak the whole bookcase swings out like a door. Behind it, wooden steps go down into a warm brown dark. From far below: the clink of teacups. Shh.', bp[0], bp[1] - hb - 8, 'parch');
+        sc.findEgg('swinging-bookcase');
+        if (U && U.down) U.down('library', 1300);
+      } });
+    })();
     bookcase('R', 0.15, 4.4, 0, 4, 15, true, 5); bookcase('R', 4.6, 8.85, 0, 4, 15, true, 7);
     // rolling ladder on the left wall
     var la = P(0.45, 2.6, 0), lb2 = P(0.15, 3.25, 66); line(g, la[0], la[1], lb2[0], lb2[1], WOODH); line(g, la[0] + 8, la[1] + 4, lb2[0] + 8, lb2[1] + 4, WOOD);

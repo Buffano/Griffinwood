@@ -1184,11 +1184,49 @@
       if (sc.tweens) sc.tweens.add({ targets: im, x: h.cx + 46, y: h.y1 + 4, angle: 200, duration: 2600, ease: 'Sine.easeOut', onComplete: function () { if (sc.tweens) sc.tweens.add({ targets: im, alpha: 0, delay: 3200, duration: 800, onComplete: function () { try { im.destroy(); } catch (e3) { /* gone */ } } }); } });
     } catch (e4) { /* fail soft */ }
   }
+  // v43: the village well (clutter cell (9, 10)): the bucket ride down to Underneath (js/under-ui.js, js/crossways.js)
+  var WELL_LINES = ['The village well. Drop a pebble and listen: a long, long fall, and then, very faintly, "thank you," in a small polite voice.',
+    'Leaning over the well, you feel a warm draught coming UP. It smells of earth, and lamp oil, and toast. The bucket is big enough to sit in. Tap again to climb in.'];
+  var WELL_INFO = { id: 'well', name: 'The village well', role: 'Very deep. Deeper than it ought to be.', activity: 'There is a warm draught coming up', text: WELL_LINES[0] };
+  function underReady() { return !!(GW.Under && GW.Under.down && GW.Crossways); }
+  function wellHit() { var c = ISO(9.5, 10.5); return { x0: c.x - 46, x1: c.x + 46, y0: c.y - 96, y1: c.y + 10, cx: c.x, cy: c.y }; }
+  function wellAt(wx, wy) { var h = wellHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
+  var WL = { taps: 0 };
+  function wellTap() {
+    var found = !!(GW.Under && GW.Under.found && GW.Under.found('well'));
+    if (underReady() && (found || WL.taps >= 1)) {
+      try { if (WG.scene && WG.scene.collectEgg) WG.scene.collectEgg('bucket-ride'); } catch (e) { /* fail soft */ }
+      WL.taps = 0; return GW.Under.down('well', 250) !== false;
+    }
+    WELL_INFO.text = WELL_LINES[Math.min(WL.taps, WELL_LINES.length - 1)]; if (!underReady()) WELL_INFO.text = WELL_LINES[0];
+    WL.taps++; return false;
+  }
+  // v46: after the Underneath finale: the founders' plaque by the fountain (and the fountain stair down), and Nutmeg on the rim
+  var PLAQUE_INFO = { id: 'plaque', name: 'The founders\' plaque', role: 'By the fountain', activity: 'New. Very old.', text: '' };
+  function uv() { return GW.UnderVillage || {}; }
+  function plaqueHit() { var P2 = uv().PLAQUE || [17.2, 13.4], c = ISO(P2[0], P2[1]); return { x0: c.x - 22, x1: c.x + 22, y0: c.y - 64, y1: c.y + 6, cx: c.x, cy: c.y }; }
+  function plaqueAt(wx, wy) { if (!(uv().visible && uv().visible())) return false; var h = plaqueHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
+  var PQ = { taps: 0 };
+  function plaqueTap() {
+    PQ.taps++;
+    if (PQ.taps === 1) { PLAQUE_INFO.text = 'A small stone plaque by the fountain, new and very old at once: "TO THE FOUNDERS, WHO DUG DOWN TO BE SAFE, AND CLIMBED UP TO BUILD IT ALL AGAIN IN THE LIGHT. MIND THE MOLES." Under it, very small: "(AND THE STAIR.)"'; try { if (WG.scene && WG.scene.collectEgg) WG.scene.collectEgg('founders-plaque'); } catch (e) { /* fail soft */ } return false; }
+    PQ.taps = 0; if (GW.Under && GW.Under.down && GW.Founders) return GW.Under.down('fountain', 250) !== false;
+    return false;
+  }
+  var NUT_INFO = { id: 'nutmeg', name: 'Nutmeg Delve', role: 'A young mole who has seen the sky', activity: 'Sitting on the fountain rim, looking up', text: '' };
+  var NUT_LINES = ['"It\'s BLUE. All of it. All the way up. Nobody said it would MOVE. The white bits move!"', '"Gran came up yesterday. She said \'well I never,\' four hundred times. Then she made toast."', '"Mr Burrowby says the railway could go up here one day. A station by the fountain. ABOUT NOW, he says."', '"I don\'t look at the bright lamp. You said not to. I\'m being very good. ...It\'s warm though, isn\'t it."'];
+  function nutHit() { var P2 = uv().NUTMEG || [17.8, 16.6], c = ISO(P2[0], P2[1]); return { x0: c.x - 18, x1: c.x + 18, y0: c.y - 56, y1: c.y - 6, cx: c.x, cy: c.y - 20 }; }
+  function nutAt(wx, wy) { if (!(uv().nutmegHere && uv().visible && uv().visible() && uv().nutmegHere())) return false; var h = nutHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
+  var NT = { n: 0 };
+  function nutTap() { NUT_INFO.text = NUT_LINES[NT.n % NUT_LINES.length]; NT.n++; try { if (uv().talk) uv().talk(); } catch (e) { /* fail soft */ } return false; }
   var ZONES = {
     barracks: { key: 'barracks', info: BARR_INFO, hit: barracksHit, at: barracksAt, label: 'Barracks', st: { n: 0 } },
     owlery: { key: 'owlery', info: OWL_INFO, hit: owleryHit, at: owleryAt, label: 'Owlery', st: { n: 0 } },
     sidegate: { key: 'sidegate', info: GATE_INFO, hit: sideGateHit, at: sideGateAt, label: 'Side gate', st: { n: 0 }, go: goNorth, hint: function () { return northReady() ? 'Side gate · to Griffinwood Quay' : 'Side gate'; } },
-    westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return roadReady() ? 'West Gate · to Thistledown Way' : 'West Gate · the road to Velmarrow'; } }
+    westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return roadReady() ? 'West Gate · to Thistledown Way' : 'West Gate · the road to Velmarrow'; } },
+    plaque: { key: 'plaque', info: PLAQUE_INFO, hit: plaqueHit, at: plaqueAt, label: 'The plaque', st: { n: 0 }, go: plaqueTap, hint: function () { return 'The founders\' plaque · the fountain stair'; } },
+    nutmeg: { key: 'nutmeg', info: NUT_INFO, hit: nutHit, at: nutAt, label: 'Nutmeg', st: { n: 0 }, go: nutTap, hint: function () { return 'Nutmeg Delve'; } },
+    well: { key: 'well', info: WELL_INFO, hit: wellHit, at: wellAt, label: 'The well', st: { n: 0 }, go: wellTap, hint: function () { return (GW.Under && GW.Under.found && GW.Under.found('well')) ? 'The well · down to Underneath' : 'The well'; } }
   };
   function hintOf(z) { if (z.hint) return z.hint(); return z.label + (hasRoom(z.key) ? ' · tap to enter' : ' · opens soon'); }
   function zoneSay(scene, opts, z) {
@@ -1222,7 +1260,7 @@
         padding: { x: 7, y: 4 }, align: 'center' }).setOrigin(0.5, 1).setDepth(950015);
     } catch (e3) { /* fail soft */ }
   }
-  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; if (westGateAt(wx, wy)) return ZONES.westgate; return null; }
+  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; if (westGateAt(wx, wy)) return ZONES.westgate; if (wellAt(wx, wy)) return ZONES.well; if (nutAt(wx, wy)) return ZONES.nutmeg; if (plaqueAt(wx, wy)) return ZONES.plaque; return null; }
   function installZones(scene, opts, res) {
     if (!scene || !scene.input || typeof scene.input.on !== 'function') return;
     var down = null;
@@ -1241,7 +1279,7 @@
       if (p.isDown || inRoom()) { setHover(scene, null); return; }
       var w = world(p); setHover(scene, w ? zoneAt(w.x, w.y) : null);
     });
-    res.barracks = barracksHit(); res.owlery = owleryHit(); res.sidegate = sideGateHit(); res.westgate = westGateHit(); WG.scene = scene;
+    res.barracks = barracksHit(); res.owlery = owleryHit(); res.sidegate = sideGateHit(); res.westgate = westGateHit(); res.well = wellHit(); WG.scene = scene;
   }
   GW.Buildings = { build: build, setNight: setNight, paint: paintAll, blockedCells: blockedCells,
     BARRACKS: { gx: BARRACKS_GX, gy: 1, cell: { gx: BARRACKS_GX, gy: 1 }, hit: barracksHit, at: barracksAt, say: barracksSay, info: BARR_INFO,
@@ -1249,6 +1287,8 @@
     OWLERY: { gx: -0.56, gy: -0.56, room: 'owlery', window: OWLERY_GEO.window, sill: OWLERY_GEO.sill, ledge: OWLERY_GEO.ledge, perch: OWLERY_GEO.perch,
       lantern: OWLERY_GEO.lantern, foot: OWLERY_GEO.foot, hit: owleryHit, at: owleryAt, info: OWL_INFO,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.owlery); }, open: function () { return enterRoom('owlery'); } },
+    PLAQUE: { hit: plaqueHit, at: plaqueAt, info: PLAQUE_INFO, tap: plaqueTap }, NUTMEG: { hit: nutHit, at: nutAt, info: NUT_INFO, tap: nutTap },   // v46
+    WELL: { gx: 9, gy: 10, hit: wellHit, at: wellAt, info: WELL_INFO, tap: wellTap },   // v43
     WESTGATE: { gx: 1, gy: WESTGATE_GY, cell: { gx: 1, gy: WESTGATE_GY }, hit: westGateHit, at: westGateAt, info: WEST_INFO, tap: westTap, postcard: postcard },   // v29; v30 opens it
     SIDEGATE: { gx: SIDEGATE_GX, gy: 1, cell: { gx: 16, gy: 1 }, hit: sideGateHit, at: sideGateAt, info: GATE_INFO, open: goNorth,
       say: function (scene, opts) { return zoneSay(scene, opts, ZONES.sidegate); } },

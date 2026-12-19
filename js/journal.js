@@ -288,6 +288,36 @@
     'new-star': { t: 'It Knows You', r: ['Something new shines over Griffinwood.', 'Look up at night, once it has gone home.'] },
     'star-visit': { t: 'A Visitor', r: ['Now and then, something drifts over the village at night.', 'Catch it, one night in seven.'] },
     'forty-goats': { t: 'Forty!', r: ['A shepherd has never once finished his count.', 'Help the star home, then let the goats come home too.'] },
+    // v43: Underneath, the Crossways
+    'bucket-ride': { t: 'Going Down', r: ['The village well breathes warm, and smells of toast.', 'Lean over it twice. The bucket is big enough to sit in.'] },
+    'loose-flagstone': { t: 'Tock, Tock', r: ['In the castle vault, one flagstone rocks underfoot.', 'Tap it, then lift it.'] },
+    'swinging-bookcase': { t: 'A Very Short History', r: ['One book in the Academy library will not come off the shelf.', 'Find it on the left-hand stacks, and pull. Twice.'] },
+    'all-three-ways': { t: 'A Proper Underneather', r: ['Three ways down, one junction.', 'Find the well, the vault and the library, then read the signpost.'] },
+    'organised-worms': { t: 'Worms, but Organised', r: ['Somebody crosses the brick path very carefully.', 'Wait for them. Then wait some more.'] },
+    'tunnel-theories': { t: 'Theories Welcome', r: ['Everybody down here has an idea about who dug it.', 'Read every theory on the chalkboard.'] },
+    'lost-property': { t: 'Lost Property', r: ['Everything that ever fell down the well is kept.', 'Read the whole shelf in the station office.'] },
+    'extra-cup': { t: 'For Whoever Comes Down', r: ['Count the cups on a tea table underground.', 'Then count them again.'] },
+    'first-train': { t: 'The First Train', r: ['One line, one cart, and mushrooms on it.', 'Find all three ways down, then ride east.'] },
+    'bouncy-cap': { t: 'Boing', r: ['One gold glowcap wobbles when you poke it.', 'Bounce three times.'] },
+    'puffball-sneeze': { t: 'Bless You', r: ['Two young mushrooms get very excited.', 'Talk to the twins until one of them sneezes.'] },
+    'bigcap-shuffles': { t: 'With a Sound Like a Sofa', r: ['Something enormous sleeps in the east archway.', 'Find all three clues in the caverns, then ask the Elder.'] },
+    'slow-clock': { t: 'Tick', r: ['A clock in a mushroom ticks once a day.', 'Wait for it. Three times.'] },
+    'bath-snails': { t: 'The Great Bath Race', r: ['Three snails, one rim, nineteen days.', 'Watch the race to the finish.'] },
+    'moonless-bloom': { t: 'A Moon Underground', r: ['One bed in the spore garden never glows by day.', 'Come back at night.'] },
+    'every-lamp': { t: 'Now It Looks Like Home', r: ['A whole town under the town, dark for three hundred years.', 'Ask the sprites to light every lamp.'] },
+    'hopscotch': { t: 'One, Two, Three-Four', r: ['Chalk on the old cobbles, still there.', 'Hop it. Without a wobble. (Third time lucky.)'] },
+    'market-echo': { t: 'Apples, Four a Penny', r: ['Something under an old market awning remembers.', 'Say hello. Then say it again. And again.'] },
+    'hall-doors': { t: 'Three Hundred Years of Creak', r: ['Great doors at the end of the old street.', 'Light the town, and know the streets, the bread and the slate.'] },
+    'oven-warm': { t: 'Warm Again', r: ['A bakery with a cold oven is wrong.', 'Look inside the oven, then ask a sprite.'] },
+    'chalk-griffin': { t: 'It Was Kind', r: ['The last lesson on an old blackboard has room for one more line.', 'Read it, then add yours.'] },
+    'sprite-beds': { t: 'For Whoever We Meet', r: ['Old lanterns on a shelf, with something soft inside.', 'Look closer.'] },
+    'founders-toast': { t: 'To the Founders', r: ['Long tables, still laid, in a hall full of echoes.', 'Raise a cup. Three times.'] },
+    'owl-hour': { t: 'On the Hour', r: ['Something grey nests in an old banner.', 'Visit it twice; it keeps very good time.'] },
+    'old-map': { t: 'The Fountain Is a Door', r: ['A map of two towns, one above the other.', 'Look at it, then look closer.'] },
+    'going-up-feast': { t: 'Breakfast in the Sun', r: ['A menu for the last feast before going up.', 'Read it to the very bottom.'] },
+    'up-into-the-light': { t: 'Up Into the Light', r: ['A lock at the top of a very long stair.', 'Remember everything (all twelve clues), then turn it.'] },
+    'founders-plaque': { t: 'Mind the Moles', r: ['After the fountain opens, something new stands beside it.', 'Read it, in the village square.'] },
+    'toolroom-tally': { t: 'Until the Sky Is Kind', r: ['An old brick wall keeps count of something.', 'Read the tally to the very end.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -566,6 +596,35 @@
     { id: 'new-star', room: 'village', label: 'The new star over Griffinwood.' },
     { id: 'star-visit', room: 'village', label: 'A visit from a small warm light.' },
     { id: 'forty-goats', room: 'bellmeadow', label: 'Forty goats! Even the hats.' },
+    { id: 'bucket-ride', room: 'crossways', label: 'Down the well in the bucket.' },
+    { id: 'loose-flagstone', room: 'crossways', label: 'The loose flagstone in the vault.' },
+    { id: 'swinging-bookcase', room: 'crossways', label: 'The bookcase that swings.' },
+    { id: 'all-three-ways', room: 'crossways', label: 'All three ways down found.' },
+    { id: 'organised-worms', room: 'crossways', label: 'Worms, but organised.' },
+    { id: 'tunnel-theories', room: 'crossways', label: 'Every theory on the board.' },
+    { id: 'lost-property', room: 'under-station', label: 'The lost property shelf.' },
+    { id: 'extra-cup', room: 'under-teaburrow', label: 'One cup too many.' },
+    { id: 'toolroom-tally', room: 'under-toolroom', label: 'The tally wall: UP!' },
+    { id: 'founders-toast', room: 'founders', label: 'A toast to the founders.' },
+    { id: 'owl-hour', room: 'founders', label: 'The founders\' owl, on the hour.' },
+    { id: 'old-map', room: 'found-archive', label: 'The fountain is a door.' },
+    { id: 'going-up-feast', room: 'found-feast', label: 'Breakfast in the sun.' },
+    { id: 'up-into-the-light', room: 'found-gate', label: 'Up into the light.' },
+    { id: 'founders-plaque', room: 'founders', label: 'The plaque by the fountain.' },
+    { id: 'every-lamp', room: 'oldstreets', label: 'Every lamp in the old town, lit.' },
+    { id: 'hopscotch', room: 'oldstreets', label: 'The old hopscotch, without a wobble.' },
+    { id: 'market-echo', room: 'oldstreets', label: 'The echo bat\'s market calls.' },
+    { id: 'hall-doors', room: 'oldstreets', label: 'The doors of the Founders\' Hall.' },
+    { id: 'oven-warm', room: 'old-bakery', label: 'The founders\' oven, warm again.' },
+    { id: 'chalk-griffin', room: 'old-school', label: 'Your line on the old blackboard.' },
+    { id: 'sprite-beds', room: 'old-lamps', label: 'A bed for whoever they meet.' },
+    { id: 'first-train', room: 'glowcap', label: 'The first train east.' },
+    { id: 'bouncy-cap', room: 'glowcap', label: 'Boing, on the gold glowcap.' },
+    { id: 'puffball-sneeze', room: 'glowcap', label: 'A puffball sneeze.' },
+    { id: 'bigcap-shuffles', room: 'glowcap', label: 'Old Bigcap shuffled aside.' },
+    { id: 'slow-clock', room: 'glow-morel', label: 'The one tick of the day.' },
+    { id: 'bath-snails', room: 'glow-bath', label: 'The snail race finish.' },
+    { id: 'moonless-bloom', room: 'glow-garden', label: 'The moonless bloom.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -593,7 +652,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North'], ['under', 'Underneath']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -690,6 +749,18 @@
     { id: 'forge-salamander', r: 'Rare \u00b7 The Forge Deeps', g: 'north', n: 'Forge-Salamander', l: 'A small lizard the colour of a coal, who sleeps in the forge\'s warmest bed and sighs little puffs of smoke. Has been sleeping better than ever since the star came.' },
     { id: 'ember-beetle', r: 'Common \u00b7 The Forge Deeps', g: 'north', n: 'Ember Beetle', l: 'A beetle that glows exactly like a coal and lands on anything warm. Lines up on the forge step at the end of the day.' },
     { id: 'crystal-snail', r: 'Uncommon \u00b7 The Forge Deeps', g: 'north', n: 'Crystal Snail', l: 'Carries a chip of blue crystal for a shell and leaves a glowing trail up the veins. In no hurry whatsoever.' },
+    { id: 'glow-worm', r: 'Common \u00b7 Underneath', g: 'under', n: 'Glow-Worm', l: 'Hangs from the tunnel ceilings on a silk thread and glows a soft green. Hundreds together make what the moles call the night sky.', h: 'Look up, in the Crossways.' },
+    { id: 'bookworm', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Bookworm', l: 'A pale worm in tiny spectacles that lives under the Academy library and eats only footnotes, and only the boring ones.', h: 'At the foot of the library steps, Underneath.' },
+    { id: 'well-frog', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Well-Frog', l: 'Lives at the bottom of the village well and has heard every wish ever dropped down it. Far too polite to say which came true.', h: 'At the bottom of the village well.' },
+    { id: 'spore-moth', r: 'Common \u00b7 Underneath', g: 'under', n: 'Spore Moth', l: 'Pale green and dusted with glow. Carries spores from cap to cap, so there will always be new glowcaps. Takes this very seriously.', h: 'Round the tops of the glowcaps.' },
+    { id: 'cave-axolotl', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Cave Axolotl', l: 'Pink, frilly-gilled and always smiling, it paddles in the hot spring and has never once been in a hurry.', h: 'In the hot spring in the Glowcap Caverns.' },
+    { id: 'cap-crab', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Cap Crab', l: 'A little crab that wears a mushroom cap for a shell, and finds a bigger one when it grows. The mushrooms find it flattering.', h: 'Something red walks sideways near the hot spring.' },
+    { id: 'echo-bat', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Echo Bat', l: 'Says back whatever it hears, perfectly, for years. The one in the old market still remembers the market calls from three hundred years ago.', h: 'Under the awning of an old market stall.' },
+    { id: 'dust-bunny', r: 'Common \u00b7 Underneath', g: 'under', n: 'Dust Bunny', l: 'A real bunny, round and grey and soft, made entirely of very clean dust. Hops off to tidy things.', h: 'In the quiet corners of the Old Streets.' },
+    { id: 'soot-cat', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Soot Cat', l: 'Black as a cold chimney, warm as a full one. Sleeps on warm stones and pretends to be a carving.', h: 'A very lifelike stone cat in the Old Streets.' },
+    { id: 'founders-owl', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Founders\' Owl', l: 'A small grey owl that nests in the old griffin banners and hoots on the hour, every hour, in case anybody is keeping time.', h: 'In a banner in the Founders\' Hall.' },
+    { id: 'archive-mouse', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Archive Mouse', l: 'Wears tiny cotton gloves and files crumbs alphabetically. Has kept the founders\' archive in perfect order for three hundred years.', h: 'In the archive off the Founders\' Hall.' },
+    { id: 'crumb-beetle', r: 'Common \u00b7 Underneath', g: 'under', n: 'Crumb Beetle', l: 'Marches up and down old tables in a thorough line, checking for crumbs. There have been none for three hundred years. You never know.', h: 'On the table in the feast kitchen.' },
     { id: 'sleep-sparks', r: 'Rare \u00b7 The Star Chamber', g: 'north', n: 'Sleep-Sparks', l: 'Tiny gold motes that a sleeping star breathes out, one with every breath. They drift up, glow for a moment, and fade, like a yawn you can see.' },
     { id: 'summit-finch', r: 'Uncommon \u00b7 The Star Chamber', g: 'north', n: 'Summit Finch', l: 'Lives on the windowsills at the top of the world and puffs itself into a perfect round ball against the cold. Likes to look in at warm things.' },
     { id: 'glass-wing-moth', r: 'Uncommon \u00b7 The Star Chamber', g: 'north', n: 'Glass-Wing Moth', l: 'A moth with wings like little window panes. Loves lanterns. Loves stars far, far more.' },
@@ -1497,6 +1568,7 @@
     { id: 'west', t: 'The West Road', sub: 'Thistledown Way, the Flats<br>and the Rumbleback Mesas', col: '#b0602a', band: '#f2d89a' },
     { id: 'velmarrow', t: 'Velmarrow', sub: 'The city where it always rains,<br>on purpose', col: '#2f5aa0', band: '#a8dcf4' },
     { id: 'north', t: 'The Road North', sub: 'From Mossback Rise to the top<br>of the mountain', col: '#4a5466', band: '#e0bc54' },
+    { id: 'under', t: 'Underneath', sub: 'The tunnels under Griffinwood,<br>and who dug them', col: '#6a4a2e', band: '#e0b85a' },
     { id: 'beasts', t: 'The Bestiary', sub: '', col: '#7a4a2a', band: '#e6d6b4' }
   ];
   var BBYID = {}; BOOKS.forEach(function (b) { BBYID[b.id] = b; });
@@ -1512,10 +1584,11 @@
     if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
     if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
     if (pre(r, ['mossback', 'north', 'bellmeadow', 'bell', 'corkscrew', 'cork', 'gatehall', 'hold', 'deeps', 'star'])) return 'north';
+    if (pre(r, ['crossways', 'under', 'glowcap', 'glow', 'oldstreets', 'old', 'founders', 'found'])) return 'under';
     return 'griffinwood';
   }
   function bookEggs(id) { var out = []; S.eggs.forEach(function (e, idx) { if (regionOf(e) === id) out.push(idx); }); return out; }
-  function rumourRegion(r) { return r.id.indexOf('velmarrow') === 0 ? 'velmarrow' : 'north'; }
+  function rumourRegion(r) { return r.id.indexOf('velmarrow') === 0 ? 'velmarrow' : r.id.indexOf('under') === 0 ? 'under' : 'north'; }
 
   function safe(fn) { try { return fn(); } catch (e) { if (window.console) console.warn('[GW.Journal]', e); return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1588,11 +1661,12 @@
     if (RUMOURS.some(function (r) { return rumourRegion(r) === id; })) pages.push({ kind: 'rumours' });
     if (id === 'velmarrow' && GW.Mystery && GW.Mystery.list) pages.push({ kind: 'mystery' });
     if (id === 'north' && GW.StarMystery && GW.StarMystery.list) pages.push({ kind: 'star' });
+    if (id === 'under' && GW.DigMystery && GW.DigMystery.list) pages.push({ kind: 'dig' });
     if (id === 'griffinwood') { pages.push({ kind: 'library' }); pages.push({ kind: 'finale' }); if (keeper()) pages.push({ kind: 'keeper' }); }
     return pages;
   }
   // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
-  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
   function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
@@ -1635,6 +1709,7 @@
       if (c) return { kind: 'clue', t: 'The Falling Star', h: c.h };
       if (GW.StarHome && GW.StarHome.allClues && GW.StarHome.allClues() && !(GW.StarHome.done && GW.StarHome.done())) return { kind: 'clue', t: 'The Falling Star', h: 'Every clue is found. Climb to the Star Chamber on a clear night, and wake it gently.' };
     }
+    if (id === 'under') { try { L = GW.DigMystery.list(); c = L.filter(function (x) { return !x.found && x.open; })[0]; } catch (e) { c = null; } if (c) return { kind: 'clue', t: 'Who Dug the Tunnels?', h: c.h }; }
     var miss = bookEggs(id).filter(function (x) { return !S.found[S.eggs[x].id]; })[0];
     if (miss != null) { var d = DATA[S.eggs[miss].id] || {}, r = d.r || ['A secret no one has rhymed yet.', 'Keep your eyes open.']; return { kind: 'egg', idx: miss, h: r[0] + ' ' + (r[1] || '') }; }
     return { kind: 'done' };
@@ -1729,16 +1804,20 @@
     { id: 'gatehall-theories', t: 'Every Dwarf Has a Theory', h: 'Heard in the Gate Hall of the hold.', l: 'Ask any dwarf in the hold about the star and they will tell you it never happened. Then they will tell you their theory. Then they will argue with yours.' },
     { id: 'deeps-forge', t: 'The Fires That Stay Warm', h: 'Heard in the Forge Deeps.', l: 'Down in the Deeps, the forges burn warmer than they should, and at night they burn blue, and nobody feeds them. The forge-master says it is nonsense. The forge-master goes to bed very late.' },
     { id: 'star-chamber', t: 'The Top of the World', h: 'Heard at the very top of the hold.', l: 'At the very top of the mountain there is a round room with a door in the ceiling, made long ago for exactly one reason. The dwarves will tell you it has never been opened. Then they will look away.' },
+    { id: 'under-crossways', t: 'The Warm Draught', h: 'Heard at the bottom of the well.', l: 'Some days a warm draught comes up out of the village well, and out from under one flagstone in the castle vault, and from behind one bookcase in the library. All three smell of toast. The moles say this is because of Tuppence. The moles are right.' },
+    { id: 'under-glowcaps', t: 'The Lamps That Grow', h: 'Heard in the Glowcap Caverns.', l: 'The mushroom folk say the glowcaps were planted, long ago, by Tall Ones who sang while they worked. The mushroom folk still glow for them, every night, just in case. They say this very slowly.' },
+    { id: 'under-streets', t: 'The Town Under the Town', h: 'Heard in the Old Streets.', l: 'There is a whole town down there, they say, the same as ours, every lane, every corner, even the crooked one by the well. The lantern sprites have kept it tidy for three hundred years. They are a little cross that nobody came sooner.' },
+    { id: 'under-founders', t: 'The Fountain Is a Door', h: 'Heard in the Founders\' Hall.', l: 'The old folk say the fountain in the square was put there on purpose, right over something, so that nobody would ever lose their way home. Nobody knew over what. Now, of course, everybody does.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function rumoursHTML() {
     var heard = rumoursHeard(), RR = RUMOURS.filter(function (r) { return rumourRegion(r) === S.bookId || !BBYID[S.bookId] || S.bookId === 'griffinwood'; }), n = RR.filter(function (r) { return heard[r.id]; }).length;
-    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">' + (S.bookId === 'north' ? 'Of the mountain, the hold,<br>and a star that fell' : 'Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp') + '</p>' +
+    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">' + (S.bookId === 'north' ? 'Of the mountain, the hold,<br>and a star that fell' : S.bookId === 'under' ? 'Of the warm dark under the village,<br>and what moles say in it' : 'Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp') + '</p>' +
       RR.map(function (r) {
         return heard[r.id] ? '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(r.t) + '</div><p class="gwj-text">' + esc(r.l) + '</p></div></div>'
           : '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(r.h) + '</p></div></div>';
-      }).join('') + '<p class="gwj-note">' + n + ' of ' + RR.length + ' heard. More will surely follow, along the road.</p>';
+      }).join('') + '<p class="gwj-note">' + n + ' of ' + RR.length + ' heard. More will surely follow' + (S.bookId === 'under' ? ', further down.' : ', along the road.') + '</p>';
   }
   // v32: the Velmarrow Mystery. Twelve clue slots (js/velmarrow-ui.js, GW.Mystery); found clues are written in, open ones show a hint,
   //   slots for districts not yet open show only a question mark.
@@ -1759,8 +1838,18 @@
         return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.open ? c.h : 'Somewhere further up the road north.') + '</p></div></div>';
       }).join('') + ((GW.StarHome && GW.StarHome.done && GW.StarHome.done()) ? '<p class="gwj-note"><b>Solved.</b> It fell asleep on its way home, and the mountain kept it warm. Look up, any clear night.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The dwarves are, of course, saying nothing. Gruffly.</p>');
   }
+  // v43: Who Dug the Tunnels? (js/under-ui.js, GW.DigMystery): the same layout again
+  function digHTML() {
+    var L = [], n = 0; try { L = GW.DigMystery.list(); n = GW.DigMystery.count(); } catch (e) { /* no store */ }
+    var done = !!(GW.Under && GW.Under.flag && GW.Under.flag('finale'));
+    return '<h2 class="gwj-h">Who Dug the Tunnels?</h2><div class="gwj-rule"></div><p class="gwj-sub">They run under every house in Griffinwood.<br>Somebody dug them on purpose.</p>' +
+      L.map(function (c) {
+        if (c.found) return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(c.t) + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
+        return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.h) + '</p></div></div>';
+      }).join('') + (done ? '<p class="gwj-note"><b>Solved.</b> The founders dug down to be safe, and climbed up to build it all again in the light. Griffinwood was built twice.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The moles are, of course, too polite to guess out loud.</p>');
+  }
   function pageHTML(p, i, side) {
-    var inner = p.kind === 'rcover' ? rcoverHTML() : p.kind === 'library' ? libraryHTML() : p.kind === 'star' ? starHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
+    var inner = p.kind === 'rcover' ? rcoverHTML() : p.kind === 'library' ? libraryHTML() : p.kind === 'star' ? starHTML() : p.kind === 'dig' ? digHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
       p.kind === 'beasts' ? '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.ids.map(beastHTML).join('') :
       '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.idx.map(entryHTML).join('');
     return '<section class="gwj-page ' + side + (p.idx && p.idx.length > 4 ? ' gwj-dense' : '') + '"><div class="gwj-body">' + inner + '</div><div class="gwj-foot">— ' + (i + 1) + ' —</div></section>';
@@ -1930,7 +2019,7 @@
         readFound();
         if (book) setBook(book);
         if (typeof page === 'number') { if (!book) setBook('griffinwood'); S.page = page; }
-        else if (typeof page === 'string') { if (!book) setBook(page === 'bcover' || page === 'beasts' ? 'beasts' : page === 'mystery' ? 'velmarrow' : page === 'star' ? 'north' : 'griffinwood'); S.page = pageOfKind(page); }
+        else if (typeof page === 'string') { if (!book) setBook(page === 'bcover' || page === 'beasts' ? 'beasts' : page === 'mystery' ? 'velmarrow' : page === 'star' ? 'north' : page === 'dig' ? 'under' : 'griffinwood'); S.page = pageOfKind(page); }
         else {
           var nw = S.eggs.map(function (e, i) { return S.found[e.id] && !S.seen[e.id] ? i : -1; }).filter(function (i) { return i >= 0; });
           var nb = CREATURES.filter(function (c) { return S.sighted[c.id] && !S.seen[c.id]; });
