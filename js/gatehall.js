@@ -30,7 +30,7 @@
     lamps: [[4.4, 10.4], [10.4, 11.8], [13.2, 6.4], [9.8, 2.4], [14.4, 16.4], [6.8, 18.0], [1.4, 9.0]],
     crystals: [[0.8, 6.0, 1], [22.6, 3.2, 0], [23.0, 18.0, 1], [10.0, 19.0, 0], [13.0, 18.6, 1], [22.8, 9.4, 0]],
     cricket: [21.8, 4.4],
-    sellers: [[[4.6, 5.8], [8.0, 6.0], [5.6, 9.6]], [[8.0, 6.2], [10.6, 6.4], [9.0, 2.6]], [[2.0, 6.0], [5.0, 6.4], [2.4, 9.4]]]
+    sellers: [[[4.8, 5.8], [7.6, 5.6], [5.6, 9.8]], [[9.0, 7.0], [10.8, 6.2], [10.2, 3.0]], [[1.6, 5.6], [2.2, 6.6], [1.8, 9.8]]]
   };
   function lakeD(u, v) { var a = (u - LAKE.cx) / LAKE.rx, b = (v - LAKE.cy) / LAKE.ry; return a * a + b * b; }
   function onJetty(u, v) { return u > JETTY[0] && u < JETTY[2] && v > JETTY[1] && v < JETTY[3]; }
@@ -172,7 +172,7 @@
       K.zsay(z, ['"Hm. You made it, then." Brannoc Flintbeard folds his arms. "Don\'t touch the statues. Don\'t lean on the rope. Don\'t ask Dorrit and Hamm anything. Anything at all."', '"The star? Never heard of it." He looks, very quickly, at the great stair, and back. "...My theory? It\'s lonely. That\'s my theory. Don\'t tell anyone."', '"That lantern of yours. Old work. Older than any of us. Show it to the lantern-maker. She\'ll want to see it."'][(S.brN = ((S.brN || 0) + 1)) % 3]);
       K.info('brannoc', 'Brannoc Flintbeard', 'Doorwarden of the hold (dwarf)', 'Inside the great door, arms folded');
     } }); S.dw.brannoc.zh = 46;
-    S.sellers.forEach(function (c, j) { c.zone = K.zone('dw-s' + j, 0, 0, 36, 46, { label: 'A stallholder', pri: 7, lines: [['"Lanterns! Hm. Buying or looking? Looking costs extra."', '"My theory? The star wanted a lantern. They all do, sooner or later."'], ['"Crystals! Blue for sulking, gold for reading. You look like a reader. Or a sulker."', '"My theory? It came down to see the forges. Everyone wants to see the forges."'], ['"Moths, mostly. And lanterns. Mostly moths."', '"My theory? It\'s a goat. Don\'t tell Hamm I said so."']][j] }); c.zh = 44; });
+    S.sellers.forEach(function (c, j) { c.zone = K.zone('dw-s' + j, 0, 0, 36, 46, { label: 'A stallholder', pri: 7, lines: [['"Lanterns! Hm. Buying or looking? Looking costs extra."', '"My theory? The star wanted a lantern. They all do, sooner or later."'], ['"Crystals! Blue for sulking, gold for reading. You look like a reader. Or a sulker."', '"My theory? It came down to see the forges. Everyone wants to see the forges."'], ['"Moths, mostly. And lanterns. Mostly moths."', '"My theory? It\'s a goat. Don\'t tell Hamm I said so."']][j] }); c.zh = 44; K.place(c, L.sellers[j][0][0], L.sellers[j][0][1]); });
     // moths round the chandelier and the stalls, a cave cricket by the crystals
     S.moths = []; for (i = 0; i < 6; i++) S.moths.push(K.reg(sc.add.image(0, 0, K.tex('gh-moth0', HA.moth(0).c)).setScale(2).setDepth(K.depth(30, 30) + 102)));
     S.mothKeys = [K.tex('gh-moth0', HA.moth(0).c), K.tex('gh-moth1', HA.moth(1).c)];

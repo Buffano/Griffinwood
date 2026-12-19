@@ -823,7 +823,7 @@
     [['nets', L.nets], ['pots', L.pots], ['crates', L.crates]].forEach(function (q) { var p = iso(q[1].gx, q[1].gy); zone(q[0], p.x, p.y - 18, 50, 44, { lines: LINES[q[0]], pri: 2 }); });
     L.barrels.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('barrel-' + j, p.x, p.y - 16, 34, 40, { lines: LINES.barrel, pri: 2 }); });
     Object.keys(S.boats).forEach(function (k) { if (k === 'home') return; var b = S.boats[k]; b.zone = zone('boat-' + k, b.x, b.y - 14, 90, 46, { lines: b.def.kind === 'sail' ? LINES.sail : LINES.boat, pri: 1 }); });
-    L.lamps.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('lamp-' + j, p.x, p.y - 50, 26, 90, { lines: LINES.lamp, pri: 1 }); });
+    L.lamps.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('lamp-' + j, p.x, p.y - 50, 26, 90, { lines: LINES.lamp, pri: 4.5 }); });
     L.trees.forEach(function (q, j) { var p = iso(q[0], q[1]); zone('tree-' + j, p.x, p.y - 80, 70, 130, { lines: LINES.tree, pri: 0 }); });
     var wl = iso(L.well.gx, L.well.gy); zone('well', wl.x, wl.y - 30, 60, 70, { label: 'Well', lines: ['The Quay\'s well. Drop a pebble and count: Ottilie says it is eleven. It is four. She counts slowly, on purpose.', 'A bucket, a rope, and a frog who is very much not the frog from the rain barrel. Different frog.'], pri: 2 });
     var gm = iso((L.garden.x0 + L.garden.x1) / 2, (L.garden.y0 + L.garden.y1) / 2); zone('garden', gm.x, gm.y, 150, 80, { label: 'Vegetable beds', lines: LINES.garden, pri: 0 });

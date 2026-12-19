@@ -1123,9 +1123,10 @@
       o.L = L0; o.W = W0; return o;
     });
   };
-  // the statue under the canal: a friendly stone face in the clear water. frames: calm, wink, smile, surprised
-  VA.statue = function () {
-    ia(); return once('vstatue', function () {
+  // the statue in the Sunken Ward: a friendly stone face in the clear water. frames: calm, wink, smile, surprised
+  // (v39.1: renamed from VA.statue, which it overwrote, breaking the Canal's statue under the Heron Bridge)
+  VA.sunkStatue = function () {
+    ia(); return once('vstatue-sunken', function () {
       function fr(k) {
         var o = IA.cnv(30, 34), g = o.g;
         disc(g, 15, 16, 11, 13, 0x8a94a4); disc(g, 15, 14, 9, 10, 0x9aa4b4); R(g, 6, 4, 18, 4, 0x7a8494); R(g, 9, 1, 12, 4, 0x7a8494);

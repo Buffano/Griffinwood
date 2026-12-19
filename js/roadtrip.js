@@ -503,7 +503,7 @@
       var im = reg(S.scene.add.image(p.x, p.y, (F.keys.idle || F.keys.walk || F.keys[Object.keys(F.keys)[0]])[0]).setOrigin(F.ox, F.oy).setScale(2).setDepth(depth(gx, gy) + 1));
       return { img: im, keys: F.keys, n: 0, t: 0, fi: 0, ft: 0, gx: gx, gy: gy, leg: 0, u: 0, wait: 3000, moving: false };
     }
-    function place(c, gx, gy, dy) { var p = iso(gx, gy), lf = lift(gx, gy); c.gx = gx; c.gy = gy; c.img.setPosition(p.x, p.y - lf + (dy || 0)).setDepth(depth(gx, gy) + 1 + (lf > 0 ? 8 : 0)); if (c.zone) moveZone(c.zone, p.x, p.y - lf - c.zh); }
+    function place(c, gx, gy, dy) { var p = iso(gx, gy), lf = lift(gx, gy); c.gx = gx; c.gy = gy; c.img.setPosition(p.x, p.y - lf + (dy || 0)).setDepth(depth(gx, gy) + 1 + (lf > 0 ? 8 : 0)); if (c.zone) moveZone(c.zone, p.x, p.y - lf - (c.zh || 24)); }
     function walkBetween(c, spots, dt, speed, pause) {
       if (!c.moving) { c.wait -= dt; if (c.wait <= 0) { c.moving = true; c.u = 0; c.from = spots[c.leg]; c.leg = (c.leg + 1) % spots.length; c.to = spots[c.leg]; c.img.setFlipX(iso(c.to[0], c.to[1]).x < iso(c.from[0], c.from[1]).x); } else return; }
       var len = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]) || 1;

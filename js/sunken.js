@@ -173,7 +173,7 @@
     K.zone('gauge', g0.x, g0.y - 50, 34, 60, { label: 'Hob\'s level gauge', pri: 6, act: function (z) { K.zsay(z, 'A tall level gauge, painted with marks all the way up. Only one is red, with tiny writing beside it: "HERE. ALWAYS." The water is exactly at the red line. Hob has checked it every morning for forty years. It has never moved. He checks it anyway. It is good to be sure.'); K.egg('level-gauge'); } });
     var FR = VA.frog(); S.frogs = L.gauges.map(function (gp, j) { var f = K.creature('gfrog' + j, FR, gp[0], gp[1]); f.gp = gp; return f; });
     S.frogZone = K.zone('gfrogs', 0, 0, 40, 30, { label: 'A frog on a gauge', pri: 7, act: function (z) { K.sight('gauge-frog'); K.zsay(z, 'A small green frog, sitting on top of a level gauge. There is a frog on every gauge in the Ward, and every one of them is sitting at exactly the same height. Gauge Frogs. They are very particular.'); } });
-    var SA = VA.statue(); S.statue = K.creature('statue', SA, L.statue.gx, L.statue.gy); S.statue.img.setAlpha(0.5).setTint(0x7aa4b4); S.statueFace = 0; S.statueN = 0;
+    var SA = VA.sunkStatue(); S.statue = K.creature('statue', SA, L.statue.gx, L.statue.gy); S.statue.img.setAlpha(0.5).setTint(0x7aa4b4); S.statueFace = 0; S.statueN = 0;
     var sp = K.iso(L.statue.gx, L.statue.gy);
     K.zone('statue', sp.x, sp.y - 34, 60, 50, { label: 'Something under the water', pri: 6, act: function (z) {
       S.statueN++; S.statueFace = [1, 2, 3, 0][(S.statueN - 1) % 4]; S.statueHold = 5000;
