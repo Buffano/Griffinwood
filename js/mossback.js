@@ -162,7 +162,7 @@
     K.zone('signpost', sgp.x, sgp.y - 50, 60, 80, { label: 'Signpost · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'The signpost: "THE HOLD, 3 days. (Up.)" "APPLECROSS HILL, a stroll. (Down.)" "GRIFFINWOOD, home. (Also down.)" You take the home arm.'); K.home(); } });
     K.put('northsign', NA.signpost(1), L.north[0], L.north[1]);
     var np = K.iso(L.north[0], L.north[1]);
-    K.zone('north', np.x, np.y - 50, 70, 80, { label: 'The road on north', pri: 4, lines: ['The road climbs on into the pines. A sign: "BELLMEADOW, 1 day. ROAD CLOSED: THE GOATS ARE NEGOTIATING." Nobody knows what they want. Hats, probably.', 'Far up the road, a faint jingle of goat bells, and somebody yodelling, badly.'] });
+    K.zone('north', np.x, np.y - 50, 70, 80, { label: 'The road on north, to Bellmeadow', pri: 4, act: function (z) { K.zsay(z, 'The road climbs on through the last of the pines. A sign: "BELLMEADOW, 1 day. ROAD OPEN. (THE GOATS LOST THE NEGOTIATION.)"'); RT.hopTo('Mossback', 'Bellmeadow', 'Mossback>Bellmeadow', 'south'); } });
     // pines and boulders everywhere else (deterministic)
     S.trees = S.trees || [];
     for (i = 0; i < 90; i++) {

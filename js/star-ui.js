@@ -13,7 +13,9 @@
     { id: 'reflection', open: 37, t: 'The Reflection', l: 'Ferris Pike saw the falling star in Larch Lake before he saw it in the sky, which is backwards. At night its trail still shows in the water, long after the sky has cleared.', h: 'Ask the fisher on the jetty at Mossback Rise.' },
     { id: 'glowing-moss', open: 37, t: 'The Glowing Moss', l: 'One side of the Mossback\'s mossy back has glowed faintly ever since the night the star fell. The side that was facing the mountain.', h: 'Something big and shy lives in Larch Lake. Look at it when it surfaces.' },
     { id: 'warm-letters', open: 37, t: 'The Warm Letters', l: 'Tibbs rode under the star\'s trail on his evening round. His post bag has been warm on that side ever since. The letters inside are toasty.', h: 'Catch Tibbs on his evening post, north of the orchard.' },
-    { id: 'slot-4' }, { id: 'slot-5' }, { id: 'slot-6' }, { id: 'slot-7' }, { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
+    { id: 'scorch-mark', open: 38, t: 'The Scorch Mark', l: 'A long black streak is burned across the Corkscrew cliff, straight as a ruler, pointing up at the summit. Whatever made it was moving fast, and was very hot, and was going home.', h: 'Look at the cliff face at the Corkscrew, above the switchbacks.' },
+    { id: 'warm-lantern', open: 38, t: 'The Warm Lantern', l: 'A small brass dwarf lantern, found in the Bellmeadow grass the morning after. There is no flame in it and nothing to burn, but it is warm, and it glows faintly gold. Ambrose says it is "too fancy" to be his.', h: 'The shepherd at Bellmeadow found something in the grass. It is in his bothy.' },
+    { id: 'slot-6' }, { id: 'slot-7' }, { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
   ];
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }

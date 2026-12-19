@@ -253,6 +253,16 @@
     'guest-book': { t: 'Signed in Hoofprints', r: ['In the lodge, everyone signs the book.', 'Read every page.'] },
     'seventh-pancake': { t: 'Have an Eighth', r: ['In the lodge kitchen, the pancakes never end.', 'Count them. Hazel is.'] },
     'boot-catch': { t: 'The One That Didn\'t Get Away', r: ['The fisher\'s finest catch hangs on his wall.', 'Look at it closely.'] },
+    'goat-roll-call': { t: 'All Present (Minus Three)', r: ['A shepherd counts his flock by song, and loses count.', 'Keep him company until he gets to forty.'] },
+    'marmot-pretend': { t: 'What Whistle?', r: ['A meadow sentry whistles a warning.', 'Then ask it about the whistle.'] },
+    'meadow-crown': { t: 'For the Goat Who Wins', r: ['Something pretty is left on the wall in the meadow.', 'Wear it. You won.'] },
+    'song-sheet': { t: 'Verse Forty-One', r: ['A counting song pinned to a bothy wall.', 'Read it to the very bottom.'] },
+    'goat-kettle': { t: 'Tea\'s Ready', r: ['A kettle by a shepherd\'s hearth has a face.', 'Wait for it to boil.'] },
+    'sorry-rocks': { t: 'A Full Apology', r: ['Rocks fall at the foot of the cliff. They feel bad about it.', 'Catch them while they are still on the road.'] },
+    'otter-slide': { t: 'Down the Falls', r: ['Something comes down the waterfall on purpose.', 'Watch the spray pool closely.'] },
+    'dwarf-nod': { t: 'A Very Small Nod', r: ['A gruff dwarf guards a shut door.', 'Keep coming back. He is counting.'] },
+    'lift-bell': { t: 'Regular', r: ['A basket rides up beside the falls.', 'Ride it three times.'] },
+    'winch-log': { t: 'Raised: 1 Walker', r: ['The winch-keeper writes everything down.', 'Read the log twice.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -496,6 +506,16 @@
     { id: 'guest-book', room: 'north-lodge', label: 'The lodge guest book, signed by goats.' },
     { id: 'seventh-pancake', room: 'north-kitchen', label: '"That\'s your seventh. Have an eighth."' },
     { id: 'boot-catch', room: 'north-fishhut', label: 'Ferris\'s prize catch: a boot, with a fish living in it.' },
+    { id: 'goat-roll-call', room: 'bellmeadow', label: 'Ambrose finishes his count: forty! (Minus three.)' },
+    { id: 'marmot-pretend', room: 'bellmeadow', label: 'The marmot who never whistled. (It whistled.)' },
+    { id: 'meadow-crown', room: 'bellmeadow', label: 'The daisy chain for the goat who wins.' },
+    { id: 'song-sheet', room: 'bell-bothy', label: 'Verse forty-one: the one that got away, in a hat.' },
+    { id: 'goat-kettle', room: 'bell-bothy', label: 'The kettle that bleats.' },
+    { id: 'sorry-rocks', room: 'corkscrew', label: 'A full apology from three rocks.' },
+    { id: 'otter-slide', room: 'corkscrew', label: 'The otter who slides down the waterfall.' },
+    { id: 'dwarf-nod', room: 'corkscrew', label: 'A nod from Brannoc Flintbeard.' },
+    { id: 'lift-bell', room: 'cork-winch', label: 'Third ride up the lift. Regular!' },
+    { id: 'winch-log', room: 'cork-winch', label: '"Raised: 1 walker. Seemed nice."' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -608,6 +628,12 @@
     { id: 'mossback', r: 'Rare \u00b7 Mossback Rise', g: 'north', n: 'The Mossback', l: 'A huge, shy, gentle lake creature with a mossy back like a little island. It is often mistaken for a boulder, and does not mind. One side of its moss has glowed since the star fell.' },
     { id: 'mirror-trout', r: 'Uncommon \u00b7 Mossback Rise', g: 'north', n: 'Mirror Trout', l: 'Trout whose scales show the sky above them, clouds and all. Very hard to catch. They see you coming.' },
     { id: 'cone-hopper', r: 'Common \u00b7 Mossback Rise', g: 'north', n: 'Cone Hopper', l: 'A frog that looks exactly like a pinecone until it hops. It thinks this is hilarious.' },
+    { id: 'bell-bees', r: 'Common \u00b7 Bellmeadow', g: 'north', n: 'Bell-Flower Bees', l: 'Bees that give each bell-flower a little shake as they land, so the whole meadow chimes, very quietly, all summer long.' },
+    { id: 'marmot-sentry', r: 'Common \u00b7 Bellmeadow', g: 'north', n: 'Marmot Sentry', l: 'Stands guard by its burrow and whistles at anything that moves. Will deny this. Will whistle again in a minute.' },
+    { id: 'cloud-sheep', r: 'Rare \u00b7 Bellmeadow, at dawn', g: 'north', n: 'Cloud Sheep', l: 'Low dawn clouds that drift across the meadow and look exactly like sheep: woolly, four little legs, a face. They melt by breakfast. The shepherd counts them anyway.' },
+    { id: 'ledge-swift', r: 'Common \u00b7 The Corkscrew', g: 'north', n: 'Ledge Swift', l: 'Nests in the cracks of the great cliff and never seems to land. Flies in little screaming gangs round the waterfall, for joy.' },
+    { id: 'falls-otter', r: 'Uncommon \u00b7 The Corkscrew', g: 'north', n: 'Falls Otter', l: 'Comes down the waterfall on its back, paws folded, the whole height of the cliff. Then climbs all the way back up to do it again.' },
+    { id: 'crag-lizard', r: 'Common \u00b7 The Corkscrew', g: 'north', n: 'Crag Lizard', l: 'Suns itself on warm rocks and slowly turns the colour of whatever rock it is on. Always a little behind.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1162,6 +1188,22 @@
   ICONS['mossback'] = paint16(function (a) { a.rect(0, 11, 16, 5, 'b'); a.blob(7, 10, 6, 3, 't'); a.blob(14, 9, 2, 2, 'g'); a.px(3, 8, 'y'); a.px(5, 8, 'y'); });
   ICONS['mirror-trout'] = paint16(function (a) { a.blob(8, 8, 6, 2, 'b'); a.rect(4, 7, 7, 1, 'w'); a.rect(1, 6, 2, 4, 'B'); a.px(13, 7, 'k'); });
   ICONS['cone-hopper'] = paint16(function (a) { a.blob(8, 9, 4, 5, 'E'); for (var i = 0; i < 4; i++) a.rect(5, 6 + i * 2, 7, 1, 'o'); a.px(6, 5, 'w'); a.px(10, 5, 'w'); a.rect(2, 13, 3, 1, 't'); a.rect(11, 13, 3, 1, 't'); });
+  ICONS['goat-roll-call'] = paint16(function (a) { a.blob(5, 10, 3, 2, 'w'); a.blob(11, 10, 3, 2, 'w'); a.px(6, 12, 'y'); a.px(12, 12, 'y'); a.rect(7, 2, 2, 5, 'E'); a.px(9, 2, 'E'); a.rect(1, 14, 14, 2, 't'); });
+  ICONS['marmot-pretend'] = paint16(function (a) { a.rect(6, 5, 5, 9, 'o'); a.blob(8, 4, 2, 2, 'o'); a.px(7, 3, 'k'); a.px(12, 2, 'w'); a.px(13, 1, 'w'); a.rect(3, 14, 10, 1, 'E'); });
+  ICONS['meadow-crown'] = paint16(function (a) { for (var i = 0; i < 6; i++) { a.px(2 + i * 2, 8 - (i % 2), 'w'); a.px(3 + i * 2, 8, 'y'); } a.rect(1, 11, 14, 4, 'g'); });
+  ICONS['song-sheet'] = paint16(function (a) { a.rect(3, 2, 10, 12, 'w'); for (var i = 0; i < 5; i++) a.rect(4, 4 + i * 2, 7 - (i % 2) * 2, 1, 'E'); a.rect(4, 6, 8, 1, 'r'); });
+  ICONS['goat-kettle'] = paint16(function (a) { a.blob(8, 10, 5, 4, 'g'); a.rect(12, 7, 3, 2, 'g'); a.px(6, 4, 'E'); a.px(9, 4, 'E'); a.px(14, 6, 'w'); a.px(15, 5, 'w'); });
+  ICONS['sorry-rocks'] = paint16(function (a) { a.blob(5, 11, 3, 3, 'g'); a.blob(11, 11, 3, 3, 'g'); a.px(4, 11, 'k'); a.px(6, 11, 'k'); a.px(10, 11, 'k'); a.px(12, 11, 'k'); a.rect(3, 2, 10, 4, 'w'); });
+  ICONS['otter-slide'] = paint16(function (a) { a.rect(6, 0, 4, 16, 'B'); a.rect(7, 4, 2, 7, 'o'); a.blob(8, 11, 2, 2, 'o'); a.px(7, 11, 'k'); });
+  ICONS['dwarf-nod'] = paint16(function (a) { a.rect(5, 2, 6, 3, 'g'); a.px(8, 1, 'y'); a.blob(8, 6, 2, 2, 'o'); a.rect(5, 7, 6, 6, 'r'); a.rect(4, 12, 8, 3, 'B'); });
+  ICONS['lift-bell'] = paint16(function (a) { a.rect(8, 0, 1, 5, 'E'); a.rect(4, 5, 9, 8, 'o'); a.rect(4, 8, 9, 1, 'E'); a.blob(13, 3, 2, 2, 'y'); });
+  ICONS['winch-log'] = paint16(function (a) { a.rect(2, 3, 12, 10, 'w'); a.line(8, 3, 8, 12, 'k'); a.rect(3, 6, 4, 1, 'E'); a.rect(9, 6, 4, 1, 'E'); a.px(11, 10, 'y'); });
+  ICONS['bell-bees'] = paint16(function (a) { a.rect(6, 6, 5, 3, 'y'); a.rect(8, 6, 1, 3, 'k'); a.rect(7, 4, 3, 2, 'w'); a.blob(8, 13, 3, 2, 'v'); });
+  ICONS['marmot-sentry'] = paint16(function (a) { a.rect(6, 5, 5, 9, 'o'); a.blob(8, 4, 2, 2, 'o'); a.px(9, 3, 'k'); a.rect(3, 14, 10, 1, 'E'); });
+  ICONS['cloud-sheep'] = paint16(function (a) { a.blob(7, 7, 5, 3, 'w'); a.blob(12, 7, 2, 2, 'g'); a.px(5, 11, 'g'); a.px(9, 11, 'g'); });
+  ICONS['ledge-swift'] = paint16(function (a) { a.rect(6, 7, 4, 2, 'k'); a.rect(2, 5, 4, 1, 'k'); a.rect(10, 5, 4, 1, 'k'); a.px(10, 7, 'w'); });
+  ICONS['falls-otter'] = paint16(function (a) { a.rect(2, 9, 10, 3, 'o'); a.blob(13, 9, 2, 2, 'o'); a.px(14, 8, 'k'); a.rect(1, 12, 14, 1, 'B'); });
+  ICONS['crag-lizard'] = paint16(function (a) { a.rect(3, 7, 8, 2, 'g'); a.rect(11, 7, 3, 2, 'g'); a.px(13, 7, 'k'); a.rect(1, 8, 2, 1, 'g'); a.px(5, 10, 'g'); a.px(9, 10, 'g'); a.px(5, 5, 'g'); a.px(9, 5, 'g'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
@@ -1498,6 +1540,8 @@
     { id: 'velmarrow-rain', t: 'Rain by Appointment', h: 'Heard somewhere past the desert.', l: 'They say it never stops raining in Velmarrow. They say that is on purpose. The Duchess keeps a small grey cloud, and it is very loyal.' },
     { id: 'velmarrow-towers', t: 'Towers on the Horizon', h: 'Seen from very high up, one day from the city.', l: 'From the Rumbleback Mesas you can see Velmarrow: towers, spires, canal bridges, and a gold heron on the tallest roof, catching the rain in its beak.' },
     { id: 'north-star', t: 'The Falling Star', h: 'Heard north of the orchard.', l: 'Everyone saw it: a star that fell into the great peak to the north, and lit the mountain from inside. It is still glowing. The dwarves of the hold are saying nothing. Gruffly.' },
+    { id: 'bellmeadow-count', t: 'The Shepherd\'s Count', h: 'Heard in the high meadows.', l: 'Up in the meadows there is a shepherd who counts his goats by song, one verse a goat. He has never once finished. They say if he ever does, every bell on the mountain will ring at once.' },
+    { id: 'corkscrew-door', t: 'The Door in the Cliff', h: 'Heard at the foot of the Corkscrew.', l: 'At the top of the switchbacks is a door carved in the rock, big enough for a ship. A dwarf stands by it, arms folded, saying "not today". Nobody knows what day it would be.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
