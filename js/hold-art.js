@@ -68,6 +68,17 @@
       // the great stair down to the Forge Deeps: an arch onto steps going down into a warm orange glow
       if (o.flue) arch(o.stair[0], o.stair[1], 10, 40, function (xx, yy) { var d = -yy; if ((d + 1) % 5 === 0) return 0x5c5c6a; return mix(0x3a3a44, 0xffd890, Math.min(1, d / 44) * 0.85); });     // the Old Flue: narrow steps going UP, warm light from above
       else arch(o.stair[0], o.stair[1], 18, 46, function (xx, yy) { var d = -yy; if (d < 26) { var step = Math.floor(d / 4); return mix(0xffa040, 0x3a2a24, Math.min(1, step / 6 + 0.25)); } return mix(0xff9040, 0x2a1a14, Math.min(1, (d - 20) / 30)); });
+      // v41: windows onto the sky (o.windows: [hx, bottom y, half-width, height]); o.night picks the sky
+      (o.windows || []).forEach(function (wd, j) {
+        arch(wd[0], wd[1], wd[2], wd[3], function (xx, yy) {
+          var d = -yy, f = d / wd[3];
+          if (o.night) { var st = h2(wd[0] + xx * 3, yy * 7 + j) < 0.03; return st ? 0xfff4d0 : mix(0x1a2a5a, 0x0a1230, f); }
+          if (d < 6) return 0xeef2f8;                                                                         // snow on the sill
+          if (d < 16 && Math.abs(xx) % 9 < 5) return mix(0x8a96b0, 0xb8c2d6, (xx + wd[2]) / (wd[2] * 2));     // far peaks below
+          return mix(0xa8c8ec, 0x5a8ad8, f);
+        });
+      });
+      (o.arches || []).forEach(function (ar) { arch(ar[0], ar[1], 14, 40, function (xx, yy) { if (xx === 0) return 0x1a1008; if (Math.abs(yy + 16) < 2) return 0x3a3a42; return (Math.abs(xx) % 5 === 0) ? 0x4a2e18 : 0x7a5232; }); });
       return { c: cv.c, ax: ox, ay: oy };
     });
   };
@@ -201,4 +212,67 @@
   HA.steam = function () { ia(); return once('steam', function () { var o = IA.cnv(16, 12), g = o.g; disc(g, 8, 6, 7, 5, 0xd8d8e0); disc(g, 6, 5, 4, 3, 0xf2f2f8); return { c: o.c, ax: 8, ay: 6 }; }); };
   HA.beetle = function (f) { ia(); return once('ebeetle' + f, function () { var o = IA.cnv(8, 6), g = o.g; disc(g, 4, 3, 3, 2, f ? 0xffb050 : 0xd86a20); P(g, 4, 1, 0xffe08a); R(g, 1, 5, 1, 1, 0x2a1a14); R(g, 6, 5, 1, 1, 0x2a1a14); return { c: o.c, ax: 4, ay: 5 }; }); };
   HA.snail = function () { ia(); return once('csnail', function () { var o = IA.cnv(12, 8), g = o.g; disc(g, 7, 3, 3, 3, 0x6ad8e8); P(g, 7, 3, 0xc8f4fa); R(g, 1, 5, 9, 2, 0x8a8a96); R(g, 1, 3, 1, 2, 0x8a8a96); return { c: o.c, ax: 6, ay: 7 }; }); };
+  // ---------- the Star Chamber (v41) ----------
+  HA.nest = function () {
+    ia(); return once('snest', function () {
+      var o = IA.cnv(70, 34), g = o.g, i;
+      disc(g, 35, 22, 32, 10, 0x6e4828); disc(g, 35, 20, 28, 8, 0x8a5a3a);
+      for (i = 0; i < 9; i++) { var a = i / 9 * Math.PI * 2; disc(g, 35 + Math.cos(a) * 24, 20 + Math.sin(a) * 6, 6, 3, [0x8a3a3a, 0x3a5a8a, 0x5a7a3a, 0xc8a040][i % 4]); }    // blankets
+      for (i = 0; i < 10; i++) { R(g, 18 + i * 4, 24 + (i % 2) * 2, 3, 2, i % 3 ? 0x3a2a24 : 0xff8a30); }                                                                // warm coals
+      R(g, 8, 18, 3, 3, 0x8a8a96); R(g, 58, 17, 3, 3, 0x9a9aa6); R(g, 52, 25, 2, 2, 0x8a8a96);                                                                          // Tumble's star rocks
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 35, ay: 30 };
+    });
+  };
+  HA.star = function () {               // the star: small, round, gold; frames sleep (breathing in, out) and wake (two sleepy eyes)
+    ia(); return once('thestar', function () {
+      function fr(r, eyes, yawn) {
+        var o = IA.cnv(40, 40), g = o.g, x, y;
+        for (y = 0; y < 40; y++) for (x = 0; x < 40; x++) { var d = Math.hypot(x - 20, y - 20); if (d > r + 6) continue; var c = d < r - 3 ? 0xfff0b0 : d < r ? 0xf0c050 : d < r + 3 ? 0xd89a30 : null; if (d >= r + 3) { if ((x + y) % 2) continue; c = 0xffe08a; } if (c != null) { g.fillStyle = hex(c); g.fillRect(x, y, 1, 1); } }
+        if (eyes) { R(g, 15, 18, 3, 3, 0x3a2a14); R(g, 22, 18, 3, 3, 0x3a2a14); P(g, 16, 18, 0xffffff); P(g, 23, 18, 0xffffff); }
+        else { R(g, 14, 19, 4, 1, 0x8a5a20); R(g, 22, 19, 4, 1, 0x8a5a20); }
+        if (yawn) disc(g, 20, 25, 2, 2, 0x8a4a20); else R(g, 18, 24, 4, 1, 0xc87a30);
+        R(g, 12, 23, 2, 1, 0xf0a070); R(g, 26, 23, 2, 1, 0xf0a070);                                                                                                         // rosy cheeks
+        return { c: o.c, ax: 20, ay: 34 };
+      }
+      return { frames: { sleep: [fr(10, false), fr(11, false)], wake: [fr(11, true)], yawn: [fr(11, false, true)] } };
+    });
+  };
+  HA.hatch = function (open) {
+    ia(); return once('hatch' + (open ? 'o' : ''), function () {
+      var o = IA.cnv(150, 60), g = o.g, x, y;
+      for (y = 0; y < 60; y++) for (x = 0; x < 150; x++) {
+        var dx = (x - 75) / 72, dy = (y - 30) / 28, d = Math.sqrt(dx * dx + dy * dy); if (d > 1) continue;
+        var c = d > 0.9 ? GOLD : d > 0.84 ? CUT[3] : open ? (h2(x, y) < 0.02 ? 0xfff4d0 : mix(0x1a2a5a, 0x0a1230, d)) : (Math.floor(Math.atan2(dy, dx) * 4) % 2 ? CUT[2] : CUT[1]);
+        g.fillStyle = hex(c); g.fillRect(x, y, 1, 1);
+      }
+      return { c: o.c, ax: 75, ay: 30 };
+    });
+  };
+  HA.winch = function () {
+    ia(); return once('swinch', function () {
+      var o = IA.cnv(40, 60), g = o.g, i; R(g, 18, 20, 4, 40, 0x4a2e18); R(g, 10, 56, 20, 4, CUT[1]);
+      for (i = 0; i < 40; i++) { var a = i / 40 * Math.PI * 2; R(g, 20 + Math.cos(a) * 14, 18 + Math.sin(a) * 14, 2, 2, 0xa87c4a); }
+      for (i = 0; i < 4; i++) { var b = i / 4 * Math.PI; for (var r = -13; r <= 13; r += 2) P(g, 20 + Math.cos(b) * r, 18 + Math.sin(b) * r, 0x8a6036); }
+      disc(g, 20, 18, 2, 2, GOLD); R(g, 20, 0, 1, 6, 0x5a5048);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 20, ay: 58 };
+    });
+  };
+  HA.chair = function () { ia(); return once('wchair', function () { var o = IA.cnv(20, 26), g = o.g; R(g, 3, 4, 14, 3, 0x6e4828); R(g, 3, 4, 3, 20, 0x4a2e18); R(g, 14, 4, 3, 20, 0x4a2e18); R(g, 2, 14, 16, 3, 0x8a6036); R(g, 4, 9, 12, 5, 0x8a3a3a); IA.outlinePx(o, OUT); return { c: o.c, ax: 10, ay: 24 }; }); };
+  HA.bowl = function () { ia(); return once('gbowl', function () { var o = IA.cnv(10, 6), g = o.g; disc(g, 5, 3, 4, 2, GOLD); R(g, 2, 2, 6, 1, 0xfff0b0); return { c: o.c, ax: 5, ay: 5 }; }); };
+  HA.goatCart = function (hats) {            // a little cart pulled by the three Hat Goats (frames: wait[2], go[2])
+    ia(); return once('goatcart', function () {
+      var G = GW.NorthArt && GW.NorthArt.goat ? GW.NorthArt.goat() : null;
+      function fr(f) {
+        var o = IA.cnv(110, 34), g = o.g, i;
+        R(g, 74, 10, 32, 14, 0x8a5a3a); R(g, 74, 10, 32, 2, 0xa87c4a); R(g, 72, 22, 36, 2, 0x6e4828); disc(g, 80, 28, 4, 4, 0x4a2e18); disc(g, 100, 28, 4, 4, 0x4a2e18); P(g, 80, 28, 0xa87c4a); P(g, 100, 28, 0xa87c4a);
+        R(g, 30, 18, 46, 1, 0x5a3a1a);
+        if (G) for (i = 0; i < 3; i++) { var fr2 = G.frames['hat' + i][f % 2]; g.drawImage(fr2.c, 2 + i * 24, 4 + (i % 2) * 2); }
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 60, ay: 32 };
+      }
+      return { frames: { wait: [fr(0), fr(0)], go: [fr(0), fr(1)] } };
+    });
+  };
+  HA.finch = function (puff) { ia(); return once('sfinch' + (puff ? 'p' : ''), function () { var o = IA.cnv(10, 9), g = o.g; disc(g, 5, 5, puff ? 4 : 3, puff ? 3 : 2, 0xb05a3a); disc(g, 5, 4, 2, 2, 0xd8b090); P(g, 6, 3, 0x1a1a1e); R(g, 8, 4, 2, 1, 0xe0bc54); R(g, 4, 8, 1, 1, 0x3a2a1a); return { c: o.c, ax: 5, ay: 8 }; }); };
+  HA.glassMoth = function (f) { ia(); return once('gmoth' + f, function () { var o = IA.cnv(11, 8), g = o.g; R(g, 5, 2, 1, 5, 0xe0bc54); if (f) { R(g, 0, 1, 5, 4, 0xc8f4fa); R(g, 6, 1, 5, 4, 0xc8f4fa); } else { R(g, 1, 3, 4, 3, 0xa8e8f4); R(g, 6, 3, 4, 3, 0xa8e8f4); } return { c: o.c, ax: 5, ay: 4 }; }); };
+  HA.sleepSpark = function () { ia(); return once('sspark', function () { var o = IA.cnv(5, 5), g = o.g; R(g, 2, 0, 1, 5, 0xffe08a); R(g, 0, 2, 5, 1, 0xffe08a); P(g, 2, 2, 0xffffff); return { c: o.c, ax: 2, ay: 2 }; }); };
 })();

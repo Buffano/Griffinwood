@@ -302,13 +302,13 @@
     if (S.hopNow > 0) S.hopNow -= dt;
     S.hoppers.forEach(function (hp, j) { var hk = (time + hp.ph) % 5000, hop = hk < 500 || S.hopNow > 0, p = K.iso(hp.hp[0], hp.hp[1]); hp.img.setPosition(p.x, p.y - (hop ? Math.sin((hk % 500) / 500 * Math.PI) * 14 : 0)).setTexture(hop ? hp.keys.hop[0] : hp.keys.sit[0]).setDepth(K.depth(hp.hp[0], hp.hp[1]) + 1).setVisible(S.active); if (j === 0) K.moveZone(S.hopZone, p.x, p.y - 10); });
     // the Hat Goats: wander their loop by day, home on their boulder at dusk and at noon
-    var home = win(t, 0.48, 0.56) || win(t, 0.72, 0.90); S.goatsHome = home;
+    var home = win(t, 0.48, 0.56) || win(t, 0.72, 0.90), gone = !!(GW.StarHome && GW.StarHome.done && GW.StarHome.done()); S.goatsHome = home;   // v41: gone home to Bellmeadow after the finale
     S.goats.forEach(function (g, j) {
       if (home) { var rp = [L.goatRock[0] + (j - 1) * 0.45, L.goatRock[1] + (j % 2) * 0.3]; K.place(g, rp[0], rp[1], -22); g.img.setTexture(g.keys['hat' + g.hat][0]); }
       else { K.walkBetween(g, L.goatLoop, dt, 0.0007, 2500); g.img.setTexture(g.keys['hat' + g.hat][g.moving ? Math.floor(time / 220) % 2 : 0]); }
-      g.img.setVisible(S.active);
+      g.img.setVisible(S.active && !gone);
     });
-    var gp2 = S.goats[1].img; K.moveZone(S.goatZone, gp2.x, gp2.y - 20);
+    var gp2 = S.goats[1].img; K.moveZone(S.goatZone, gp2.x, gp2.y - 20); S.goatZone.off = gone;
     S.lampGlows.forEach(function (gl, j) { gl.setAlpha(dk * (0.55 + 0.08 * Math.sin(time * 0.004 + j))); });
   }
   function ambient(K) {
@@ -332,7 +332,7 @@
   RT.register('Orchard', {
     ready: function () { return !!GW.Orchard; },
     active: function () { return !!(GW.Orchard && GW.Orchard.active && GW.Orchard.active()); },
-    enter: function () { return GW.Orchard && GW.Orchard.enter ? GW.Orchard.enter({ fade: false }) : false; },
+    enter: function () { try { if (GW.LazyIsles) { GW.LazyIsles.ensure('north'); GW.LazyIsles.ensure('orchard'); } } catch (e) { /* built already */ } return GW.Orchard && GW.Orchard.enter ? GW.Orchard.enter({ fade: false }) : false; },   // v41: the goat-cart can arrive before the orchard was ever painted
     leave: function () {
       var ok = GW.Orchard && GW.Orchard.leave ? GW.Orchard.leave({ fade: false }) : false;
       try { if (GW.North && GW.North.active && GW.North.active()) GW.North.leave({ via: 'orchard', fade: false }); } catch (e) { /* stays */ }

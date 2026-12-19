@@ -116,6 +116,9 @@
       var gt = K.creature('bgoat' + i, BG, spots[0][0], spots[0][1]); gt.spots = spots; gt.wait = 600 + i * 700; gt.brown = i % 3 === 1; S.flock.push(gt);
     }
     S.flockZone = K.zone('flock', 0, 0, 90, 50, { label: 'Bell goats', pri: 6, act: function (z) { K.zsay(z, ['A goat looks up, rings its bell at you (on purpose, you are fairly sure), and goes back to the flowers.', 'Bell goats: every one has a little brass bell, and every bell is a slightly different note. Together they sound like a very slow tune.', 'A goat chews a flower thoughtfully, then rings, then chews. It seems to be keeping time.'][(S.goatN = ((S.goatN || 0) + 1)) % 3]); } });
+    // v41: the Hat Goats, home at last (after the star goes home), still in their hats
+    var HG = NA.goat(); S.hatGoats = [0, 1, 2].map(function (j) { var g = K.creature('hatgoat' + j, HG, 21.0 + j * 1.2, 15.6 + (j % 2) * 0.8); g.hat = j; g.spots = [[21.0 + j * 1.2, 15.6 + (j % 2) * 0.8], [23.4 - j, 12.4 + j], [20.6 + j, 17.6]]; g.wait = 1200 + j * 900; return g; });
+    S.hatZone = K.zone('hat-goats', 0, 0, 80, 44, { label: 'Three goats in hats', pri: 6, act: function (z) { K.zsay(z, 'The Hat Goats, home at last, still in a guard\'s helmet, Pim\'s best pot and Hazel\'s straw hat. They have kept the hats. Nobody has dared ask for them back. The bell goats look at the hats with enormous envy.'); K.egg('hat-goats'); } });
     // the marmot sentry at its burrow
     var MM = NA.marmot(); S.marmot = K.creature('marmot', MM, L.burrow[0], L.burrow[1]); S.marmot.mode = 'sit'; S.marmotN = 0;
     var mp = K.iso(L.burrow[0], L.burrow[1]);
@@ -153,6 +156,10 @@
     a.tap = function (z) {
       a.talk = 3600; a.n++;
       if (!ambroseOut(S.t)) { K.zsay(z, '"Evening. Flock\'s in. Count\'s done. Well. Count\'s nearly done."'); return; }
+      if (a.n % 3 === 0 && GW.StarHome && GW.StarHome.done && GW.StarHome.done()) {
+        K.zsay(z, '"...thirty-eight, thirty-nine... FORTY!" Ambrose Hale stops. He counts again, on his fingers. "FORTY. All present. Every one. Even the hats." He throws his crook in the air, and every bell on the mountain rings at once, all forty, and up on the peak, just for a moment, a small gold star seems to twinkle back.');
+        K.egg('forty-goats'); K.egg('goat-roll-call'); return;
+      }
       if (a.n % 3 === 0) {
         var hats = false; try { hats = !!(S.opts.isFound && S.opts.isFound('hat-goats')); } catch (e) { hats = false; }
         K.zsay(z, '"...thirty-nine... FORTY!" Ambrose Hale throws his crook in the air, and every bell goat rings at once. "Forty! All present!" A pause. "...Minus three." ' + (hats ? 'You tell him about the three goats in hats at Mossback. "HATS?" He sits down on the rock. "...That explains a great deal."' : '"Three of them went down the mountain a month ago. Took hats with them. I don\'t know why. I don\'t know whose."'));
@@ -194,6 +201,10 @@
       g.img.setTexture(fr[g.moving ? Math.floor(time / 240) % fr.length : 0]).setVisible(S.active); gx0 += g.img.x; gy0 += g.img.y;
     });
     K.moveZone(S.flockZone, gx0 / S.flock.length, gy0 / S.flock.length - 20);
+    // the Hat Goats (home after the finale)
+    var hg = !!(GW.StarHome && GW.StarHome.done && GW.StarHome.done()), hx = 0, hy = 0;
+    S.hatGoats.forEach(function (g) { if (hg) { K.walkBetween(g, g.spots, dt, 0.0004, 3500); g.img.setTexture(g.keys['hat' + g.hat][g.moving ? Math.floor(time / 240) % 2 : 0]); } g.img.setVisible(S.active && hg); hx += g.img.x; hy += g.img.y; });
+    K.moveZone(S.hatZone, hx / 3, hy / 3 - 20); S.hatZone.off = !hg;
     // the marmot
     var M = S.marmot; if (S.marmotT > 0) { S.marmotT -= dt; if (S.marmotT <= 0) M.mode = 'sit'; } else if (Math.floor(time / 9000) % 4 === 3 && !S.marmotN) M.mode = Math.floor(time / 600) % 2 ? 'up' : 'sit';
     M.img.setTexture(M.keys[M.mode][0]).setVisible(S.active);

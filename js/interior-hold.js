@@ -248,7 +248,7 @@
       paint: paint, overlays: overlays, closed: function () { return false; }, windowLine: function () { return 'No window: just lanterns, and lanterns, and lanterns.'; },
       build: function (sc) { ambOn(sc); }, tick: function (sc) { if (sc.closing && sc.ambOff) sc.ambOff(); },
       people: [{ name: 'Maven Brightwick', role: 'Master lantern-maker of the hold (dwarf)', look: MAV, leaveAct: 'Off to the market to check the competition', awayAct: 'In the market, frowning at other people\'s lanterns',
-        present: function (t) { return !win(t, 0.52, 0.58); }, start: function () { return 'bench'; },
+        present: function (t) { var H = GW.StarHome, watch = !!(H && H.watcher && !(H.done && H.done()) && H.watcher(H.dayIndex ? H.dayIndex() : 0, t) === 'maven'); return !win(t, 0.52, 0.58) && !watch; }, start: function () { return 'bench'; },
         spots: { door: { x: 0.55, y: DOORY, face: 'left' }, mid: { x: 2.4, y: 2.4, face: 'down', act: 'Hanging up a new lantern', wait: [500, 800] },
           bench: { x: 3.4, y: 1.5, face: 'up', anim: 'reach', act: 'At her workbench, making a lantern very, very small', wait: [9000, 13000] },
           forge: { x: 1.6, y: 3.6, face: 'left', anim: 'reach', act: 'At the little forge, warming brass', wait: [5000, 8000] } },

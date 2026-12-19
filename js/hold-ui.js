@@ -21,6 +21,13 @@
   // v40: the great stair down to the Forge Deeps, opened when Dorrit and Hamm agree (after the two Gate Hall clues)
   H.deepsOpen = function () { return !!load().deeps; };
   H.openDeeps = function () { var h = load(); h.deeps = true; save(h); };
+  // v41: up the Old Flue (Ingrid lets you, after clues 8-10), the goat-cart (once you have reached the Star Chamber)
+  H.canClimb = function () { return !!safe(function () { var M = GW.StarMystery; return M && M.has && M.has('humming-veins') && M.has('coal-bucket') && M.has('lullaby'); }); };
+  H.summitOpen = function () { return !!load().summit; };
+  H.openSummit = function () { var h = load(); h.summit = true; save(h); };
+  H.visited = function () { return !!load().visited; };
+  H.visit = function () { var h = load(); h.visited = true; save(h); };
+  H.choice = function (title, body, buttons) { return card(title, body, buttons); };
   H.canAgree = function () { return !!safe(function () { var M = GW.StarMystery; return M && M.has && M.has('oldest-statue') && M.has('golden-fish'); }); };
   H.hasLantern = function () { return !!safe(function () { return GW.StarMystery && GW.StarMystery.has && GW.StarMystery.has('warm-lantern'); }); };
   var RIDDLES = [

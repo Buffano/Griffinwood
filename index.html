@@ -114,11 +114,13 @@
 <script src="js/hold-art.js"></script>
 <script src="js/star-ui.js"></script>
 <script src="js/hold-ui.js"></script>
+<script src="js/star-home.js"></script>
 <script src="js/mossback.js"></script>
 <script src="js/bellmeadow.js"></script>
 <script src="js/corkscrew.js"></script>
 <script src="js/gatehall.js"></script>
 <script src="js/deeps.js"></script>
+<script src="js/starchamber.js"></script>
 <script src="js/velmarrow-ui.js"></script>
 <script src="js/activities.js"></script>
 <script src="js/interior.js"></script>
@@ -146,6 +148,7 @@
 <script src="js/interior-north2.js"></script>
 <script src="js/interior-hold.js"></script>
 <script src="js/interior-deeps.js"></script>
+<script src="js/interior-star.js"></script>
 <script src="js/interior-barracks.js"></script>
 <script src="js/interior-dungeon.js"></script>
 <script src="js/interior-dungeon3.js"></script>
@@ -460,7 +463,16 @@ const EGGS = [
   {id:'anvil-song', room:'deeps-forge', label:'The anvil\'s five notes, and the tune they make: the old lullaby.'},
   {id:'salamander-nap', room:'deeps-forge', label:'A forge-salamander asleep in the coals, sleeping better since the star came.'},
   {id:'cart-names', room:'deeps-depot', label:'Carts named after goats. Three of them: GONE IN HATS.'},
-  {id:'hundred-bowls', room:'deeps-kitchen', label:'Ninety-nine bowls, and a tiny golden one that is not for a miner.'}
+  {id:'hundred-bowls', room:'deeps-kitchen', label:'Ninety-nine bowls, and a tiny golden one that is not for a miner.'},
+  {id:'flue-permission', room:'deeps', label:'Ingrid let you up the Old Flue. "Quietly. It\'s sleeping."'},
+  {id:'star-home', room:'star', label:'The Falling Star went home: up through the open summit, into its empty place among the stars.'},
+  {id:'watch-rota', room:'star', label:'The watch rota, every night taken. "TUMBLE (IF ALLOWED)." ALLOWED.'},
+  {id:'warm-bowl', room:'star', label:'The tiny golden bowl by the nest: "STEW. (A VERY SMALL AMOUNT.)"'},
+  {id:'oldest-chart', room:'star-observatory', label:'Through the telescope: the empty place in the sky, where a star should be.'},
+  {id:'watch-log', room:'star-watch', label:'The watchers\' logbook: "Slept well. Snored a bit. (It, not me.)"'},
+  {id:'new-star', room:'sky', label:'The new star over Griffinwood. It knows you.'},
+  {id:'star-visit', room:'sky', label:'A small warm light, drifting over the village, that circled you once.'},
+  {id:'forty-goats', room:'bellmeadow', label:'"FORTY! All present! Even the hats." Every bell on the mountain rang at once.'}
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
@@ -596,6 +608,7 @@ class Village extends Phaser.Scene {
     });
 
     if (GW.Festival) try { GW.Festival.install(this, { getTime: () => this.timeOfDay, isComplete: () => found.size >= EGGS.length, total: EGGS.length }); } catch (e) { console.warn('festival', e); }
+    if (GW.StarHome) try { GW.StarHome.install(this, { getTime: () => this.timeOfDay, onEgg: (id) => this.collectEgg(id), onInfo: (h) => showInfo(h) }); } catch (e) { console.warn('starhome', e); }   // v41: the new star and its visits
 
     // v23: the isles are painted the first time you go there, not at start-up (they were most of the load time and memory on iPad).
     // GW.X.ready() answers true straight away so the ferry and signposts work; GW.X.enter() builds first, behind the black.
@@ -638,6 +651,7 @@ if (GW.Bellmeadow) try { GW.Bellmeadow.install(scene, { getTime: () => scene.tim
 if (GW.Corkscrew) try { GW.Corkscrew.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('corkscrew', e); }   // v38
 if (GW.GateHall) try { GW.GateHall.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('gatehall', e); }   // v39
 if (GW.Deeps) try { GW.Deeps.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('deeps', e); }   // v40
+if (GW.Star) try { GW.Star.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('star', e); }   // v41
       } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
@@ -749,10 +763,10 @@ if (GW.Deeps) try { GW.Deeps.install(scene, { getTime: () => scene.timeOfDay, is
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
     const onForest = (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active()); // v26/v27: nobody lives in the Old Wood or the Sunken Garden (yet)
-    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active(), onOldQ = GW.OldQ && GW.OldQ.active && GW.OldQ.active(), onHeights = GW.Heights && GW.Heights.active && GW.Heights.active(), onCrown = GW.Crown && GW.Crown.active && GW.Crown.active(), onSunken = GW.Sunken && GW.Sunken.active && GW.Sunken.active(), onMossback = GW.Mossback && GW.Mossback.active && GW.Mossback.active(), onBell = GW.Bellmeadow && GW.Bellmeadow.active && GW.Bellmeadow.active(), onCork = GW.Corkscrew && GW.Corkscrew.active && GW.Corkscrew.active(), onGate = GW.GateHall && GW.GateHall.active && GW.GateHall.active(), onDeeps = GW.Deeps && GW.Deeps.active && GW.Deeps.active();   // v31, v32, v33
-    const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa || onCanal || onOldQ || onHeights || onCrown || onSunken || onMossback || onBell || onCork || onGate || onDeeps;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
+    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active(), onOldQ = GW.OldQ && GW.OldQ.active && GW.OldQ.active(), onHeights = GW.Heights && GW.Heights.active && GW.Heights.active(), onCrown = GW.Crown && GW.Crown.active && GW.Crown.active(), onSunken = GW.Sunken && GW.Sunken.active && GW.Sunken.active(), onMossback = GW.Mossback && GW.Mossback.active && GW.Mossback.active(), onBell = GW.Bellmeadow && GW.Bellmeadow.active && GW.Bellmeadow.active(), onCork = GW.Corkscrew && GW.Corkscrew.active && GW.Corkscrew.active(), onGate = GW.GateHall && GW.GateHall.active && GW.GateHall.active(), onDeeps = GW.Deeps && GW.Deeps.active && GW.Deeps.active(), onStar = GW.Star && GW.Star.active && GW.Star.active();   // v31, v32, v33
+    const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa || onCanal || onOldQ || onHeights || onCrown || onSunken || onMossback || onBell || onCork || onGate || onDeeps || onStar;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
     const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest || onRoad) ? [] : GW.Activities.list().filter(p => !p.hidden);
-    if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : onCanal ? GW.Canal : onOldQ ? GW.OldQ : onHeights ? GW.Heights : onCrown ? GW.Crown : onSunken ? GW.Sunken : onMossback ? GW.Mossback : onBell ? GW.Bellmeadow : onCork ? GW.Corkscrew : onGate ? GW.GateHall : onDeeps ? GW.Deeps : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
+    if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : onCanal ? GW.Canal : onOldQ ? GW.OldQ : onHeights ? GW.Heights : onCrown ? GW.Crown : onSunken ? GW.Sunken : onMossback ? GW.Mossback : onBell ? GW.Bellmeadow : onCork ? GW.Corkscrew : onGate ? GW.GateHall : onDeeps ? GW.Deeps : onStar ? GW.Star : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
     if (onNorth && GW.North.list) { try { GW.North.list().filter(p => p.here !== false).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, nv: 1 })); } catch (e) {} }
     if (onPir && GW.Pirate.life) { try { GW.Pirate.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, pir: 1 })); } catch (e) {} }
     if (onCay && GW.Cay.list) { try { GW.Cay.list().filter(p => p.here !== false && !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
@@ -769,6 +783,7 @@ if (GW.Deeps) try { GW.Deeps.install(scene, { getTime: () => scene.timeOfDay, is
     if (this.peopleTimer <= 0) { this.peopleTimer = 1000; try { this.refreshPeople(); } catch(e) {} }
     const prevT = this.timeOfDay; this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1; if (this.timeOfDay < prevT) this.dayCount = (this.dayCount || 0) + 1;
     if (GW.Festival) { try { GW.Festival.update(time, delta); } catch (e) {} }
+    if (GW.StarHome) { try { GW.StarHome.update(time, delta); } catch (e) {} }   // v41
     if (GW.Island) { try { GW.Island.update(time, delta); } catch (e) {} }
     if (GW.Island && GW.Island.life) { try { GW.Island.life.update(time, delta); } catch (e) {} }
     if (GW.Rim) { try { GW.Rim.update(time, delta); } catch (e) {} }
@@ -792,6 +807,7 @@ if (GW.Deeps) try { GW.Deeps.install(scene, { getTime: () => scene.timeOfDay, is
     if (GW.Corkscrew) { try { GW.Corkscrew.update(time, delta); } catch (e) {} }  // v38
     if (GW.GateHall) { try { GW.GateHall.update(time, delta); } catch (e) {} }   // v39
     if (GW.Deeps) { try { GW.Deeps.update(time, delta); } catch (e) {} }         // v40
+    if (GW.Star) { try { GW.Star.update(time, delta); } catch (e) {} }           // v41
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }

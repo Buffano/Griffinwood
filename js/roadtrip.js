@@ -77,6 +77,10 @@
     'Bellmeadow>Mossback': ['Back down to Mossback Rise', 'Into the pines, and the smell of pancakes.'],
     'Bellmeadow>Corkscrew': ['Day 3 \u00b7 The Corkscrew', 'The road runs out at a wall of rock. Look up.'],
     'Corkscrew>GateHall': ['Day 4 \u00b7 The Gate Hall', 'You climb the Corkscrew. All of it. Brannoc does not offer to help.'],
+    'Deeps>Star': ['Day 6 \u00b7 The Star Chamber', 'Up the Old Flue, a thousand more steps. It gets warmer with every one.'],
+    'Star>Deeps': ['Back down the Old Flue', 'Down into the warm and the ring of hammers.'],
+    'Hold>Orchard': ['Down the mountain by goat-cart', 'Three goats, three hats, one very fast cart. Applecross Hill!'],
+    'Orchard>GateHall': ['Up the mountain by goat-cart', 'The goats know the way. The goats always know the way.'],
     'GateHall>Deeps': ['Day 5 \u00b7 The Forge Deeps', 'A thousand steps down. Thank you, Ketil.'],
     'Deeps>GateHall': ['Back up to the Gate Hall', 'A thousand steps up. Ketil, why.'],
     'GateHall>Corkscrew': ['Back down the Corkscrew', 'Down and down. The rocks say hello. Then sorry.'],
@@ -574,6 +578,12 @@
       S.objs = []; S.zones = []; S.leafy = []; S.snow = []; S.puffs = []; S.people = [];
       safe(cfg.name + ' ground', buildGround);
       safe(cfg.name + ' build', function () { cfg.build(K); });
+      // v41: once the Falling Star has gone home, it shines in the sky over every outdoor road map at night
+      if (!cfg.indoors) safe('newstar', function () {
+        var SH = GW.StarHome; if (!SH || !SH.starCanvas) return;
+        var key = 'rt-newstar'; if (!S.scene.textures.exists(key)) S.scene.textures.addCanvas(key, SH.starCanvas(10));
+        S.newStar = reg(S.scene.add.image(BOUNDS.x + BOUNDS.w * 0.68, BOUNDS.y + 70, key).setScale(2).setDepth(-1055).setVisible(false));
+      });
       safe('input', installInput);
       setVisibleAll(false);
     }
@@ -607,7 +617,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {
@@ -663,6 +673,7 @@
         if (!S.lastSeason || time - S.lastSeason > 1000) { S.lastSeason = time; applySeason(); }
         if (cfg.ambient) cfg.ambient(K, time);
         cfg.tick(K, dt, time);
+        if (S.newStar) { var SH = GW.StarHome, on = !!(SH && SH.done && SH.done() && SH.night && SH.night(S.t)); S.newStar.setVisible(on && S.active).setAlpha(0.8 + 0.2 * Math.sin(time * 0.003)); }
         for (var i = S.puffs.length - 1; i >= 0; i--) { var pf = S.puffs[i]; pf.life -= dt; pf.t.setPosition(pf.x + Math.sin(pf.life * 0.004) * 4, pf.y - (2400 - pf.life) * 0.02).setAlpha(Math.max(0, pf.life / 2400)); if (pf.life <= 0) { safe('zz', function () { pf.t.destroy(); }); S.puffs.splice(i, 1); } }
       });
     };

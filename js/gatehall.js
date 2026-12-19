@@ -44,8 +44,8 @@
     name: 'GateHall', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'gh', amb: 'north', snow: 0, rumour: 'gatehall-theories',
     BOUNDS: { x: OX - 700, y: -560, w: 1560, h: 1340 },
     title: 'The Gate Hall', role: 'The Road North, Day 4: the hold', blurb: 'Inside the mountain. Lanterns, statues, a lake that glows, and a great many opinions.',
-    start: { door: [1.4, 14.2], south: [1.4, 14.2], east: [1.4, 14.2], north: [12.2, 2.4], deeps: [12.2, 2.6] },
-    tints: {},
+    start: { door: [1.4, 14.2], south: [1.4, 14.2], east: [1.4, 14.2], north: [12.2, 2.4], deeps: [12.2, 2.6], cart: [6.2, 17.2] },
+    tints: {}, indoors: true,
     lift: function (K, gx, gy) { return onJetty(gx, gy) ? 4 : inLake(gx, gy) ? -6 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
     onEnter: function () { }, onLeave: function () { }
   });
@@ -145,6 +145,12 @@
     } });
     var dp = K.iso(L.door[0], L.door[1]);
     K.zone('door-out', dp.x - 30, dp.y - 80, 90, 120, { label: 'The great door · back down the Corkscrew', pri: 4, act: function (z) { K.zsay(z, 'Out through the little door in the great door, into the wind and the light, and all the way down the Corkscrew.'); RT.hopTo('GateHall', 'Corkscrew', 'GateHall>Corkscrew', 'lift'); } });
+    // v41: the goat-cart down the mountain (once you have been to the Star Chamber)
+    S.cart = K.creature('goatcart', HA.goatCart(), 7.4, 18.6); S.cart.zh = 30;
+    S.cart.zone = K.zone('cart', 0, 0, 140, 50, { label: 'The goat-cart · down the mountain', pri: 6, act: function (z) {
+      K.zsay(z, 'The three Hat Goats, harnessed to a little cart, waiting by the door. You climb in. Out through the great door and down the mountain you go, the Corkscrew in one long rattling slide, all the way to Applecross Hill.'); RT.hopTo('GateHall', 'Orchard', 'Hold>Orchard', 'north');
+    } });
+    K.place(S.cart, 7.4, 18.6);
     K.put('waystone', HA.waystone(), L.way[0], L.way[1]);
     var wp = K.iso(L.way[0], L.way[1]);
     K.zone('waystone', wp.x, wp.y - 36, 50, 60, { label: 'The waystone · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'A carved waystone. Its runes say: "GRIFFINWOOD: DOWN. ALL THE WAY DOWN. MIND THE ROCKS." You set off home.'); K.home(); } });
@@ -216,6 +222,7 @@
     var cp = K.iso(L.chand[0], L.chand[1]);
     S.moths.forEach(function (m, j) { var k = time * 0.0022 + j * 1.05; m.setPosition(cp.x + Math.cos(k) * 70, cp.y - 256 + Math.sin(k) * 14 + Math.sin(k * 3) * 4).setTexture(S.mothKeys[Math.floor(time / 90 + j) % 2]); });
     S.ropeImg.setVisible(!(hold().deepsOpen && hold().deepsOpen()));
+    var cv = !!(hold().visited && hold().visited()); S.cart.img.setVisible(cv); S.cart.zone.off = !cv;
   }
   function ambient(K) { var S = K.S, t = tm(S.t), night = !win(t, 0.24, 0.78); S.wash.setTint(night ? 0x1a1430 : 0x2a1e18).setAlpha(night ? 0.22 : 0.12).setBlendMode(0); }
   function list(K) {

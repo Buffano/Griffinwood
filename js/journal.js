@@ -279,6 +279,15 @@
     'salamander-nap': { t: 'Fast Asleep', r: ['Something warm sleeps in the forge hall.', 'Look in the coals.'] },
     'cart-names': { t: 'Gone in Hats', r: ['Every cart in the depot has a name.', 'Read them all, twice.'] },
     'hundred-bowls': { t: 'Ninety-Nine and One', r: ['Lunch for a hundred, in the miners\' kitchen.', 'Count the bowls.'] },
+    'flue-permission': { t: 'Quietly', r: ['A disused stair in the Deeps goes up.', 'Work out what the veins, the bucket and the song mean, then try the stair.'] },
+    'star-home': { t: 'Goodnight, Little Light', r: ['Something small and gold sleeps at the top of the mountain.', 'Find every clue, then wake it gently on a clear night.'] },
+    'watch-rota': { t: 'Allowed', r: ['Somebody always sits with the star.', 'Read the whole watch rota.'] },
+    'warm-bowl': { t: 'A Very Small Amount', r: ['Something tiny and golden sits beside the nest.', 'Look at it.'] },
+    'oldest-chart': { t: 'The Gap in the Sky', r: ['A brass telescope at the top of the world.', 'Look through it after dark.'] },
+    'watch-log': { t: 'Slept Well', r: ['The watchers write down every night.', 'Read the logbook to the newest entry.'] },
+    'new-star': { t: 'It Knows You', r: ['Something new shines over Griffinwood.', 'Look up at night, once it has gone home.'] },
+    'star-visit': { t: 'A Visitor', r: ['Now and then, something drifts over the village at night.', 'Catch it, one night in seven.'] },
+    'forty-goats': { t: 'Forty!', r: ['A shepherd has never once finished his count.', 'Help the star home, then let the goats come home too.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -548,6 +557,15 @@
     { id: 'salamander-nap', room: 'deeps-forge', label: 'The salamander asleep in the coals.' },
     { id: 'cart-names', room: 'deeps-depot', label: 'Carts GONE IN HATS.' },
     { id: 'hundred-bowls', room: 'deeps-kitchen', label: 'Ninety-nine bowls and a tiny gold one.' },
+    { id: 'flue-permission', room: 'deeps', label: 'Ingrid let you up the Old Flue. Quietly.' },
+    { id: 'star-home', room: 'star', label: 'The Falling Star went home.' },
+    { id: 'watch-rota', room: 'star', label: 'Tumble (if allowed). ALLOWED.' },
+    { id: 'warm-bowl', room: 'star', label: 'A very small amount of stew.' },
+    { id: 'oldest-chart', room: 'star-observatory', label: 'The gap in the sky.' },
+    { id: 'watch-log', room: 'star-watch', label: '"Slept well. Snored a bit."' },
+    { id: 'new-star', room: 'village', label: 'The new star over Griffinwood.' },
+    { id: 'star-visit', room: 'village', label: 'A visit from a small warm light.' },
+    { id: 'forty-goats', room: 'bellmeadow', label: 'Forty goats! Even the hats.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -672,6 +690,9 @@
     { id: 'forge-salamander', r: 'Rare \u00b7 The Forge Deeps', g: 'north', n: 'Forge-Salamander', l: 'A small lizard the colour of a coal, who sleeps in the forge\'s warmest bed and sighs little puffs of smoke. Has been sleeping better than ever since the star came.' },
     { id: 'ember-beetle', r: 'Common \u00b7 The Forge Deeps', g: 'north', n: 'Ember Beetle', l: 'A beetle that glows exactly like a coal and lands on anything warm. Lines up on the forge step at the end of the day.' },
     { id: 'crystal-snail', r: 'Uncommon \u00b7 The Forge Deeps', g: 'north', n: 'Crystal Snail', l: 'Carries a chip of blue crystal for a shell and leaves a glowing trail up the veins. In no hurry whatsoever.' },
+    { id: 'sleep-sparks', r: 'Rare \u00b7 The Star Chamber', g: 'north', n: 'Sleep-Sparks', l: 'Tiny gold motes that a sleeping star breathes out, one with every breath. They drift up, glow for a moment, and fade, like a yawn you can see.' },
+    { id: 'summit-finch', r: 'Uncommon \u00b7 The Star Chamber', g: 'north', n: 'Summit Finch', l: 'Lives on the windowsills at the top of the world and puffs itself into a perfect round ball against the cold. Likes to look in at warm things.' },
+    { id: 'glass-wing-moth', r: 'Uncommon \u00b7 The Star Chamber', g: 'north', n: 'Glass-Wing Moth', l: 'A moth with wings like little window panes. Loves lanterns. Loves stars far, far more.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1264,6 +1285,18 @@
   ICONS['forge-salamander'] = paint16(function (a) { a.rect(3, 8, 9, 3, 'i'); a.rect(11, 7, 3, 3, 'i'); a.px(13, 7, 'k'); a.rect(1, 9, 2, 1, 'i'); a.px(5, 11, 'O'); a.px(9, 11, 'O'); });
   ICONS['ember-beetle'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'k'); a.blob(8, 8, 4, 3, 'O'); a.px(8, 6, 'Y'); a.px(4, 11, 'N'); a.px(12, 11, 'N'); });
   ICONS['crystal-snail'] = paint16(function (a) { a.blob(9, 7, 4, 4, 'u'); a.px(9, 7, 'm'); a.rect(2, 11, 11, 2, 'g'); a.rect(2, 8, 1, 3, 'g'); });
+  ICONS['flue-permission'] = paint16(function (a) { for (var i = 0; i < 6; i++) a.rect(4 + i, 13 - i * 2, 7, 1, 'g'); a.blob(12, 2, 2, 2, 'Y'); a.rect(1, 12, 3, 3, 'G'); a.px(2, 11, 'O'); });
+  ICONS['star-home'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'P'); a.blob(8, 7, 3, 3, 'y'); a.px(8, 7, 'Y'); a.px(3, 3, 'w'); a.px(13, 4, 'w'); a.px(4, 12, 'w'); a.px(12, 13, 'w'); });
+  ICONS['watch-rota'] = paint16(function (a) { a.rect(2, 1, 12, 14, 'w'); for (var i = 0; i < 5; i++) a.rect(3, 3 + i * 2, 8, 1, 'k'); a.rect(3, 13, 9, 1, 'b'); });
+  ICONS['warm-bowl'] = paint16(function (a) { a.blob(8, 10, 5, 2, 'y'); a.rect(4, 9, 8, 1, 'Y'); a.px(7, 6, 'g'); a.px(9, 5, 'g'); });
+  ICONS['oldest-chart'] = paint16(function (a) { a.rect(1, 1, 14, 14, 'E'); for (var i = 0; i < 10; i++) a.px(2 + (i * 5) % 12, 2 + (i * 7) % 12, 'k'); a.blob(9, 8, 2, 2, 'r'); a.px(9, 8, 'E'); });
+  ICONS['watch-log'] = paint16(function (a) { a.rect(2, 3, 12, 10, 'w'); a.line(8, 3, 8, 12, 'k'); a.rect(3, 6, 4, 1, 'k'); a.rect(9, 6, 4, 1, 'k'); a.px(11, 10, 'y'); a.px(5, 10, 'k'); });
+  ICONS['new-star'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'B'); a.px(8, 5, 'Y'); a.rect(7, 6, 3, 1, 'y'); a.px(8, 7, 'y'); a.rect(1, 13, 14, 3, 'G'); a.rect(5, 10, 2, 3, 'G'); a.rect(10, 11, 2, 2, 'G'); });
+  ICONS['star-visit'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'P'); a.blob(9, 6, 2, 2, 'y'); a.px(9, 6, 'Y'); a.rect(2, 11, 4, 5, 'G'); a.rect(10, 10, 4, 6, 'G'); a.px(3, 9, 'G'); a.px(11, 8, 'G'); });
+  ICONS['forty-goats'] = paint16(function (a) { for (var i = 0; i < 4; i++) a.blob(3 + i * 3, 10 + (i % 2), 2, 2, 'w'); a.px(4, 12, 'y'); a.px(10, 12, 'y'); a.rect(2, 6, 3, 2, 'v'); a.rect(11, 6, 3, 2, 'y'); a.px(8, 2, 'Y'); });
+  ICONS['sleep-sparks'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'k'); a.px(4, 4, 'Y'); a.px(10, 3, 'y'); a.px(7, 8, 'Y'); a.px(12, 9, 'y'); a.px(5, 12, 'y'); a.rect(6, 8, 3, 1, 'y'); a.rect(7, 7, 1, 3, 'y'); });
+  ICONS['summit-finch'] = paint16(function (a) { a.blob(8, 9, 5, 4, 'l'); a.blob(8, 7, 3, 2, 'E'); a.px(9, 6, 'k'); a.rect(11, 7, 2, 1, 'y'); a.rect(1, 13, 14, 2, 'w'); });
+  ICONS['glass-wing-moth'] = paint16(function (a) { a.rect(7, 5, 2, 7, 'y'); a.rect(2, 4, 5, 5, 'c'); a.rect(9, 4, 5, 5, 'c'); a.px(4, 6, 'w'); a.px(11, 6, 'w'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
@@ -1604,6 +1637,7 @@
     { id: 'corkscrew-door', t: 'The Door in the Cliff', h: 'Heard at the foot of the Corkscrew.', l: 'At the top of the switchbacks is a door carved in the rock, big enough for a ship. A dwarf stands by it, arms folded, saying "not today". Nobody knows what day it would be.' },
     { id: 'gatehall-theories', t: 'Every Dwarf Has a Theory', h: 'Heard in the Gate Hall of the hold.', l: 'Ask any dwarf in the hold about the star and they will tell you it never happened. Then they will tell you their theory. Then they will argue with yours.' },
     { id: 'deeps-forge', t: 'The Fires That Stay Warm', h: 'Heard in the Forge Deeps.', l: 'Down in the Deeps, the forges burn warmer than they should, and at night they burn blue, and nobody feeds them. The forge-master says it is nonsense. The forge-master goes to bed very late.' },
+    { id: 'star-chamber', t: 'The Top of the World', h: 'Heard at the very top of the hold.', l: 'At the very top of the mountain there is a round room with a door in the ceiling, made long ago for exactly one reason. The dwarves will tell you it has never been opened. Then they will look away.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -1632,7 +1666,7 @@
       L.map(function (c) {
         if (c.found) return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(c.t) + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
         return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.open ? c.h : 'Somewhere further up the road north.') + '</p></div></div>';
-      }).join('') + '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The dwarves are, of course, saying nothing. Gruffly.</p>';
+      }).join('') + ((GW.StarHome && GW.StarHome.done && GW.StarHome.done()) ? '<p class="gwj-note"><b>Solved.</b> It fell asleep on its way home, and the mountain kept it warm. Look up, any clear night.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The dwarves are, of course, saying nothing. Gruffly.</p>');
   }
   function pageHTML(p, i, side) {
     var inner = p.kind === 'star' ? starHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :

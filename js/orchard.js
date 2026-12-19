@@ -255,6 +255,13 @@
     var sp = iso(F.gx + F.stile, F.gy); zone('stile', sp.x, sp.y - 14, 60, 44, { label: 'The north stile · the Road North', pri: 5, act: function (z) {      // v37: over the stile to Mossback Rise
       var RT = GW.RoadTrip;
       try { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); } catch (e) { /* built already */ }
+      var H = GW.Hold;
+      if (RT && H && H.visited && H.visited() && H.choice && GW.GateHall) {       // v41: the goat-cart can take you straight back up to the hold
+        H.choice('\u2605 THE ROAD NORTH', 'Over the stile, a little cart is waiting, with three goats in hats. "The lake," says a sign, pointing up the road, "or the hold?" says another, pointing at the goats.', [
+          ['The lake (Mossback Rise)', function () { if (RT.hopTo('Orchard', 'Mossback', 'Orchard>Mossback', 'orchard')) zsay(z, 'Over the stile and up the road to the pines.'); }],
+          ['The hold (by goat-cart)', function () { if (RT.hopTo('Orchard', 'GateHall', 'Orchard>GateHall', 'cart')) zsay(z, 'Into the goat-cart. Up the mountain you go, very fast, a great deal of bleating.'); }]
+        ]); return;
+      }
       if (RT && GW.Mossback && GW.Mossback.ready && GW.Mossback.ready() && RT.hopTo('Orchard', 'Mossback', 'Orchard>Mossback', 'orchard')) { zsay(z, 'Over the stile. A new sign on the far side: "NORTH. MIND THE GOATS."'); return; }
       zsay(z, cyc(['A wooden stile over the orchard fence. The top step is worn smooth by a hundred years of "upsy-daisy".', 'Someone has carved on it: "SHEEP: NO. HARES: FINE. CROWS: WE KNOW WHAT YOU DID."'], S.stileN || (S.stileN = { n: 0 })));
     } });

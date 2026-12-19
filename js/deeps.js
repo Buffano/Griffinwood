@@ -31,14 +31,15 @@
   function inHouse(gx, gy, pad) { pad = pad || 0; return [[L.forge, 3.4, 2.6], [L.kitchen, 1.9, 1.6], [L.depot, 1.9, 1.6]].some(function (b) { return gx > b[0].gx - pad && gx < b[0].gx + b[1] + pad && gy > b[0].gy - pad && gy < b[0].gy + b[2] + pad; }); }
   function shiftOn(t) { return win(t, 0.24, 0.84); }
   function blueFire(t) { return !win(t, 0.22, 0.86); }
-  function ingridNight(t) { return win(t, 0.88, 0.96); }
+  function ingridNight(t) { var H = GW.StarHome; if (H && H.done && H.done()) return false; return win(t, 0.88, 0.96); }        // v41: no coal trips once the star has gone home
+  function ingridWatch(t) { var H = GW.StarHome; return !!(H && H.watcher && !(H.done && H.done()) && H.watcher(H.dayIndex ? H.dayIndex() : 0, 0.9) === 'ingrid'); }   // her watch night: up the flue, and she stays
 
   var DP = GW.Deeps = RT.kit({
     name: 'Deeps', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'dp', amb: 'north', snow: 0, rumour: 'deeps-forge',
     BOUNDS: { x: OX - 640, y: -560, w: 1520, h: 1340 },
     title: 'The Forge Deeps', role: 'The Road North, Day 5: the hold', blurb: 'Forges, rail carts and humming crystal. Everything here is warmer than it should be.',
-    start: { stair: [1.6, 12.0], south: [1.6, 12.0], east: [1.6, 12.0], north: [20.0, 2.0] },
-    tints: {},
+    start: { stair: [1.6, 12.0], south: [1.6, 12.0], east: [1.6, 12.0], north: [19.6, 2.2] },
+    tints: {}, indoors: true,
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
     onEnter: function () { }, onLeave: function () { }
   });
@@ -108,7 +109,15 @@
     // the Old Flue: a narrow stair going up, DISUSED, very clean
     K.put('fluesign', HA.flueSign(), L.flueSign[0], L.flueSign[1]);
     var flp = K.iso(L.flue[0], L.flue[1]);
-    K.zone('flue', flp.x, flp.y - 90, 70, 120, { label: 'The Old Flue (disused)', pri: 4, lines: ['A narrow stair, cut into the rock, going UP into the dark. A sign: "OLD FLUE. DISUSED. DO NOT USE. NOTHING UP HERE." The steps are swept. The handrail is polished. There is a very faint warm light, far above, and a smell of coal.', 'The Old Flue. Disused. So disused that someone has left a doormat at the bottom, and wiped their feet on it, recently. The steps go up, and up, toward the top of the mountain.'] });
+    K.zone('flue', flp.x, flp.y - 90, 70, 120, { label: 'The Old Flue', pri: 4, act: function (z) {
+      var H = GW.Hold || {};
+      if (H.summitOpen && H.summitOpen()) { K.zsay(z, 'Up the Old Flue, a thousand more steps, and it gets warmer with every one.'); RT.hopTo('Deeps', 'Star', 'Deeps>Star', 'flue'); return; }
+      if (H.canClimb && H.canClimb()) {
+        K.zsay(z, 'You put your foot on the first step of the Old Flue, and a voice behind you says, "...You\'ve worked it out, haven\'t you." Ingrid Coalbright, with her bucket. A long sigh. "The veins. The bucket. The song." Another sigh. "Fine. Up you go. Quietly." She looks up the stair, and her eyebrows go soft. "It\'s sleeping."');
+        if (H.openSummit) H.openSummit(); K.egg('flue-permission'); return;
+      }
+      K.zsay(z, ['A narrow stair, cut into the rock, going UP into the dark. A sign: "OLD FLUE. DISUSED. DO NOT USE. NOTHING UP HERE." The steps are swept. The handrail is polished. There is a very faint warm light, far above, and a smell of coal.', 'The Old Flue. Disused. So disused that someone has left a doormat at the bottom, and wiped their feet on it, recently. The steps go up, and up, toward the top of the mountain.'][(S.flueN = ((S.flueN || 0) + 1)) % 2]);
+    } });
     // the crystal veins: they hum (clue humming-veins; tap three times and they hum a tune back: egg crystal-echo)
     L.crystals.forEach(function (cr) { K.put('crys' + cr[2], HA.crystals(cr[2]), cr[0], cr[1]); var g = K.iso(cr[0], cr[1]); K.glow(g.x, g.y - 20, 50, 40, cr[2] ? '106,216,232' : '224,188,84'); });
     var vp = K.iso(23.6, 3.6);
@@ -175,7 +184,7 @@
     if (on) { K.place(I, L.ingrid[0], L.ingrid[1]); I.img.setVisible(true).setTexture(I.keys.idle[Math.floor(time / 900) % 2]); I.act = 'At the great forge, hammering (and grumbling about the star)'; }
     else if (ni) {
       var k3 = (t - 0.88) / 0.08, leg = k3 < 0.4 ? k3 / 0.4 : k3 < 0.6 ? 1 : 1 - (k3 - 0.6) / 0.4, pp = pathPos(L.night, leg);
-      K.place(I, pp[0], pp[1]); var up = k3 >= 0.4 && k3 < 0.6; I.img.setVisible(!up).setTexture(I.keys.walk[Math.floor(time / 220) % 2]).setFlipX(k3 >= 0.6);
+      K.place(I, pp[0], pp[1]); var up = (k3 >= 0.4 && k3 < 0.6) || (k3 >= 0.4 && ingridWatch(t)); I.img.setVisible(!up).setTexture(I.keys.walk[Math.floor(time / 220) % 2]).setFlipX(k3 >= 0.6);
       bk = !up && k3 < 0.4; I.act = k3 < 0.4 ? 'Crossing the cavern with a bucket of warm coals, toward the Old Flue' : up ? 'Up the Old Flue (it is disused)' : 'Coming back from the Old Flue with an empty bucket, smiling';
       S.bucket.setTexture(K.tex('dp-bucket', GW.HoldArt.bucket().c));
     } else { I.img.setVisible(false); I.act = 'Asleep'; }
