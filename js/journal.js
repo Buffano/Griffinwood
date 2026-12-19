@@ -238,7 +238,7 @@
     'portrait-cloud': { t: 'A Wandering Cloud', r: ['Nine Duchesses, nine little clouds. Or are there?', 'Keep looking along the gallery wall.'] },
     'sock-ledger': { t: 'Four Hundred Pairs', r: ['On the Duchess\'s desk, the household accounts.', 'What does a cannon need?'] },
     'telescope-pier': { t: 'The Other Hat', r: ['Upstairs at the Crown, something brass points at the sea.', 'Look through it. Look for home.'] },
-    'statue-wink': { t: 'Under the Water', r: ['In the Sunken Ward, an old face looks up from the canal.', 'Look at it more than once.'] },
+    'sunken-wink': { t: 'Under the Water', r: ['In the Sunken Ward, an old face looks up from the canal.', 'Look at it more than once.'] },
     'door-on-water': { t: 'Please Knock', r: ['Some front doors in the Ward open straight onto the water.', 'Knock. Somebody likes it.'] },
     'passage-under': { t: 'Lost and Found', r: ['The little stone bridge in the Ward hides something underneath.', 'Look under it.'] },
     'diver-wave': { t: 'A Wave from Below', r: ['Somebody polishes the lights under the water.', 'Follow her bubbles. Patiently.'] },
@@ -516,7 +516,7 @@
     { id: 'portrait-cloud', room: 'crown-gallery', label: 'A painted cloud that wanders from portrait to portrait.' },
     { id: 'sock-ledger', room: 'crown-study', label: 'The accounts: "SOCKS (FOR CANNON): 400 PAIRS."' },
     { id: 'telescope-pier', room: 'crown-balcony', label: 'Her other hat, on a bollard at Griffinwood pier, through the telescope.' },
-    { id: 'statue-wink', room: 'sunken', label: 'The stone face under the water, winking.' },
+    { id: 'sunken-wink', room: 'sunken', label: 'The stone face under the water, winking.' },
     { id: 'door-on-water', room: 'sunken', label: 'Mrs Pennywhistle, rowing out of her front door to say hello.' },
     { id: 'passage-under', room: 'sunken', label: 'The shop of LOST UMBRELLAS, under the little bridge.' },
     { id: 'diver-wave', room: 'sunken', label: 'Marigold\'s bubbles, rising in the shape of a wave.' },
@@ -685,7 +685,7 @@
     { id: 'falls-otter', r: 'Uncommon \u00b7 The Corkscrew', g: 'north', n: 'Falls Otter', l: 'Comes down the waterfall on its back, paws folded, the whole height of the cliff. Then climbs all the way back up to do it again.' },
     { id: 'crag-lizard', r: 'Common \u00b7 The Corkscrew', g: 'north', n: 'Crag Lizard', l: 'Suns itself on warm rocks and slowly turns the colour of whatever rock it is on. Always a little behind.' },
     { id: 'glowfish', r: 'Uncommon \u00b7 The Gate Hall', g: 'north', n: 'Glowfish', l: 'Small fish of the hold\'s underground lake that glow softly in the dark. Always blue, every dwarf will tell you. Gold, since the night of the star.' },
-    { id: 'lantern-moth', r: 'Common \u00b7 The Gate Hall', g: 'north', n: 'Lantern Moth', l: 'Pale moths that love lanterns, and live in a hall that is nothing but lanterns. They are very tired and very, very happy.' },
+    { id: 'hall-moth', r: 'Common \u00b7 The Gate Hall', g: 'north', n: 'Hall Moth', l: 'Pale moths that love lanterns, and live in a hall that is nothing but lanterns. They are very tired and very, very happy.' },
     { id: 'cave-cricket', r: 'Common \u00b7 The Gate Hall', g: 'north', n: 'Cave Cricket', l: 'Chirps in perfect time with the forge hammers far below. Nobody taught it. It just likes the beat.' },
     { id: 'forge-salamander', r: 'Rare \u00b7 The Forge Deeps', g: 'north', n: 'Forge-Salamander', l: 'A small lizard the colour of a coal, who sleeps in the forge\'s warmest bed and sighs little puffs of smoke. Has been sleeping better than ever since the star came.' },
     { id: 'ember-beetle', r: 'Common \u00b7 The Forge Deeps', g: 'north', n: 'Ember Beetle', l: 'A beetle that glows exactly like a coal and lands on anything warm. Lines up on the forge step at the end of the day.' },
@@ -1226,7 +1226,7 @@
   ICONS['drizzle-peacock'] = paint16(function (a) { for (var i = 0; i < 5; i++) { a.line(8, 12, 2 + i * 3, 2, 'b'); a.px(2 + i * 3, 2, 'w'); } a.blob(9, 12, 2, 2, 'B'); a.px(11, 9, 'B'); a.px(12, 9, 'o'); });
   ICONS['moat-newt'] = paint16(function (a) { a.rect(7, 3, 2, 9, 'o'); a.rect(6, 2, 4, 2, 'o'); a.px(6, 2, 'k'); a.px(9, 2, 'k'); a.px(5, 6, 'o'); a.px(10, 6, 'o'); a.px(5, 10, 'o'); a.px(10, 10, 'o'); a.px(8, 13, 'o'); });
   ICONS['telescope-pier'] = paint16(function (a) { a.line(2, 12, 11, 4, 'y'); a.line(3, 12, 12, 4, 'o'); a.rect(11, 2, 3, 3, 'b'); a.line(6, 9, 4, 15, 'k'); a.line(6, 9, 9, 15, 'k'); a.blob(12, 12, 3, 1, 'v'); });
-  ICONS['statue-wink'] = paint16(function (a) { a.blob(8, 8, 6, 7, 'S'); a.rect(4, 6, 3, 1, 'k'); a.px(10, 6, 'k'); a.px(11, 6, 'k'); a.line(5, 11, 11, 11, 'k'); a.px(4, 10, 'k'); a.px(12, 10, 'k'); a.rect(1, 14, 14, 1, 'b'); });
+  ICONS['sunken-wink'] = paint16(function (a) { a.blob(8, 8, 6, 7, 'S'); a.rect(4, 6, 3, 1, 'k'); a.px(10, 6, 'k'); a.px(11, 6, 'k'); a.line(5, 11, 11, 11, 'k'); a.px(4, 10, 'k'); a.px(12, 10, 'k'); a.rect(1, 14, 14, 1, 'b'); });
   ICONS['door-on-water'] = paint16(function (a) { a.rect(4, 1, 8, 10, 'E'); a.rect(5, 2, 6, 9, 'R'); a.px(9, 6, 'y'); a.rect(0, 11, 16, 5, 'b'); a.blob(8, 12, 3, 1, 'E'); });
   ICONS['passage-under'] = paint16(function (a) { a.rect(1, 3, 14, 3, 'S'); a.rect(1, 6, 3, 8, 'S'); a.rect(12, 6, 3, 8, 'S'); a.line(6, 8, 6, 12, 'v'); a.blob(6, 8, 2, 1, 'v'); a.line(10, 8, 10, 12, 'v'); a.blob(10, 8, 2, 1, 'P'); a.rect(1, 14, 14, 2, 'b'); });
   ICONS['diver-wave'] = paint16(function (a) { a.rect(0, 9, 16, 7, 'b'); a.blob(4, 4, 1, 1, 'w'); a.blob(7, 2, 1, 1, 'w'); a.blob(10, 4, 1, 1, 'w'); a.blob(13, 2, 1, 1, 'w'); a.blob(8, 12, 2, 2, 'y'); });
@@ -1272,7 +1272,7 @@
   ICONS['forty-years'] = paint16(function (a) { a.rect(1, 2, 14, 11, 'k'); a.rect(8, 3, 1, 9, 'w'); for (var i = 0; i < 8; i++) { a.px(2 + (i % 3) * 2, 4 + Math.floor(i / 3) * 2, 'w'); a.px(10 + (i % 3) * 2, 4 + Math.floor(i / 3) * 2, 'w'); } });
   ICONS['lantern-mark'] = paint16(function (a) { a.rect(5, 4, 6, 9, 'y'); a.rect(6, 5, 4, 6, 'Y'); a.rect(4, 3, 8, 1, 'o'); a.px(8, 14, 'y'); a.px(7, 15, 'y'); a.px(9, 15, 'y'); });
   ICONS['glowfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'k'); a.blob(8, 8, 4, 2, 'y'); a.rect(2, 7, 2, 3, 'y'); a.rect(6, 8, 4, 1, 'Y'); a.px(11, 7, 'k'); });
-  ICONS['lantern-moth'] = paint16(function (a) { a.rect(7, 5, 2, 6, 'n'); a.rect(2, 4, 5, 4, 'E'); a.rect(9, 4, 5, 4, 'E'); a.px(8, 13, 'y'); });
+  ICONS['hall-moth'] = paint16(function (a) { a.rect(7, 5, 2, 6, 'n'); a.rect(2, 4, 5, 4, 'E'); a.rect(9, 4, 5, 4, 'E'); a.px(8, 13, 'y'); });
   ICONS['cave-cricket'] = paint16(function (a) { a.rect(4, 7, 7, 3, 'n'); a.px(11, 7, 'k'); a.rect(2, 4, 1, 5, 'n'); a.rect(12, 4, 1, 4, 'N'); a.px(5, 10, 'N'); a.px(9, 10, 'N'); });
   ICONS['they-agreed'] = paint16(function (a) { a.rect(2, 4, 4, 3, 'g'); a.rect(2, 7, 4, 6, 'b'); a.rect(10, 4, 4, 3, 'y'); a.rect(10, 7, 4, 6, 'r'); a.rect(6, 9, 4, 1, 'w'); a.px(8, 2, 'Y'); });
   ICONS['cart-loop'] = paint16(function (a) { for (var i = 0; i < 24; i++) { var an = i / 24 * Math.PI * 2; a.px(8 + Math.round(Math.cos(an) * 6), 8 + Math.round(Math.sin(an) * 4), 'g'); } a.rect(5, 2, 6, 3, 'G'); a.px(6, 5, 'k'); a.px(10, 5, 'k'); });
@@ -1452,6 +1452,22 @@
     '  .gwj-entry{padding:5px 4px 6px;gap:8px}.gwj-entry .gwj-frame{width:38px;height:38px;padding:3px}.gwj-entry .gwj-ico{width:28px;height:28px}',
     '  .gwj-text{font-size:12px}.gwj-title{font-size:13px}.gwj-grid{gap:4px;width:min(100%,190px)}.gwj-seal{width:56px;height:56px;margin:8px auto}',
     '  .gwj-x{top:-6px;right:-6px;width:32px;height:32px}.gwj-nav{bottom:5px}}',
+    '#gwj-shelf{pointer-events:auto;display:inline-flex;align-items:flex-end;gap:2px;padding:2px 3px 0;margin:-2px 4px -2px 0;border-bottom:3px solid #6e4828;vertical-align:middle;position:relative}',
+    '#gwj-shelf:after{content:"";position:absolute;left:-2px;right:-2px;bottom:-6px;height:3px;background:#3a2414;border-radius:0 0 2px 2px}',
+    '.gwj-spine{position:relative;width:15px;height:34px;padding:0;border:0;border-radius:2px 2px 0 0;background:var(--sc);cursor:pointer;box-shadow:inset -3px 0 0 rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.15)}',
+    '.gwj-spine:nth-child(2n){height:31px} .gwj-spine:nth-child(3n){height:36px}',
+    '.gwj-spine i{position:absolute;left:2px;right:3px;top:6px;height:2px;background:var(--sb);box-shadow:0 14px 0 var(--sb)}',
+    '.gwj-spine:hover,.gwj-spine.gwj-cur{transform:translateY(-3px)} .gwj-spine:focus-visible{outline:2px solid #f7f1e3;outline-offset:1px}',
+    '.gwj-spine.gwj-full:before{content:"";position:absolute;left:4px;top:15px;width:6px;height:6px;border-radius:50%;background:#e8b84a;box-shadow:0 0 0 1px #2b2140}',
+    '.gwj-spine .gwj-dot{display:none;position:absolute;top:-6px;right:-4px;width:9px;height:9px;border-radius:50%;background:#d6453d;border:2px solid #2b2140}',
+    '.gwj-spine.gwj-has-new .gwj-dot{display:block;animation:gwjpulse 1.4s ease-in-out infinite}',
+    '@keyframes gwjpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}',
+    '.gwj-step{margin:8px 2px 10px;padding:8px 10px;border:1px dashed #b08a4a;border-radius:6px;background:rgba(232,184,74,.1);text-align:left}',
+    '.gwj-step-t{font:bold 12px Georgia,serif;color:#8e2430;letter-spacing:.5px;margin-bottom:3px}',
+    '.gwj-step .gwj-text{margin:0 0 4px}',
+    '.gwj-librow{display:flex;align-items:center;gap:8px;width:100%;margin:5px 0;padding:6px 8px;border:1px solid #c9bfae;border-radius:6px;background:rgba(255,255,255,.35);cursor:pointer;font:14px Georgia,serif;color:#2b2140;text-align:left}',
+    '.gwj-librow:hover{background:rgba(232,184,74,.2)} .gwj-libspine{width:10px;height:26px;border-radius:2px;border-top:3px solid;border-bottom:3px solid;flex:none}',
+    '.gwj-libt{flex:1} .gwj-libn{font-weight:bold;color:#8e2430}',
     '@media (prefers-reduced-motion:reduce){#gwj-btn .gwj-badge,.gwj-done .gwj-ico,.gwj-laurel,.gwj-book,#gwj-overlay.gwj-open,.gwj-turn-n,.gwj-turn-p{animation:none}}',
     '@media (max-width:420px){.gwj-eglabel{display:none}}',
     '@media (max-width:600px){#gwj-btn{width:30px;height:30px;padding:2px}#gwj-btn .gwj-ico{width:22px;height:22px}.gwj-eggcard{gap:6px}}',
@@ -1471,7 +1487,35 @@
   ].join('\n');
 
   // ------------------------------------------------------------------ state
-  var S = { installed: false, eggs: [], opts: {}, found: {}, seen: {}, fresh: {}, sighted: {}, page: 0, confirm: null, open: false, btn: null, ov: null, book: null, lastFocus: null };
+  var S = { installed: false, eggs: [], opts: {}, found: {}, seen: {}, fresh: {}, sighted: {}, page: 0, confirm: null, open: false, btn: null, ov: null, book: null, lastFocus: null, bookId: 'griffinwood', pages: {} };
+
+  // ------------------------------------------------------------------ v42: the Journal Library (one book per region, and the Bestiary)
+  var BOOKS = [
+    { id: 'griffinwood', t: 'Griffinwood', sub: 'The village, the castle, the Academy,<br>and everything behind their doors', col: '#5a3a8a', band: '#e8b84a' },
+    { id: 'isles', t: 'The Isles', sub: 'Brinehaven, Rimeveil, Saltfang<br>and the Cay', col: '#2f7a6a', band: '#c9f3e2' },
+    { id: 'quay', t: 'The Quay and the Old Wood', sub: 'The Quay, the Old Wood, the sunken garden<br>and Applecross Hill', col: '#3f7a3a', band: '#e8d48a' },
+    { id: 'west', t: 'The West Road', sub: 'Thistledown Way, the Flats<br>and the Rumbleback Mesas', col: '#b0602a', band: '#f2d89a' },
+    { id: 'velmarrow', t: 'Velmarrow', sub: 'The city where it always rains,<br>on purpose', col: '#2f5aa0', band: '#a8dcf4' },
+    { id: 'north', t: 'The Road North', sub: 'From Mossback Rise to the top<br>of the mountain', col: '#4a5466', band: '#e0bc54' },
+    { id: 'beasts', t: 'The Bestiary', sub: '', col: '#7a4a2a', band: '#e6d6b4' }
+  ];
+  var BBYID = {}; BOOKS.forEach(function (b) { BBYID[b.id] = b; });
+  function pre(r, list) { for (var i = 0; i < list.length; i++) if (r === list[i] || r.indexOf(list[i] + '-') === 0) return true; return false; }
+  function regionOf(e) {
+    if (!e) return 'griffinwood';
+    if (e.isle) return 'isles';
+    var r = e.room; if (!r) return 'griffinwood';
+    if (r === 'sunken') return e.id.indexOf('garden-') === 0 ? 'quay' : 'velmarrow';   // the sunken garden (Old Wood) and the Sunken Ward share a key
+    if (r === 'north') return 'quay';                                                        // 'north' is the Quay; 'north-...' rooms are Mossback Rise
+    if (pre(r, ['rimeveil', 'rim', 'pirate', 'cay', 'hulk', 'dive', 'isle']) || r === 'lighthouse' || r === 'cottage-nan' || r === 'cottage-boat') return 'isles';
+    if (pre(r, ['quay', 'forest', 'hill', 'mill'])) return 'quay';
+    if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
+    if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
+    if (pre(r, ['mossback', 'north', 'bellmeadow', 'bell', 'corkscrew', 'cork', 'gatehall', 'hold', 'deeps', 'star'])) return 'north';
+    return 'griffinwood';
+  }
+  function bookEggs(id) { var out = []; S.eggs.forEach(function (e, idx) { if (regionOf(e) === id) out.push(idx); }); return out; }
+  function rumourRegion(r) { return r.id.indexOf('velmarrow') === 0 ? 'velmarrow' : 'north'; }
 
   function safe(fn) { try { return fn(); } catch (e) { if (window.console) console.warn('[GW.Journal]', e); return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1530,21 +1574,26 @@
 
   // Pages: intro, entry pages (outdoor then indoor, 4 per page), finale
   function buildPages() {
-    var pages = [{ kind: 'intro' }], outdoor = [], indoor = [], i, n = 1;
-    S.eggs.forEach(function (e, idx) { (e.room ? indoor : outdoor).push(idx); });
-    var roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
-    for (i = 0; i < outdoor.length; i += PER_PAGE) pages.push({ kind: 'entries', title: 'Curiosities · ' + roman[(n++ - 1) % 8], idx: outdoor.slice(i, i + PER_PAGE) });
-    var IP = indoor.length > 8 ? 5 : PER_PAGE;   // up to 10 room eggs on two pages keeps spreads aligned
-    for (i = 0, n = 1; i < indoor.length; i += IP) pages.push({ kind: 'entries', title: 'Behind Closed Doors' + (indoor.length > IP ? ' \u00b7 ' + roman[(n++ - 1) % 8] : ''), idx: indoor.slice(i, i + IP) });
-    pages.push({ kind: 'finale' });
-    if (keeper()) pages.push({ kind: 'keeper' });
-    pages.push({ kind: 'bcover' });
-    GROUPS.forEach(function (gr) { pages.push({ kind: 'beasts', title: gr[1], ids: CREATURES.filter(function (c) { return c.g === gr[0]; }).map(function (c) { return c.id; }) }); });
-    pages.push({ kind: 'rumours' });                                       // v29: rumours of places not yet reached
-    if (GW.Mystery && GW.Mystery.list) pages.push({ kind: 'mystery' });      // v32: the Velmarrow Mystery
-    if (GW.StarMystery && GW.StarMystery.list) pages.push({ kind: 'star' }); // v37: the Falling Star
+    var id = S.bookId, pages = [], i, n = 1, roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+    if (id === 'beasts') {
+      pages.push({ kind: 'bcover' });
+      GROUPS.forEach(function (gr) { pages.push({ kind: 'beasts', title: gr[1], ids: CREATURES.filter(function (c) { return c.g === gr[0]; }).map(function (c) { return c.id; }) }); });
+      return pages;
+    }
+    pages.push({ kind: 'rcover' });
+    var all = bookEggs(id), outdoor = all.filter(function (x) { return !S.eggs[x].room || regionOutdoor(S.eggs[x]); }), indoor = all.filter(function (x) { return outdoor.indexOf(x) < 0; });
+    for (i = 0; i < outdoor.length; i += PER_PAGE) pages.push({ kind: 'entries', title: 'Out and About' + (outdoor.length > PER_PAGE ? ' \u00b7 ' + roman[(n++ - 1) % 12] : ''), idx: outdoor.slice(i, i + PER_PAGE) });
+    var IP = indoor.length > 8 ? 5 : PER_PAGE;
+    for (i = 0, n = 1; i < indoor.length; i += IP) pages.push({ kind: 'entries', title: 'Behind Closed Doors' + (indoor.length > IP ? ' \u00b7 ' + roman[(n++ - 1) % 12] : ''), idx: indoor.slice(i, i + IP) });
+    if (RUMOURS.some(function (r) { return rumourRegion(r) === id; })) pages.push({ kind: 'rumours' });
+    if (id === 'velmarrow' && GW.Mystery && GW.Mystery.list) pages.push({ kind: 'mystery' });
+    if (id === 'north' && GW.StarMystery && GW.StarMystery.list) pages.push({ kind: 'star' });
+    if (id === 'griffinwood') { pages.push({ kind: 'library' }); pages.push({ kind: 'finale' }); if (keeper()) pages.push({ kind: 'keeper' }); }
     return pages;
   }
+  // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
+  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
   function pageOfKind(k) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].kind === k) return i; return 0; }
@@ -1574,6 +1623,48 @@
       '<div class="gwj-prog"><b>' + n + '</b> of ' + N + ' found</div><div class="gwj-bar" style="--n:' + N + '">' + bar + '</div>' +
       '<div class="gwj-grid gwj-egrid">' + grid + '</div>' +
       '<p class="gwj-bline"><button type="button" class="gwj-link" data-page="bcover">' + svgIcon('paw') + ' Bestiary: <b>' + ccount() + '</b> of ' + CREATURES.length + ' creatures</button></p>' +
+      (keeper() ? '<p class="gwj-bline"><button type="button" class="gwj-link gwj-gold" data-page="keeper">' + svgIcon('star') + ' Keeper of Griffinwood</button></p>' : '') + resetHTML('eggs') +
+      '<p class="gwj-note" style="margin-top:10px">Each blank line holds a riddle. Some secrets hide in plain sight, some wait for the right hour, and a few sit behind closed doors. Click anything that looks odd.</p></div>';
+  }
+  function rprog(id) { var L = bookEggs(id), n = 0; L.forEach(function (x) { if (S.found[S.eggs[x].id]) n++; }); return { n: n, N: L.length }; }
+  function nextStep(id) {
+    var c, L;
+    if (id === 'velmarrow') { try { L = GW.Mystery.list(); c = L.filter(function (x) { return !x.found && x.open; })[0]; } catch (e) { c = null; } if (c) return { kind: 'clue', t: 'The Velmarrow Mystery', h: c.h }; }
+    if (id === 'north') {
+      try { L = GW.StarMystery.list(); c = L.filter(function (x) { return !x.found && x.open; })[0]; } catch (e) { c = null; }
+      if (c) return { kind: 'clue', t: 'The Falling Star', h: c.h };
+      if (GW.StarHome && GW.StarHome.allClues && GW.StarHome.allClues() && !(GW.StarHome.done && GW.StarHome.done())) return { kind: 'clue', t: 'The Falling Star', h: 'Every clue is found. Climb to the Star Chamber on a clear night, and wake it gently.' };
+    }
+    var miss = bookEggs(id).filter(function (x) { return !S.found[S.eggs[x].id]; })[0];
+    if (miss != null) { var d = DATA[S.eggs[miss].id] || {}, r = d.r || ['A secret no one has rhymed yet.', 'Keep your eyes open.']; return { kind: 'egg', idx: miss, h: r[0] + ' ' + (r[1] || '') }; }
+    return { kind: 'done' };
+  }
+  function nextHTML(id) {
+    var x = nextStep(id);
+    if (x.kind === 'done') return '<div class="gwj-step"><div class="gwj-step-t">\u2605 Everything here is found</div><p class="gwj-text">The region thanks you.</p></div>';
+    if (x.kind === 'clue') return '<div class="gwj-step"><div class="gwj-step-t">Next step \u00b7 ' + esc(x.t) + '</div><p class="gwj-text gwj-riddle">' + esc(x.h) + '</p></div>';
+    return '<div class="gwj-step"><div class="gwj-step-t">Next step</div><p class="gwj-text gwj-riddle">' + esc(x.h) + '</p><button type="button" class="gwj-link" data-goto="' + x.idx + '">Turn to it \u25b8</button></div>';
+  }
+  function rcoverHTML() {
+    var id = S.bookId, B = BBYID[id] || BOOKS[0], pr = rprog(id), bar = '', grid = '', done = pr.n >= pr.N && pr.N > 0;
+    for (var i = 0; i < pr.N; i++) bar += '<i' + (i < pr.n ? ' class="on"' : '') + '></i>';
+    bookEggs(id).forEach(function (idx) {
+      var e = S.eggs[idx], f = !!S.found[e.id], d = DATA[e.id] || {};
+      grid += '<button class="gwj-slot' + (f ? '' : ' missing') + '" data-goto="' + idx + '" title="' + esc(f ? (d.t || e.id) : 'Not yet found') + '" aria-label="' + esc((f ? (d.t || e.id) : 'Unknown curiosity') + ', entry ' + (idx + 1)) + '">' + (f ? svgIcon(ICONS[e.id] ? e.id : 'star') : '?') + '</button>';
+    });
+    return '<div class="gwj-intro' + (done ? ' gwj-bdone' : '') + '"><h2 class="gwj-h">' + esc(B.t) + '</h2><div class="gwj-rule"></div><p class="gwj-sub">' + B.sub + '</p>' +
+      (done ? '<div class="gwj-laurel">' + svgIcon('star') + '<span>Every secret here found!</span>' + svgIcon('star') + '</div>' : '') +
+      '<div class="gwj-prog"><b>' + pr.n + '</b> of ' + pr.N + ' found here</div><div class="gwj-bar" style="--n:' + Math.max(1, pr.N) + '">' + bar + '</div>' +
+      nextHTML(id) + '<div class="gwj-grid gwj-egrid">' + grid + '</div>' +
+      (id === 'griffinwood' ? '<p class="gwj-bline"><button type="button" class="gwj-link" data-page="library">' + svgIcon('book') + ' The Library: <b>' + count() + '</b> of ' + S.eggs.length + ' in all</button></p>' : '') + '</div>';
+  }
+  function libraryHTML() {
+    var rows = BOOKS.map(function (B) {
+      var p = B.id === 'beasts' ? { n: ccount(), N: CREATURES.length } : rprog(B.id);
+      return '<button type="button" class="gwj-librow" data-book="' + B.id + '"><span class="gwj-libspine" style="background:' + B.col + ';border-color:' + B.band + '"></span><span class="gwj-libt">' + esc(B.t) + '</span><span class="gwj-libn">' + p.n + ' / ' + p.N + '</span></button>';
+    }).join('');
+    return '<div class="gwj-intro"><h2 class="gwj-h">The Library</h2><div class="gwj-rule"></div><p class="gwj-sub">Every book on the shelf,<br>and how far along each one is</p>' +
+      '<div class="gwj-prog"><b>' + count() + '</b> of ' + S.eggs.length + ' curiosities in all</div>' + rows +
       (keeper() ? '<p class="gwj-bline"><button type="button" class="gwj-link gwj-gold" data-page="keeper">' + svgIcon('star') + ' Keeper of Griffinwood</button></p>' : '') + resetHTML('eggs') +
       '<p class="gwj-note" style="margin-top:10px">Each blank line holds a riddle. Some secrets hide in plain sight, some wait for the right hour, and a few sit behind closed doors. Click anything that looks odd.</p></div>';
   }
@@ -1642,12 +1733,12 @@
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function rumoursHTML() {
-    var heard = rumoursHeard(), n = RUMOURS.filter(function (r) { return heard[r.id]; }).length;
-    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp</p>' +
-      RUMOURS.map(function (r) {
+    var heard = rumoursHeard(), RR = RUMOURS.filter(function (r) { return rumourRegion(r) === S.bookId || !BBYID[S.bookId] || S.bookId === 'griffinwood'; }), n = RR.filter(function (r) { return heard[r.id]; }).length;
+    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">' + (S.bookId === 'north' ? 'Of the mountain, the hold,<br>and a star that fell' : 'Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp') + '</p>' +
+      RR.map(function (r) {
         return heard[r.id] ? '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(r.t) + '</div><p class="gwj-text">' + esc(r.l) + '</p></div></div>'
           : '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(r.h) + '</p></div></div>';
-      }).join('') + '<p class="gwj-note">' + n + ' of ' + RUMOURS.length + ' heard. More will surely follow, along the road.</p>';
+      }).join('') + '<p class="gwj-note">' + n + ' of ' + RR.length + ' heard. More will surely follow, along the road.</p>';
   }
   // v32: the Velmarrow Mystery. Twelve clue slots (js/velmarrow-ui.js, GW.Mystery); found clues are written in, open ones show a hint,
   //   slots for districts not yet open show only a question mark.
@@ -1669,7 +1760,7 @@
       }).join('') + ((GW.StarHome && GW.StarHome.done && GW.StarHome.done()) ? '<p class="gwj-note"><b>Solved.</b> It fell asleep on its way home, and the mountain kept it warm. Look up, any clear night.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. The dwarves are, of course, saying nothing. Gruffly.</p>');
   }
   function pageHTML(p, i, side) {
-    var inner = p.kind === 'star' ? starHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
+    var inner = p.kind === 'rcover' ? rcoverHTML() : p.kind === 'library' ? libraryHTML() : p.kind === 'star' ? starHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
       p.kind === 'beasts' ? '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.ids.map(beastHTML).join('') :
       '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.idx.map(entryHTML).join('');
     return '<section class="gwj-page ' + side + (p.idx && p.idx.length > 4 ? ' gwj-dense' : '') + '"><div class="gwj-body">' + inner + '</div><div class="gwj-foot">— ' + (i + 1) + ' —</div></section>';
@@ -1688,14 +1779,21 @@
     spread.className = 'gwj-spread' + (dir > 0 ? ' gwj-turn-n' : dir < 0 ? ' gwj-turn-p' : '');
     var prev = S.book.querySelector('.gwj-prev'), next = S.book.querySelector('.gwj-next');
     prev.disabled = S.page <= 0; next.disabled = S.page + step > last;
-    S.book.querySelector('.gwj-pn').textContent = single ? ('Page ' + (S.page + 1) + ' of ' + pages.length) :
-      ('Pages ' + (S.page + 1) + (pages[S.page + 1] ? '–' + (S.page + 2) : '') + ' of ' + pages.length);
+    var bt = (BBYID[S.bookId] || BOOKS[0]).t;
+    S.book.querySelector('.gwj-pn').textContent = bt + ' \u00b7 ' + (single ? ((S.page + 1) + ' / ' + pages.length) :
+      ((S.page + 1) + (pages[S.page + 1] ? '–' + (S.page + 2) : '') + ' / ' + pages.length));
   }
   function turn(d) {
     var pages = buildPages(), step = isSingle() ? 1 : 2, np = S.page + d * step;
     if (np < 0 || np > pages.length - 1) return;
     S.page = np; S.confirm = null; sfx('page'); render(d);
   }
+  function setBook(id) {
+    if (!BBYID[id]) id = 'griffinwood';
+    S.pages[S.bookId] = S.page; S.bookId = id; S.page = S.pages[id] || 0; S.confirm = null;
+    if (S.book) { var B = BBYID[id], rb = S.book.querySelector('.gwj-ribbon'); S.book.setAttribute('data-book', id); if (rb) rb.style.background = B.col; S.ov.setAttribute('aria-label', B.t + ' (Curiosity Journal)'); }
+  }
+  function gotoBook(id, kind) { setBook(id); if (kind) S.page = pageOfKind(kind); sfx('page'); render(1); updateBadge(); }
   function gotoPage(p) { var was = S.page; S.confirm = null; S.page = p; if (!isSingle()) S.page -= S.page % 2; if (S.page !== was) { sfx('page'); render(S.page > was ? 1 : -1); } }
   function goto(idx) { var p = pageOfEgg(idx), was = S.page; S.page = p; if (!isSingle()) S.page -= S.page % 2; if (S.page !== was) { sfx('page'); render(S.page > was ? 1 : -1); } }
 
@@ -1707,15 +1805,22 @@
     });
   }
   function buildButton() {
-    var b = document.createElement('button');
-    b.id = 'gwj-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Open the Curiosity Journal'); b.title = 'Curiosity Journal';
-    b.innerHTML = svgIcon('book') + '<span class="gwj-badge">new!</span>';
+    // v42: a little shelf of seven book spines; each opens its own book
+    var b = document.createElement('div');
+    b.id = 'gwj-shelf'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'The Journal Library');
+    b.innerHTML = BOOKS.map(function (B) {
+      return '<button type="button" class="gwj-spine" data-book="' + B.id + '" aria-label="Open ' + esc(B.t) + '" title="' + esc(B.t) + '" style="--sc:' + B.col + ';--sb:' + B.band + '"><i></i><span class="gwj-dot"></span></button>';
+    }).join('');
     guard(b);
-    b.addEventListener('click', function () { api.toggle(); });
+    b.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.gwj-spine') : null; if (!t) return;
+      var id = t.getAttribute('data-book');
+      if (S.open && S.bookId === id) { api.close(); return; }
+      api.openBook(id);
+    });
     var foundEl = document.getElementById('found'), card = foundEl && foundEl.closest ? foundEl.closest('.card') : null;
     if (card) {
       card.classList.add('gwj-eggcard');
-      // wrap the card's leading text ("Easter eggs:") so narrow phones can drop it; the book icon labels the count
       var tn = card.firstChild;
       if (tn && tn.nodeType === 3 && /\S/.test(tn.nodeValue)) { var sp = document.createElement('span'); sp.className = 'gwj-eglabel'; tn.parentNode.insertBefore(sp, tn); sp.appendChild(tn); }
       var wrap = document.createElement('span'); wrap.className = 'gwj-count';
@@ -1752,6 +1857,7 @@
         else if (dd === 'reset-beasts') doReset('beasts');
         else if (dd === 'festival') { api.close(); if (GW.Festival && GW.Festival.start) safe(function () { GW.Festival.start(); }); }
       }
+      else if (t.hasAttribute('data-book')) gotoBook(t.getAttribute('data-book'));
       else if (t.hasAttribute('data-goto')) goto(+t.getAttribute('data-goto'));
       else if (t.hasAttribute('data-beast')) gotoPage(pageOfBeast(t.getAttribute('data-beast')));
       else if (t.hasAttribute('data-page')) gotoPage(pageOfKind(t.getAttribute('data-page')));
@@ -1782,8 +1888,14 @@
   }
   function updateBadge() {
     if (!S.btn) return;
-    var nn = newCount(), n = count();
-    S.btn.classList.toggle('gwj-has-new', nn > 0);
+    var nn = newCount(), n = count(), fresh = {};
+    S.eggs.forEach(function (e) { if (S.found[e.id] && !S.seen[e.id]) fresh[regionOf(e)] = true; });
+    CREATURES.forEach(function (c) { if (S.sighted[c.id] && !S.seen[c.id]) fresh.beasts = true; });
+    Array.prototype.forEach.call(S.btn.querySelectorAll('.gwj-spine'), function (sp) {
+      var id = sp.getAttribute('data-book'), B = BBYID[id], p = id === 'beasts' ? { n: ccount(), N: CREATURES.length } : rprog(id);
+      sp.classList.toggle('gwj-has-new', !!fresh[id]); sp.classList.toggle('gwj-cur', S.open && S.bookId === id); sp.classList.toggle('gwj-full', p.N > 0 && p.n >= p.N);
+      sp.title = B.t + ' (' + p.n + ' of ' + p.N + (fresh[id] ? ', new!' : '') + ')';
+    });
     S.btn.title = 'Curiosity Journal (' + n + ' of ' + S.eggs.length + ' eggs, ' + ccount() + ' of ' + CREATURES.length + ' creatures' + (nn ? ', ' + nn + ' new' : '') + ')';
   }
 
@@ -1812,17 +1924,19 @@
     refresh: function () {
       safe(function () { if (!S.installed) return; readFound(); loadSighted(); updateBadge(); if (S.open) render(0); });
     },
-    open: function (page) {
+    open: function (page, book) {
       safe(function () {
         if (!S.installed) return;
         readFound();
-        if (typeof page === 'number') S.page = page;
-        else if (typeof page === 'string') S.page = pageOfKind(page);
+        if (book) setBook(book);
+        if (typeof page === 'number') { if (!book) setBook('griffinwood'); S.page = page; }
+        else if (typeof page === 'string') { if (!book) setBook(page === 'bcover' || page === 'beasts' ? 'beasts' : page === 'mystery' ? 'velmarrow' : page === 'star' ? 'north' : 'griffinwood'); S.page = pageOfKind(page); }
         else {
           var nw = S.eggs.map(function (e, i) { return S.found[e.id] && !S.seen[e.id] ? i : -1; }).filter(function (i) { return i >= 0; });
           var nb = CREATURES.filter(function (c) { return S.sighted[c.id] && !S.seen[c.id]; });
-          S.page = nw.length ? (count() >= S.eggs.length ? pageOfKind('finale') : pageOfEgg(nw[0])) :
-            nb.length ? (ccount() >= CREATURES.length ? pageOfKind('bcover') : pageOfBeast(nb[0].id)) : (S.open ? S.page : 0);
+          if (book) { var mine = nw.filter(function (i) { return regionOf(S.eggs[i]) === book; }); if (mine.length) S.page = pageOfEgg(mine[0]); else if (book === 'beasts' && nb.length) S.page = pageOfBeast(nb[0].id); }
+          else if (nw.length) { setBook(regionOf(S.eggs[nw[0]])); S.page = count() >= S.eggs.length ? (setBook('griffinwood'), pageOfKind('finale')) : pageOfEgg(nw[0]); }
+          else if (nb.length) { setBook('beasts'); S.page = ccount() >= CREATURES.length ? 0 : pageOfBeast(nb[0].id); }
         }
         S.fresh = {}; for (var f in S.found) if (!S.seen[f]) S.fresh[f] = true;
         for (f in S.sighted) if (!S.seen[f]) S.fresh[f] = true;   // tagged "new!" while this visit lasts
@@ -1839,7 +1953,7 @@
     close: function () {
       safe(function () {
         if (!S.open) return;
-        S.open = false; S.confirm = null; S.ov.classList.remove('gwj-open'); document.body.classList.remove('gw-journal-open');
+        S.open = false; S.confirm = null; S.ov.classList.remove('gwj-open'); document.body.classList.remove('gw-journal-open'); updateBadge();
         sfx('close');
         if (S.lastFocus && S.lastFocus.focus) try { S.lastFocus.focus({ preventScroll: true }); } catch (e) {}
         if (typeof S.opts.onClose === 'function') safe(function () { S.opts.onClose(); });
@@ -1870,10 +1984,14 @@
     isSighted: function (id) { if (!S.installed) loadSighted(); return !!S.sighted[id]; },
     bestiary: function () { if (!S.installed) loadSighted(); return CREATURES.map(function (c) { return { id: c.id, group: c.g, name: c.n, lore: c.l, hint: c.h, seen: !!S.sighted[c.id] }; }); },
     toggle: function () { if (S.open) api.close(); else api.open(); },
+    openBook: function (id, page) { api.open(page, BBYID[id] ? id : 'griffinwood'); },   // v42
+    book: function () { return S.bookId; },
+    books: function () { return BOOKS.map(function (B) { var p = B.id === 'beasts' ? { n: ccount(), N: CREATURES.length } : rprog(B.id); return { id: B.id, title: B.t, found: p.n, total: p.N }; }); },
+    regionOf: function (id) { var e = null; S.eggs.forEach(function (x) { if (x.id === id) e = x; }); return e ? regionOf(e) : null; },
     isOpen: function () { return S.open; },
     // for tests / the lead: riddle and title data (read-only copies)
     icon: function (id) { return svgIcon(ICONS[id] ? id : 'star'); },   // inline SVG pixel icon for an egg or creature id
-    entries: function () { return S.eggs.map(function (e) { var d = DATA[e.id] || {}; return { id: e.id, title: d.t || e.id, riddle: (d.r || []).slice(), found: !!S.found[e.id], room: e.room || null }; }); }
+    entries: function () { return S.eggs.map(function (e) { var d = DATA[e.id] || {}; return { id: e.id, title: d.t || e.id, riddle: (d.r || []).slice(), found: !!S.found[e.id], room: e.room || null, book: regionOf(e) }; }); }
   };
   GW.Journal = api;
 })();

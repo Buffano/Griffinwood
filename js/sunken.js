@@ -8,7 +8,7 @@
  * People: Captain Wenna Drizzle (the rain ferry, 0.22-0.90), Old Hob Lowtide (otter folk, the lock-keeper; walks the walkways checking
  *   the gauges 0.26-0.70), Marigold Fathom (the diver; on the quay 0.24-0.30, 0.45-0.55, 0.70-0.78; underwater, as bubbles,
  *   0.30-0.45 and 0.55-0.70). The Ferry House room holds Hob and Wenna at other times (js/interior-velmarrow5.js).
- * Eggs: statue-wink, door-on-water, passage-under, diver-wave, level-gauge (+ three in the rooms). Creatures: lamp-eel, puddle-crab,
+ * Eggs: sunken-wink, door-on-water, passage-under, diver-wave, level-gauge (+ three in the rooms). Creatures: lamp-eel, puddle-crab,
  *   gauge-frog. All original; nothing spooky (the lights are friendly, the statue winks).
  */
 (function () {
@@ -178,7 +178,7 @@
     K.zone('statue', sp.x, sp.y - 34, 60, 50, { label: 'Something under the water', pri: 6, act: function (z) {
       S.statueN++; S.statueFace = [1, 2, 3, 0][(S.statueN - 1) % 4]; S.statueHold = 5000;
       K.zsay(z, ['Under the clear water, a great stone face looks up at you... and winks. Definitely a wink. The ripples close over it again, looking innocent.', 'The stone face under the water is smiling now. It was not smiling before. You are fairly sure.', 'The stone face looks surprised to see you. Then you are surprised that it looks surprised. Then you both get over it.', 'The stone face, calm and old and patient, under the water. It has seen the water at the same height for three hundred years. It seems pleased about that.'][(S.statueN - 1) % 4]);
-      if (S.statueFace === 1) K.egg('statue-wink');
+      if (S.statueFace === 1) K.egg('sunken-wink');   // v42: was 'statue-wink', the Canal statue's id
     } });
     S.lights = L.lights.map(function (lp, j) { var q = K.iso(lp[0], lp[1]); return K.glow(q.x, q.y + 4, 60, 26, j % 2 ? '120,180,255' : '255,210,120'); });
     var EL = VA.eel(); S.eels = [0, 1, 2].map(function (j) { var e = K.creature('eel' + j, EL, L.lights[j][0], L.lights[j][1]); e.ph = j * 2.1; e.img.setAlpha(0.8); return e; });

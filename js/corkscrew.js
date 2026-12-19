@@ -41,7 +41,7 @@
     start: { south: [13.4, 18.8], east: [13.4, 18.8], north: [3.4, 1.8], lift: [12.4, 2.0] },
     tints: { winter: 0xdce6f2, autumn: 0xffe0a8 },
     lift: function (K, gx, gy) { return inWater(gx, gy) ? -6 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonSwap, clear: function () { },
-    onEnter: function (K) { K.S.brThis = false; }, onLeave: function () { }
+    onEnter: function (K) { K.S.brThis = false;  if (GW.NorthUI) GW.NorthUI.show('Corkscrew'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Corkscrew'); }
   });
   CK.layout = L; CK.inHouse = inHouse; CK.inWater = inWater;
   function st() { var s = CK._state(); return s && s.t != null ? s.t : 0.4; }

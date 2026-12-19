@@ -66,7 +66,7 @@
     tibbsTap: function (K, z, tr) { clueTry('warm-letters'); return '"Evening, evening! The north round, new this month." Tibbs pats his post bag, and frowns. "Funny thing. Ever since I rode under that star\'s trail, this side of the bag\'s been warm. Toasty. The letters come out like fresh bread." He offers you one to feel. It is warm.'; },
     tints: { winter: 0xdce6f2, autumn: 0xffe0a8 },
     lift: lift, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonSwap, clear: function () { },
-    onEnter: function () { }, onLeave: function () { }
+    onEnter: function (K) {  if (GW.NorthUI) GW.NorthUI.show('Mossback'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Mossback'); }
   });
   MB.layout = L; MB.inLake = inLake; MB.inHouse = inHouse; MB.onDeck = onDeck;
   MB.inWater = function (u, v) { return !onDeck(u, v) && inWater(u, v, MB._K); };

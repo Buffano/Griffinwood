@@ -8,7 +8,7 @@
  * People (dwarves, drawn by GW.HoldArt.dwarf): Dorrit Ironmantle and Hamm Stonebuckle (the bickering gatekeepers, 0.22-0.90, in
  *   their lodge otherwise), Brannoc Flintbeard (inside 0.44-0.58 and 0.76-0.88; on the Corkscrew ledge otherwise), three stallholders.
  * Eggs: theory-board, gatekeeper-halt, colder-lantern, coracle-spin (+ three in the rooms, and beard-compliment at the toll).
- * Creatures (Bestiary 'north'): glowfish, lantern-moth, cave-cricket.
+ * Creatures (Bestiary 'north'): glowfish, hall-moth, cave-cricket.  (v42: was 'lantern-moth', already the sunken garden's)
  */
 (function () {
   'use strict';
@@ -47,7 +47,7 @@
     start: { door: [1.4, 14.2], south: [1.4, 14.2], east: [1.4, 14.2], north: [12.2, 2.4], deeps: [12.2, 2.6], cart: [6.2, 17.2] },
     tints: {}, indoors: true,
     lift: function (K, gx, gy) { return onJetty(gx, gy) ? 4 : inLake(gx, gy) ? -6 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
-    onEnter: function () { }, onLeave: function () { }
+    onEnter: function (K) {  if (GW.NorthUI) GW.NorthUI.show('GateHall'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('GateHall'); }
   });
   GH.layout = L; GH.inHouse = inHouse; GH.inWater = inLake;
   function st() { var s = GH._state(); return s && s.t != null ? s.t : 0.4; }
@@ -187,7 +187,7 @@
     // moths round the chandelier and the stalls, a cave cricket by the crystals
     S.moths = []; for (i = 0; i < 6; i++) S.moths.push(K.reg(sc.add.image(0, 0, K.tex('gh-moth0', HA.moth(0).c)).setScale(2).setDepth(K.depth(30, 30) + 102)));
     S.mothKeys = [K.tex('gh-moth0', HA.moth(0).c), K.tex('gh-moth1', HA.moth(1).c)];
-    S.mothZone = K.zone('moths', cp.x, cp.y - 260, 160, 80, { label: 'Moths round the chandelier', pri: 3, act: function (z) { K.sight('lantern-moth'); K.zsay(z, 'Lantern moths, dozens of them, going round and round the great chandelier. They love lanterns. A hall full of lanterns is a great deal for a moth to love. They look exhausted and delighted.'); } });
+    S.mothZone = K.zone('moths', cp.x, cp.y - 260, 160, 80, { label: 'Moths round the chandelier', pri: 3, act: function (z) { K.sight('hall-moth'); K.zsay(z, 'Lantern moths, dozens of them, going round and round the great chandelier. They love lanterns. A hall full of lanterns is a great deal for a moth to love. They look exhausted and delighted.'); } });
     var ck = K.iso(L.cricket[0], L.cricket[1]); S.cricket = K.reg(sc.add.image(ck.x, ck.y, K.tex('gh-cricket', HA.cricket().c)).setOrigin(0.5, 1).setScale(2).setDepth(K.depth(L.cricket[0], L.cricket[1]) + 2));
     K.zone('cricket', ck.x, ck.y - 10, 40, 30, { label: 'Chirping', pri: 6, act: function (z) { K.sight('cave-cricket'); K.zsay(z, 'A cave cricket, chirping. If you listen, it chirps exactly in time with a faint ringing from far below: the forge hammers in the Deeps. It has been keeping time for them its whole life. Nobody asked it to.'); } });
   }

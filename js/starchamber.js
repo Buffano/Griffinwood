@@ -33,7 +33,7 @@
     start: { flue: [1.8, 12.0], south: [1.8, 12.0], east: [1.8, 12.0], north: [14.0, 2.0], cart: [5.6, 14.6] },
     tints: {}, indoors: true,
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
-    onEnter: function (K) { if (hold().visit) hold().visit(); }, onLeave: function () { }
+    onEnter: function (K) { if (hold().visit) hold().visit();  if (GW.NorthUI) GW.NorthUI.show('Star'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Star'); }
   });
   SC.layout = L; SC.inHouse = inHouse; SC.inWater = function () { return false; };
   function st() { var s = SC._state(); return s && s.t != null ? s.t : 0.4; }

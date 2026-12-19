@@ -41,7 +41,7 @@
     start: { stair: [1.6, 12.0], south: [1.6, 12.0], east: [1.6, 12.0], north: [19.6, 2.2] },
     tints: {}, indoors: true,
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
-    onEnter: function () { }, onLeave: function () { }
+    onEnter: function (K) {  if (GW.NorthUI) GW.NorthUI.show('Deeps'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Deeps'); }
   });
   DP.layout = L; DP.inHouse = inHouse; DP.inWater = function () { return false; };
   function st() { var s = DP._state(); return s && s.t != null ? s.t : 0.4; }

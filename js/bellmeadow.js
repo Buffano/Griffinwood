@@ -39,7 +39,7 @@
     start: { south: [13.9, 20.8], east: [13.9, 20.8], north: [16.6, 1.6] },
     tints: { winter: 0xdce6f2, autumn: 0xffe0a8 },
     lift: function (K, gx, gy) { return inBrook(gx, gy) ? -5 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonSwap, clear: function () { },
-    onEnter: function () { }, onLeave: function () { }
+    onEnter: function (K) {  if (GW.NorthUI) GW.NorthUI.show('Bellmeadow'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Bellmeadow'); }
   });
   BM.layout = L; BM.inHouse = inHouse; BM.inWater = function (u, v) { return inBrook(u, v); }; BM.inBrook = inBrook;
   function st() { var s = BM._state(); return s && s.t != null ? s.t : 0.4; }

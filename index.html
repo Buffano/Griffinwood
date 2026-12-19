@@ -115,6 +115,7 @@
 <script src="js/star-ui.js"></script>
 <script src="js/hold-ui.js"></script>
 <script src="js/star-home.js"></script>
+<script src="js/north-ui.js"></script>
 <script src="js/mossback.js"></script>
 <script src="js/bellmeadow.js"></script>
 <script src="js/corkscrew.js"></script>
@@ -423,7 +424,7 @@ const EGGS = [
   {id:'portrait-cloud', room:'crown-gallery', label:'One tiny painted raincloud, drifting from portrait to portrait in the Gallery.'},
   {id:'sock-ledger', room:'crown-study', label:'The household accounts: "SOCKS (FOR CANNON): 400 PAIRS."'},
   {id:'telescope-pier', room:'crown-balcony', label:'Through the Duchess\'s telescope: Griffinwood\'s south pier, and her other hat, waiting on a bollard.'},
-  {id:'statue-wink', room:'sunken', label:'The great stone face under the water in the Sunken Ward. It winked. Definitely a wink.'},
+  {id:'sunken-wink', room:'sunken', label:'The great stone face under the water in the Sunken Ward. It winked. Definitely a wink.'},
   {id:'door-on-water', room:'sunken', label:'You knocked on a front door that opens onto the canal, and Mrs Pennywhistle rowed out to say hello.'},
   {id:'passage-under', room:'sunken', label:'The passage under the little bridge, and the smallest shop in Velmarrow: LOST UMBRELLAS.'},
   {id:'diver-wave', room:'sunken', label:'Marigold Fathom\'s bubbles, rising in the shape of a wave.'},
@@ -784,6 +785,7 @@ if (GW.Star) try { GW.Star.install(scene, { getTime: () => scene.timeOfDay, isFo
     const prevT = this.timeOfDay; this.timeOfDay = (this.timeOfDay + delta / DAY_LENGTH) % 1; if (this.timeOfDay < prevT) this.dayCount = (this.dayCount || 0) + 1;
     if (GW.Festival) { try { GW.Festival.update(time, delta); } catch (e) {} }
     if (GW.StarHome) { try { GW.StarHome.update(time, delta); } catch (e) {} }   // v41
+    if (GW.NorthUI) { try { GW.NorthUI.tick(); } catch (e) {} }                 // v42
     if (GW.Island) { try { GW.Island.update(time, delta); } catch (e) {} }
     if (GW.Island && GW.Island.life) { try { GW.Island.life.update(time, delta); } catch (e) {} }
     if (GW.Rim) { try { GW.Rim.update(time, delta); } catch (e) {} }
