@@ -263,6 +263,14 @@
     'dwarf-nod': { t: 'A Very Small Nod', r: ['A gruff dwarf guards a shut door.', 'Keep coming back. He is counting.'] },
     'lift-bell': { t: 'Regular', r: ['A basket rides up beside the falls.', 'Ride it three times.'] },
     'winch-log': { t: 'Raised: 1 Walker', r: ['The winch-keeper writes everything down.', 'Read the log twice.'] },
+    'beard-compliment': { t: 'It IS a Good Beard', r: ['A gruff dwarf asks a toll at the great door.', 'Pay it the kindest way.'] },
+    'theory-board': { t: 'Every Theory', r: ['In the hold, every dwarf has a theory about the star.', 'Read the board to the very last note.'] },
+    'gatekeeper-halt': { t: 'HALT (Twice)', r: ['Two old gatekeepers guard the great stair.', 'Say hello. Brace yourself.'] },
+    'colder-lantern': { t: 'Only Colder', r: ['A market stall promises lanterns like yours.', 'Show her yours and ask.'] },
+    'coracle-spin': { t: 'Round and Round', r: ['A little round boat on the underground lake.', 'Give it a push.'] },
+    'stern-notice': { t: 'Rule Eleven', r: ['The guest house has a great many rules.', 'Read them all. The last one is the point.'] },
+    'forty-years': { t: 'Best Friend: 1', r: ['Two gatekeepers keep score of everything.', 'Read the scoreboard to the bottom.'] },
+    'lantern-mark': { t: 'The Old Mark', r: ['A lantern-maker in the hold knows every maker\'s mark.', 'Put your warm lantern on her bench.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
     'grounds-boomerang-spell': { t: 'Return to Sender', r: ['Throw away a practice spell.', 'Wait for it.'] },
     'grounds-coach-whistle': { t: 'Drill Pigeons', r: ['The coach has a spare whistle.', 'It calls the wrong sort of team.'] },
@@ -516,6 +524,14 @@
     { id: 'dwarf-nod', room: 'corkscrew', label: 'A nod from Brannoc Flintbeard.' },
     { id: 'lift-bell', room: 'cork-winch', label: 'Third ride up the lift. Regular!' },
     { id: 'winch-log', room: 'cork-winch', label: '"Raised: 1 walker. Seemed nice."' },
+    { id: 'beard-compliment', room: 'corkscrew', label: '"...It IS a good beard."' },
+    { id: 'theory-board', room: 'gatehall', label: 'Every theory on the theory board.' },
+    { id: 'gatekeeper-halt', room: 'gatehall', label: 'HALT! (twice, and an argument)' },
+    { id: 'colder-lantern', room: 'gatehall', label: 'A lantern like yours, only colder.' },
+    { id: 'coracle-spin', room: 'gatehall', label: 'The coracle that goes round in circles.' },
+    { id: 'stern-notice', room: 'hold-guesthouse', label: 'Rule eleven of the guest house.' },
+    { id: 'forty-years', room: 'hold-gatelodge', label: '"BEST FRIEND: 1." Twice.' },
+    { id: 'lantern-mark', room: 'hold-lanterns', label: 'The old maker\'s mark on your lantern.' },
     { id: 'grounds-bowing-dummy', room: 'practice-grounds', label: 'A straw training dummy on the Practice Grounds that bows politely before every duel. Please bow back. He has standards.' },
     { id: 'grounds-boomerang-spell', room: 'practice-grounds', label: 'A practice spell on the Practice Grounds that always comes back. It has been thrown away four hundred times.' },
     { id: 'grounds-coach-whistle', room: 'practice-grounds', label: 'Coach Thump\'s spare whistle. It does not summon students. It summons seven pigeons, ready for drills.' },
@@ -634,6 +650,9 @@
     { id: 'ledge-swift', r: 'Common \u00b7 The Corkscrew', g: 'north', n: 'Ledge Swift', l: 'Nests in the cracks of the great cliff and never seems to land. Flies in little screaming gangs round the waterfall, for joy.' },
     { id: 'falls-otter', r: 'Uncommon \u00b7 The Corkscrew', g: 'north', n: 'Falls Otter', l: 'Comes down the waterfall on its back, paws folded, the whole height of the cliff. Then climbs all the way back up to do it again.' },
     { id: 'crag-lizard', r: 'Common \u00b7 The Corkscrew', g: 'north', n: 'Crag Lizard', l: 'Suns itself on warm rocks and slowly turns the colour of whatever rock it is on. Always a little behind.' },
+    { id: 'glowfish', r: 'Uncommon \u00b7 The Gate Hall', g: 'north', n: 'Glowfish', l: 'Small fish of the hold\'s underground lake that glow softly in the dark. Always blue, every dwarf will tell you. Gold, since the night of the star.' },
+    { id: 'lantern-moth', r: 'Common \u00b7 The Gate Hall', g: 'north', n: 'Lantern Moth', l: 'Pale moths that love lanterns, and live in a hall that is nothing but lanterns. They are very tired and very, very happy.' },
+    { id: 'cave-cricket', r: 'Common \u00b7 The Gate Hall', g: 'north', n: 'Cave Cricket', l: 'Chirps in perfect time with the forge hammers far below. Nobody taught it. It just likes the beat.' },
     { id: 'teacup-crab', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Teacup Crab', l: 'A hermit crab that lives in a fine china teacup with a blue band. It says the teacup chose it. It has never once been offered tea, and lives in hope.', h: 'Scuttling across the sand inside the Saltfang wrecks.' },
     { id: 'puff-pufferfish', r: 'Common \u00b7 the sunken wrecks', g: 'saltfang', n: 'Huffing Pufferfish', l: 'Bobs about the wrecks looking calm, until poked. Then it is a spiky ball and it is not happy about it.', h: 'Drifting inside the Saltfang wrecks. Give it a poke.' },
     { id: 'light-jelly', r: 'Uncommon \u00b7 the sunken wrecks', g: 'saltfang', n: 'Lightdrift Jelly', l: 'A glassy jellyfish that drifts up through the shafts of light, glowing faintly. It has no plans, and it is very good at them.', h: 'Rising through the water inside the Saltfang wrecks.' },
@@ -1204,6 +1223,17 @@
   ICONS['ledge-swift'] = paint16(function (a) { a.rect(6, 7, 4, 2, 'k'); a.rect(2, 5, 4, 1, 'k'); a.rect(10, 5, 4, 1, 'k'); a.px(10, 7, 'w'); });
   ICONS['falls-otter'] = paint16(function (a) { a.rect(2, 9, 10, 3, 'o'); a.blob(13, 9, 2, 2, 'o'); a.px(14, 8, 'k'); a.rect(1, 12, 14, 1, 'B'); });
   ICONS['crag-lizard'] = paint16(function (a) { a.rect(3, 7, 8, 2, 'g'); a.rect(11, 7, 3, 2, 'g'); a.px(13, 7, 'k'); a.rect(1, 8, 2, 1, 'g'); a.px(5, 10, 'g'); a.px(9, 10, 'g'); a.px(5, 5, 'g'); a.px(9, 5, 'g'); });
+  ICONS['beard-compliment'] = paint16(function (a) { a.rect(5, 2, 6, 3, 'g'); a.blob(8, 6, 2, 2, 'o'); a.rect(5, 7, 6, 7, 'l'); a.px(13, 3, 'q'); a.px(14, 2, 'q'); a.px(12, 2, 'q'); });
+  ICONS['theory-board'] = paint16(function (a) { a.rect(1, 2, 14, 11, 'n'); for (var i = 0; i < 6; i++) a.rect(2 + (i % 3) * 4, 3 + Math.floor(i / 3) * 5, 3, 4, 'w'); a.rect(3, 13, 1, 3, 'N'); a.rect(12, 13, 1, 3, 'N'); });
+  ICONS['gatekeeper-halt'] = paint16(function (a) { a.rect(2, 3, 4, 3, 'g'); a.rect(2, 6, 4, 6, 'b'); a.rect(10, 3, 4, 3, 'y'); a.rect(10, 6, 4, 6, 'r'); a.rect(3, 8, 2, 4, 'w'); a.rect(11, 8, 2, 4, 'N'); });
+  ICONS['colder-lantern'] = paint16(function (a) { a.rect(5, 4, 6, 9, 'G'); a.rect(6, 5, 4, 6, 'c'); a.rect(4, 3, 8, 1, 'G'); a.rect(7, 1, 2, 2, 'G'); });
+  ICONS['coracle-spin'] = paint16(function (a) { a.blob(8, 9, 6, 3, 'n'); a.blob(8, 8, 4, 2, 'N'); a.px(3, 4, 'c'); a.px(13, 4, 'c'); a.px(8, 2, 'c'); });
+  ICONS['stern-notice'] = paint16(function (a) { a.rect(3, 1, 10, 14, 'w'); for (var i = 0; i < 6; i++) a.rect(4, 3 + i * 2, 7 - (i % 2), 1, 'k'); a.rect(4, 13, 4, 1, 'r'); });
+  ICONS['forty-years'] = paint16(function (a) { a.rect(1, 2, 14, 11, 'k'); a.rect(8, 3, 1, 9, 'w'); for (var i = 0; i < 8; i++) { a.px(2 + (i % 3) * 2, 4 + Math.floor(i / 3) * 2, 'w'); a.px(10 + (i % 3) * 2, 4 + Math.floor(i / 3) * 2, 'w'); } });
+  ICONS['lantern-mark'] = paint16(function (a) { a.rect(5, 4, 6, 9, 'y'); a.rect(6, 5, 4, 6, 'Y'); a.rect(4, 3, 8, 1, 'o'); a.px(8, 14, 'y'); a.px(7, 15, 'y'); a.px(9, 15, 'y'); });
+  ICONS['glowfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'k'); a.blob(8, 8, 4, 2, 'y'); a.rect(2, 7, 2, 3, 'y'); a.rect(6, 8, 4, 1, 'Y'); a.px(11, 7, 'k'); });
+  ICONS['lantern-moth'] = paint16(function (a) { a.rect(7, 5, 2, 6, 'n'); a.rect(2, 4, 5, 4, 'E'); a.rect(9, 4, 5, 4, 'E'); a.px(8, 13, 'y'); });
+  ICONS['cave-cricket'] = paint16(function (a) { a.rect(4, 7, 7, 3, 'n'); a.px(11, 7, 'k'); a.rect(2, 4, 1, 5, 'n'); a.rect(12, 4, 1, 4, 'N'); a.px(5, 10, 'N'); a.px(9, 10, 'N'); });
   ICONS['tick-pigeon'] = paint16(function (a) { a.blob(7, 10, 4, 3, 'S'); a.blob(11, 7, 2, 2, 'S'); a.px(12, 6, 'k'); a.px(13, 7, 'y'); a.rect(5, 13, 1, 2, 'R'); a.rect(8, 13, 1, 2, 'R'); });
   ICONS['gutter-newt'] = paint16(function (a) { a.rect(2, 0, 2, 16, 'S'); a.rect(7, 4, 2, 9, 'O'); a.rect(6, 3, 4, 2, 'O'); a.px(6, 3, 'k'); a.px(9, 3, 'k'); a.px(5, 6, 'O'); a.px(10, 10, 'O'); });
   ICONS['inkfish'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); for (var i = 0; i < 10; i++) a.px(i, 9 + Math.round(Math.sin(i) * 2), 'k'); a.blob(12, 8, 3, 2, 'k'); a.px(13, 7, 'w'); });
@@ -1542,6 +1572,7 @@
     { id: 'north-star', t: 'The Falling Star', h: 'Heard north of the orchard.', l: 'Everyone saw it: a star that fell into the great peak to the north, and lit the mountain from inside. It is still glowing. The dwarves of the hold are saying nothing. Gruffly.' },
     { id: 'bellmeadow-count', t: 'The Shepherd\'s Count', h: 'Heard in the high meadows.', l: 'Up in the meadows there is a shepherd who counts his goats by song, one verse a goat. He has never once finished. They say if he ever does, every bell on the mountain will ring at once.' },
     { id: 'corkscrew-door', t: 'The Door in the Cliff', h: 'Heard at the foot of the Corkscrew.', l: 'At the top of the switchbacks is a door carved in the rock, big enough for a ship. A dwarf stands by it, arms folded, saying "not today". Nobody knows what day it would be.' },
+    { id: 'gatehall-theories', t: 'Every Dwarf Has a Theory', h: 'Heard in the Gate Hall of the hold.', l: 'Ask any dwarf in the hold about the star and they will tell you it never happened. Then they will tell you their theory. Then they will argue with yours.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }

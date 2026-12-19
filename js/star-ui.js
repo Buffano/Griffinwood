@@ -15,7 +15,9 @@
     { id: 'warm-letters', open: 37, t: 'The Warm Letters', l: 'Tibbs rode under the star\'s trail on his evening round. His post bag has been warm on that side ever since. The letters inside are toasty.', h: 'Catch Tibbs on his evening post, north of the orchard.' },
     { id: 'scorch-mark', open: 38, t: 'The Scorch Mark', l: 'A long black streak is burned across the Corkscrew cliff, straight as a ruler, pointing up at the summit. Whatever made it was moving fast, and was very hot, and was going home.', h: 'Look at the cliff face at the Corkscrew, above the switchbacks.' },
     { id: 'warm-lantern', open: 38, t: 'The Warm Lantern', l: 'A small brass dwarf lantern, found in the Bellmeadow grass the morning after. There is no flame in it and nothing to burn, but it is warm, and it glows faintly gold. Ambrose says it is "too fancy" to be his.', h: 'The shepherd at Bellmeadow found something in the grass. It is in his bothy.' },
-    { id: 'slot-6' }, { id: 'slot-7' }, { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
+    { id: 'oldest-statue', open: 39, t: 'The Oldest Statue', l: 'The first ancestor of the hold, the oldest statue in the Gate Hall, holds a small carved star in its cupped hands. Whoever carved it, long ago, had seen a star like this before.', h: 'Look closely at the statues in the Gate Hall of the hold.' },
+    { id: 'golden-fish', open: 39, t: 'The Golden Fish', l: 'The glowfish of the hold\'s underground lake have always glowed blue. Since the night the star came down, every one of them glows gold.', h: 'Look into the underground lake in the Gate Hall.' },
+    { id: 'slot-8' }, { id: 'slot-9' }, { id: 'slot-10' }, { id: 'slot-11' }, { id: 'slot-12' }
   ];
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(h) { try { localStorage.setItem(KEY, JSON.stringify(h)); } catch (e) { /* private mode */ } }

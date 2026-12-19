@@ -1,0 +1,150 @@
+/* Griffinwood Village - js/hold-art.js  (v39)  Art for the dwarf-hold (js/gatehall.js and the districts to come)
+ * Plain browser script; attaches GW.HoldArt. Needs js/island-art.js (GW.IslandArt). Painted at half resolution, shown at scale 2.
+ * The look: deep blue-grey rock, dwarf-cut stone courses with gold rune bands, warm lantern light, cyan and gold crystal veins.
+ * Cosy, never spooky: lots of lanterns. Everything is original.
+ *   cavern(o)      the hall's back walls and ceiling, behind the map's two back edges (like GW.NorthArt.cliff).
+ *                  o: { W, H, ox, oy, door: [hx, hy], stair: [hx, hy] }; returns { c, ax, ay }
+ *   statue(k)      a stern stone ancestor (k 0..4); statue(5) the oldest, holding a carved star
+ *   stall(k)       a lantern stall (k 0..4: lantern colours); chandelier(); board(); coracle(); waystone(); rope(); crystals(k)
+ *   dwarf(pal)     frames idle[2], walk[2], talk[1]. pal: { coat, beard, helm, crest, trim, skin }
+ *   glowfish(gold), moth(f), cricket()
+ */
+(function () {
+  'use strict';
+  var root = typeof window !== 'undefined' ? window : globalThis;
+  var GW = (root.GW = root.GW || {});
+  var HA = (GW.HoldArt = GW.HoldArt || {});
+  var IA = null;
+  function ia() { if (!IA) IA = GW.IslandArt; return IA; }
+  function P(g, x, y, c) { IA.P(g, Math.round(x), Math.round(y), c); }
+  function R(g, x, y, w, h, c) { IA.R(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c); }
+  function h2(a, b) { return IA.h2(a, b); }
+  function disc(g, cx, cy, rx, ry, c) { for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(g, cx - w, cy + y, w * 2 + 1, 1, c); } }
+  function hex(c) { return '#' + ('000000' + (c >>> 0).toString(16)).slice(-6); }
+  function mix(a, b, t) { var r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t, gg = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t, bb = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(gg) << 8) | Math.round(bb); }
+  var OUT = 0x14161a, CACHE = {};
+  function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  var ROCK = HA.ROCK = [0x1a1e28, 0x262c38, 0x343c4a, 0x46505e, 0x5c6676];
+  var CUT = HA.CUT = [0x3a3a44, 0x4a4a56, 0x5c5c6a, 0x70707e, 0x8a8a96];
+  var GOLD = 0xe0bc54, LAMP = [0xd88a30, 0xf0b850, 0xffe0a0];
+
+  HA.cavern = function (o) {
+    ia(); return once('cavern' + o.W + 'x' + o.H, function () {
+      var W = o.W, H = o.H, ox = o.ox, oy = o.oy, cv = IA.cnv(W, H), g = cv.g, x, y;
+      function bottom(x) { return Math.abs(x - ox) / 2 + oy; }
+      var stal = []; for (var i = 0; i < 40; i++) stal.push([h2(i, 3) * W, 10 + h2(3, i) * 40, 2 + h2(i, 9) * 4]);
+      for (x = 0; x < W; x++) {
+        var b0 = Math.min(H, bottom(x));
+        for (y = 0; y < b0; y++) {
+          var up = b0 - y, c;
+          if (up < 70) {                                                                                    // dwarf-cut stone courses at the foot of the wall
+            var row = Math.floor(up / 10), brick = Math.floor((x + (row % 2) * 9) / 18);
+            c = CUT[1 + Math.floor(h2(brick, row) * 3)]; if (up % 10 === 0 || (x + (row % 2) * 9) % 18 === 0) c = CUT[0];
+            if (up >= 58 && up < 62) c = (x % 6 < 2) ? GOLD : 0x8a6a2a;                                       // the gold rune band
+          } else {
+            var n = IA.fbm(x * 0.045, y * 0.07), k = Math.min(1, (up - 70) / 220), blk = h2(Math.floor(x / 7) + Math.floor(y / 5) * 97, 3);
+            c = ROCK[Math.max(0, Math.min(4, Math.round(1.9 - k * 1.7 + (n - 0.5) * 1.6 + (blk - 0.5) * 0.5)))];
+            if (Math.floor(y / 5) % 3 === 0 && (y % 5 === 0) && blk < 0.5) c = ROCK[0];                        // rock seams
+            if (h2(x >> 1, y >> 1) < 0.0012 && k < 0.6) c = [0x6ad8e8, GOLD][h2(y, x) < 0.5 ? 0 : 1];        // the odd crystal glint
+            var edge = Math.min(y / 70, x / 50, (W - 1 - x) / 50); if (edge < 1) c = mix(0x14161c, c, Math.max(0, edge));
+          }
+          g.fillStyle = hex(c); g.fillRect(x, y, 1, 1);
+        }
+      }
+      // crystal veins: short bright diagonals
+      for (i = 0; i < 12; i++) { var vx = 40 + h2(i, 41) * (W - 80), vy = 90 + h2(41, i) * (H * 0.45), col = i % 3 ? 0x6ad8e8 : GOLD; if (vy > bottom(vx) - 80) continue; for (var t = 0; t < 8; t++) { P(g, vx + t, vy + t * 1.3, col); if (t % 4 === 0) P(g, vx + t + 1, vy + t * 1.3, 0xf2f6fa); } }
+      // stalactites
+      stal.forEach(function (s) { for (var yy = 0; yy < s[1]; yy++) { var w = Math.round(s[2] * (1 - yy / s[1])); R(g, s[0] - w, yy, w * 2 + 1, 1, yy > s[1] - 3 ? ROCK[2] : ROCK[1]); } });
+      // the great door, from the inside: a carved arch with the two leaves and a bar
+      function arch(cx, by, w, h, inner) {
+        for (var yy = -h; yy <= 0; yy++) for (var xx = -w - 4; xx <= w + 4; xx++) {
+          var r = Math.hypot(xx, Math.min(0, yy + h * 0.55) * (w / (h * 0.45))); if (r > w + 4) continue;
+          var cc = r > w + 1 ? CUT[4] : r > w - 1 ? GOLD : inner(xx, yy);
+          if (cc == null) continue; g.fillStyle = hex(cc); g.fillRect(cx + xx, by + yy, 1, 1);
+        }
+      }
+      arch(o.door[0], o.door[1], 20, 52, function (xx, yy) { if (xx === 0) return 0x1a1008; if (Math.abs(yy + 20) < 2) return 0x3a3a42; return (Math.abs(xx) % 6 === 0) ? 0x4a2e18 : 0x6e4828; });
+      // the great stair down to the Forge Deeps: an arch onto steps going down into a warm orange glow
+      arch(o.stair[0], o.stair[1], 18, 46, function (xx, yy) { var d = -yy; if (d < 26) { var step = Math.floor(d / 4); return mix(0xffa040, 0x3a2a24, Math.min(1, step / 6 + 0.25)); } return mix(0xff9040, 0x2a1a14, Math.min(1, (d - 20) / 30)); });
+      return { c: cv.c, ax: ox, ay: oy };
+    });
+  };
+  HA.statue = function (k) {
+    ia(); return once('statue' + k, function () {
+      var o = IA.cnv(32, 74), g = o.g, S = [0x6c6c78, 0x8a8a96, 0xa8a8b4, 0x52525c];
+      R(g, 4, 62, 24, 10, S[3]); R(g, 6, 60, 20, 3, S[0]); R(g, 6, 63, 20, 1, 0x8a6a2a);                    // plinth with a gold rune line
+      R(g, 8, 28, 16, 32, S[1]); R(g, 8, 28, 4, 32, S[2]); R(g, 20, 28, 4, 32, S[0]);                         // body
+      disc(g, 16, 18, 7, 7, S[1]); R(g, 9, 8 - (k % 2) * 2, 14, 5 + (k % 2) * 2, S[2]);                       // head and helm
+      R(g, 10, 20, 12, 18 + (k % 3) * 4, S[2]); for (var i = 0; i < 4; i++) R(g, 11 + i * 3, 24, 1, 14 + (k % 3) * 4, S[0]);   // the great beard
+      P(g, 13, 17, 0x2a2a30); P(g, 19, 17, 0x2a2a30); R(g, 12, 15, 3, 1, S[3]); R(g, 18, 15, 3, 1, S[3]);     // stern brows
+      if (k === 5) { R(g, 9, 40, 14, 5, S[2]); var cx = 16, cy = 37; [[0, -4], [-1, -3], [1, -3], [-4, -1], [4, -1], [-3, 0], [3, 0], [-2, 2], [2, 2], [-3, 3], [3, 3], [0, -2], [0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { P(g, cx + p[0], cy + p[1], GOLD); }); }
+      else if (k % 2) { R(g, 25, 14, 2, 46, S[3]); R(g, 22, 12, 8, 6, S[2]); }                               // a great hammer
+      else { R(g, 4, 16, 2, 44, S[3]); disc(g, 5, 14, 4, 3, S[2]); }                                           // an axe
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 16, ay: 72 };
+    });
+  };
+  HA.stall = function (k) {
+    ia(); return once('stall' + k, function () {
+      var o = IA.cnv(48, 46), g = o.g, AW = [0x8a3a3a, 0x3a5a8a, 0x5a7a3a, 0x7a4a8a, 0x8a6a2a][k % 5], i;
+      R(g, 6, 26, 36, 14, 0x6e4828); R(g, 6, 26, 36, 2, 0x8a6036); R(g, 4, 40, 3, 4, 0x4a2e18); R(g, 41, 40, 3, 4, 0x4a2e18);
+      R(g, 5, 4, 2, 24, 0x4a2e18); R(g, 41, 4, 2, 24, 0x4a2e18);
+      for (i = 0; i < 9; i++) R(g, 3 + i * 5, 2, 5, 6, i % 2 ? AW : 0xe8dcc0); for (i = 0; i < 9; i++) P(g, 5 + i * 5, 8, i % 2 ? AW : 0xe8dcc0);
+      for (i = 0; i < 4; i++) { var lx = 10 + i * 9, ly = 12 + (i % 2) * 3; R(g, lx + 2, 8, 1, ly - 8, 0x3a2a1a); R(g, lx, ly, 5, 6, 0x3a3a42); R(g, lx + 1, ly + 1, 3, 4, LAMP[(i + k) % 3]); }
+      for (i = 0; i < 3; i++) { var bx = 10 + i * 11; R(g, bx, 21, 6, 5, 0x5a5a66); R(g, bx + 1, 22, 4, 3, [0x6ad8e8, LAMP[1], 0xff9a5a][(i + k) % 3]); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 24, ay: 44 };
+    });
+  };
+  HA.chandelier = function () {
+    ia(); return once('chandelier', function () {
+      var o = IA.cnv(90, 40), g = o.g, i;
+      for (i = 0; i < 160; i++) { var ra = i / 160 * Math.PI * 2; R(g, 45 + Math.cos(ra) * 38, 26 + Math.sin(ra) * 7, 2, 2, i % 8 ? 0x8a6a2a : 0xe0bc54); }
+      for (i = 0; i < 4; i++) { var a = 0.3 + i * 0.8; R(g, 45 + Math.cos(a) * 18, 4 + i * 2, 1, 20, 0x3a2a1a); }
+      R(g, 44, 0, 2, 26, 0x3a2a1a);
+      for (i = 0; i < 9; i++) { var an = i / 9 * Math.PI * 2, lx = 45 + Math.cos(an) * 38, ly = 26 + Math.sin(an) * 7; R(g, lx - 2, ly - 6, 5, 7, 0x3a3a42); R(g, lx - 1, ly - 5, 3, 5, LAMP[i % 3]); }
+      return { c: o.c, ax: 45, ay: 0 };
+    });
+  };
+  HA.board = function () {
+    ia(); return once('tboard', function () {
+      var o = IA.cnv(40, 46), g = o.g, i;
+      R(g, 6, 30, 3, 16, 0x4a2e18); R(g, 31, 30, 3, 16, 0x4a2e18); R(g, 2, 2, 36, 30, 0x6e4828); R(g, 4, 4, 32, 26, 0xa87c4a);
+      for (i = 0; i < 9; i++) { var nx = 5 + (i % 3) * 10 + (i % 2), ny = 5 + Math.floor(i / 3) * 8; R(g, nx, ny, 8, 7, [0xf0e6d0, 0xe8dcc0, 0xf2eecc][i % 3]); R(g, nx + 1, ny + 2, 5, 1, 0x5a4a3a); R(g, nx + 1, ny + 4, 4, 1, 0x5a4a3a); P(g, nx + 4, ny, 0xc83a3a); }
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 20, ay: 45 };
+    });
+  };
+  HA.coracle = function () { ia(); return once('coracle', function () { var o = IA.cnv(26, 14), g = o.g; disc(g, 13, 8, 11, 5, 0x6e4828); disc(g, 13, 7, 9, 3, 0x4a2e18); R(g, 3, 6, 20, 1, 0x8a6036); R(g, 18, 2, 1, 6, 0xa87c4a); IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 11 }; }); };
+  HA.waystone = function () {
+    ia(); return once('waystone', function () {
+      var o = IA.cnv(26, 40), g = o.g; R(g, 4, 6, 18, 32, CUT[2]); R(g, 4, 6, 4, 32, CUT[3]); R(g, 6, 2, 14, 5, CUT[2]);
+      R(g, 9, 12, 8, 1, GOLD); R(g, 9, 12, 2, 3, GOLD); R(g, 9, 20, 8, 1, GOLD); R(g, 15, 20, 2, 3, GOLD); R(g, 10, 28, 6, 1, 0x8a6a2a);
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 13, ay: 38 };
+    });
+  };
+  HA.rope = function () { ia(); return once('ropebar', function () { var o = IA.cnv(48, 22), g = o.g; R(g, 3, 4, 3, 17, 0x8a6a2a); R(g, 42, 4, 3, 17, 0x8a6a2a); disc(g, 4, 4, 2, 2, GOLD); disc(g, 43, 4, 2, 2, GOLD); for (var x = 5; x < 43; x++) P(g, x, 6 + Math.round(Math.sin((x - 5) / 38 * Math.PI) * 4), 0xa83a2a); R(g, 16, 10, 16, 8, 0xe8dcc0); R(g, 18, 12, 12, 1, 0x5a4a3a); R(g, 18, 14, 9, 1, 0x5a4a3a); IA.outlinePx(o, OUT); return { c: o.c, ax: 24, ay: 20 }; }); };
+  HA.crystals = function (k) {
+    ia(); return once('crys' + k, function () {
+      var o = IA.cnv(22, 26), g = o.g, col = k % 2 ? [0x3a8aa8, 0x6ad8e8, 0xc8f4fa] : [0x8a6a2a, GOLD, 0xfff0b0];
+      [[5, 10, 3], [11, 2, 4], [16, 12, 3], [8, 16, 2]].forEach(function (c, i) { for (var y = c[1]; y < 24; y++) { var w = Math.min(c[2], Math.round((y - c[1]) * 0.6)); R(g, c[0] - w + 3, y, w * 2 + 1, 1, col[(i + (y > 18 ? 0 : 1)) % 3]); R(g, c[0] + 3, y, 1, 1, col[2]); } });
+      IA.outlinePx(o, OUT); return { c: o.c, ax: 11, ay: 24 };
+    });
+  };
+  HA.dwarf = function (pal) {
+    ia(); var key = 'hdw' + [pal.coat, pal.beard, pal.helm, pal.crest].join('_');
+    return once(key, function () {
+      function fr(f, walk, talk) {
+        var o = IA.cnv(18, 26), g = o.g, sk = pal.skin || 0xd8a070;
+        R(g, 4, 13, 10, 9, pal.coat); R(g, 4, 18, 10, 1, pal.trim || 0x8a6a2a);
+        if (walk) { R(g, 5 + f, 22, 3, 3, 0x3a2414); R(g, 10 - f, 22, 3, 3, 0x3a2414); } else { R(g, 5, 22, 3, 3, 0x3a2414); R(g, 10, 22, 3, 3, 0x3a2414); }
+        var b = talk ? 1 : 0; disc(g, 9, 9, 4, 3, sk); R(g, 5, 3 + f * (walk ? 0 : 1), 9, 4, pal.helm); R(g, 8, 1 + f * (walk ? 0 : 1), 2, 2, pal.crest || GOLD);
+        R(g, 5, 10 + b, 8, 8, pal.beard); R(g, 6, 18 + b, 6, 2, pal.beard); P(g, 7, 9, 0x1a1a1e); P(g, 11, 9, 0x1a1a1e);
+        if (talk) R(g, 8, 10, 3, 1, 0x5a2a2a);
+        if (walk) { R(g, 2, 14 + f, 2, 5, pal.coat); R(g, 14, 15 - f, 2, 5, pal.coat); } else R(g, 3, 15, 12, 2, pal.coat);   // arms (folded when still)
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 9, ay: 25 };
+      }
+      return { frames: { idle: [fr(0, false), fr(1, false)], walk: [fr(0, true), fr(1, true)], talk: [fr(0, false, true)] } };
+    });
+  };
+  HA.glowfish = function (gold) { ia(); return once('gfish' + (gold ? 'g' : 'b'), function () { var o = IA.cnv(12, 7), g = o.g, c = gold ? [0xe0bc54, 0xfff0b0] : [0x3a8aa8, 0xa8ecf4]; disc(g, 6, 3, 4, 2, c[0]); R(g, 1, 2, 2, 3, c[0]); R(g, 4, 3, 4, 1, c[1]); P(g, 9, 2, 0x14161a); return { c: o.c, ax: 6, ay: 4 }; }); };
+  HA.moth = function (f) { ia(); return once('hmoth' + f, function () { var o = IA.cnv(9, 7), g = o.g; R(g, 4, 2, 1, 4, 0x8a7a5a); if (f) { R(g, 0, 1, 4, 3, 0xe8dcc0); R(g, 5, 1, 4, 3, 0xe8dcc0); } else { R(g, 1, 3, 3, 3, 0xd8ccb0); R(g, 5, 3, 3, 3, 0xd8ccb0); } return { c: o.c, ax: 4, ay: 4 }; }); };
+  HA.cricket = function () { ia(); return once('hcricket', function () { var o = IA.cnv(12, 8), g = o.g; R(g, 3, 3, 6, 3, 0x6a5a3a); P(g, 9, 3, 0x14161a); R(g, 1, 1, 1, 4, 0x6a5a3a); R(g, 10, 1, 1, 3, 0x8a7a5a); R(g, 4, 6, 1, 2, 0x4a3a2a); R(g, 7, 6, 1, 2, 0x4a3a2a); return { c: o.c, ax: 6, ay: 7 }; }); };
+})();

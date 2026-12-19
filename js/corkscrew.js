@@ -113,7 +113,11 @@
       K.zsay(z, 'A long black streak burned into the cliff, dead straight, as if someone ruled a line with a hot poker from the bottom of the cliff to the very top. The rock along it is glassy. Something came this way, fast and very hot, and it was going home.'); clueTry('scorch-mark');
     } });
     K.zone('door', dp.x, dp.y - 20, 90, 80, { label: 'The great door of the hold', pri: 4, act: function (z) {
-      if (brannocOut(S.t)) { K.zsay(z, 'From the ledge by the great door, a gruff voice: "NOT TODAY." A pause. "...Not tomorrow either, probably." The door stays shut. It is very, very shut.'); return; }
+      if (hold().admitted && hold().admitted()) { K.zsay(z, 'Up the Corkscrew, all of it, to the great door. It opens for you now, just a crack, just enough.'); RT.hopTo('Corkscrew', 'GateHall', 'Corkscrew>GateHall', 'door'); return; }
+      if (brannocOut(S.t)) {
+        if (hold().hasLantern && hold().hasLantern()) { hearing(K, z); return; }
+        K.zsay(z, 'From the ledge by the great door, a gruff voice: "NOT TODAY." A pause. "...Come back when you\'ve something that\'s ours." The door stays shut. It is very, very shut.'); return;
+      }
       K.zsay(z, ['The great door of the hold, carved into the living rock, high above. Runes around the arch, picked out in gold. Shut. Very shut.', 'The door is so big that the little door cut into it (for ordinary days) is itself bigger than a house. Both are shut.'][(S.doorN = ((S.doorN || 0) + 1)) % 2]);
     } });
     var lp = cpx(K, CL.ledge.x, CL.ledge.y);
@@ -175,9 +179,26 @@
     if (!brannocOut(S.t)) { K.zsay(z, 'The ledge by the great door. Empty now, but there is a little stool there, very worn, and a tin mug.'); return; }
     if (!S.brThis) { S.brThis = true; setVisits(visits() + 1); }
     var v = visits(); S.nod = 2400;
+    if (hold().admitted && hold().admitted()) { K.zsay(z, '"You again. Hm. Well. You\'ve paid. Up you go, then." He nods at the door. (Tap the great door.)'); if (v >= 3) K.egg('dwarf-nod'); return; }
+    if (hold().hasLantern && hold().hasLantern()) { hearing(K, z); if (v >= 3) K.egg('dwarf-nod'); return; }
     K.zsay(z, BR_LINES[Math.min(v - 1, BR_LINES.length - 1)]); K.info('brannoc', 'Brannoc Flintbeard', 'Doorwarden of the hold (dwarf)', 'On the ledge by the great door, arms folded');
     if (v >= 3) K.egg('dwarf-nod');
   }
+  function hold() { return GW.Hold || {}; }
+  // the hearing: Brannoc sees the warm lantern, and asks the toll (js/hold-ui.js); once paid, up you go
+  function hearing(K, z) {
+    var S = K.S; if (S.tollOpen) return; S.tollOpen = true;
+    K.zsay(z, 'Brannoc Flintbeard sees the brass lantern in your hand and stops mid-grumble. "...Where did you get that." He looks at it for a long time. "That\'s ours. That\'s from the hold." Another long look. "Hm. You\'d better come up. But there\'s the toll."');
+    setTimeout(function () {
+      if (!hold().toll) { S.tollOpen = false; return; }
+      hold().toll(function (kind, line) {
+        S.tollOpen = false; K.zsay(z, line); if (kind === 'compliment') K.egg('beard-compliment');
+        setTimeout(function () { RT.hopTo('Corkscrew', 'GateHall', 'Corkscrew>GateHall', 'door'); }, 4200);
+      });
+      setTimeout(function () { S.tollOpen = false; }, 600);
+    }, 1800);
+  }
+  CK._hearing = hearing;
   function seasonSwap(K, s) {
     var S = K.S, NA = GW.NorthArt; if (!S.trees) return; var w = s === 'winter';
     S.trees.forEach(function (t) { var kind = w ? 'snow' : (t.kind === 'larch' && s === 'autumn') ? 'larchgold' : (t.kind || undefined); t.img.setTexture(K.tex('ck-pv' + (t.seed % 6) + t.size + (kind || ''), NA.pine(t.seed, t.size, kind).c)); });
