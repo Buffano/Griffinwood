@@ -475,10 +475,10 @@
   }
   // the drawbridge: down (a plank deck over the moat) and up (standing against the gate)
   function artBridge(up) {
-    var R = IA.RAMP, hw = 0.62;
+    var R = IA.RAMP, hw = 0.62, UPR = 1.3;
     function solid(a, b, z) {
       if (z < 0) return 0;
-      if (up) return Math.abs(a) < hw && b > -0.05 && b < 0.14 && z < 38 ? 1 : 0;
+      if (up) return a > -hw && a < UPR && b > -0.05 && b < 0.14 && z < 40 ? 1 : 0;   // v46.1: raised, it covers the whole gate arch (it used to leave the right half open)
       if (Math.abs(a) < hw && b > 0.22 && b < L.bridge.b1 - L.bridge.b0 + 0.3 && z < 3) return 1;
       if (Math.abs(Math.abs(a) - hw + 0.04) < 0.05 && b > 0.22 && b < 2.4 && z >= 3 && z < 7 && (Math.floor(b * 4) % 3 === 0 || z === 6)) return 2;   // a little rail
       return 0;
@@ -490,7 +490,7 @@
       if (up ? (z % 13 > 10) : (Math.floor(b * 16) % 13 > 10)) return sh(R.iron, face, 0.4, hx, hy);
       return sh(R.wood, top ? 'T' : face, dd, hx, hy);
     }
-    return IA.vox({ a0: -0.8, a1: 0.8, b0: -0.2, b1: 2.6, zmax: up ? 42 : 10, solid: solid, color: color });
+    return IA.vox({ a0: -0.8, a1: up ? 1.5 : 0.8, b0: -0.2, b1: 2.6, zmax: up ? 44 : 10, solid: solid, color: color });
   }
   var HOUSES = null;
   function houseDefs() {
@@ -654,8 +654,8 @@
     // the drawbridge (down and up) and its chains
     var Bd = art('bridge-d', function () { return artBridge(false); }), Bu = art('bridge-u', function () { return artBridge(true); }), bp = iso(L.bridge.a, 0.3);
     S.bridgeDown = reg(sc.add.image(bp.x, bp.y, tex('nv-bridge-d', Bd.c)).setOrigin(Bd.ax / Bd.c.width, Bd.ay / Bd.c.height).setScale(2).setDepth(DEPTH.decal + 5));
-    S.bridgeUp = reg(sc.add.image(bp.x, bp.y, tex('nv-bridge-u', Bu.c)).setOrigin(Bu.ax / Bu.c.width, Bu.ay / Bu.c.height).setScale(2).setDepth(DEPTH.wall + 30));
-    S.chains = reg(sc.add.graphics().setDepth(DEPTH.wall + 31));
+    S.bridgeUp = reg(sc.add.image(bp.x, bp.y, tex('nv-bridge-u', Bu.c)).setOrigin(Bu.ax / Bu.c.width, Bu.ay / Bu.c.height).setScale(2).setDepth(Math.max(DEPTH.wall + 30, DEPTH.win + 1)));   // v46.1: above the wall's lit-gate glow
+    S.chains = reg(sc.add.graphics().setDepth(Math.max(DEPTH.wall + 31, DEPTH.win + 2)));
     S.bridgeK = bridgeWanted() ? 1 : 0;                                          // 1 = up
     S.bridgeAt = iso(L.bridge.a, 1.6);
   }
@@ -1102,6 +1102,7 @@
     var k = S.bridgeK, up = k > 0.5, gfx = S.chains;
     S.bridgeDown.setVisible(S.active && k < 0.98).setAlpha(clamp(1 - k * 1.6, 0, 1));
     S.bridgeUp.setVisible(S.active && k > 0.02).setAlpha(clamp(k * 1.6 - 0.6, 0, 1));
+    var tn = S.t >= 0.8 || S.t < 0.24; if (S.bridgeUp.setTint) S.bridgeUp.setTint(tn ? 0x5a6090 : 0xc8c0d0);   // v46.1: it sits above the night shade now, so shade it itself
     if (!gfx || !gfx.clear) return;
     gfx.clear();
     var p0 = iso(L.bridge.a - 0.55, 0.1), p1 = iso(L.bridge.a + 0.55, 0.1), tipY = up ? -74 : -6, reach = up ? 0.25 : 2.5;

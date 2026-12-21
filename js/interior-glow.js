@@ -48,8 +48,10 @@
     };
   }
   var FLOOR = ['#7a8a5a', '#6a7a4a', '#5a6a3e', '#3e4a2a', '#8a9a6a'];
+  var CAPN = { 0xa83a2a: 'red', 0xe0a030: 'gold', 0x2a5aa8: 'blue', 0xb88a20: 'gold', 0x3a8a4a: 'green' };
   function shroom(key, cap, dress, extra) {
-    var o = { key: key, skin: 0xe8dcc0, hair: cap, dress: dress, hem: 0xc8b898, shawl: dress, shoe: 0xc8b898, hat: cap, short: true, wide: true, apron: null, glasses: false, pin: 0xf6f0e0, sprig: 0xf6f0e0, eye: 0x2a1a10 };
+    var pal = { cap: CAPN[cap] || 'red', old: !!(extra && extra.beard), small: key === 'g-puff' || key === 'g-ball' };
+    var o = { key: key, custom: function (anim, dir, f) { var F = GW.UnderArt.shroom(pal).frames, arr = anim === 'walk' ? F.walk : F.idle; return arr[f % arr.length]; }, skin: 0xe8dcc0, hair: cap, dress: dress, hem: 0xc8b898, shawl: dress, shoe: 0xc8b898, hat: cap, short: true, wide: true, apron: null, glasses: false, pin: 0xf6f0e0, sprig: 0xf6f0e0, eye: 0x2a1a10 };
     for (var k in (extra || {})) o[k] = extra[k];
     return L.prep(o);
   }

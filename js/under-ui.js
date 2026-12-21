@@ -78,16 +78,42 @@
   U.resetFinale = function () { var h = st(); delete h.finale; save(UKEY, h); };
   function egg(id) { safe(function () { var sc = root.__gwScene || (GW.RoadTrip && GW.RoadTrip.scene); if (sc && sc.collectEgg) sc.collectEgg(id); }); }
   U.egg = egg;
+  // v46.1: the transition screen on the way down: a dark brick shaft rushing upward, then the title, then the map fades in behind it
+  var DOWNLINE = { well: 'Down the well, in the bucket\u2026', vault: 'Under the flagstone, down the cold steps\u2026', library: 'Behind the bookcase, down the wooden steps\u2026', fountain: 'Down the founders\' stair, under the fountain\u2026' };
+  U.curtain = function (line, title, sub, ms) {
+    if (typeof document === 'undefined' || !document.body) return;
+    ms = ms || 3000;
+    if (!document.getElementById('gw-under-curtain-css')) {
+      var cs = document.createElement('style'); cs.id = 'gw-under-curtain-css';
+      cs.textContent = '#gw-under-curtain{position:fixed;inset:0;z-index:9500;opacity:0;transition:opacity .35s;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f6ead2;font-family:Georgia,serif;text-align:center;overflow:hidden;' +
+        'background:radial-gradient(ellipse at 50% 50%,rgba(40,26,18,.55) 0%,rgba(10,6,4,.97) 62%),repeating-linear-gradient(0deg,#4a2a1e 0 2px,#7a4430 2px 22px,#4a2a1e 22px 24px,#8e5238 24px 44px);background-size:100% 100%,100% 88px;animation:gwuFall 1.1s linear infinite}' +
+        '#gw-under-curtain.on{opacity:1}@keyframes gwuFall{from{background-position:0 0,0 0}to{background-position:0 0,0 -88px}}' +
+        '#gw-under-curtain .ln{font-size:15px;font-style:italic;opacity:.85;margin-bottom:14px}#gw-under-curtain .tt{font-size:34px;letter-spacing:6px;color:#f0c860;text-shadow:0 2px 0 #2a1a10}' +
+        '#gw-under-curtain .sb{font-size:15px;letter-spacing:2px;margin-top:8px;opacity:0;transition:opacity .6s .5s}#gw-under-curtain.on .sb{opacity:.9}' +
+        '#gw-under-curtain .lamp{width:10px;height:10px;border-radius:50%;background:#ffe8a0;box-shadow:0 0 24px 10px rgba(255,200,110,.55);margin:22px auto 0;animation:gwuLamp 1.6s ease-in-out infinite}@keyframes gwuLamp{50%{opacity:.55}}' +
+        '@media (prefers-reduced-motion:reduce){#gw-under-curtain{animation:none}}';
+      document.head.appendChild(cs);
+    }
+    var old = document.getElementById('gw-under-curtain'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'gw-under-curtain';
+    d.innerHTML = '<div class="ln"></div><div class="tt"></div><div class="sb"></div><div class="lamp"></div>';
+    d.querySelector('.ln').textContent = line || ''; d.querySelector('.tt').textContent = title || ''; d.querySelector('.sb').textContent = sub || '';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('on'); }, 20);
+    setTimeout(function () { d.classList.remove('on'); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 450); }, ms);
+  };
   // down from the village (or from a room) into the Crossways: the way you came is remembered (start key = way)
   U.down = function (way, delay) {
     if (way !== 'fountain') U.find(way);
+    safe(function () { U.curtain(DOWNLINE[way] || 'Down\u2026', 'UNDERNEATH', way === 'fountain' ? 'The Founders\' Hall' : 'The Crossways', 3000); });
+    U._curtainAt = Date.now();
     var go = function () {
       safe(function () { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); });
       var M = way === 'fountain' ? GW.Founders : GW.Crossways; if (!M || !M.enter) return;
       safe(function () { M.enter({ from: way === 'fountain' ? 'gate' : way }); });
     };
-    if (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()) { safe(function () { GW.Interior.close(); }); setTimeout(go, delay || 900); }
-    else if (delay) setTimeout(go, delay); else go();
+    if (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()) { safe(function () { GW.Interior.close(); }); setTimeout(go, Math.max(delay || 900, 700)); }
+    else setTimeout(go, Math.max(delay || 0, 600));   // behind the curtain
     return true;
   };
   // back up: leave whichever Underneath map you are on, then (for the vault and the library) open that room in the castle

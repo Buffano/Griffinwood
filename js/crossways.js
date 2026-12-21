@@ -60,7 +60,7 @@
     onEnter: function (K, o) {
       if (GW.UnderUI) GW.UnderUI.show('Crossways');
       var way = o && o.from; K.S.cameFrom = way;
-      if (way === 'well' || way === 'vault' || way === 'library') { var Wy = UN().WAYS && UN().WAYS[way]; RT.card('Underneath \u00b7 The Crossways', { well: 'Down and down in the bucket, into the warm dark.', vault: 'Under the flagstone, down the cold steps, into the warm.', library: 'Behind the bookcase, down the wooden steps. Shh.' }[way]); void Wy; }
+      if ((way === 'well' || way === 'vault' || way === 'library') && !(GW.Under && GW.Under._curtainAt && Date.now() - GW.Under._curtainAt < 5000)) { var Wy = UN().WAYS && UN().WAYS[way]; RT.card('Underneath \u00b7 The Crossways', { well: 'Down and down in the bucket, into the warm dark.', vault: 'Under the flagstone, down the cold steps, into the warm.', library: 'Behind the bookcase, down the wooden steps. Shh.' }[way]); void Wy; }
       if (UN().foundCount && UN().foundCount() >= 3) K.egg('all-three-ways');
     },
     onLeave: function () { if (GW.UnderUI) GW.UnderUI.hide('Crossways'); }

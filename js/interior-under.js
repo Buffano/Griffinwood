@@ -48,8 +48,12 @@
     Fn(0, 36, len, 3, D('#5a3a20'));
   }
   var EARTHP = ['#6a5440', '#5a4632', '#4a3828', '#2e221a', '#7a6248'];
+  function customOf(set) {                         // v46.1: rooms draw the moles with their own map sprites
+    return function (anim, dir, f) { var F = set().frames, arr = anim === 'walk' ? F.walk : F.idle; return arr[f % arr.length]; };
+  }
   function mole(key, coat, hat, extra) {
-    var o = { key: key, skin: 0x5c4e52, hair: 0x2a2428, dress: coat, hem: 0x2a2428, shawl: coat, shoe: 0xd890a0, hat: hat || 0x2a2428, short: true, wide: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x2a2428, eye: 0x1a1420 };
+    var pal = { coat: coat, cap: extra && extra.cap !== undefined ? extra.cap : (hat !== 0x2a2428 && hat !== 0xe8dcc0 && hat !== 0x8a8a8a ? hat : null), apron: extra && extra.apron, small: !!(extra && extra.small), specs: !(extra && extra.glasses === false) };
+    var o = { key: key, custom: customOf(function () { return GW.UnderArt.mole(pal); }), skin: 0x5c4e52, hair: 0x2a2428, dress: coat, hem: 0x2a2428, shawl: coat, shoe: 0xd890a0, hat: hat || 0x2a2428, short: true, wide: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x2a2428, eye: 0x1a1420 };
     for (var k in (extra || {})) o[k] = extra[k];
     return L.prep(o);
   }
@@ -147,7 +151,7 @@
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
     var TUP = mole('u-tuppence', 0x3a7a4a, 0xe8dcc0, { apron: 0xe8e0d0, hat: 0xe8dcc0 });
-    var PIP = mole('u-pip', 0xd8a040, 0x2a2428, { glasses: false });
+    var PIP = mole('u-pip', 0xd8a040, 0x2a2428, { small: true });
     function pipHome(t) { return !(cx().pipOut ? cx().pipOut(t) : win(t, 0.30, 0.80)) && !(GW.Under && GW.Under.pipUp && GW.Under.pipUp(t)); }
     GW.Interior.addRoom({
       key: 'under-teaburrow', geom: GEOM,

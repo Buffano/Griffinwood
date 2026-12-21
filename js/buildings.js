@@ -1185,11 +1185,11 @@
     } catch (e4) { /* fail soft */ }
   }
   // v43: the village well (clutter cell (9, 10)): the bucket ride down to Underneath (js/under-ui.js, js/crossways.js)
-  var WELL_LINES = ['The village well. Drop a pebble and listen: a long, long fall, and then, very faintly, "thank you," in a small polite voice.',
+  var WELL_LINES = ['The village well. Drop a pebble and listen: a long, long fall, and then, very faintly, "thank you," in a small polite voice. A warm draught comes up, smelling of toast. (Tap again to climb into the bucket.)',
     'Leaning over the well, you feel a warm draught coming UP. It smells of earth, and lamp oil, and toast. The bucket is big enough to sit in. Tap again to climb in.'];
   var WELL_INFO = { id: 'well', name: 'The village well', role: 'Very deep. Deeper than it ought to be.', activity: 'There is a warm draught coming up', text: WELL_LINES[0] };
   function underReady() { return !!(GW.Under && GW.Under.down && GW.Crossways); }
-  function wellHit() { var c = ISO(9.5, 10.5); return { x0: c.x - 46, x1: c.x + 46, y0: c.y - 96, y1: c.y + 10, cx: c.x, cy: c.y }; }
+  function wellHit() { var c = ISO(9.5, 10.5); return { x0: c.x - 52, x1: c.x + 52, y0: c.y - 132, y1: c.y + 14, cx: c.x, cy: c.y - 30 }; }   // the whole well, roof and winch included
   function wellAt(wx, wy) { var h = wellHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
   var WL = { taps: 0 };
   function wellTap() {
