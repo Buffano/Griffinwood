@@ -108,8 +108,7 @@
     var wsp = K.iso(L.way[0], L.way[1]);
     K.zone('waystone', wsp.x, wsp.y - 36, 50, 60, { label: 'The waystone · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'The waystone at the top of the world: "GRIFFINWOOD: DOWN. ALL OF IT." You set off home.'); K.home(); } });
     // the watcher
-    var PAL = { brannoc: { coat: 0x5a6a8a, beard: 0xb05a2a, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0x4a5a7a, skin: 0xd8a070 }, ingrid: { coat: 0x5a3a2a, beard: 0xc86a2a, helm: 0x3a3a42, crest: 0xff9a40, trim: 0xe0bc54, skin: 0xd8a070 },
-      maven: { coat: 0x5a4a6a, beard: 0xa8a8b0, helm: 0x5a4a6a, crest: 0xe0bc54, trim: 0x8a6a2a, skin: 0xc89070 }, oskar: { coat: 0x6a6a4a, beard: 0xc8c8c0, helm: 0x6a4a2a, crest: 0x8a6a2a, skin: 0xd8a888 } };
+    var PAL = HA.FOLK;
     S.watch = {}; ['brannoc', 'ingrid', 'maven', 'oskar'].forEach(function (id) { var c = K.creature('w-' + id, HA.dwarf(PAL[id]), L.chair[0], L.chair[1]); c.zh = 44; c.img.setVisible(false); S.watch[id] = c; });
     var WL = { brannoc: ['"Shh." Brannoc Flintbeard, on watch, in the chair by the nest, very still. "...It snores," he whispers. "Did you know? Very small snores." He looks as if this is the best thing he has ever heard.', '"Hm. My night. I like my night." He tucks the blanket a little closer round the nest, without looking at you.'],
       ingrid: ['"Shh!" Ingrid Coalbright, on watch, with a fresh bucket of coals. "It\'s not stealing my heat," she whispers. "I\'m lending it. Different thing."', '"Don\'t you tell anyone I said goodnight to it. I didn\'t. It was a cough."'],

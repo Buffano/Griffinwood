@@ -128,7 +128,7 @@
       doorStatic(add, 'bothy-door', 'bell-bothy', 'Out into the meadow. Somewhere, forty bells.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var AMB = L.prep({ key: 'n-ambrose', skin: 0xd8a888, hair: 0xc8c0b0, dress: 0x8a6a4a, hem: 0x4a4a3a, shawl: 0x6a7a4a, shoe: 0x3a2414, hat: 0x6a7a4a, beard: 0xc8c0b0, short: false, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x4a4a3a, eye: 0x1a1420 });
+    var AMB = L.prep({ key: 'n-ambrose', custom: GW.RoadTrip && GW.RoadTrip.roomPerson && GW.RoadTrip.roomPerson(function () { return bmw().LOOK; }), skin: 0xd8a888, hair: 0xc8c0b0, dress: 0x8a6a4a, hem: 0x4a4a3a, shawl: 0x6a7a4a, shoe: 0x3a2414, hat: 0x6a7a4a, beard: 0xc8c0b0, short: false, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x4a4a3a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'bell-bothy', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },

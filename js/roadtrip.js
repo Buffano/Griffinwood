@@ -336,6 +336,17 @@
       list.forEach(function (it, i) { it.x = i * FW; });
       return { c: o.c, frames: list };
     }
+    // v46.2: the same person for a room: RT.roomPerson(function () { return look; }) is a 'custom' drawer for js/interior.js drawPerson
+    if (!RT.roomPerson) RT.roomPerson = function (getLook) {
+      var sh = null, cut = {};
+      return function (anim, dir, f) {
+        if (!IA) IA = GW.IslandArt;
+        if (!sh) sh = sheet(getLook()); if (!sh) return null;
+        var n = anim === 'walk' ? 'walk-' + dir + '-' + (f % 6) : anim === 'sit' ? 'sit-' + (f % 2) : (anim === 'reach' || anim === 'weave') ? 'idle-up-' + (f % 2) : 'idle-' + dir + '-' + (f % 3);
+        if (!cut[n]) { var fr = sh.frames.filter(function (q) { return q.n === n; })[0]; if (!fr) return null; var o = IA.cnv(FW, FH); o.g.drawImage(sh.c, fr.x, 0, FW, FH, 0, 0, FW, FH); cut[n] = { c: o.c, ax: 13, ay: anim === 'sit' ? 36 : 34, noflip: true }; }
+        return cut[n];
+      };
+    };
     // v32: animal folk (an otter, a badger...). look.animal = 'otter'|'badger'; look.skin is the fur. Ears on top of the head, a muzzle
     //   and nose on the face, badger stripes, an otter's tail. Front, side and back views follow the frame name.
     function animalPass(look, b, name) {

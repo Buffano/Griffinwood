@@ -485,7 +485,7 @@
     if (typeof V.custom === 'function') {           // v46.1: folk who are not people-shaped (moles, mushroom folk) bring their own map sprite frames
       var cb = new Buf(), fr = null; try { fr = V.custom(anim, dir, f); } catch (e) { fr = null; }
       if (fr && fr.c) {
-        var cw = fr.c.width, ch = fr.c.height, dd = fr.c.getContext('2d').getImageData(0, 0, cw, ch).data, ox = CX - fr.ax, oy = 34 - fr.ay, flip = dir === 'left';
+        var cw = fr.c.width, ch = fr.c.height, dd = fr.c.getContext('2d').getImageData(0, 0, cw, ch).data, ox = CX - fr.ax, oy = 34 - fr.ay, flip = dir === 'left' && !fr.noflip;
         for (var yy = 0; yy < ch; yy++) for (var xx = 0; xx < cw; xx++) { var q = (yy * cw + xx) * 4; if (dd[q + 3] < 128) continue; var tx = flip ? ox + (cw - 1 - xx) - (cw - 1 - 2 * fr.ax) : ox + xx; cb.px(tx, oy + yy + (anim === 'sit' ? 2 : 0), (dd[q] << 16) | (dd[q + 1] << 8) | dd[q + 2]); }
         return cb;
       }

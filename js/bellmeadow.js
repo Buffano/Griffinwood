@@ -17,11 +17,11 @@
   var RT = GW.RoadTrip, U = RT._u, clamp = U.clamp, win = U.win, tm = U.tm;
 
   var COLS = 28, ROWS = 22;
-  var ROAD = [[13.8, 21.9], [14.6, 18.6], [13.2, 15.4], [15.4, 12.0], [16.6, 8.6], [15.2, 5.2], [16.4, 2.2], [16.8, 0.4]];
+  var ROAD = [[13.8, 21.9], [14.6, 18.6], [13.2, 15.4], [15.4, 12.0], [16.6, 8.6], [15.2, 5.2], [16.4, 2.2], [16.9, -0.1]];
   var BROOK = [[3.8, -0.4], [5.0, 5.0], [4.2, 10.0], [6.2, 15.0], [5.4, 22.4]];
   var L = {
     bothy: { gx: 8.6, gy: 3.2 }, rock: [18.8, 12.2], burrow: [11.4, 9.2], wall: [[19.0, 5.6], [27.4, 5.6]], daisy: [21.0, 5.6],
-    south: [13.8, 21.2], north: [16.8, 1.0], sign: [11.8, 20.2],
+    south: [13.8, 21.2], north: [18.1, 1.0], sign: [11.8, 20.2],
     pasture: { x0: 19.0, y0: 7.4, x1: 26.6, y1: 19.0 },
     ambroseWalk: [[9.3, 5.4], [12.4, 7.6], [15.9, 10.2], [18.0, 12.6]], ambroseStand: [18.0, 12.6],
     beePatch: [9.0, 15.6], boulders: [[18.8, 12.2, 2], [23.6, 20.2, 0], [2.0, 18.4, 3], [24.8, 2.6, 1], [10.6, 12.0, 4]]
@@ -67,7 +67,8 @@
     var S = K.S, NA = GW.NorthArt, sc = S.scene, i;
     S.L = L;
     // the next peak, close now, and its glow
-    var PK = NA.nearPeak(); S.peak = K.putAt('nearpeak', PK, K.OX + 40, 40, -1060);
+    var PK = NA.nearPeak(); S.peak = K.putAt('nearpeak', PK, K.OX, 0, -1060);         // v46.2: it stands on the meadow's far edge, and the road climbs into it
+    S.peakKeys = [K.tex('bm-nearpeak', PK.c), K.tex('bm-nearpeakw', NA.nearPeak(true).c)];
     var gp = { x: S.peak.x + PK.glow.x * 2, y: S.peak.y + PK.glow.y * 2 }; S.peakGlow = K.glow(gp.x, gp.y, 100, 80, '255,200,110');
     K.zone('peak', gp.x, gp.y + 60, 240, 160, { label: 'The peak', pri: 1, act: function (z) { K.zsay(z, (S.night > 0.4 || S.dusk > 0.3) ? 'The peak, close now. The glow on it is brighter from here, warm and gold, and it seems to come from inside the rock. Below it, a cliff face, and a road zig-zagging up it.' : 'The peak, close enough now to see the snow blowing off the top like a scarf. Somewhere in there is the hold. And the star.'); } });
     // the bothy and its chimney
@@ -108,7 +109,7 @@
     K.zone('south', sp.x, sp.y - 30, 80, 60, { label: 'Down the road to Mossback Rise', pri: 5, act: function (z) { K.zsay(z, 'Back down through the pines to the lake and the lodge.'); RT.hopTo('Bellmeadow', 'Mossback', 'Bellmeadow>Mossback', 'north'); } });
     K.put('northsign', NA.signpost(1), L.north[0], L.north[1]);
     var np = K.iso(L.north[0], L.north[1]);
-    K.zone('north', np.x, np.y - 50, 70, 80, { label: 'On up to the Corkscrew', pri: 4, act: function (z) { K.zsay(z, 'Up the road, to where the meadow stops and the cliff begins.'); RT.hopTo('Bellmeadow', 'Corkscrew', 'Bellmeadow>Corkscrew', 'south'); } });
+    K.zone('north', np.x - 20, np.y - 50, 120, 90, { label: 'On up to the Corkscrew', pri: 4, act: function (z) { K.zsay(z, 'Up the road, to where the meadow stops and the cliff begins.'); RT.hopTo('Bellmeadow', 'Corkscrew', 'Bellmeadow>Corkscrew', 'south'); } });
     // the bell goats: eight in the pasture
     var BG = NA.bellgoat(); S.flock = [];
     for (i = 0; i < 8; i++) {
@@ -141,6 +142,7 @@
   }
   function seasonSwap(K, s) {
     var S = K.S, NA = GW.NorthArt; if (!S.trees) return;
+    S.peak.setTexture(S.peakKeys[s === 'winter' ? 1 : 0]);
     S.trees.forEach(function (t) { var kind = s === 'winter' ? 'snow' : (t.kind === 'larch' && s === 'autumn') ? 'larchgold' : (t.kind || undefined); t.img.setTexture(K.tex('bm-pv' + (t.seed % 6) + t.size + (kind || ''), NA.pine(t.seed, t.size, kind).c)); });
     var fs = s === 'winter' ? 'winter' : s === 'autumn' ? 'autumn' : '';
     S.flw.forEach(function (f) { f.img.setTexture(K.tex('bm-flw' + (f.seed % 5) + fs, NA.flowers(f.seed, fs).c)); });
@@ -150,6 +152,7 @@
 
   // ---------- people ----------
   var AMB = { id: 'ambrose', style: 'knit', hat: 0x6a7a4a, coat: 0x8a6a4a, skin: 0xd8a888, hair: 0xc8c0b0, accent: 0xc83a3a, sleeve: 0x8a6a4a, pants: 0x4a4a3a, shoe: 0x3a2414 };
+  BM.LOOK = AMB;                                     // v46.2: the bothy (js/interior-north2.js) draws him from this too
   var VERSES = ['"One for the brown one, two for the white... three for the one that won\'t stay in sight..."', '"...seventeen, eighteen, the one with the spot... nineteen... no. Wait. That one moved. One for the brown one..."', '"...thirty-seven, thirty-eight, the one by the gate..." He stops. Looks at you. "Were you a goat? No? Good. I\'d have to start again."'];
   function buildPeople(K) {
     var S = K.S, a = S.amb = K.walker('ambrose', AMB, 'Ambrose Hale'); a.alpha = 0; a.lnc = { n: 0 }; a.n = 0;

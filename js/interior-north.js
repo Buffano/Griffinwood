@@ -117,8 +117,8 @@
       doorStatic(add, 'lodge-door', 'north-lodge', 'Out onto the porch, into the cool pine air.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var ORV = L.prep({ key: 'n-orvald', skin: 0x7a4e2a, hair: 0x5a3a20, dress: 0xc83a3a, hem: 0x3a3a4a, shawl: 0x5a3a2a, shoe: 0x2a1a10, hat: 0x3a5a3a, beard: 0x5a3a20, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
-    var TUM = L.prep({ key: 'n-tumble', skin: 0x9a6a3a, hair: 0x7a5030, dress: 0x4a6a9a, hem: 0x3a3a4a, shawl: 0x4a6a9a, shoe: 0x3a2414, hat: 0xe0bc54, beard: null, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var ORV = L.prep({ key: 'n-orvald', custom: GW.RoadTrip && GW.RoadTrip.roomPerson && GW.RoadTrip.roomPerson(function () { return mb().LOOKS.orvald; }), skin: 0x7a4e2a, hair: 0x5a3a20, dress: 0xc83a3a, hem: 0x3a3a4a, shawl: 0x5a3a2a, shoe: 0x2a1a10, hat: 0x3a5a3a, beard: 0x5a3a20, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var TUM = L.prep({ key: 'n-tumble', custom: GW.RoadTrip && GW.RoadTrip.roomPerson && GW.RoadTrip.roomPerson(function () { return mb().LOOKS.tumble; }), skin: 0x9a6a3a, hair: 0x7a5030, dress: 0x4a6a9a, hem: 0x3a3a4a, shawl: 0x4a6a9a, shoe: 0x3a2414, hat: 0xe0bc54, beard: null, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'north-lodge', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -181,7 +181,7 @@
       add({ id: 'lodge-back', x: dd[0] - 14, y: dd[1] - 56, w: 26, h: 52, stop: true, fn: function (sc) { sc.say('Back through to the common room and the fire.', dd[0], dd[1] - 62, 'parch'); L.sfx('door'); goRoomLater('north-kitchen', 'north-lodge', 550); } });
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var HAZ = L.prep({ key: 'n-hazel', skin: 0x8a5a32, hair: 0x6a4226, dress: 0xa85a3a, hem: 0xf0e0b0, shawl: 0xc85a3a, shoe: 0x3a2414, hat: 0xc85a3a, beard: null, short: false, apron: 0xf0e8d8, glasses: false, pin: 0xe0bc54, sprig: 0x5a3a2a, eye: 0x1a1420 });
+    var HAZ = L.prep({ key: 'n-hazel', custom: GW.RoadTrip && GW.RoadTrip.roomPerson && GW.RoadTrip.roomPerson(function () { return mb().LOOKS.hazel; }), skin: 0x8a5a32, hair: 0x6a4226, dress: 0xa85a3a, hem: 0xf0e0b0, shawl: 0xc85a3a, shoe: 0x3a2414, hat: 0xc85a3a, beard: null, short: false, apron: 0xf0e8d8, glasses: false, pin: 0xe0bc54, sprig: 0x5a3a2a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'north-kitchen', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -231,7 +231,7 @@
       doorStatic(add, 'fishhut-door', 'north-fishhut', 'Out onto the shore. The lake is very still.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var FER = L.prep({ key: 'n-ferris', skin: 0xd8a888, hair: 0x9a9aa0, dress: 0x4a6a5a, hem: 0x3a3a3a, shawl: 0x3a5a6a, shoe: 0x2a2a2a, hat: 0x3a5a6a, beard: 0x9a9aa0, short: true, apron: null, glasses: false, pin: 0xc8a040, sprig: 0x3a3a3a, eye: 0x1a1420 });
+    var FER = L.prep({ key: 'n-ferris', custom: GW.RoadTrip && GW.RoadTrip.roomPerson && GW.RoadTrip.roomPerson(function () { return mb().LOOKS.ferris; }), skin: 0xd8a888, hair: 0x9a9aa0, dress: 0x4a6a5a, hem: 0x3a3a3a, shawl: 0x3a5a6a, shoe: 0x2a2a2a, hat: 0x3a5a6a, beard: 0x9a9aa0, short: true, apron: null, glasses: false, pin: 0xc8a040, sprig: 0x3a3a3a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'north-fishhut', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },

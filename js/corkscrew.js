@@ -16,12 +16,13 @@
   var RT = GW.RoadTrip, U = RT._u, clamp = U.clamp, win = U.win, tm = U.tm;
 
   var COLS = 26, ROWS = 20, OX = 114000;
-  var ROAD = [[13.6, 19.9], [12.6, 16.4], [9.6, 13.2], [8.8, 9.6], [6.0, 6.6], [4.6, 3.6], [3.0, 1.2]];
+  var ROAD = [[13.6, 19.9], [12.6, 16.4], [9.6, 13.2], [8.8, 9.6], [6.0, 6.6], [4.6, 3.6], [2.9, 1.5], [1.85, 0.0]];
+  var TRAIL = [[12.4, 16.2], [15.2, 15.6], [18.0, 14.9], [20.6, 14.3], [23.2, 14.3], [24.4, 13.4], [24.6, 11.6]];     // v46.2: a footpath over the bridge to a bench with a view of the falls
   var POOL = { cx: 15.6, cy: 1.9, rx: 1.9, ry: 1.3 };
   var RIVER = [[15.8, 2.6], [18.0, 7.0], [21.4, 13.0], [24.6, 20.6]];
-  var BR = { gx: 22.2, gy: 13.8 };
+  var BR = { gx: 20.85, gy: 13.8, L: 2.2, W: 1.0 };                 // the footbridge: across the river, along gx
   var L = {
-    shelter: { gx: 8.2, gy: 2.4 }, post: [12.6, 1.0], south: [13.4, 19.2], sign: [11.4, 18.6],
+    shelter: { gx: 8.2, gy: 2.4 }, post: [14.1, 0.8], bench: [24.1, 10.7], south: [13.4, 19.2], sign: [11.4, 18.6],
     rocksRoad: [[4.4, 3.2], [5.0, 4.0], [4.0, 4.2]], rocksAside: [[6.8, 2.6], [7.4, 3.4], [6.6, 4.4]],
     lizards: [[18.6, 16.4, 0x8a8a96], [5.6, 13.8, 0xa8946e], [12.0, 8.0, 0x6c6c78]],
     boulders: [[18.6, 16.4, 2], [5.6, 13.8, 0], [12.0, 8.0, 3], [2.4, 9.0, 1], [23.0, 4.0, 4], [16.4, 11.2, 1]]
@@ -38,7 +39,7 @@
     name: 'Corkscrew', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'ck', amb: 'north', snow: 0.9, rumour: 'corkscrew-door',
     BOUNDS: { x: OX - 760, y: -820, w: 1700, h: 1620 },
     title: 'The Corkscrew', role: 'The Road North, Day 3', blurb: 'The road runs out at a wall of rock. Up there, very high, a carved door. It is shut.',
-    start: { south: [13.4, 18.8], east: [13.4, 18.8], north: [3.4, 1.8], lift: [12.4, 2.0] },
+    start: { south: [13.4, 18.8], east: [13.4, 18.8], north: [3.4, 1.8], lift: [13.0, 2.2] },
     tints: { winter: 0xdce6f2, autumn: 0xffe0a8 },
     lift: function (K, gx, gy) { return inWater(gx, gy) ? -6 : 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: seasonSwap, clear: function () { },
     onEnter: function (K) { K.S.brThis = false;  if (GW.NorthUI) GW.NorthUI.show('Corkscrew'); }, onLeave: function () { if (GW.NorthUI) GW.NorthUI.hide('Corkscrew'); }
@@ -61,7 +62,10 @@
     var rd = K.segDist(u, v, ROAD);
     if (rd < 0.45) return [[0xa8946e, 0x9a8862, 0xb4a07a][(Math.floor(u * 4) * 3 + Math.floor(v * 4)) % 3], 1];
     if (rd < 0.58) return [0x6a7048, 1];
-    if (u + v < 3.0) return [R.granite[1 + ((px >> 1) + (py >> 1)) % 2], 1];                       // scree at the cliff foot
+    var td = K.segDist(u, v, TRAIL);
+    if (td < 0.27) return [[0xa8946e, 0x9a8862, 0xb4a07a][(Math.floor(u * 4) * 3 + Math.floor(v * 4)) % 3], 1];
+    if (td < 0.36) return [0x6a7048, 1];
+    if (Math.min(u, v) < 0.25 + f * 1.1 && IA.h2(px >> 1, py >> 1) < 1.25 - Math.min(u, v)) return [[0x6c6c66, 0x5c5c58, 0x7a7a72][Math.floor(IA.h2(px >> 2, py >> 1) * 3)], 1];   // rubble all along the cliff foot
     c = f > 0.6 ? [0x5a7a3a, 0x628240][(px + py) & 1] : f < 0.36 ? [0x6c6c66, 0x7a7a72][(px >> 1) & 1] : [0x4e6e34, 0x56763a, 0x4a6830][(Math.floor(u * 3) * 5 + Math.floor(v * 3) * 3) % 3];
     if (IA.h2(px, py) < 0.008) c = 0xf2f6fa;
     return [c, 0];
@@ -81,7 +85,7 @@
     S.glow = K.glow(sg.x, sg.y + 30, 140, 90, '255,200,110');
     // the waterfall (animated), spray at the foot
     var fl = CL.falls;
-    var fx = (fl.x0 + fl.x1) / 2, flen = Math.round(Math.abs(fx - COX) / 2 + COY - fl.y0) - 2, ft = cpx(K, fx, fl.y0);
+    var fx = (fl.x0 + fl.x1) / 2, flen = Math.round(Math.abs(fx - COX) / 2 + COY - fl.y0) + 9, ft = cpx(K, fx, fl.y0);
     S.fallKeys = [0, 1, 2].map(function (f) { return K.tex('ck-falls' + f, NA.falls(f, false, flen).c); }); S.iceKey = K.tex('ck-fallsice', NA.falls(0, true, flen).c);
     S.falls = K.reg(sc.add.image(ft.x, ft.y, S.fallKeys[0]).setOrigin(0.5, 0).setScale(2).setDepth(-1049));
     S.fallFoot = { x: ft.x, y: ft.y + flen * 2 };
@@ -89,11 +93,12 @@
     S.spray = K.reg(sc.add.image(S.fallFoot.x, S.fallFoot.y + 8, S.sprayKeys[0]).setScale(2).setDepth(K.depth(POOL.cx, POOL.cy) + 2));
     S.rainbow = K.glow(S.fallFoot.x - 10, S.fallFoot.y - 30, 80, 40, '255,180,220');
     // the lift: a rope beside the falls, the basket, the base post with its bell, the winch house at the top
-    var rx = fx - 18, rTop = cpx(K, rx, Math.round(CL.topAt(rx)) + 6), rBot = K.iso(L.post[0], L.post[1]);
-    var rope = K.IA.cnv(1, Math.max(2, Math.round((rBot.y - 92 - rTop.y) / 2))); rope.g.fillStyle = '#3a2a1a'; rope.g.fillRect(0, 0, 1, rope.c.height);
-    S.rope = K.reg(sc.add.image(rTop.x, rTop.y, K.tex('ck-rope', rope.c)).setOrigin(0.5, 0).setScale(2).setDepth(-1048));
-    S.rTop = rTop; S.rBot = { x: rTop.x, y: rBot.y - 92 };
-    var wh = NA.hut(); S.winchHut = K.putAt('winchhut', wh, rTop.x + 6, rTop.y + 8, -1047);
+    var rx = fx - 20, rBot = K.iso(L.post[0], L.post[1]), rTop = { x: K.OX + (rx - COX) * 2, y: (CL.deck.y + 6 - COY) * 2 }, armY = rTop.y;
+    var dkp = cpx(K, CL.deck.x, CL.deck.y);                                                            // v46.2: the winch house stands on its own deck, beside the falls
+    K.putAt('winchdeck', NA.winchDeck(), dkp.x, dkp.y, -1047.5); S.winchHut = K.putAt('winchhut', NA.hut(), dkp.x, dkp.y - 6, -1047);
+    var rope = K.IA.cnv(1, Math.max(2, Math.round((rBot.y - 66 - armY) / 2))); rope.g.fillStyle = '#3a2a1a'; rope.g.fillRect(0, 0, 1, rope.c.height);
+    S.rope = K.reg(sc.add.image(rTop.x, armY, K.tex('ck-rope', rope.c)).setOrigin(0.5, 0).setScale(2).setDepth(-1048));
+    S.rTop = rTop; S.rBot = { x: rTop.x, y: rBot.y - 66 };
     S.basket = K.reg(sc.add.image(rTop.x, S.rBot.y, K.tex('ck-basket', NA.basket().c)).setOrigin(0.5, 0).setScale(2).setDepth(-1046)); S.bY = S.rBot.y;
     K.put('liftpost', NA.liftPost(), L.post[0], L.post[1]);
     var pp = K.iso(L.post[0], L.post[1]);
@@ -121,7 +126,7 @@
       K.zsay(z, ['The great door of the hold, carved into the living rock, high above. Runes around the arch, picked out in gold. Shut. Very shut.', 'The door is so big that the little door cut into it (for ordinary days) is itself bigger than a house. Both are shut.'][(S.doorN = ((S.doorN || 0) + 1)) % 2]);
     } });
     var lp = cpx(K, CL.ledge.x, CL.ledge.y);
-    S.dwKeys = [0, 1].map(function (f) { return K.tex('ck-dwarf' + f, NA.dwarf(f).c); });
+    var DF = GW.HoldArt.dwarf(GW.HoldArt.FOLK.brannoc).frames.idle; S.dwKeys = [0, 1].map(function (f) { return K.tex('ck-dwarf' + f, DF[f].c); });       // v46.2: the same Brannoc as in the Gate Hall
     S.dwarf = K.reg(sc.add.image(lp.x, lp.y, S.dwKeys[0]).setOrigin(0.5, 1).setScale(2).setDepth(-1045));
     S.brZone = K.zone('brannoc', lp.x, lp.y - 24, 50, 50, { label: 'A dwarf on the ledge', pri: 8, act: function (z) { brannocTap(K, z); } });
     // the way back, the signpost home
@@ -130,14 +135,17 @@
     K.zone('signpost', sgp.x, sgp.y - 50, 60, 80, { label: 'Signpost · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'The signpost: "THE HOLD, up there. (Look up.)" "BELLMEADOW, down." "GRIFFINWOOD, home. (Mind the rocks.)" You take the home road.'); K.home(); } });
     var spp = K.iso(L.south[0], L.south[1]);
     K.zone('south', spp.x, spp.y - 30, 80, 60, { label: 'Down the road to Bellmeadow', pri: 5, act: function (z) { K.zsay(z, 'Back down the road to the meadows and the goat bells.'); RT.hopTo('Corkscrew', 'Bellmeadow', 'Corkscrew>Bellmeadow', 'north'); } });
-    // the bridge over the river (the road does not cross it; a footbridge for the look of it)
-    K.put('bridge', GW.VelArt.bridge('stone', 1.4, 'a', 1.0), BR.gx, BR.gy, K.depth(BR.gx + 1.4, BR.gy + 1) + 2);
+    // the footbridge over the river, on the trail to the bench (v46.2: it spans bank to bank)
+    K.put('bridge', GW.VelArt.bridge('stone', BR.L, 'a', BR.W), BR.gx, BR.gy, K.depth(BR.gx + BR.L, BR.gy + BR.W) + 2);
+    K.put('bench', NA.viewBench(), L.bench[0], L.bench[1]);
+    var bnp = K.iso(L.bench[0] + 0.5, L.bench[1] + 0.2);
+    K.zone('bench', bnp.x, bnp.y - 14, 60, 40, { label: 'A bench with a view', pri: 5, lines: ['A log bench across the river, facing the falls. Carved into it, very neatly: "RAISED: 1 BENCH. SITTING DOWN IS ALSO TRAVEL."', 'From here you can follow the whole Corkscrew with one finger: stairs, shelf, stairs, shelf, stairs, and the great door at the top. It looks further every time.'] });
     // scenery: boulders, a few pines
     L.boulders.forEach(function (bp) { K.put('boulder' + bp[2], NA.boulder(bp[2]), bp[0], bp[1]); });
     S.trees = [];
     for (i = 0; i < 30; i++) {
       var tx = K.IA.h2(i, 911) * (COLS + 2) - 1, ty = K.IA.h2(i, 913) * (ROWS + 2) - 1;
-      if (tx + ty < 4 || K.segDist(tx, ty, ROAD) < 1.3 || poolD(tx, ty) < 1.8 || riverD(tx, ty) < 1.0 || inHouse(tx, ty, 1.0) || Math.hypot(tx - L.post[0], ty - L.post[1]) < 1.5 || Math.hypot(tx - L.sign[0], ty - L.sign[1]) < 1.4) continue;
+      if (tx + ty < 4 || K.segDist(tx, ty, ROAD) < 1.3 || K.segDist(tx, ty, TRAIL) < 1.1 || (ty < 2.2 && tx < 16) || poolD(tx, ty) < 1.8 || riverD(tx, ty) < 1.0 || inHouse(tx, ty, 1.0) || Math.hypot(tx - L.post[0], ty - L.post[1]) < 1.5 || Math.hypot(tx - L.sign[0], ty - L.sign[1]) < 1.4) continue;
       if (L.rocksAside.concat(L.rocksRoad).some(function (r) { return Math.hypot(tx - r[0], ty - r[1]) < 1.2; })) continue;
       var size = i % 3, kind = i % 4 === 0 ? 'larch' : '';
       S.trees.push({ img: K.put('cpine' + (i % 6) + size + kind, NA.pine(i, size, kind || undefined), tx, ty), seed: i, size: size, kind: kind });
@@ -213,7 +221,7 @@
     S.rainbow.setAlpha(!w && win(t, 0.24, 0.40) ? 0.35 : 0);
     // the lift ride: up beside the falls, then into the winch house
     if (S.ride) {
-      S.rideT += dt; var k = clamp(S.rideT / 2600, 0, 1); S.basket.y = S.bY + (S.rTop.y + 10 - S.bY) * (k * k * (3 - 2 * k));
+      S.rideT += dt; var k = clamp(S.rideT / 2600, 0, 1); S.basket.y = S.bY + (S.rTop.y - 30 - S.bY) * (k * k * (3 - 2 * k));
       if (k >= 1) { S.ride = 0; K.goIn('cork-winch', null, null); S.basketDown = 1; }
     } else if (S.basketDown) { S.basket.y = Math.min(S.bY, S.basket.y + dt * 0.25); if (S.basket.y >= S.bY) S.basketDown = 0; }
     // Brannoc

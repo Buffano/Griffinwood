@@ -22,10 +22,10 @@
   var LAKE = { cx: 21.0, cy: 7.0, rx: 5.6, ry: 4.6 }, ISLE = { cx: 22.6, cy: 6.2, r: 1.15 };
   var JETTY = [14.6, 7.7, 17.6, 8.3];
   var STREAM = [[18.4, 11.2], [17.0, 14.0], [14.6, 17.4], [12.0, 19.4], [9.0, 21.9]];
-  var ROAD = [[13.6, 21.9], [12.9, 19.4], [12.2, 17.8], [10.6, 16.0], [11.2, 13.4], [12.4, 11.0], [12.0, 8.2], [10.4, 5.4], [8.8, 2.8], [7.6, 0.4]];
-  var BR = { gx: 12.05, gy: 18.5, L: 1.7, W: 1.0 };                    // the little bridge over the stream (axis b, along the road)
+  var ROAD = [[13.4, 21.9], [12.6, 20.2], [12.55, 17.7], [10.9, 16.0], [11.2, 13.4], [12.4, 11.0], [12.0, 8.2], [10.4, 5.4], [8.8, 2.8], [7.6, 0.4]];
+  var BR = { gx: 12.05, gy: 17.9, L: 2.2, W: 1.0 };                    // the little bridge over the stream (axis b, along the road)
   var L = {
-    lodge: { gx: 3.2, gy: 10.0 }, hut: { gx: 13.5, gy: 9.4 }, woodpile: [8.2, 13.6], stile: [13.4, 21.4], sign: [14.8, 20.2], north: [8.4, 0.9],
+    lodge: { gx: 3.2, gy: 10.0 }, hut: { gx: 13.5, gy: 9.4 }, woodpile: [8.2, 13.6], stile: [13.3, 21.4], sign: [16.2, 20.4], north: [8.4, 0.9],
     boat: { gx: 17.2, gy: 8.6 }, peak: { gx: 0, gy: -4 },
     lanterns: [[7.4, 13.8], [3.6, 13.8], [13.2, 11.0], [14.4, 7.6], [11.0, 16.4]],
     boulders: [[5.6, 18.0, 1], [8.0, 6.4, 2], [16.4, 16.4, 3], [24.8, 14.0, 0], [2.4, 4.2, 4], [27.0, 18.6, 2], [9.8, 19.6, 1]],
@@ -101,7 +101,7 @@
     var S = K.S, NA = GW.NorthArt, VA = GW.VelArt, sc = S.scene, i;
     S.L = L;
     // the far peak (behind everything) and its glow, and the star trail
-    var PK = NA.peak(); S.peak = K.putAt('peak', PK, K.OX + 60, 30, -1060);
+    var PK = NA.peak(); S.peak = K.putAt('peak', PK, K.OX + 230, 30, -1060);        // v46.2: over the end of the road, not off to its left
     var gp = { x: S.peak.x + PK.glow.x * 2, y: S.peak.y + PK.glow.y * 2 }; S.peakGlow = K.glow(gp.x, gp.y, 90, 70, '255,200,110');
     S.trail = K.reg(sc.add.image(gp.x - 700, gp.y - 216, K.tex('nm-trail', NA.trail().c)).setOrigin(0, 0).setScale(2).setDepth(-1055));
     K.zone('peak', gp.x, gp.y + 40, 220, 140, { label: 'The far peak', pri: 1, act: function (z) { K.zsay(z, (S.night > 0.4 || S.dusk > 0.3) ? 'The great peak on the northern horizon, and high on its side, a soft warm glow, like a lantern left on in a window. That is where the star went. Everyone says so. Nobody knows why it is still glowing.' : 'The great peak on the northern horizon, white with snow. Somewhere inside it, they say, is a whole hold full of dwarves. Grumpy ones. Kind ones. Grumpy-kind.'); } });
@@ -154,7 +154,7 @@
     K.put('woodpile', NA.woodpile(), L.woodpile[0], L.woodpile[1]);
     // the little bridge, the stile home, the signpost, the way north
     K.put('bridge', VA.bridge('stone', BR.L, 'b', BR.W), BR.gx, BR.gy, K.depth(BR.gx + BR.W, BR.gy + BR.L) + 2);
-    K.put('stile', NA.stile(), L.stile[0], L.stile[1]);
+    K.put('stile', NA.stile(), L.stile[0] - 0.75, L.stile[1] - 0.4, K.depth(L.stile[0], L.stile[1]) + 1);
     var sp = K.iso(L.stile[0], L.stile[1]);
     K.zone('orchard', sp.x, sp.y - 30, 80, 60, { label: 'Over the stile, down to Applecross Hill', pri: 5, act: function (z) { K.zsay(z, 'Back over the stile and down the cart track to the orchard. The windmill waves.'); RT.hopTo('Mossback', 'Orchard', 'Mossback>Orchard', 'north'); } });
     K.put('signpost', NA.signpost(3), L.sign[0], L.sign[1]);
@@ -217,6 +217,7 @@
     tumble: { id: 'tumble', style: 'knit', hat: 0xe0bc54, coat: 0x4a6a9a, skin: 0x9a6a3a, hair: 0x7a5030, accent: 0xe0bc54, sleeve: 0x4a6a9a, pants: 0x3a3a4a, shoe: 0x3a2414, animal: 'bear', fur2: 0x6a4428, muzzle: 0xd8b080 },
     ferris: { id: 'ferris', style: 'souwester', hat: 0x3a5a6a, coat: 0x4a6a5a, skin: 0xd8a888, hair: 0x9a9aa0, accent: 0xc8a040, sleeve: 0x4a6a5a, pants: 0x3a3a3a, shoe: 0x2a2a2a }
   };
+  MB.LOOKS = LOOKS;                                  // v46.2: the rooms (js/interior-north.js) draw them from these too
   var NAMES = { hazel: 'Hazel Bramblecoat', orvald: 'Orvald Bramblecoat', tumble: 'Tumble Bramblecoat', ferris: 'Ferris Pike' };
   var ROLE = { hazel: 'Keeper of the Bramblecoat Lodge (bear folk)', orvald: 'Woodcutter of the Lodge (bear folk)', tumble: 'Bear cub, collector of star rocks', ferris: 'The fisher of Larch Lake' };
   var LINES = {

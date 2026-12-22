@@ -118,7 +118,7 @@
       doorStatic(add, 'guest-door', 'hold-guesthouse', 'Out into the lantern light of the hall.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var INN = L.prep({ key: 'h-inn', skin: 0xd8a070, hair: 0x6a6a6a, dress: 0x6a3a2a, hem: 0x4a3a2a, shawl: 0x8a3a3a, shoe: 0x2a1a10, hat: 0x8a8a96, beard: 0x8a8a8a, short: true, apron: 0xe8e0d0, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var INN = L.prep({ key: 'h-inn', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('bodil'), skin: 0xd8a070, hair: 0x6a6a6a, dress: 0x6a3a2a, hem: 0x4a3a2a, shawl: 0x8a3a3a, shoe: 0x2a1a10, hat: 0x8a8a96, beard: 0x8a8a8a, short: true, apron: 0xe8e0d0, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'hold-guesthouse', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -171,8 +171,8 @@
       doorStatic(add, 'gatelodge-door', 'hold-gatelodge', 'Out into the hall, both doormats wiped.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var DOR = L.prep({ key: 'h-dorrit', skin: 0xd8a070, hair: 0xd8d8d0, dress: 0x3a5a8a, hem: 0x2a3a5a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x8a8a96, beard: 0xd8d8d0, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
-    var HAM = L.prep({ key: 'h-hamm', skin: 0xc89060, hair: 0x3a2a1a, dress: 0x8a3a3a, hem: 0x5a2a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x8a6a2a, beard: 0x3a2a1a, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var DOR = L.prep({ key: 'h-dorrit', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('dorrit'), skin: 0xd8a070, hair: 0xd8d8d0, dress: 0x3a5a8a, hem: 0x2a3a5a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x8a8a96, beard: 0xd8d8d0, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var HAM = L.prep({ key: 'h-hamm', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('hamm'), skin: 0xc89060, hair: 0x3a2a1a, dress: 0x8a3a3a, hem: 0x5a2a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x8a6a2a, beard: 0x3a2a1a, short: true, apron: null, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     function off(t) { return !(gh().keepersOn ? gh().keepersOn(t) : win(t, 0.22, 0.90)); }
     GW.Interior.addRoom({
       key: 'hold-gatelodge', geom: GEOM,
@@ -240,7 +240,7 @@
       doorStatic(add, 'lanterns-door', 'hold-lanterns', 'Out into the hall. Every lantern in the market looks a little dimmer now.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var MAV = L.prep({ key: 'h-maven', skin: 0xc89070, hair: 0xa8a8b0, dress: 0x5a4a6a, hem: 0x3a3a4a, shawl: 0x8a6a2a, shoe: 0x2a1a10, hat: 0x5a4a6a, beard: null, short: true, apron: 0x6e4828, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var MAV = L.prep({ key: 'h-maven', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('maven'), skin: 0xc89070, hair: 0xa8a8b0, dress: 0x5a4a6a, hem: 0x3a3a4a, shawl: 0x8a6a2a, shoe: 0x2a1a10, hat: 0x5a4a6a, beard: null, short: true, apron: 0x6e4828, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'hold-lanterns', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },

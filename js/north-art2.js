@@ -10,7 +10,7 @@
  *   cliff(o)          the Corkscrew cliff face: switchback path, waterfall gap, the hold's great door, the scorch streak.
  *                     o: { W, H, ox, oy } in half-res px; returns { c, path:[[x,y]...], door:{x,y}, falls:{x0,x1,y0,y1}, scorch:[[x,y],[x,y]], ledge:{x,y} }
  *   falls(f, frozen)  the waterfall strip (3 frames), or icicles in winter
- *   basket(), liftPost(), sorryRock(seed), sorry(), dwarf(f), spray(f)
+ *   basket(), liftPost(), sorryRock(seed), sorry(), spray(f), winchDeck(), viewBench()   (Brannoc is GW.HoldArt.dwarf)
  */
 (function () {
   'use strict';
@@ -105,60 +105,180 @@
       R(g, 20, 19, 1, 4, 0xc8ccd8); R(g, 28, 20, 1, 3, 0xc8ccd8); R(g, 36, 19, 1, 4, 0xc8ccd8); return { c: o.c, ax: 30, ay: 24 };
     });
   };
-  NA.nearPeak = function () {
-    ia(); return once('nearpeak', function () {
-      var W = 520, H = 230, o = IA.cnv(W, H), g = o.g, x, y, PX = 280;
-      function ridge(x) { return (Math.max(0, 215 - Math.abs(x - PX) * 1.05) + Math.max(0, 110 - Math.abs(x - 110) * 0.9) + Math.max(0, 130 - Math.abs(x - 420) * 0.9) + 6 * Math.sin(x * 0.13) + 26) * Math.min(1, x / 60, (W - x) / 60); }
-      function mix(a, b, t) { var r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t, gg = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t, bb = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(gg) << 8) | Math.round(bb); }
-      for (x = 0; x < W; x++) {
-        var top = H - ridge(x), lit = ridge(x + 9) > ridge(x - 9);
-        for (y = Math.max(0, Math.floor(top)); y < H; y++) {
-          var d = y - top, snow = 44 + 16 * Math.sin(x * 0.06) + 6 * Math.sin(x * 0.21);
-          var c = d < snow ? (lit ? 0xeef2f8 : 0xb8c2d2) : (lit ? 0x7e7e94 : 0x5a5c74);
-          if (d > snow && (x * 5 + y * 3) % 37 === 0) c = lit ? 0xa0a2b6 : 0x82849c;
-          c = mix(c, 0x6e8a52, Math.min(1, Math.max(0, (y - (H - 70)) / 70)) * 0.8);
-          g.fillStyle = hex(c); g.fillRect(x, y, 1, 1);
+  // v46.2: the next peak, standing on the meadow's far (north-east) edge like the Corkscrew cliff does: its foot follows the map's back
+  //   edges, and the meadow road runs on up the foothills in bends, smaller and smaller, to the zig-zag of the Corkscrew.
+  NA.nearPeak = function (winter) {
+    ia(); return once('nearpeak' + (winter ? 'w' : ''), function () {
+      var W = 728, H = 490, ox = 190, oy = 252, cv = IA.cnv(W, H), g = cv.g, img = g.createImageData(W, H), D = img.data, x, y, i, EDGE = ox + 448;
+      function px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; var q = (y * W + x) * 4; D[q] = (c >> 16) & 255; D[q + 1] = (c >> 8) & 255; D[q + 2] = c & 255; D[q + 3] = 255; }
+      function mix(a, b, t) { t = Math.max(0, Math.min(1, t)); var r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t, gg = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t, bb = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(gg) << 8) | Math.round(bb); }
+      function foot(x) { return oy + Math.min(Math.abs(x - ox), 448) / 2; }
+      function hill(x) {                                                                                  // the top of the foothills
+        var e = Math.min(1, x / 90, (W - x) / 90); return foot(x) - e * (52 + 16 * Math.sin(x * 0.021 + 1) + 9 * Math.sin(x * 0.053)) ;
+      }
+      var top = [];
+      function mountain(cx, cy, kl, kr, far) {
+        for (y = cy; y < H; y++) {
+          var d = y - cy, j = (5 * Math.sin(y * 0.11 + cx) + 3 * Math.sin(y * 0.31 + cx) + 2 * h2(y >> 1, cx)) * Math.min(1, d / 40), xl = cx - d / kl - j, xr = cx + d / kr + j;
+          var rd = cx + 11 * Math.sin(d * 0.045) + 5 * Math.sin(d * 0.13) + d * 0.05;                        // the ridge the light breaks on
+          for (x = Math.max(0, Math.floor(xl)); x <= Math.min(W - 1, xr); x++) {
+            if (y > hill(x) + 4) continue;
+            var lit = x < rd, s = lit ? (rd - x) / (rd - xl + 1) : (x - rd) / (xr - rd + 1), rib = Math.sin(s * 11 + d * 0.035 + (lit ? 0 : 2) + 1.2 * Math.sin(d * 0.05));
+            var snow = 74 + 26 * Math.sin(s * 8 + cx) + 14 * rib + (lit ? 0 : 14), c;
+            if (d < snow) c = lit ? (rib > -0.3 ? 0xeef2f8 : 0xd4dce8) : (rib > 0.2 ? 0xc4cedd : 0xaab6ca);
+            else { c = lit ? (rib > 0.1 ? 0x8a8a9e : 0x76768c) : (rib > 0.1 ? 0x626480 : 0x52546c); if (d < snow + 26 && rib > 0.75) c = lit ? 0xd4dce8 : 0xaab6ca; if (h2(x >> 1, y >> 1) < 0.05) c = mix(c, 0xb0b2c4, 0.35); }
+            if (far) c = mix(c, 0xa8b8c8, 0.32);
+            c = mix(c, winter ? 0xc8d2dc : 0x6e8a5a, (y - hill(x) + 46) / 46 * 0.55);                          // haze down into the foothills
+            px(x, y, c); if (top[x] == null || y < top[x]) top[x] = y;
+          }
         }
       }
-      return { c: o.c, ax: PX, ay: H, glow: { x: 0, y: -(ridge(PX) - 34) } };
+      mountain(ox + 20, 150, 1.25, 1.1, true); mountain(ox + 436, 196, 1.3, 2.9, true); mountain(ox + 120, 104, 1.35, 1.2, true); mountain(ox + 372, 122, 1.2, 2.3, true);
+      var PX = ox + 252, PY = 26; mountain(PX, PY, 1.55, 1.8, false);
+      mountain(ox + 172, 176, 1.1, 1.0, false); mountain(ox + 346, 196, 1.0, 1.9, false);
+      // the foothills
+      var GR = winter ? [0xdce4ec, 0xcdd8e2, 0xe8eef4] : [0x6a9844, 0x72a04a, 0x5e8c3c];
+      for (x = 0; x < W; x++) for (y = Math.floor(hill(x)); y < Math.min(H, foot(x)); y++) {
+        var d2 = y - hill(x), hh = foot(x) - hill(x), f = IA.fbm(x * 0.03, y * 0.05), e2 = Math.min(1, x / 70, (W - 1 - x) / 70); if (h2(x, y) > e2 * 1.3) continue;
+        var c3 = f > 0.58 ? GR[1] : f < 0.36 ? GR[2] : GR[0]; if (d2 < 2) c3 = mix(c3, 0xffffff, 0.18); else c3 = mix(c3, 0x5a6a5a, 0.34 * (1 - d2 / hh));
+        if (!winter && h2(x * 3, y) < 0.012) c3 = [0xf2f6fa, 0xe0bc54, 0x8a6ad8][(x + y) % 3];
+        px(x, y, c3);
+      }
+      // the brook comes down off the hill, from a little spring
+      for (y = -16; y <= 28; y++) { var bw = 1 + (y + 16) * 0.1, bx = ox + 67 + 5 * Math.sin((28 - y) * 0.13); for (x = -Math.ceil(bw) - 1; x <= bw + 1; x++) px(bx + x, oy + y, Math.abs(x) > bw ? (winter ? 0xb8c4cc : 0x8a8a7a) : winter ? 0xa8c4d8 : h2(x + 9, y) < 0.2 ? 0x8ab4d0 : 0x4a84a8); }
+      // the road: from the meadow's edge, up over the foothills, then the tiny zig-zag of the Corkscrew on the rock, and a glint of gold at its top
+      var R0 = [[270, 135, 13], [268, 124, 11], [282, 113, 9], [294, 103, 7.5], [284, 94, 6], [268, 86, 5], [270, 78, 4], [284, 70, 3.4], [286, 60, 3]];
+      function dot(cx, cy, w, c, c2) { for (var yy = -w / 2; yy <= w / 2; yy += 1) for (var xx = -w; xx <= w; xx += 1) if ((xx * xx) / (w * w) + (yy * yy) / (w * w / 4 + 0.1) <= 1) px(cx + xx, cy + yy, c2 && h2(Math.round(cx + xx) >> 2, Math.round(cy + yy) >> 1) < 0.4 ? c2 : c); }
+      [0, 1].forEach(function (pass) { for (i = 1; i < R0.length; i++) for (var t = 0; t <= 1; t += 0.03) { var a = R0[i - 1], b = R0[i], w = a[2] + (b[2] - a[2]) * t; dot(ox + a[0] + (b[0] - a[0]) * t, oy + a[1] + (b[1] - a[1]) * t, w * 0.8 + (pass ? 0 : 1.6), pass ? 0xb4a07a : winter ? 0xa8b0b8 : 0x7a8a4a, pass ? 0xa8946e : 0); } });
+      var Z = [[286, 60], [304, 50], [274, 38], [300, 28], [276, 17], [296, 8], [284, 0]];
+      for (i = 1; i < Z.length; i++) for (var tt = 0; tt <= 1; tt += 0.02) { var zx = ox + Z[i - 1][0] + (Z[i][0] - Z[i - 1][0]) * tt, zy = oy + Z[i - 1][1] + (Z[i][1] - Z[i - 1][1]) * tt; px(zx, zy + 2, 0x3e4056); px(zx, zy + 1, 0xb4a07a); px(zx, zy, i < 4 ? 0xb4a07a : 0x9a8c74); }
+      for (y = -7; y <= 0; y++) for (x = -3; x <= 3; x++) if (y > -5 || Math.abs(x) < 2) px(ox + 282 + x, oy - 1 + y, Math.abs(x) === 3 || y < -5 ? 0xe0bc54 : 0x4a2e18);
+      g.putImageData(img, 0, 0);
+      return { c: cv.c, ax: ox, ay: oy, glow: { x: 282 - 10, y: PY + 74 - oy } };
     });
   };
 
   // ---------- the Corkscrew ----------
   // the cliff face, painted to sit behind the map's two back edges (its bottom follows the iso edges: y = |x - ox| / 2 + oy)
+  // v46.2: the way up is a real carved road: wide stone shelves cut into the rock (a dark cut above, a lit edge, a built-up wall and a
+  //   shadow below), stairs one way and level shelves the other, round landings at each turn and a rope rail on the drop side. It joins
+  //   the map's road at the cliff foot and ends on the terrace of the great door, which leans with the right-hand wall.
   NA.cliff = function (o) {
     ia(); return once('cliff' + o.W + 'x' + o.H + (o.snow ? 's' : ''), function () {
-      var W = o.W, H = o.H, ox = o.ox, oy = o.oy, cv = IA.cnv(W, H), g = cv.g, RA = ramps(), x, y;
-      var falls = { x0: ox + 222, x1: ox + 236, y0: 0 }, door = { x: ox + 50, y: 52 }, ledge = { x: ox + 82, y: 70 };
-      // the switchback path: zig-zag legs from the cliff foot up to the ledge by the door
-      var path = [[ox + 30, oy + 18], [ox + 150, oy - 22], [ox - 60, oy - 70], [ox + 150, oy - 120], [ox - 40, oy - 168], [ox + 120, oy - 212], [ledge.x, ledge.y + 4]];
-      var scorch = [[ox - 150, oy - 30], [ox + 60, 20]];
+      var W = o.W, H = o.H, ox = o.ox, oy = o.oy, cv = IA.cnv(W, H), g = cv.g, RA = ramps(), x, y, i;
+      var img = g.createImageData(W, H), D = img.data;
+      function px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; var q = (y * W + x) * 4; D[q] = (c >> 16) & 255; D[q + 1] = (c >> 8) & 255; D[q + 2] = c & 255; D[q + 3] = 255; }
+      function dim(x, y, k) { var q = (y * W + x) * 4; D[q] *= k; D[q + 1] *= k; D[q + 2] *= k; }
+      var falls = { x0: ox + 228, x1: ox + 242, y0: 0 };
+      function terY(x) { return 111 + (x - ox - 100) * 0.5; }                                             // the terrace runs with the wall
+      var door = { x: ox + 52, y: Math.round(terY(ox + 52)) - 6 }, ledge = { x: ox + 88, y: Math.round(terY(ox + 88)) + 3 };
+      var path = [[ox + 30, oy + 15], [ox + 188, oy - 17], [ox + 26, oy - 102], [ox + 184, oy - 134], [ox + 30, oy - 215], [ox + 152, oy - 241], [ox + 100, 111]];
+      var scorch = [[ox - 150, oy - 30], [ox + 8, 26]];
       function bottom(x) { return Math.abs(x - ox) / 2 + oy; }
       function topAt(x) { var k = x < ox ? (ox - x) / ox : (x - ox) / (W - ox), fall = Math.pow(Math.min(1, k), 2.0); return Math.min(bottom(x) - 1, 18 + 10 * Math.sin(x * 0.03) + 6 * Math.sin(x * 0.11) + fall * (bottom(x) - 18)); }
       function segD(px, py, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)); return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy); }
-      falls.y0 = Math.round(topAt((falls.x0 + falls.x1) / 2)) + 3;
-      function onPath(x, y) { for (var i = 1; i < path.length; i++) if (segD(x, y, path[i - 1], path[i]) < 2.6) return true; return false; }
+      falls.y0 = Math.round(Math.max(topAt(falls.x0 - 2), topAt(falls.x1 + 2))) + 1;
+      // the rock: layers that run with each wall, broken into crags
       for (x = 0; x < W; x++) {
         var t0 = topAt(x), b0 = Math.min(H, bottom(x));
         for (y = Math.max(0, Math.floor(t0)); y < b0; y++) {
-          var stra = Math.floor((y + Math.sin(x * 0.05) * 6) / 9), col = Math.floor((x + Math.sin(y * 0.021) * 9) / 26), cn = h2(col, 77), n = h2(Math.floor(x / 4) + stra * 31, stra);
-          var face = cn < 0.5 ? 'L' : 'R', crack = ((x + Math.round(Math.sin(y * 0.021) * 9)) % 26 === 0) && h2(col, stra) < 0.7;
-          var c = sh(RA.granite, face, 0.25 + (n - 0.5) * 0.18 + (cn - 0.5) * 0.3 + (((y + Math.round(Math.sin(x * 0.05) * 6)) % 9 === 0 && n < 0.6) ? -0.3 : 0) - (y - t0) / H * 0.25 + (crack ? -0.5 : 0), x, y);
-          if (((y + Math.round(Math.sin(x * 0.05) * 6)) % 9 === 1) && h2(x >> 2, stra) < 0.5) c = o.snow ? 0xe8eef4 : RA.moss[2];       // ledges: moss (snow in winter)
+          var up = b0 - y, wob = Math.sin(x * 0.05) * 5 + Math.sin(x * 0.17) * 2, lay = up + wob, stra = Math.floor(lay / 11), inL = ((lay % 11) + 11) % 11;
+          var col = Math.floor((x + Math.sin(y * 0.021) * 9 + h2(stra, 5) * 22) / 30), cn = h2(col, stra), big = IA.fbm(x * 0.018 + 4, up * 0.014 + 9), n = h2(x >> 1, y >> 1);
+          var c = sh(RA.granite, x < ox ? 'L' : 'R', 0.3 + (big - 0.5) * 1.5 + (cn - 0.5) * 0.3 + (n - 0.5) * 0.14 - (y - t0) / H * 0.2 + (inL < 1.5 && cn < 0.75 ? -0.45 : inL > 9.4 && cn > 0.3 ? 0.22 : 0), x, y);
+          if (inL > 10 && h2(x >> 2, stra) < 0.34) c = o.snow ? 0xe8eef4 : RA.moss[2];                                                // ledges: moss (snow in winter)
           if (y - t0 < 6 + 3 * Math.sin(x * 0.2)) c = o.snow || y - t0 < 3 ? 0xeef2f8 : 0xcfd8e4;                                      // snowy crest
-          if (onPath(x, y)) c = (x + y) % 5 === 0 ? 0x8a7a5a : 0xb49c74;
+          if (up < 5 && h2(x >> 1, y) < 0.8 - up * 0.12) c = up < 2 ? 0x3a5228 : 0x4a4a46;                                            // grass and rubble at the foot
           if (x >= falls.x0 - 2 && x <= falls.x1 + 2 && y > falls.y0) c = 0x2a3440;                                                   // the falls' wet gully (the water is drawn on top)
-          if (Math.abs(segD(x, y, scorch[0], scorch[1])) < 2.2 + (x - scorch[0][0]) * 0.006 && h2(x, y) < 0.85) c = (x + y) % 4 ? 0x1e1a1e : 0x3a2a24;   // the scorch streak
-          g.fillStyle = hex(c); g.fillRect(x, y, 1, 1);
+          px(x, y, c);
+          var sd = segD(x, y, scorch[0], scorch[1]), fk = (scorch[0][1] - y) / (scorch[0][1] - scorch[1][1]);
+          if (sd < 3.4 - fk * 1.4 && h2(x, y) < 0.86) px(x, y, (x + y) % 4 ? 0x1e1a1e : 0x3a2a24); else if (sd < 7 - fk * 3 && n < 0.5) dim(x, y, 0.72);   // the scorch streak, with a singed edge
         }
       }
-      // path edges: little wooden rails on the outside of each bend
-      for (var i = 1; i < path.length - 1; i++) { var p = path[i]; R(g, p[0] - 3, p[1] - 5, 1, 5, 0x5a3a1a); R(g, p[0] + 3, p[1] - 5, 1, 5, 0x5a3a1a); R(g, p[0] - 4, p[1] - 5, 9, 1, 0x8a6036); }
-      // the great door: a carved arch in the rock, two shut leaves, bands of iron, runes in the lintel
-      for (y = -30; y <= 0; y++) for (x = -18; x <= 18; x++) { var r = Math.hypot(x, Math.min(0, y + 12) * 1.4); if (r > 18) continue; var cc = r > 15 ? 0x8a8a96 : r > 13 ? 0x5a5a66 : (x === 0 ? 0x1a1a1e : (Math.abs(y + 6) < 1 || Math.abs(y + 20) < 1 ? 0x3a3a42 : 0x6e4828)); g.fillStyle = hex(cc); g.fillRect(door.x + x, door.y + y, 1, 1); }
-      for (x = -10; x <= 10; x += 4) R(g, door.x + x, door.y - 35, 2, 2, 0xe0bc54);
-      R(g, door.x - 30, door.y + 1, 72, 3, 0x6c6c78); R(g, door.x - 30, door.y + 4, 72, 1, 0x3a3a42);                                // the ledge in front
-      return { c: cv.c, topAt: topAt, ax: ox, ay: oy, path: path, door: door, falls: falls, scorch: scorch, ledge: ledge, W: W, H: H };
+      // the road's shape: 1 level shelf, 2 stairs, 3 landing, 4 terrace
+      var M = new Uint8Array(W * H);
+      function mark(x, y, v) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < Math.min(H, bottom(x))) M[y * W + x] = v; }
+      function wAt(y) { return 7 + 4 * Math.max(0, Math.min(1, (y - 110) / 280)); }                       // wider low down (nearer)
+      for (i = 1; i < path.length; i++) {
+        var a = path[i - 1], b = path[i], xa = Math.min(a[0], b[0]), xb = Math.max(a[0], b[0]);
+        for (x = xa; x <= xb; x++) { var k = (x - a[0]) / (b[0] - a[0]), yc = a[1] + (b[1] - a[1]) * k, w = wAt(yc) + (i === 1 ? Math.max(0, 7 - (x - a[0]) * 0.25) : 0); for (y = Math.round(yc - w / 2); y < yc + w / 2; y++) mark(x, y, b[0] > a[0] ? 2 : 1); }
+      }
+      for (i = 0; i < path.length - 1; i++) { var p = path[i], rw = i ? wAt(p[1]) * 1.15 : 11, rh = i ? wAt(p[1]) * 0.72 : 9, dirx = i ? (p[0] > ox + 100 ? 3 : -3) : 0; for (y = -rh; y <= rh; y++) for (x = -rw; x <= rw; x++) if ((x * x) / (rw * rw) + (y * y) / (rh * rh) <= 1) mark(p[0] + dirx + x, p[1] + y, 3); }
+      for (x = ox + 14; x <= ox + 112; x++) for (y = Math.round(terY(x)) - 7; y <= terY(x) + 6; y++) mark(x, y, 4);
+      function m(x, y) { return x >= 0 && y >= 0 && x < W && y < H ? M[y * W + x] : 0; }
+      // below each edge: a built-up stone wall, then its shadow on the rock
+      for (x = 0; x < W; x++) for (y = 1; y < H - 1; y++) {
+        if (!m(x, y) || m(x, y + 1)) continue;
+        var wl = m(x, y) === 4 ? 11 : Math.round(wAt(y) * 0.75), dd;
+        if (y + 2 >= bottom(x)) continue;
+        for (dd = 1; dd <= wl + 5; dd++) {
+          var yy = y + dd; if (yy >= bottom(x) - 1 || m(x, yy)) break;
+          if (dd <= wl) { var row = Math.floor(dd / 4), sx = x + row * 3; px(x, yy, dd === 1 ? 0xa8a8b0 : sx % 7 === 0 || dd % 4 === 0 ? 0x34343c : [0x7a7a84, 0x6c6c76, 0x868690][Math.floor(h2(Math.floor(sx / 7), row + i) * 3)]); }
+          else dim(x, yy, 0.5 + (dd - wl) * 0.09);
+        }
+      }
+      // above each shelf: the cut into the rock, dark at the back, with a lit lip
+      for (x = 0; x < W; x++) for (y = 9; y < H; y++) {
+        if (!m(x, y) || m(x, y - 1)) continue;
+        if (m(x, y) === 4) continue;
+        var cut = Math.round(wAt(y) * 0.62), blocked = false; for (dd = 1; dd <= cut + 1; dd++) if (m(x, y - dd)) blocked = true;
+        for (dd = 1; dd <= cut; dd++) { if (m(x, y - dd)) break; px(x, y - dd, [0x26262c, 0x2e2e36, 0x383840, 0x42424a][Math.min(3, Math.floor((cut - dd) * 0.5 + h2(x >> 1, dd) * 1.2))]); }
+        if (!blocked) px(x, y - cut - 1, o.snow ? 0xe8eef4 : 0x8e8e98);
+      }
+      // the surface: the same dusty colours as the road below, stair treads on the climbing legs, dwarf-cut flags on the terrace
+      for (x = 0; x < W; x++) for (y = 0; y < H; y++) {
+        var v = m(x, y); if (!v) continue;
+        var c2;
+        if (v === 4) { var su = (x - ox) % 10, sv = Math.round(y - terY(x) + 7); c2 = su === 0 || sv === 5 ? 0x5c5c6a : [0x8a8a96, 0x9a9aa6, 0x82828e][Math.floor(h2(Math.floor((x - ox) / 10), sv > 5 ? 1 : 0) * 3)]; }
+        else if (v === 2) { var st = ((x - ox) % 6 + 6) % 6; c2 = st === 0 ? 0x7a6848 : st === 1 ? 0xc8b48c : st > 3 ? 0x9a8862 : 0xa8946e; }
+        else c2 = [0xa8946e, 0x9a8862, 0xb4a07a][Math.floor(h2(x >> 2, y >> 1) * 3)];
+        if (v !== 4 && (!m(x, y - 1) || !m(x, y - 2))) c2 = 0x6e6048;                                      // the shadow of the overhang
+        if (!m(x, y + 1) && y + 2 < bottom(x)) c2 = v === 4 ? 0xc0c0ca : 0xd8c69c;                          // the worn, lit edge
+        if (o.snow && h2(x >> 1, y >> 1) < 0.4) c2 = 0xe4eaf2;
+        px(x, y, c2);
+      }
+      // the rope rail along the drop
+      function rail(x, y, post) { var h; if (post) for (h = 0; h < 7; h++) px(x, y - h, h === 6 ? 0x8a6036 : 0x4a2e18); }
+      for (x = ox + 44; x < ox + 208; x++) for (y = 1; y < H - 1; y++) {
+        var v2 = m(x, y); if (!v2 || v2 === 4 || m(x, y + 1)) continue;
+        if (y + 14 > bottom(x)) continue;
+        var ph = (x - ox) % 14; if (ph === 0) rail(x, y, true); else px(x, y - 5 + (ph > 3 && ph < 11 ? 1 : 0), 0x8a6a3a);
+      }
+      // the great door: a carved arch leaning with the wall, set deep, two shut leaves with iron bands, a pillar each side, gold runes over it
+      var DW = 19, DH = 46;
+      function dpx(xx, yy, c) { px(door.x + xx, door.y + yy + Math.floor(xx / 2), c); }
+      for (y = -DH - 4; y <= 0; y++) for (x = -DW - 8; x <= DW + 8; x++) {
+        var r = Math.hypot(x, Math.min(0, y + DH * 0.52) * (DW / (DH * 0.48))), cc = null;
+        if (Math.abs(x) > DW + 3) { if (y > -DH + 8) cc = y > -4 || y < -DH + 13 ? 0x9a9aa6 : Math.abs(x) === DW + 8 ? 0x4a4a56 : (x + 60) % 3 === 0 ? 0x6c6c78 : 0x82828e; }   // the pillars
+        else if (r > DW + 3) cc = null;
+        else if (r > DW) cc = 0x8a8a96;
+        else if (r > DW - 2) cc = 0xc89a34;
+        else if (x < 0 && r > DW - 6) cc = r > DW - 3 ? 0x5a5a66 : 0x3a3a44;                                                                             // the inside of the far jamb
+        else { cc = x === 1 ? 0x1a1008 : (x + 40) % 5 === 0 ? 0x4a2e18 : 0x6e4828; if (Math.abs(y + 10) < 2 || Math.abs(y + 28) < 2) cc = 0x3a3a42; if ((x === -1 || x === 3) && y > -21 && y < -17) cc = 0xe0bc54; }
+        if (cc != null) dpx(x, y, cc);
+      }
+      for (x = -10; x <= 10; x += 4) { dpx(x, -DH - 5, 0xe0bc54); dpx(x + 1, -DH - 5, 0xe0bc54); dpx(x + (x % 8 ? 0 : 1), -DH - 4, 0xe0bc54); }
+      // the lip of the falls, the ladder from the third turn up to the winch deck, and the deck's braces
+      for (x = falls.x0 - 1; x <= falls.x1 + 1; x++) for (y = Math.round(topAt(x)) - 1; y < falls.y0 + 2; y++) px(x, y, (y + x * 7) % 13 < 3 ? 0xf2f6fa : (y + x * 2) % 7 < 3 ? 0x8ab4d0 : 0x5a8aac);
+      var dk = { x: ox + 187, y: 178 };                                                                    // the deck's north corner
+      for (y = dk.y + 14; y < path[3][1] + 2; y++) { px(ox + 186, y, 0x5a3a1a); px(ox + 192, y, 0x5a3a1a); if (y % 4 === 0) for (x = 187; x < 192; x++) px(ox + x, y, 0x8a6036); }
+      [[-20, 14], [4, 27], [24, 17]].forEach(function (q) { for (var t = 0; t < 22; t++) { px(dk.x + q[0] + (q[0] < 0 ? t * 0.5 : -t * 0.25), dk.y + q[1] + t, 0x4a2e18); px(dk.x + q[0] + 1 + (q[0] < 0 ? t * 0.5 : -t * 0.25), dk.y + q[1] + t, 0x6e4828); } });
+      g.putImageData(img, 0, 0);
+      return { c: cv.c, topAt: topAt, ax: ox, ay: oy, path: path, door: door, falls: falls, scorch: scorch, ledge: ledge, deck: dk, W: W, H: H };
+    });
+  };
+  NA.winchDeck = function () {                       // v46.2: the timber deck the winch house stands on
+    ia(); return once('winchdeck', function () {
+      var A1 = 1.95, B1 = 1.65;
+      return IA.vox({ a0: -0.1, a1: A1 + 0.05, b0: -0.1, b1: B1 + 0.05, zmax: 6, outline: OUT,
+        solid: function (a, b, z) { return a >= -0.05 && a <= A1 && b >= -0.05 && b <= B1 && z >= 0 && z < 4 ? 1 : 0; },
+        color: function (a, b, z, face, m, top) { return top ? (Math.floor(a * 7) % 2 ? 0x8a6036 : 0x7a5430) : z === 3 ? 0x6e4828 : 0x4a2e18; } });
+    });
+  };
+  NA.viewBench = function () {                       // a log bench, set along gx
+    ia(); return once('viewbench', function () {
+      return IA.vox({ a0: -0.05, a1: 1.05, b0: -0.05, b1: 0.4, zmax: 9, outline: OUT,
+        solid: function (a, b, z) { if (a < 0 || a > 1 || b < 0 || b > 0.35 || z < 0) return 0; if (z >= 5 && z < 8) return 1; return z < 5 && (a < 0.16 || a > 0.84) ? 2 : 0; },
+        color: function (a, b, z, face, m, top) { return m === 2 ? 0x4a2e18 : top ? (Math.floor(b * 14) % 2 ? 0xa87c4a : 0x966c3e) : 0x6e4828; } });
     });
   };
   NA.falls = function (f, frozen, len) {
@@ -206,16 +326,6 @@
       var G = { s: ['111', '100', '111', '001', '111'], o: ['111', '101', '101', '101', '111'], r: ['110', '101', '110', '101', '101'], y: ['101', '101', '111', '001', '111'] };
       'sorry'.split('').forEach(function (ch, i) { G[ch].forEach(function (row, yy) { for (var xx = 0; xx < 3; xx++) if (row[xx] === '1') P(g, 4 + i * 5 + xx, 4 + yy, 0x3a3a42); }); });
       IA.outlinePx(o, OUT); return { c: o.c, ax: 8, ay: 15 };
-    });
-  };
-  NA.dwarf = function (f) {
-    ia(); return once('dwarf' + f, function () {
-      var o = IA.cnv(16, 22), g = o.g;
-      R(g, 4, 12, 8, 8, 0x5a6a8a); R(g, 4, 20, 3, 2, 0x3a2414); R(g, 9, 20, 3, 2, 0x3a2414);                    // body, boots
-      disc(g, 8, 8 + f, 3, 3, 0xd8a070); R(g, 4, 3 + f, 8, 3, 0x8a8a96); R(g, 7, 1 + f, 2, 2, 0xe0bc54);        // head, iron helm with a gold crest
-      R(g, 5, 9 + f, 6, 7, 0xb05a2a); R(g, 6, 16, 4, 2, 0xb05a2a); P(g, 6, 8 + f, 0x1a1a1e); P(g, 9, 8 + f, 0x1a1a1e);   // the beard (very large, very red)
-      R(g, 3, 14, 10, 2, 0x4a5a7a);                                                                              // arms folded
-      IA.outlinePx(o, OUT); return { c: o.c, ax: 8, ay: 21 };
     });
   };
   NA.swift = function (f) {

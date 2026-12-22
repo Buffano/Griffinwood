@@ -18,12 +18,12 @@
   var RT = GW.RoadTrip, U = RT._u, clamp = U.clamp, win = U.win, tm = U.tm;
 
   var COLS = 24, ROWS = 20, OX = 120000;
-  var ROAD = [[0.8, 14.2], [5.0, 14.2], [9.0, 13.0], [11.5, 9.0], [12.2, 4.0], [12.2, 1.4]];
+  var ROAD = [[0.0, 14.0], [5.0, 14.2], [9.0, 13.0], [11.5, 9.0], [12.2, 4.0], [12.0, 0.0]];
   var LAKE = { cx: 18.0, cy: 11.6, rx: 4.4, ry: 4.6 };
   var JETTY = [13.2, 11.6, 15.0, 12.3];
   var L = {
     shop: { gx: 1.0, gy: 1.0 }, guest: { gx: 15.6, gy: 0.8 }, lodge: { gx: 19.6, gy: 0.8 },
-    statues: [[2.6, 12.4, 0], [5.2, 12.4, 1], [8.0, 11.4, 5], [2.6, 16.2, 2], [5.2, 16.2, 3], [7.8, 15.6, 4]],
+    statues: [[2.6, 12.4, 0], [5.2, 12.4, 1], [8.0, 11.4, 5], [5.0, 16.6, 2], [6.9, 16.2, 3], [8.6, 15.8, 4]],
     stalls: [[3.0, 4.2, 0], [6.2, 3.6, 1], [9.2, 4.6, 2], [3.6, 7.8, 3], [7.4, 8.0, 4]],
     board: [10.6, 15.6], coracle: [15.6, 13.0], rope: [12.2, 1.0], way: [3.0, 18.2], door: [0.8, 14.2],
     dorrit: [10.9, 1.8], hamm: [13.5, 1.8], brannoc: [1.8, 12.8], chand: [7.6, 9.0], shaft: [5.6, 10.2],
@@ -156,9 +156,7 @@
     K.zone('waystone', wp.x, wp.y - 36, 50, 60, { label: 'The waystone · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'A carved waystone. Its runes say: "GRIFFINWOOD: DOWN. ALL THE WAY DOWN. MIND THE ROCKS." You set off home.'); K.home(); } });
     // the dwarves
     var PAL = {
-      dorrit: { coat: 0x3a5a8a, beard: 0xd8d8d0, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0xe0bc54, skin: 0xd8a070 },
-      hamm: { coat: 0x8a3a3a, beard: 0x3a2a1a, helm: 0x8a6a2a, crest: 0xc83a3a, trim: 0xe0bc54, skin: 0xc89060 },
-      brannoc: { coat: 0x5a6a8a, beard: 0xb05a2a, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0x4a5a7a, skin: 0xd8a070 },
+      dorrit: HA.FOLK.dorrit, hamm: HA.FOLK.hamm, brannoc: HA.FOLK.brannoc,
       s0: { coat: 0x5a7a3a, beard: 0xc8a040, helm: 0x6a4a2a, crest: 0x8a6a2a, skin: 0xd8a888 },
       s1: { coat: 0x7a4a8a, beard: 0x8a8a8a, helm: 0x5a5a66, crest: 0x6ad8e8, skin: 0xc89070 },
       s2: { coat: 0x8a6a2a, beard: 0x6a3a2a, helm: 0x7a3a3a, crest: 0xe0bc54, skin: 0xd8a070 }

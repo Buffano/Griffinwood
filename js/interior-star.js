@@ -127,7 +127,7 @@
       doorStatic(add, 'obs-door', 'star-observatory', 'Out into the gold light of the chamber.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var SIG = L.prep({ key: 's-sigrun', skin: 0xd8a888, hair: 0xc8c8d0, dress: 0x2a3a6a, hem: 0x1a2a4a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x2a3a6a, beard: null, short: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var SIG = L.prep({ key: 's-sigrun', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('sigrun'), skin: 0xd8a888, hair: 0xc8c8d0, dress: 0x2a3a6a, hem: 0x1a2a4a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x2a3a6a, beard: null, short: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'star-observatory', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },

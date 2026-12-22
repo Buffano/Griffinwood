@@ -17,7 +17,7 @@
 
   var COLS = 26, ROWS = 18, OX = 126000;
   var LOOP = { cx: 12.0, cy: 9.0, rx: 7.0, ry: 4.5 };
-  var ROAD = [[1.2, 12.0], [4.6, 12.4], [8.0, 14.6], [12.0, 14.8], [16.6, 14.2], [20.6, 9.0], [20.4, 1.2]];
+  var ROAD = [[0.0, 12.0], [4.6, 12.4], [8.0, 14.6], [12.0, 14.8], [16.6, 14.2], [20.6, 9.0], [20.0, 0.0]];
   var L = {
     forge: { gx: 2.0, gy: 1.4 }, kitchen: { gx: 21.4, gy: 12.4 }, depot: { gx: 15.2, gy: 15.4 },
     platform: [12.0, 14.9], flue: [20.4, 0.9], flueSign: [19.0, 1.6], arrive: [1.0, 12.0], way: [2.6, 15.6],
@@ -137,7 +137,7 @@
     K.zone('waystone', wp.x, wp.y - 36, 50, 60, { label: 'The waystone · go home to Griffinwood', pri: 4, act: function (z) { K.zsay(z, 'The waystone: "GRIFFINWOOD: UP. THEN DOWN. A LOT OF DOWN." You set off home.'); K.home(); } });
     // Ingrid Coalbright and her bucket, the miners
     var PAL = {
-      ingrid: { coat: 0x5a3a2a, beard: 0xc86a2a, helm: 0x3a3a42, crest: 0xff9a40, trim: 0xe0bc54, skin: 0xd8a070 },
+      ingrid: HA.FOLK.ingrid,
       m0: { coat: 0x4a5a6a, beard: 0x8a6a4a, helm: 0xe0bc54, crest: 0xffe08a, skin: 0xd8a888 }, m1: { coat: 0x6a4a3a, beard: 0x2a2a2a, helm: 0xe0bc54, crest: 0xffe08a, skin: 0xb88060 },
       m2: { coat: 0x3a5a4a, beard: 0xd8d8d0, helm: 0xe0bc54, crest: 0xffe08a, skin: 0xd8a070 }, m3: { coat: 0x5a4a6a, beard: 0xa83a2a, helm: 0xe0bc54, crest: 0xffe08a, skin: 0xc89070 }
     };

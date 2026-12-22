@@ -56,11 +56,13 @@
       // stalactites
       stal.forEach(function (s) { for (var yy = 0; yy < s[1]; yy++) { var w = Math.round(s[2] * (1 - yy / s[1])); R(g, s[0] - w, yy, w * 2 + 1, 1, yy > s[1] - 3 ? ROCK[2] : ROCK[1]); } });
       // the great door, from the inside: a carved arch with the two leaves and a bar
+      // v46.2: every arch leans with its wall (the two back walls run down and away from the corner at ox), and shows the inside of its far jamb
       function arch(cx, by, w, h, inner) {
+        var side = cx < ox ? -1 : 1;                                                                      // -1 left wall, 1 right wall
         for (var yy = -h; yy <= 0; yy++) for (var xx = -w - 4; xx <= w + 4; xx++) {
           var r = Math.hypot(xx, Math.min(0, yy + h * 0.55) * (w / (h * 0.45))); if (r > w + 4) continue;
-          var cc = r > w + 1 ? CUT[4] : r > w - 1 ? GOLD : inner(xx, yy);
-          if (cc == null) continue; g.fillStyle = hex(cc); g.fillRect(cx + xx, by + yy, 1, 1);
+          var cc = r > w + 1 ? CUT[4] : r > w - 1 ? GOLD : (xx * side < 0 && r > w - 4) ? (r > w - 2 ? CUT[2] : CUT[0]) : inner(xx, yy);
+          if (cc == null) continue; g.fillStyle = hex(cc); g.fillRect(cx + xx, by + yy + Math.floor(xx * side / 2), 1, 1);
         }
       }
       if (o.doorUp) arch(o.door[0], o.door[1], 20, 52, function (xx, yy) { var d = -yy; return mix(0x8a8a96, 0x2a2c34, Math.min(1, d / 50)) + 0 * xx + ((d % 5 === 0) ? 0 : 0); });       // the great stair arriving from above
@@ -142,20 +144,50 @@
     });
   };
   HA.dwarf = function (pal) {
-    ia(); var key = 'hdw' + [pal.coat, pal.beard, pal.helm, pal.crest].join('_');
+    ia(); var key = 'hdw' + [pal.coat, pal.beard, pal.helm, pal.crest, pal.trim, pal.skin, pal.hair, pal.apron].join('_');
     return once(key, function () {
+      function back(f) {                          // v46.2: from behind (used in rooms, at a stove or a desk)
+        var o = IA.cnv(18, 26), g = o.g;
+        R(g, 4, 13, 10, 9, pal.coat); R(g, 4, 18, 10, 1, pal.trim || 0x8a6a2a); R(g, 5, 22, 3, 3, 0x3a2414); R(g, 10, 22, 3, 3, 0x3a2414);
+        disc(g, 9, 9, 4, 3, pal.hair || pal.beard); R(g, 5, 11, 8, 2, pal.hair || pal.beard); R(g, 5, 3 + f, 9, 5, pal.helm); R(g, 8, 1 + f, 2, 2, pal.crest || GOLD);
+        R(g, 2, 14, 2, 5 - f, pal.coat); R(g, 14, 14, 2, 4 + f, pal.coat);
+        IA.outlinePx(o, OUT); return { c: o.c, ax: 9, ay: 25 };
+      }
       function fr(f, walk, talk) {
         var o = IA.cnv(18, 26), g = o.g, sk = pal.skin || 0xd8a070;
         R(g, 4, 13, 10, 9, pal.coat); R(g, 4, 18, 10, 1, pal.trim || 0x8a6a2a);
         if (walk) { R(g, 5 + f, 22, 3, 3, 0x3a2414); R(g, 10 - f, 22, 3, 3, 0x3a2414); } else { R(g, 5, 22, 3, 3, 0x3a2414); R(g, 10, 22, 3, 3, 0x3a2414); }
         var b = talk ? 1 : 0; disc(g, 9, 9, 4, 3, sk); R(g, 5, 3 + f * (walk ? 0 : 1), 9, 4, pal.helm); R(g, 8, 1 + f * (walk ? 0 : 1), 2, 2, pal.crest || GOLD);
-        R(g, 5, 10 + b, 8, 8, pal.beard); R(g, 6, 18 + b, 6, 2, pal.beard); P(g, 7, 9, 0x1a1a1e); P(g, 11, 9, 0x1a1a1e);
+        if (pal.beard != null) { R(g, 5, 10 + b, 8, 8, pal.beard); R(g, 6, 18 + b, 6, 2, pal.beard); }
+        else { R(g, 4, 8, 2, 8, pal.hair); R(g, 12, 8, 2, 8, pal.hair); R(g, 8, 11, 3, 1, 0x8a4a3a); }              // no beard: two long braids
+        if (pal.apron) R(g, 6, 15, 6, 6, pal.apron);
+        P(g, 7, 9, 0x1a1a1e); P(g, 11, 9, 0x1a1a1e);
         if (talk) R(g, 8, 10, 3, 1, 0x5a2a2a);
         if (walk) { R(g, 2, 14 + f, 2, 5, pal.coat); R(g, 14, 15 - f, 2, 5, pal.coat); } else R(g, 3, 15, 12, 2, pal.coat);   // arms (folded when still)
         IA.outlinePx(o, OUT); return { c: o.c, ax: 9, ay: 25 };
       }
-      return { frames: { idle: [fr(0, false), fr(1, false)], walk: [fr(0, true), fr(1, true)], talk: [fr(0, false, true)] } };
+      return { frames: { idle: [fr(0, false), fr(1, false)], walk: [fr(0, true), fr(1, true)], talk: [fr(0, false, true)], back: [back(0), back(1)] } };
     });
+  };
+  // v46.2: one list of the hold's folk, so each of them looks the same on every map and in every room
+  HA.FOLK = {
+    dorrit: { coat: 0x3a5a8a, beard: 0xd8d8d0, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0xe0bc54, skin: 0xd8a070 },
+    hamm: { coat: 0x8a3a3a, beard: 0x3a2a1a, helm: 0x8a6a2a, crest: 0xc83a3a, trim: 0xe0bc54, skin: 0xc89060 },
+    brannoc: { coat: 0x5a6a8a, beard: 0xb05a2a, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0x4a5a7a, skin: 0xd8a070 },
+    ingrid: { coat: 0x5a3a2a, beard: 0xc86a2a, helm: 0x3a3a42, crest: 0xff9a40, trim: 0xe0bc54, skin: 0xd8a070 },
+    maven: { coat: 0x5a4a6a, beard: 0xa8a8b0, helm: 0x5a4a6a, crest: 0xe0bc54, trim: 0x8a6a2a, skin: 0xc89070 },
+    oskar: { coat: 0x6a6a4a, beard: 0xc8c8c0, helm: 0x6a4a2a, crest: 0x8a6a2a, skin: 0xd8a888 },
+    bodil: { coat: 0x6a3a2a, beard: 0x8a8a8a, helm: 0x8a8a96, crest: 0xe0bc54, trim: 0x8a3a3a, skin: 0xd8a070 },
+    smith: { coat: 0x4a4a56, beard: 0x3a2a1a, helm: 0xe0bc54, crest: 0xffe08a, trim: 0x6e4828, skin: 0xc89070 },
+    pell: { coat: 0x3a5a4a, beard: 0x6a4a2a, helm: 0x3a5a4a, crest: 0xe0bc54, trim: 0xe0bc54, skin: 0xd8a888 },
+    tamsa: { coat: 0x8a4a3a, beard: null, hair: 0xd8d8d0, helm: 0xe8e0d0, crest: 0xe8e0d0, trim: 0xe0bc54, skin: 0xc89070, apron: 0xe8e0d0 },
+    sigrun: { coat: 0x2a3a6a, beard: null, hair: 0xc8c8d0, helm: 0x2a3a6a, crest: 0xe0bc54, trim: 0xe0bc54, skin: 0xd8a888 }
+  };
+  HA.roomDwarf = function (id) {                 // the 'custom' drawer for js/interior.js drawPerson
+    return function (anim, dir, f) {
+      var F = HA.dwarf(HA.FOLK[id]).frames, set = anim === 'walk' ? (dir === 'up' ? F.back : F.walk) : (anim === 'reach' || dir === 'up') && anim !== 'sit' ? F.back : F.idle;
+      return set[f % set.length];
+    };
   };
   HA.glowfish = function (gold) { ia(); return once('gfish' + (gold ? 'g' : 'b'), function () { var o = IA.cnv(12, 7), g = o.g, c = gold ? [0xe0bc54, 0xfff0b0] : [0x3a8aa8, 0xa8ecf4]; disc(g, 6, 3, 4, 2, c[0]); R(g, 1, 2, 2, 3, c[0]); R(g, 4, 3, 4, 1, c[1]); P(g, 9, 2, 0x14161a); return { c: o.c, ax: 6, ay: 4 }; }); };
   HA.moth = function (f) { ia(); return once('hmoth' + f, function () { var o = IA.cnv(9, 7), g = o.g; R(g, 4, 2, 1, 4, 0x8a7a5a); if (f) { R(g, 0, 1, 4, 3, 0xe8dcc0); R(g, 5, 1, 4, 3, 0xe8dcc0); } else { R(g, 1, 3, 3, 3, 0xd8ccb0); R(g, 5, 3, 3, 3, 0xd8ccb0); } return { c: o.c, ax: 4, ay: 4 }; }); };

@@ -152,13 +152,21 @@
       IA.outlinePx(o, OUT); return { c: o.c, ax: 20, ay: 48 };
     });
   };
-  NA.stile = function () {
+  NA.stile = function () {                          // v46.2: a real stile across the road: posts and rails along gx, a step on each side (origin: its north corner)
     ia(); return once('nstile', function () {
-      var o = IA.cnv(30, 30), g = o.g; R(g, 4, 6, 3, 22, 0x6e4828); R(g, 22, 6, 3, 22, 0x6e4828); R(g, 2, 12, 26, 3, 0x8a6036); R(g, 2, 20, 26, 3, 0x8a6036); R(g, 8, 24, 14, 3, 0xa87c4a);
-      IA.outlinePx(o, OUT); return { c: o.c, ax: 15, ay: 28 };
+      var A1 = 1.5;
+      function solid(a, b, z) {
+        if (z < 0 || a < 0 || a > A1 || b < 0 || b > 0.8) return 0;
+        var on = b > 0.34 && b < 0.46;
+        if (on && (a < 0.1 || a > A1 - 0.1) && z < 25) return 1;
+        if (on && ((z >= 8 && z < 11) || (z >= 16 && z < 19))) return 2;
+        if (a > 0.45 && a < 1.05) { if (z >= 9 && z < 11 && b > 0.18 && b < 0.62) return 3; if (z >= 4 && z < 6) return 3; if (z < 4 && (b < 0.1 || b > 0.7) && (a < 0.53 || a > 0.97)) return 1; }
+        return 0;
+      }
+      function color(a, b, z, face, m, top) { return m === 1 ? (top ? 0x8a6036 : face === 'R' ? 0x4a2e18 : 0x5e3e22) : m === 2 ? (top ? 0xa87c4a : face === 'R' ? 0x6e4828 : 0x8a6036) : (top ? 0xb48a56 : 0x6e4828); }
+      var o = IA.vox({ a0: -0.05, a1: A1 + 0.05, b0: -0.05, b1: 0.85, zmax: 27, solid: solid, color: color, outline: OUT }); o.A = A1; return o;
     });
   };
-  // the far peak on the north horizon, snow-capped, with the warm glow high on it (drawn separately so it can fade at night)
   NA.peak = function () {
     ia(); return once('npeak', function () {
       var W = 600, H = 240, o = IA.cnv(W, H), g = o.g, x, y, PX = 340;

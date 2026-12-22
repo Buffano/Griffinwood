@@ -133,8 +133,8 @@
       doorStatic(add, 'forge-door', 'deeps-forge', 'Out into the cavern. The air feels cool, which it is not.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var ING = L.prep({ key: 'd-ingrid', skin: 0xd8a070, hair: 0xc86a2a, dress: 0x5a3a2a, hem: 0x3a2a1a, shawl: 0x8a3a1a, shoe: 0x2a1a10, hat: 0x3a3a42, beard: 0xc86a2a, short: true, apron: 0x6e4828, glasses: false, pin: 0xff9a40, sprig: 0x3a3a4a, eye: 0x1a1420 });
-    var SMI = L.prep({ key: 'd-smith', skin: 0xc89070, hair: 0x3a2a1a, dress: 0x4a4a56, hem: 0x2a2a30, shawl: 0x6e4828, shoe: 0x2a1a10, hat: 0xe0bc54, beard: 0x3a2a1a, short: true, apron: 0x6e4828, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var ING = L.prep({ key: 'd-ingrid', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('ingrid'), skin: 0xd8a070, hair: 0xc86a2a, dress: 0x5a3a2a, hem: 0x3a2a1a, shawl: 0x8a3a1a, shoe: 0x2a1a10, hat: 0x3a3a42, beard: 0xc86a2a, short: true, apron: 0x6e4828, glasses: false, pin: 0xff9a40, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var SMI = L.prep({ key: 'd-smith', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('smith'), skin: 0xc89070, hair: 0x3a2a1a, dress: 0x4a4a56, hem: 0x2a2a30, shawl: 0x6e4828, shoe: 0x2a1a10, hat: 0xe0bc54, beard: 0x3a2a1a, short: true, apron: 0x6e4828, glasses: false, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'deeps-forge', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -196,7 +196,7 @@
       doorStatic(add, 'depot-door', 'deeps-depot', 'Out onto the platform. A cart rattles past.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var PEL = L.prep({ key: 'd-pell', skin: 0xd8a888, hair: 0x6a4a2a, dress: 0x3a5a4a, hem: 0x2a3a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x3a5a4a, beard: 0x6a4a2a, short: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var PEL = L.prep({ key: 'd-pell', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('pell'), skin: 0xd8a888, hair: 0x6a4a2a, dress: 0x3a5a4a, hem: 0x2a3a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0x3a5a4a, beard: 0x6a4a2a, short: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'deeps-depot', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
@@ -257,7 +257,7 @@
       doorStatic(add, 'kitchen-door', 'deeps-kitchen', 'Out into the cavern, full of stew.', DU);
       L.finishKit(K); art.keepOut = []; ART = art; return art;
     }
-    var TAM = L.prep({ key: 'd-tamsa', skin: 0xc89070, hair: 0xd8d8d0, dress: 0x8a4a3a, hem: 0x5a2a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0xe8e0d0, beard: null, short: true, apron: 0xe8e0d0, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
+    var TAM = L.prep({ key: 'd-tamsa', custom: GW.HoldArt && GW.HoldArt.roomDwarf && GW.HoldArt.roomDwarf('tamsa'), skin: 0xc89070, hair: 0xd8d8d0, dress: 0x8a4a3a, hem: 0x5a2a2a, shawl: 0xe0bc54, shoe: 0x2a1a10, hat: 0xe8e0d0, beard: null, short: true, apron: 0xe8e0d0, glasses: true, pin: 0xe0bc54, sprig: 0x3a3a4a, eye: 0x1a1420 });
     GW.Interior.addRoom({
       key: 'deeps-kitchen', geom: GEOM,
       building: null, noZone: true, foot: { x0: 0, y0: 0, x1: 0, y1: 0 }, zonePoly: function () { return null; }, signAt: function () { return { x: -99999, y: -99999 }; },
