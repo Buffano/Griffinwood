@@ -1,0 +1,30 @@
+# Griffinwood test scripts
+
+Python + Playwright (Chromium). Not part of the site: `tools/build-site.py` only ships `index.html` and `js/`.
+Screenshots and reports go to `$GW_OUT` (default: a `griffinwood-tests` folder in the temp directory).
+They run against stand-ins for Phaser, so they check logic and art, not the real engine: no real touch input, tints or cameras.
+
+## Before every push
+| Script | Checks | Good result |
+|---|---|---|
+| `python3 inline_check.py` | syntax of the inline scripts (needs node) | `bad = 0` |
+| `python3 full_check.py` | egg, room and Bestiary counts | v46.1: 318 eggs, 115 rooms, 122 creatures. "errors" is stub noise, about 2 per room (254) |
+| `python3 roomcheck.py` | nobody walks through furniture | `still crossing after detours: 0` |
+| `python3 health_sweep.py` | every map, zone, room and the journal; takes minutes | `problems []`, `final errs []` |
+
+## Looking at things
+- `python3 map_shot.py Glowcap "snap('name',V)" "print(E(\"tap('spring')\"))"` : a road-kit map (names in `OXS`); extra arguments are Python, with `E`, `V`, `snap`.
+- `python3 quay_shot.py North "snap('quay',{'x':30200,'y':-100,'w':520,'h':420})"` : the same, for Griffinwood Quay.
+- `python3 room_shot.py glow-bath 0.5 name 300` : a room at a time of day (0 to 1), then ms to wait.
+
+## Playing through
+- `python3 play_underneath.py` : the Underneath, well to finale and back.
+- `python3 tap_well.py` : taps the well through the pointer handlers; saves the transition screen.
+
+## Preview
+- `python3 build_preview.py` : one self-contained `preview.html` with the debug buttons.
+- `python3 preview_smoke.py <preview.html> "Down the well" ...` : presses debug buttons and reports errors.
+
+## Stand-ins
+`stub.js` draws maps to a canvas; `loose*.js` replace Phaser for whole-game runs (`loose4.js` also records pointer handlers); `icomp.js` composites rooms.
+New maps go in the lists in `map_shot.py`, `quay_shot.py`, `health_sweep.py` and `build_preview.py`.
