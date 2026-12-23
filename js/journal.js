@@ -316,6 +316,14 @@
     'old-map': { t: 'The Fountain Is a Door', r: ['A map of two towns, one above the other.', 'Look at it, then look closer.'] },
     'going-up-feast': { t: 'Breakfast in the Sun', r: ['A menu for the last feast before going up.', 'Read it to the very bottom.'] },
     'up-into-the-light': { t: 'Up Into the Light', r: ['A lock at the top of a very long stair.', 'Remember everything (all twelve clues), then turn it.'] },
+    'mill-lane-tidied': { t: 'Yours, D. Loam, Foreman', r: ['Light the old town, and a rockfall is tidied.', 'Read the smaller note under the sign.'] },
+    'wheel-turns': { t: 'As If It Had Never Stopped', r: ['Leaves, then gates, then a lever.', 'The order is carved over the mill door.'] },
+    'about-now': { t: 'Exactly About Now', r: ['When the old wheel turns, a green roof appears by the fountain.', 'Ring for the train.'] },
+    'fountain-below': { t: 'For Luck, When We Go Up', r: ['The old town\u2019s fountain has been dry three hundred years.', 'Turn the wheel, then go and look in.'] },
+    'first-flour': { t: 'Bread That Has Not Happened Yet', r: ['Two great stones, a full hopper, and at last a river.', 'Give them three turns.'] },
+    'paper-windmill': { t: 'Like Blowing on Soup', r: ['In the miller\u2019s house, a toy made for a wind nobody had felt.', 'You have some breath to spare.'] },
+    'work-song': { t: 'The Other Half of the Song', r: ['Something under the garden knows half a tune.', 'Listen, listen, then hum it back.'] },
+    'pickled-moonlight': { t: 'Picked Ripe', r: ['Every jar in the cellar has a label but one.', 'Lift the lid.'] },
     'founders-plaque': { t: 'Mind the Moles', r: ['After the fountain opens, something new stands beside it.', 'Read it, in the village square.'] },
     'toolroom-tally': { t: 'Until the Sky Is Kind', r: ['An old brick wall keeps count of something.', 'Read the tally to the very end.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
@@ -610,6 +618,14 @@
     { id: 'old-map', room: 'found-archive', label: 'The fountain is a door.' },
     { id: 'going-up-feast', room: 'found-feast', label: 'Breakfast in the sun.' },
     { id: 'up-into-the-light', room: 'found-gate', label: 'Up into the light.' },
+    { id: 'mill-lane-tidied', room: 'milllane', label: 'The foreman\'s apology to the rocks.' },
+    { id: 'wheel-turns', room: 'milllane', label: 'The founders\' wheel, turning again.' },
+    { id: 'fountain-below', room: 'oldstreets', label: 'The old town\'s fountain, running.' },
+    { id: 'first-flour', room: 'old-mill', label: 'The first flour in three hundred years.' },
+    { id: 'paper-windmill', room: 'old-miller', label: 'The paper windmill, whirring.' },
+    { id: 'work-song', room: 'garden-cellar', label: 'Both halves of the miller\'s work song.' },
+    { id: 'pickled-moonlight', room: 'garden-cellar', label: 'One jar of moonlight, picked ripe.' },
+    { id: 'about-now', room: 'village', label: 'The first train to Griffinwood Fountain, exactly about now.' },
     { id: 'founders-plaque', room: 'founders', label: 'The plaque by the fountain.' },
     { id: 'every-lamp', room: 'oldstreets', label: 'Every lamp in the old town, lit.' },
     { id: 'hopscotch', room: 'oldstreets', label: 'The old hopscotch, without a wobble.' },
@@ -756,10 +772,12 @@
     { id: 'cave-axolotl', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Cave Axolotl', l: 'Pink, frilly-gilled and always smiling, it paddles in the hot spring and has never once been in a hurry.', h: 'In the hot spring in the Glowcap Caverns.' },
     { id: 'cap-crab', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Cap Crab', l: 'A little crab that wears a mushroom cap for a shell, and finds a bigger one when it grows. The mushrooms find it flattering.', h: 'Something red walks sideways near the hot spring.' },
     { id: 'echo-bat', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Echo Bat', l: 'Says back whatever it hears, perfectly, for years. The one in the old market still remembers the market calls from three hundred years ago.', h: 'Under the awning of an old market stall.' },
-    { id: 'dust-bunny', r: 'Common \u00b7 Underneath', g: 'under', n: 'Dust Bunny', l: 'A real bunny, round and grey and soft, made entirely of very clean dust. Hops off to tidy things.', h: 'In the quiet corners of the Old Streets.' },
+    { id: 'street-bunny', r: 'Common \u00b7 Underneath', g: 'under', n: 'Street Bunny', l: 'A real bunny, round and grey and soft, made entirely of very clean dust. Hops off to tidy things.', h: 'In the quiet corners of the Old Streets.' },
     { id: 'soot-cat', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Soot Cat', l: 'Black as a cold chimney, warm as a full one. Sleeps on warm stones and pretends to be a carving.', h: 'A very lifelike stone cat in the Old Streets.' },
     { id: 'founders-owl', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Founders\' Owl', l: 'A small grey owl that nests in the old griffin banners and hoots on the hour, every hour, in case anybody is keeping time.', h: 'In a banner in the Founders\' Hall.' },
     { id: 'archive-mouse', r: 'Rare \u00b7 Underneath', g: 'under', n: 'Archive Mouse', l: 'Wears tiny cotton gloves and files crumbs alphabetically. Has kept the founders\' archive in perfect order for three hundred years.', h: 'In the archive off the Founders\' Hall.' },
+    { id: 'flour-vole', r: 'Common \u00b7 Underneath', g: 'under', n: 'Flour Vole', l: 'White from nose to tail, until it sneezes. Then it is brown, and mortified, and has to go and put itself back on.', h: 'By the sacks at the old mill.' },
+    { id: 'sluice-snail', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Sluice Snail', l: 'Opens very small gates, very slowly. Has never once been thanked, and has never once minded.', h: 'Asleep in the leaves at the top of Mill Lane.' },
     { id: 'crumb-beetle', r: 'Common \u00b7 Underneath', g: 'under', n: 'Crumb Beetle', l: 'Marches up and down old tables in a thorough line, checking for crumbs. There have been none for three hundred years. You never know.', h: 'On the table in the feast kitchen.' },
     { id: 'sleep-sparks', r: 'Rare \u00b7 The Star Chamber', g: 'north', n: 'Sleep-Sparks', l: 'Tiny gold motes that a sleeping star breathes out, one with every breath. They drift up, glow for a moment, and fade, like a yawn you can see.' },
     { id: 'summit-finch', r: 'Uncommon \u00b7 The Star Chamber', g: 'north', n: 'Summit Finch', l: 'Lives on the windowsills at the top of the world and puffs itself into a perfect round ball against the cold. Likes to look in at warm things.' },
@@ -779,6 +797,7 @@
     { id: 'hushling', r: 'Uncommon \u00b7 the Old Wood', g: 'forest', n: 'Hushling', l: 'A round little listener with leaves for ears. It insists on silence and is allergic to practically everything.', h: 'Far side of the Old Wood, past the stream.' },
     { id: 'moss-warden', r: 'Uncommon \u00b7 the Sunken Garden', g: 'sunken', n: 'Moss Warden', l: 'A hedge-shaped caretaker with a very serious pair of shears. It spends every day trimming itself, and has no idea it is the hedge.', h: 'Among the old hedges of the Sunken Garden.' },
     { id: 'fountain-newt', r: 'Common \u00b7 the Sunken Garden', g: 'sunken', n: 'Fountain Newt', l: 'A tiny diver who believes the dry fountain is entirely his own. After dark, he is quite right.', h: 'On the rim of the old fountain.' },
+    { id: 'jar-shrimp', r: 'Rare \u00b7 the Sunken Garden', g: 'sunken', n: 'Jar Shrimp', l: 'Lives in one jam jar and keeps it spotless. Owns a pebble, a bit of weed and a doormat, and would like you to wipe your feet.', h: 'On the top shelf of the cellar under the garden.' },
     { id: 'lantern-moth', r: 'Rare \u00b7 the Sunken Garden', g: 'sunken', n: 'Lantern Moth', l: 'Carries a small glowing lamp and will happily lead you anywhere, right up until it forgets where.', h: 'Drifting over the old paving of the Sunken Garden.' },
     { id: 'orchard-dormouse', r: 'Uncommon \u00b7 Applecross Hill', g: 'hill', n: 'Orchard Dormouse', l: 'A round, sleepy mouse with a tail like a feather duster. It once slept so soundly in the windmill gears that the whole mill stopped. Now it reviews a different apple tree every day.', h: 'In the windmill\'s gears, or asleep under an apple tree.' },
     { id: 'scrumping-crow', r: 'Common \u00b7 Applecross Hill', g: 'hill', n: 'Scrumping Crow', l: 'Steals apples on principle and returns them out of politeness, usually polished. Has never once admitted to anything.', h: 'Hopping along the orchard fence.' },
@@ -1254,6 +1273,19 @@
   ICONS['jackalope'] = paint16(function (a) { a.blob(7, 11, 5, 3, 'E'); a.blob(12, 9, 2.6, 2.2, 'E'); a.px(13, 8, 'k'); a.rect(11, 3, 1, 4, 'E'); a.line(10, 6, 8, 2, 'w'); a.line(14, 6, 15, 2, 'w'); a.px(7, 3, 'w'); a.px(15, 4, 'w'); });
   ICONS['ledge-wyrmling'] = paint16(function (a) { a.blob(8, 11, 5, 3, 'O'); a.blob(13, 10, 2.4, 2, 'O'); a.rect(12, 7, 1, 2, 'r'); a.px(14, 9, 'y'); a.rect(5, 7, 5, 3, 'i'); a.line(1, 13, 4, 12, 'O'); a.px(15, 6, 'a'); });
   ICONS['dust-bunny'] = paint16(function (a) { a.blob(8, 10, 5, 4, 'E'); a.rect(6, 2, 2, 6, 'E'); a.rect(9, 3, 2, 5, 'e'); a.px(10, 9, 'k'); a.px(2, 6, 'e'); a.px(14, 12, 'e'); a.px(13, 5, 'e'); });
+  // v47
+  ICONS['street-bunny'] = ICONS['dust-bunny'];
+  ICONS['mill-lane-tidied'] = paint16(function (a) { a.rect(1, 2, 14, 8, 'E'); a.rect(2, 3, 12, 6, 'w'); a.rect(4, 5, 5, 1, 'k'); a.px(11, 5, 'y'); a.px(12, 6, 'y'); a.px(10, 6, 'y'); a.px(11, 6, 'y'); a.rect(7, 10, 2, 6, 'E'); a.rect(5, 11, 5, 3, 'w'); });
+  ICONS['wheel-turns'] = paint16(function (a) { a.blob(8, 8, 7, 7, 'E'); a.blob(8, 8, 5, 5, 'c'); a.line(8, 1, 8, 15, 'E'); a.line(1, 8, 15, 8, 'E'); a.line(3, 3, 13, 13, 'E'); a.line(13, 3, 3, 13, 'E'); a.blob(8, 8, 1, 1, 'k'); a.rect(0, 14, 16, 2, 'b'); });
+  ICONS['about-now'] = paint16(function (a) { a.blob(8, 8, 7, 7, 'y'); a.blob(8, 8, 5, 5, 'w'); a.line(8, 8, 8, 4, 'k'); a.line(8, 8, 11, 9, 'k'); a.px(8, 8, 'r'); });
+  ICONS['fountain-below'] = paint16(function (a) { a.blob(8, 12, 7, 2.6, 'S'); a.blob(8, 12, 5, 1.6, 'b'); a.rect(7, 5, 2, 7, 'S'); a.line(7, 4, 3, 9, 'B'); a.line(9, 4, 13, 9, 'B'); a.px(8, 2, 'w'); a.px(8, 3, 'B'); });
+  ICONS['first-flour'] = paint16(function (a) { a.blob(8, 11, 5, 4, 'c'); a.rect(6, 5, 5, 3, 'c'); a.rect(6, 7, 5, 1, 'R'); a.blob(8, 11, 2, 2, 'o'); a.px(3, 4, 'w'); a.px(13, 3, 'w'); a.px(12, 6, 'w'); a.px(8, 2, 'w'); });
+  ICONS['paper-windmill'] = paint16(function (a) { a.rect(8, 7, 1, 8, 'E'); a.blob(5, 4, 2, 2, 'r'); a.blob(11, 4, 2, 2, 'w'); a.blob(5, 9, 2, 2, 'w'); a.blob(11, 9, 2, 2, 'r'); a.px(8, 7, 'y'); a.rect(5, 14, 7, 2, 'o'); });
+  ICONS['work-song'] = paint16(function (a) { a.blob(7, 11, 6, 4, 'B'); a.px(10, 9, 'k'); a.rect(0, 14, 16, 2, 'b'); a.line(12, 1, 12, 5, 'y'); a.blob(11, 6, 1, 1, 'y'); a.line(6, 2, 6, 5, 'y'); a.blob(5, 5, 1, 1, 'y'); });
+  ICONS['pickled-moonlight'] = paint16(function (a) { a.rect(4, 4, 8, 11, 'c'); a.rect(5, 5, 6, 9, 'N'); a.blob(8, 9, 2, 2, 'w'); a.rect(4, 2, 8, 2, 'E'); a.px(2, 6, 'w'); a.px(14, 9, 'w'); a.px(13, 4, 'w'); });
+  ICONS['flour-vole'] = paint16(function (a) { a.blob(7, 10, 5, 3, 'w'); a.blob(12, 9, 2, 2, 'w'); a.px(13, 8, 'k'); a.px(14, 9, 'r'); a.px(3, 4, 'w'); a.px(6, 3, 'w'); a.px(10, 4, 'w'); });
+  ICONS['sluice-snail'] = paint16(function (a) { a.blob(7, 8, 4, 4, 'b'); a.blob(7, 8, 2, 2, 'B'); a.rect(2, 12, 12, 2, 't'); a.rect(12, 9, 2, 4, 't'); a.px(12, 7, 't'); a.px(14, 7, 't'); });
+  ICONS['jar-shrimp'] = paint16(function (a) { a.rect(3, 3, 10, 12, 'B'); a.rect(4, 4, 8, 10, 'b'); a.rect(3, 1, 10, 2, 'E'); a.blob(8, 9, 3, 2, 'o'); a.px(10, 8, 'k'); a.rect(5, 13, 6, 1, 'E'); });
   // v32
   ICONS['heron-tower'] = paint16(function (a) { a.rect(7, 6, 3, 10, 'S'); a.line(8, 6, 9, 2, 'y'); a.line(9, 2, 12, 1, 'y'); a.rect(6, 4, 3, 2, 'y'); a.px(12, 4, 'c'); a.px(12, 6, 'c'); });
   ICONS['statue-wink'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); a.blob(8, 9, 5, 5, 'c'); a.rect(4, 3, 8, 2, 'c'); a.rect(5, 8, 2, 1, 'k'); a.px(10, 8, 'k'); a.rect(6, 12, 4, 1, 'k'); });
@@ -1580,11 +1612,11 @@
     if (r === 'sunken') return e.id.indexOf('garden-') === 0 ? 'quay' : 'velmarrow';   // the sunken garden (Old Wood) and the Sunken Ward share a key
     if (r === 'north') return 'quay';                                                        // 'north' is the Quay; 'north-...' rooms are Mossback Rise
     if (pre(r, ['rimeveil', 'rim', 'pirate', 'cay', 'hulk', 'dive', 'isle']) || r === 'lighthouse' || r === 'cottage-nan' || r === 'cottage-boat') return 'isles';
-    if (pre(r, ['quay', 'forest', 'hill', 'mill'])) return 'quay';
+    if (pre(r, ['quay', 'forest', 'hill', 'mill', 'garden'])) return 'quay';
     if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
     if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
     if (pre(r, ['mossback', 'north', 'bellmeadow', 'bell', 'corkscrew', 'cork', 'gatehall', 'hold', 'deeps', 'star'])) return 'north';
-    if (pre(r, ['crossways', 'under', 'glowcap', 'glow', 'oldstreets', 'old', 'founders', 'found'])) return 'under';
+    if (pre(r, ['crossways', 'under', 'glowcap', 'glow', 'oldstreets', 'old', 'founders', 'found', 'milllane'])) return 'under';
     return 'griffinwood';
   }
   function bookEggs(id) { var out = []; S.eggs.forEach(function (e, idx) { if (regionOf(e) === id) out.push(idx); }); return out; }
@@ -1666,7 +1698,7 @@
     return pages;
   }
   // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
-  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
   function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
@@ -1808,6 +1840,7 @@
     { id: 'under-glowcaps', t: 'The Lamps That Grow', h: 'Heard in the Glowcap Caverns.', l: 'The mushroom folk say the glowcaps were planted, long ago, by Tall Ones who sang while they worked. The mushroom folk still glow for them, every night, just in case. They say this very slowly.' },
     { id: 'under-streets', t: 'The Town Under the Town', h: 'Heard in the Old Streets.', l: 'There is a whole town down there, they say, the same as ours, every lane, every corner, even the crooked one by the well. The lantern sprites have kept it tidy for three hundred years. They are a little cross that nobody came sooner.' },
     { id: 'under-founders', t: 'The Fountain Is a Door', h: 'Heard in the Founders\' Hall.', l: 'The old folk say the fountain in the square was put there on purpose, right over something, so that nobody would ever lose their way home. Nobody knew over what. Now, of course, everybody does.' },
+    { id: 'under-hum', t: 'A Hum Under the Garden', h: 'Heard at the end of a tidied lane.', l: 'In the Sunken Garden, in the Old Wood, a stair goes down into dark water, and something hums there. The moles hear it too, all along the water tunnel. They say it would be rude to ask. They say, if the old wheel ever turned, the water would go down, and you could go and see.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }

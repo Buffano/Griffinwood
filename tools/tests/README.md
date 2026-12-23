@@ -8,17 +8,19 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 | Script | Checks | Good result |
 |---|---|---|
 | `python3 inline_check.py` | syntax of the inline scripts (needs node) | `bad = 0` |
-| `python3 full_check.py` | egg, room and Bestiary counts | v46.1: 318 eggs, 115 rooms, 122 creatures. "errors" is stub noise, about 2 per room (254) |
+| `python3 full_check.py` | egg, room and Bestiary counts | v47: 326 eggs, 118 rooms, 125 creatures. "errors" is stub noise, about 2 per room (260) |
 | `python3 roomcheck.py` | nobody walks through furniture | `still crossing after detours: 0` |
 | `python3 health_sweep.py` | every map, zone, room and the journal; takes minutes | `problems []`, `final errs []` |
 
 ## Looking at things
 - `python3 map_shot.py Glowcap "snap('name',V)" "print(E(\"tap('spring')\"))"` : a road-kit map (names in `OXS`); extra arguments are Python, with `E`, `V`, `snap`.
 - `python3 quay_shot.py North "snap('quay',{'x':30200,'y':-100,'w':520,'h':420})"` : the same, for Griffinwood Quay.
+- `python3 village_shot.py name 0.45 -150 380 700 520 "()=>{...}"` : the village map (x y w h in world px), after some JS.
 - `python3 room_shot.py glow-bath 0.5 name 300` : a room at a time of day (0 to 1), then ms to wait.
 
 ## Playing through
 - `python3 play_underneath.py` : the Underneath, well to finale and back.
+- `python3 play_milllane.py` : v47, rockfall to cellar, every railway stop, at phone size; ends with `FAILED []`.
 - `python3 tap_well.py` : taps the well through the pointer handlers; saves the transition screen.
 
 ## Preview

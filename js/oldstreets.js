@@ -10,7 +10,9 @@
  *   house otherwise), Glim (fussy, with a list: out 0.20-0.80, in the schoolroom otherwise).
  * Mystery: same-streets (the carved signpost here); bread-stamp (bakery), slate-promise (schoolroom).
  * Eggs: every-lamp, hopscotch, market-echo, hall-doors (+ oven-warm, chalk-griffin, sprite-beds in the rooms).
- * Creatures (Bestiary 'under'): echo-bat, dust-bunny, soot-cat.
+ * v47: with every lamp lit, the mill lane arch is clear (js/milllane.js) and the miller's house opens; once the old mill turns, the
+ *   fountain runs (egg fountain-below).
+ * Creatures (Bestiary 'under'): echo-bat, street-bunny, soot-cat.
  */
 (function () {
   'use strict';
@@ -48,7 +50,7 @@
     name: 'OldStreets', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'os', amb: 'north', snow: 0, rumour: 'under-streets',
     BOUNDS: { x: OX - 700, y: -560, w: 1560, h: 1340 },
     title: 'The Old Streets', role: 'Underneath Griffinwood', blurb: 'A whole town, under the town. The same square, the same well, the same crooked corner. Very quiet. Very tidy. Waiting.',
-    start: { east: [1.6, 6.8], west: [1.6, 6.8], south: [16.0, 2.0], hall: [16.0, 2.0] },
+    start: { east: [1.6, 6.8], west: [1.6, 6.8], south: [16.0, 2.0], hall: [16.0, 2.0], mill: [12.0, 2.0] },
     tints: {}, indoors: true,
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
     onEnter: function () { if (GW.UnderUI) GW.UnderUI.show('OldStreets'); }, onLeave: function () { if (GW.UnderUI) GW.UnderUI.hide('OldStreets'); }
@@ -58,6 +60,8 @@
   OS.wickOut = function (t) { return wickOut(t == null ? st() : t); };
   OS.glimOut = function (t) { return glimOut(t == null ? st() : t); };
   OS.lit = function () { return !!(UN().flag && UN().flag('lit')); };
+  OS.millOpen = function () { return !!(GW.MillLane && OS.lit()); };                       // v47: the mill lane arch
+  OS.fountainRuns = function () { return !!(UN().flag && UN().flag('wheel')); };
   OS.hallOpen = function () { return !!(UN().flag && UN().flag('hall')); };
 
   function ground(K, u, v, px, py) {
@@ -100,11 +104,15 @@
       K.zone('door-' + b[1], d.x, d.y - 26, 40, 48, { label: b[2] + ' \u00b7 tap to go in', pri: 5, act: function (z) { K.goIn(b[1], z, b[3]); } });
     });
     var DECO = ['A carved stone house, its door shut, its step swept. Over the door, faint: "THE SMITHY". Up in Griffinwood, the smithy is in exactly the same spot.', 'A stone house. Over the door: "MILLER". The mill lane runs past it, just like up there.', 'Over this door, a carved fish: the ferryman\'s house, exactly where the ferryman lives now, far above.', 'A little stone house with a carved flower over the door. Inside, a tiny garden of stone flowers, every one painted.', 'A stone house with a carved book over the door: "LETTERS. ASK."', 'A stone house with a carved bed over the door: the inn. The inn up there has a carved bed too. Nobody up there ever knew why.', 'A stone house, its shutters closed. On the step, a stone cat, curled up. Very lifelike. Very still.'];
-    L.deco.forEach(function (d, j) { K.put('deco' + j, BT, d[0], d[1], K.depth(d[0] + BT.A / 2, d[1] + BT.B / 2)); var dp = K.iso(d[0] + BT.door.a, d[1] + BT.door.b); K.zone('deco' + j, dp.x, dp.y - 26, 40, 48, { label: 'A carved house', pri: 4, lines: [DECO[j]] }); });
+    L.deco.forEach(function (d, j) { K.put('deco' + j, BT, d[0], d[1], K.depth(d[0] + BT.A / 2, d[1] + BT.B / 2)); var dp = K.iso(d[0] + BT.door.a, d[1] + BT.door.b); if (j === 1) { K.zone('door-old-miller', dp.x, dp.y - 26, 40, 48, { label: 'The miller\'s house', pri: 5, act: function (z) { if (OS.millOpen()) K.goIn('old-miller', z, DECO[1]); else K.zsay(z, DECO[1] + ' The door is stiff. Perhaps when the town is lit.'); } }); return; }   // v47
+      K.zone('deco' + j, dp.x, dp.y - 26, 40, 48, { label: 'A carved house', pri: 4, lines: [DECO[j]] }); });
     // the square: the dry fountain, the well, the signpost (clue same-streets), the market stall, the hopscotch
-    K.put('basin', UA.basin(), L.basin[0], L.basin[1], K.depth(L.basin[0] + 0.6, L.basin[1] + 0.6));
+    S.basin = K.put('basin', UA.basin(), L.basin[0], L.basin[1], K.depth(L.basin[0] + 0.6, L.basin[1] + 0.6));
+    if (GW.MillArt) S.basinKeys = [K.tex('os-basin', UA.basin().c), 0, 1, 2].map(function (f) { return typeof f === 'string' ? f : K.tex('os-basinF' + f, GW.MillArt.basinFull(f).c); });   // v47: it runs once the old mill turns
     var bp = K.iso(L.basin[0], L.basin[1]);
-    K.zone('basin', bp.x, bp.y - 40, 110, 70, { label: 'The dry fountain', pri: 4, act: function (z) { K.zsay(z, ['A round stone fountain in the middle of the square, dry as a bone. On the plinth, a small carved griffin. It is the same shape as the fountain in Griffinwood\'s square, the same size, in the same place. Only older.', 'Somebody has left something in the dry basin: a small stone coin, worn smooth. On one side, a griffin. On the other: "FOR LUCK, WHEN WE GO UP."'][(S.basN = ((S.basN || 0) + 1)) % 2]); } });
+    K.zone('basin', bp.x, bp.y - 40, 110, 70, { label: 'The old fountain', pri: 4, act: function (z) {
+      if (OS.fountainRuns()) { K.egg('fountain-below'); K.zsay(z, ['The dry fountain is not dry. Clear water leaps up round the little stone griffin and rattles down into the basin, for the first time in three hundred years. Flick has flown through it twice, by accident, and gone out twice. She says it was on purpose.', 'You look in. Your face looks back, wobbling, with a lamplit town behind it, right way up in the water. The coin says "FOR LUCK". It seems to have worked.'][(S.runN = ((S.runN == null ? -1 : S.runN) + 1)) % 2]); return; }
+      K.zsay(z, ['A round stone fountain in the middle of the square, dry as a bone. On the plinth, a small carved griffin. It is the same shape as the fountain in Griffinwood\'s square, the same size, in the same place. Only older.', 'Somebody has left something in the dry basin: a small stone coin, worn smooth. On one side, a griffin. On the other: "FOR LUCK, WHEN WE GO UP."'][(S.basN = ((S.basN || 0) + 1)) % 2]); } });
     if (GW.WorldArt && GW.WorldArt.well) { K.put('well', GW.WorldArt.well(3), L.well[0], L.well[1]); var wl = K.iso(L.well[0], L.well[1]); K.zone('well', wl.x, wl.y - 50, 70, 80, { label: 'An old well', pri: 4, lines: ['An old stone well, in the crooked corner of the square. Up in Griffinwood the well is in the crooked corner too. This one is dry. Far, far above, if you shout, you can almost hear the village well answer.'] }); }
     K.put('sign', UA.signpost(3), L.sign[0], L.sign[1]);
     var sp = K.iso(L.sign[0], L.sign[1]);
@@ -140,7 +148,7 @@
     });
     // the dust bunny, the soot cat
     S.bun = K.creature('bunny', { frames: { idle: [UA.dustBunny(0), UA.dustBunny(1)] } }, L.bunny[0], L.bunny[1]); S.bun.zh = 20;
-    S.bun.zone = K.zone('bunny', 0, 0, 36, 26, { label: 'A grey fluff', pri: 7, act: function (z) { K.sight('dust-bunny'); K.zsay(z, 'A dust bunny: a real one, round and grey and soft, with two ears and a twitchy nose, made of three hundred years of very clean dust. It hops away to tidy something.'); } });
+    S.bun.zone = K.zone('bunny', 0, 0, 36, 26, { label: 'A grey fluff', pri: 7, act: function (z) { K.sight('street-bunny'); K.zsay(z, 'A dust bunny: a real one, round and grey and soft, with two ears and a twitchy nose, made of three hundred years of very clean dust. It hops away to tidy something.'); } });
     var ct = K.iso(L.cat[0], L.cat[1]); S.cat = K.reg(sc.add.image(ct.x, ct.y, K.tex('os-cat0', UA.sootCat(0).c)).setOrigin(0.5, 1).setScale(2).setDepth(K.depth(L.cat[0], L.cat[1]) + 2)); S.catKeys = [K.tex('os-cat0', UA.sootCat(0).c), K.tex('os-cat1', UA.sootCat(1).c)];
     K.zone('cat', ct.x, ct.y - 12, 44, 28, { label: 'A stone cat?', pri: 7, act: function (z) { K.sight('soot-cat'); S.catT = 3000; K.zsay(z, 'You thought it was a carving. Then it opens two gold eyes, yawns, and stretches. A soot cat: black as a cold chimney, warm as a full one. It lives on the warm stones by the old ovens. It purrs at you, then goes back to being a carving.'); } });
     // the lantern sprites
@@ -162,7 +170,11 @@
     });
     // exits: back west to the caverns; the north arch (closed: rockfall, mended by moles "SOON"); the great doors of the Founders' Hall
     var wq = wp(mw); K.zone('west', wq.x, wq.y - 40, 70, 80, { label: 'The tunnel back to the Glowcap Caverns', pri: 4, act: function (z) { K.zsay(z, 'Back west, down the long brick tunnel, toward the green glow.'); RT.hopTo('OldStreets', 'Glowcap', 'OldStreets>Glowcap', 'east'); } });
-    var mq = wp(mm); K.zone('north', mq.x, mq.y - 40, 70, 80, { label: 'The mill lane arch', pri: 3, lines: ['The mill lane runs up to a dark arch, filled with rubble. A small mole-made sign: "ROCKFALL. BEING TIDIED. SOON." Behind it, the sound of very small, very polite digging.'] });
+    var mq = wp(mm); K.zone('north', mq.x, mq.y - 40, 70, 80, { label: 'The mill lane arch', pri: 4, act: function (z) {
+      if (OS.millOpen()) { K.zsay(z, 'The rubble is gone, every last pebble, and somebody has swept. Up the mill lane you go.'); RT.hopTo('OldStreets', 'MillLane', 'OldStreets>MillLane', 'streets'); return; }
+      K.zsay(z, 'The mill lane runs up to a dark arch, filled with rubble. A small mole-made sign: "ROCKFALL. BEING TIDIED. SOON." Behind it, the sound of very small, very polite digging, and a small voice: "Can\'t see a thing, sorry! Be done in no time with a few lamps on!"');
+    } });
+    if (GW.MillArt) S.rubble = K.put('rubble', GW.MillArt.rubble(), 12.0, 0.7);
     var dq = wp(md); K.zone('doors', dq.x, dq.y - 70, 120, 150, { label: 'The great doors', pri: 4, act: function (z) { doors(K, z); } });
   }
   function doors(K, z) {
@@ -181,6 +193,7 @@
 
   function tick(K, dt, time) {
     var S = K.S, t = tm(S.t), lit = OS.lit();
+    if (S.rubble) S.rubble.setVisible(!OS.millOpen()); if (S.basinKeys) S.basin.setTexture(S.basinKeys[OS.fountainRuns() ? 1 + Math.floor(time / 170) % 3 : 0]);   // v47
     if (OS.hallOpen()) S.cav.setTexture(S.cavOpenKey);
     S.posts.forEach(function (p, j) { var on = lit || !!S.litN[j]; p.im.setTexture(S.lampKeys[on ? 1 : 0]); p.gl.setAlpha(on ? 0.5 + 0.08 * Math.sin(time * 0.004 + j) : 0); });
     S.bat.setTexture(S.batKeys[Math.floor(time / 2400) % 5 === 0 ? 1 : 0]);

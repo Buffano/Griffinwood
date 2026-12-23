@@ -7,7 +7,7 @@
  *      enter() / leave() / active() / ready()
  * What is here: a courtyard sunk below the lawn, ringed by retaining walls with two flights of steps; a fountain that fills at night when the
  * Fountain Newt is asked; a Moss Warden who potters along the hedges; a Lantern Moth; a statue in a mossy hat; a buried hall with a doormat;
- * a stair down to a flooded cellar (a tease for later); hedges and old pillars. Nobody lives here.
+ * a stair down to a flooded cellar (v47: open once the old mill turns, js/milllane.js); hedges and old pillars. Nobody lives here.
  * v27.1: the courtyard floor really is lower (everything inside it is drawn DROP px down, and the lawn is drawn over its near edge);
  * all stonework is voxel-drawn like the Quay; creatures animate; night glows sit above the night grade; creatures talk for themselves.
  */
@@ -290,7 +290,11 @@
     // the stair down to the flooded cellar
     var Sr = art('stairs', W.stairPit), stp = iso(L.stairs.gx, L.stairs.gy), sim = put('stairs', Sr, L.stairs.gx, L.stairs.gy, DEPTH.decal + 3);
     S.cellarShine = glowLayer('stairs', Sr, sim, DEPTH.glow - 45);
-    zone('stairs', stp.x, stp.y + 10, 90, 60, { label: 'Stair down', pri: 3, lines: ['A stair going down into dark water. Something below hums: a low, ancient hum, like a kettle that has been boiling for centuries.', 'The bottom step is wet. The one below that is wetter. You get the idea.', 'A ripple crosses the water, though nothing touched it. The hum stops, politely, then starts again.'] });
+    zone('stairs', stp.x, stp.y + 10, 90, 60, { label: 'Stair down', pri: 3, act: function (z) {
+      if (GW.MillLane && GW.MillLane.running && GW.MillLane.running() && GW.Interior && GW.Interior.go) { zsay(z, 'The dark water is gone, all but a gleam at the bottom. Down the wet steps, toward the hum.'); root.setTimeout(function () { if (S.active) safe('cellar', function () { GW.Interior.go('garden-cellar'); }); }, 900); return; }   // v47
+      zsay(z, STAIR[(S.stN = ((S.stN == null ? -1 : S.stN) + 1)) % STAIR.length]);
+    } });
+    var STAIR = ['A stair going down into dark water. Something below hums: a low, ancient hum, like a kettle that has been boiling for centuries.', 'The bottom step is wet. The one below that is wetter. You get the idea.', 'A ripple crosses the water, though nothing touched it. The hum stops, politely, then starts again.', 'A long way off, deep under the hill, something is holding all this water up. A stopped wheel, perhaps. If it ever turned again...'];
     // the flights of steps in the walls
     p = iso(L.flights.fa, C.v0 + 0.3); zone('flight-back', p.x, p.y - 20, 60, 50, { label: 'Old steps', pri: 1, lines: ['Steps worn into dips by a thousand garden boots. The middle of each step is a little bowl.'] });
     p = iso(C.u0 + 0.3, L.flights.fb); zone('flight-left', p.x, p.y - 20, 60, 50, { pri: 1, lines: ['Six steps down from the lawn. Somebody counted them and carved the number on the top one: "6 (PROBABLY)".'] });
@@ -377,15 +381,16 @@
     if (!sc.input || !sc.input.on) return;
     function wp(p) { var cam = sc.cameras.main; return cam.getWorldPoint ? cam.getWorldPoint(p.x, p.y) : { x: p.worldX, y: p.worldY }; }
     function pinch() { return !!(sc.input.pointer2 && sc.input.pointer2.isDown); }
+    function blocked() { try { return !!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()); } catch (e) { return false; } }   // v47: a room can be open over the garden now
     sc.input.on('pointerdown', function (p) { down = pinch() ? null : { x: p.x, y: p.y }; });
     sc.input.on('pointerup', function (p, over) {
       var d = down; down = null;
-      if (!S.active || S.moving || !d || pinch() || Math.hypot(p.x - d.x, p.y - d.y) > 10 || (over && over.length)) return;
+      if (!S.active || S.moving || !d || blocked() || pinch() || Math.hypot(p.x - d.x, p.y - d.y) > 10 || (over && over.length)) return;
       var w = wp(p), z = zoneAtPoint(w.x, w.y);
       if (!z) return;
       setHover(null); safe('zone-' + z.id, function () { runZone(z); });
     });
-    sc.input.on('pointermove', function (p) { if (!S.active) return; if (p.isDown) { setHover(null); return; } var w = wp(p); setHover(zoneAtPoint(w.x, w.y)); });
+    sc.input.on('pointermove', function (p) { if (!S.active) return; if (p.isDown || blocked()) { setHover(null); return; } var w = wp(p); setHover(zoneAtPoint(w.x, w.y)); });
   }
 
   // ---------- install / enter / leave ----------
@@ -485,6 +490,7 @@
     safe('update', function () {
       var dt = Math.min(100, delta || 16), n, p;
       dayState(); n = S.night;
+      var inR = !!(GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()); if (S.wasIn && !inR) amb('forest'); S.wasIn = inR;   // v47: back up from the cellar
       var nk = sstep(0.35, 0.8, n);
       if (!S.lastSeason || time - S.lastSeason > 1000) { S.lastSeason = time; applySeason(); }
       S.shafts.forEach(function (s, j) { s.setAlpha((1 - n) * (0.3 + 0.12 * Math.sin(time * 0.0005 + j * 2)) * (1 - 0.4 * S.dusk)); });

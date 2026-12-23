@@ -192,6 +192,7 @@
     var PAL = { burrowby: { coat: 0x2a3a6a, cap: 0x2a3a6a }, pip: { coat: 0xd8a040, small: true }, crew0: { cap: 0xd88a30, apron: 0x8a7a5a }, crew1: { cap: 0xd88a30, apron: 0x6a8a5a } };
     S.bur = K.creature('burrowby', UA.mole(PAL.burrowby), L.burrowby[0], L.burrowby[1]); S.bur.zh = 40;
     S.bur.zone = K.zone('burrowby', 0, 0, 40, 46, { label: 'Mr Burrowby Velvet, stationmaster', pri: 8, act: function (z) {
+      if (GW.Rail && GW.Rail.open()) { K.zsay(z, ['"Four stops! FOUR! Crossways, Glowcaps, Mill Lane and the TOP. I have had to buy a longer timetable."', '"The Griffinwood service departs about now. It has never once been late. Nor early. Nor has it ever been possible to tell."', '"A station by the fountain. In the actual air. I went up for the opening. I thanked the sky. It seemed only polite."'][(S.burN = ((S.burN || 0) + 1)) % 3]); K.info('burrowby', 'Mr Burrowby Velvet', 'Stationmaster of the Underneath Railway (mole)', 'On the platform, very proud indeed'); return; }   // v47
       var open = UN().lineOpen && UN().lineOpen() && GW.Glowcap;
       K.zsay(z, open ? ['"Line\'s open! East to the Glowcaps, one cart, one stop. Mind the mushrooms. They mind you back."', '"Three ways down, all found. You\'re a proper Underneather now. Ride whenever you like. On time, mostly."'][(S.burN = ((S.burN || 0) + 1)) % 2]
         : ['"Burrowby Velvet. Stationmaster." He peers at a spot slightly to your left. "Welcome to the Underneath Railway. One line, one cart, one stationmaster. On time, mostly."', '"Can\'t run the line, I\'m afraid. Mushrooms on it. Lovely folk, the mushrooms. Very slow to move. Very slow to do anything."', '"Found all three ways down yet? The well, the castle, the books? A proper Underneather knows all three. Then perhaps the mushrooms will shift for you."', '"Who dug the tunnels? The railway. Obviously. It dug itself, to get to work." He polishes his spectacles. "...I may be wrong."'][(S.burN = ((S.burN || 0) + 1)) % 4]);
@@ -209,6 +210,7 @@
   // the railway: v44 opens the line (all three ways down found); before that, mushrooms on it
   function ride(K, z) {
     var S = K.S;
+    if (GW.Rail && GW.Rail.open()) { K.zsay(z, 'Mr Burrowby blows his whistle, first time, the right way round. Where to?'); GW.Rail.choose('Crossways'); return; }   // v47
     if (UN().lineOpen && UN().lineOpen() && GW.Glowcap && GW.Glowcap.enter) {
       K.zsay(z, 'You climb into the cart. Mr Burrowby blows a whistle, peers at it, and blows it again. Off you go, east, into the dark, faster and faster, and then a soft green glow ahead.');
       RT.hopTo('Crossways', 'Glowcap', 'Crossways>Glowcap', 'rail'); return;

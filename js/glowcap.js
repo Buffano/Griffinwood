@@ -133,7 +133,7 @@
     // the railway back to the Crossways
     S.cart = K.creature('cart', HA.cart(), L.cart[0], L.cart[1]); S.cart.zh = 30;
     var cp = K.iso(L.cart[0], L.cart[1]);
-    K.zone('cart', cp.x, cp.y - 24, 70, 44, { label: 'The cart \u00b7 back to the Crossways', pri: 5, act: function (z) { K.zsay(z, 'Into the cart, a push, and off you rattle, west, out of the green glow and home to the lamplight.'); RT.hopTo('Glowcap', 'Crossways', 'Glowcap>Crossways', 'rail'); } });
+    K.zone('cart', cp.x, cp.y - 24, 70, 44, { label: 'The Underneath Railway', pri: 5, act: function (z) { if (GW.Rail && GW.Rail.open()) { K.zsay(z, 'The cart hums on its rails. Where to?'); GW.Rail.choose('Glowcap'); return; } K.zsay(z, 'Into the cart, a push, and off you rattle, west, out of the green glow and home to the lamplight.'); RT.hopTo('Glowcap', 'Crossways', 'Glowcap>Crossways', 'rail'); } });
     // Old Bigcap in the east archway
     S.big = K.put('bigcap', UA.bigcap(false), L.bigcap[0], L.bigcap[1]); S.bigKeys = [K.tex('gc-big0', UA.bigcap(false).c), K.tex('gc-big1', UA.bigcap(true).c)];
     var aw = wp(ma);

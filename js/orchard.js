@@ -465,7 +465,8 @@
     a.img = reg(sc.add.image(0, 0, key, 'idle-down-0').setOrigin(0.5, 1).setScale(2));
     a.shadow = shadow(a.x, a.y, 34, 12);
     a.zone = zone('mabel', 0, 0, 40, 76, { label: 'Mabel Hopkirk', pri: 6, act: function (z) {
-      a.talk = 2600; zsay(z, cyc(S.mill.on ? MABEL_AFTER : MABEL_BEFORE, a.ln));
+      a.talk = 2600; if (GW.MillLane && GW.MillLane.running && GW.MillLane.running() && !a.hum) { a.hum = 1; zsay(z, '"My floor\'s started humming, pet. In time with the sails! There\'s flour in the hopper I never put there, and it\'s the best I ever tasted. I\'m not asking questions."'); }   // v47
+      else zsay(z, cyc(S.mill.on ? MABEL_AFTER : MABEL_BEFORE, a.ln));
       if (S.opts.onInfo) S.opts.onInfo({ id: 'mabel', name: 'Mabel Hopkirk', role: 'Miller of Applecross Hill', activity: a.act || plan(S.t).act });
     } });
   }

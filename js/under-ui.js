@@ -116,16 +116,27 @@
     else setTimeout(go, Math.max(delay || 0, 600));   // behind the curtain
     return true;
   };
+  // v47: down from the village station, by rail, to any stop you have visited (js/rail.js)
+  U.byRail = function (map) {
+    var N = { Crossways: 'The Crossways', Glowcap: 'The Glowcap Caverns', MillLane: 'Mill Lane' };
+    safe(function () { U.curtain('A whistle, a wobble, and the cart sinks gently through the floor\u2026', 'UNDERNEATH', N[map] || '', 3000); });
+    U._curtainAt = Date.now();
+    setTimeout(function () {
+      safe(function () { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); });
+      safe(function () { var M = GW[map]; if (M && M.enter) M.enter({ from: 'rail' }); });
+    }, 700);
+    return true;
+  };
   // back up: leave whichever Underneath map you are on, then (for the vault and the library) open that room in the castle
-  U.MAPS = ['Crossways', 'Glowcap', 'OldStreets', 'Founders'];
+  U.MAPS = ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane'];
   U.current = function () { var c = null; U.MAPS.forEach(function (m) { var M = GW[m]; if (!c && M && M.active && M.active()) c = m; }); return c; };
   U.up = function (way) {
     var cur = U.current(), M = cur && GW[cur]; if (!M || !M.leave) return false;
     if (!M.leave()) return false;
     setTimeout(function () {
       if (way === 'vault' || way === 'library') safe(function () { GW.Interior.go(way === 'vault' ? 'dungeon-vault' : 'library'); });
-      else if (way === 'well' || way === 'fountain') safe(function () {
-        var sc = GW.RoadTrip && GW.RoadTrip.scene, cam = sc && sc.cameras && sc.cameras.main, p = way === 'well' ? [10, 11] : [20, 16];
+      else if (way === 'well' || way === 'fountain' || way === 'station') safe(function () {
+        var sc = GW.RoadTrip && GW.RoadTrip.scene, cam = sc && sc.cameras && sc.cameras.main, p = way === 'well' ? [10, 11] : way === 'station' ? [25.4, 21.4] : [20, 16];
         if (cam) cam.centerOn((p[0] - p[1]) * 32, (p[0] + p[1]) * 16 - 30);
       });
     }, 950);
@@ -138,7 +149,8 @@
     { map: 'Crossways', name: 'The Crossways', icon: '\u271A', card: 'Under>Crossways', start: 'rail' },
     { map: 'Glowcap', name: 'The Glowcap Caverns', icon: '\u2618', card: 'Crossways>Glowcap', start: 'rail', open: function () { return U.lineOpen(); }, note: 'line closed' },
     { map: 'OldStreets', name: 'The Old Streets', icon: '\u2302', card: 'Glowcap>OldStreets', start: 'east', open: function () { return U.flag('streets'); }, note: 'not found' },
-    { map: 'Founders', name: 'The Founders\' Hall', icon: '\u2605', card: 'OldStreets>Founders', start: 'south', open: function () { return U.flag('hall'); }, note: 'doors shut' }
+    { map: 'Founders', name: 'The Founders\' Hall', icon: '\u2605', card: 'OldStreets>Founders', start: 'south', open: function () { return U.flag('hall'); }, note: 'doors shut' },
+    { map: 'MillLane', name: 'Mill Lane', icon: '\u2699', card: 'OldStreets>MillLane', start: 'streets', open: function () { return U.flag('lit'); }, note: 'rockfall' }
   ];
   UI.PLACES = PLACES;
   var el = null, folded = false, cur = null;
@@ -194,11 +206,12 @@
       var f = U.found(w); list.appendChild(row(WAYS[w].icon, WAYS[w].name, f ? 'up' : 'not found', f ? '' : 'off', f ? function () { U.up(w); } : null));
     });
     if (U.flag('finale')) list.appendChild(row('\u2735', 'The fountain stair', 'up', '', function () { U.up('fountain'); }));
+    if (GW.Rail && GW.Rail.open()) list.appendChild(row('\u2699', 'Griffinwood Fountain', 'by rail', '', function () { U.up('station'); }));
   }
   UI.refresh = function () { safe(render); };
   UI.show = function (map) { safe(function () { cur = map; U.visit(map); if (!build()) return; el.style.display = ''; render(); UI._k = key(); }); };
   UI.hide = function (map) { safe(function () { if (map && map !== cur) return; cur = null; if (el) el.style.display = 'none'; }); };
-  function key() { return [D.count(), U.foundCount(), U.lineOpen(), U.flag('streets'), U.flag('hall'), U.flag('finale')].join(','); }
+  function key() { return [D.count(), U.foundCount(), U.lineOpen(), U.flag('streets'), U.flag('hall'), U.flag('finale'), U.flag('lit'), U.flag('wheel')].join(','); }
   UI.tick = function () { if (!el || el.style.display === 'none') return; var k = key(); if (k !== UI._k) { UI._k = k; safe(render); } };
   UI.current = function () { return cur; };
 })();
