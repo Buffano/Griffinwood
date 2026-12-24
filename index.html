@@ -51,7 +51,7 @@
   #gw-load .bar{width:min(260px,70vw);height:10px;border:2px solid #4a3a6e;border-radius:6px;overflow:hidden;background:#2b2140}
   #gw-load .bar i{display:block;height:100%;width:35%;background:#e8b84a;border-radius:4px;animation:gwslide 1.1s ease-in-out infinite alternate;will-change:transform}
   @keyframes gwslide{from{transform:translateX(-30%)}to{transform:translateX(220%)}}
-  #gw-wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;color:#e8b84a;font-size:16px;letter-spacing:1px;font-style:italic}
+  #gw-wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;color:#f0c860;font-size:18px;letter-spacing:.5px;font-style:italic;text-align:center;max-width:80vw;box-sizing:border-box;padding:12px 20px;background:#3d2a63;border:2px solid #22163a;border-radius:10px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -79,6 +79,8 @@
 <script src="js/buildings.js"></script>
 <script src="js/harbor.js"></script>
 <script src="js/visitors.js"></script>
+<script src="js/chats.js"></script>
+<script src="js/guests.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/pirate-crew.js"></script>
@@ -577,6 +579,12 @@ const EGGS = [
   {id:'paper-windmill', room:'old-miller', label:'A paper windmill made by somebody who had never felt the wind, whirring at last.'},
   {id:'work-song', room:'garden-cellar', label:'Both halves of the miller\'s work song: yours, and Minnow\'s.'},
   {id:'pickled-moonlight', room:'garden-cellar', label:'One jar of moonlight, picked ripe about three hundred years ago.'},
+  {id:'guest-washing', room:'visiting', label:'The best gap Paprika has ever seen, with nothing hanging in it.'},
+  {id:'guest-sky', room:'visiting', label:'Tuppence Delve, who never leaves the burrow, looking at the sky.'},
+  {id:'guest-paving', room:'visiting', label:'Hamm Stonebuckle, who will not be telling Dorrit about the paving.'},
+  {id:'guest-sentence', room:'visiting', label:'Elder Morel, finishing a sentence he started in spring.'},
+  {id:'guest-umbrella', room:'visiting', label:'Mabel Gamp, waiting for the rain that did not come.'},
+  {id:'guest-cloud', room:'visiting', label:'A cloud Mizzle made, and had only ever seen the top of.'},
   {id:'founders-plaque', room:'founders', label:'By the fountain: "TO THE FOUNDERS, WHO DUG DOWN TO BE SAFE... MIND THE MOLES."'},
   {id:'toolroom-tally', room:'under-toolroom', label:'The tally wall: days until the sky is kind. At the very end, a little sun, and "UP!"'}
 ];
@@ -689,6 +697,12 @@ class Village extends Phaser.Scene {
       });
     } catch (e) { console.warn('harbor', e); }
 
+    // v52: visitors from far away (js/guests.js): people you have met, on a day out
+    if (GW.Guests) try {
+      GW.Guests.install(this, { getTime: () => this.timeOfDay, onEgg: (id) => this.collectEgg(id),
+        onInfo: (i) => showInfo(`<b>${i.name}</b> &middot; ${i.role}<br>${i.text}${i.egg ? '<br><i>You found an Easter egg.</i>' : ''}`, 10000) });
+    } catch (e) { console.warn('guests', e); }
+
     // Visitors who arrive by boat (visitors module)
     if (GW.Visitors) try {
       GW.Visitors.install(this, {
@@ -766,7 +780,9 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
       } },
     };
     GW.LazyIsles = { built: {}, ensure(key) { const L = LAZY[key]; if (!L || this.built[key]) return; this.built[key] = true; const t0 = performance.now();
-        try { L.build(); } catch (e) { console.warn('lazy ' + key, e); } this.ms = this.ms || {}; this.ms[key] = Math.round(performance.now() - t0); } };
+        try { L.build(); } catch (e) { console.warn('lazy ' + key, e); } this.ms = this.ms || {}; this.ms[key] = Math.round(performance.now() - t0); },
+      // v52: put the sign up, let it be drawn, build, and carry on
+      soon(key, text, then) { if (this.built[key] || !LAZY[key]) { this.ensure(key); then(); return; } if (this._soon) return; this._soon = true; showLoading(true, text); setTimeout(() => { try { this.ensure(key); } finally { showLoading(false); this._soon = false; } then(); }, 60); } };
     Object.keys(LAZY).filter(key => key !== 'forest' && key !== 'orchard' && key !== 'road').forEach(key => {
       const M = LAZY[key].mod(); if (!M || !M.install) return;
       const oEnter = M.enter, oReady = M.ready;
@@ -881,6 +897,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
     if (!onIsle && !onRim && !onPir && !onCay && !onNorth && !onForest && !onRoad && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
+    if (!onNorth && !onForest && !onRoad && GW.Guests && GW.Guests.list) { try { GW.Guests.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visiting)', activity: v.activity })); } catch (e) {} }
     if (!onNorth && !onForest && !onRoad && GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
     ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}${p.nv ? ' data-nv="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
   }
@@ -928,6 +945,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (GW.Weather) { try { GW.Weather.update(time, delta); } catch (e) {} }
     if (GW.Harbor) { try { GW.Harbor.update(time, delta); } catch (e) {} }
     if (GW.Visitors) { try { GW.Visitors.update(time, delta); } catch (e) {} }
+    if (GW.Guests) { try { GW.Guests.update(time, delta); } catch (e) {} }   // v52
     if (GW.Creatures) { try { GW.Creatures.update(time, delta); } catch (e) {} }
     GW.Activities.update(time, delta);
     this.mmTimer = (this.mmTimer || 0) - delta;

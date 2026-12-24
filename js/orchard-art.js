@@ -21,6 +21,7 @@
   var OUT = 0x1e1a2c, OUTG = 0x0f2219;
   var CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
 
   var PAL = OA.PAL = {
     leaf: [0x15361f, 0x204e2c, 0x2f6c3a, 0x4a8e44, 0x72b452, 0x9ed46a],

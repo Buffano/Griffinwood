@@ -759,13 +759,13 @@
   var ORCH = { gx: 21, gy: 22.1 };
   L.orchardGate = ORCH;
   function goOrchard() {
-    if (GW.LazyIsles) GW.LazyIsles.ensure('orchard');
-    if (GW.Orchard && GW.Orchard.enter) GW.Orchard.enter();
+    var on = function () { if (GW.Orchard && GW.Orchard.enter) GW.Orchard.enter(); };
+    if (GW.LazyIsles && GW.LazyIsles.soon) GW.LazyIsles.soon('orchard', 'Up past the windmill&hellip;', on); else on();      // v52: a sign first, then the building
   }
   North._goOrchard = goOrchard;
   function goForest() {
-    if (GW.LazyIsles) GW.LazyIsles.ensure('forest');
-    if (GW.Forest && GW.Forest.enter) GW.Forest.enter();
+    var on = function () { if (GW.Forest && GW.Forest.enter) GW.Forest.enter(); };
+    if (GW.LazyIsles && GW.LazyIsles.soon) GW.LazyIsles.soon('forest', 'Ducking under the root&hellip;', on); else on();
   }
   North._goForest = goForest;
 

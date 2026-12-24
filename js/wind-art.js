@@ -13,6 +13,7 @@
   var IA = null, MEMO = {}, OUT = 0x2b2140;
   function ia() { if (!IA) IA = GW.IslandArt; return IA; }
   function once(k, fn) { return MEMO[k] || (MEMO[k] = (ia(), fn())); }
+  (GW.artForget = GW.artForget || []).push(function () { MEMO = {}; });     // v52: let go of the copies when far-off maps are put away
   function R(g, x, y, w, h, c) { IA.R(g, Math.round(x), Math.round(y), Math.round(w), Math.round(h), c); }
   function P(g, x, y, c) { IA.R(g, Math.round(x), Math.round(y), 1, 1, c); }
   function disc(g, cx, cy, rx, ry, c) { for (var y = -Math.ceil(ry); y <= ry; y++) { var k = 1 - (y * y) / ((ry + 0.4) * (ry + 0.4)); if (k <= 0) continue; var w = Math.round(rx * Math.sqrt(k)); R(g, cx - w, cy + y, w * 2 + 1, 1, c); } }

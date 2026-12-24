@@ -347,7 +347,7 @@
       a.visitDone = a.visitDone || new Set();
       const inIt = a.cur && a.cur.visit === v;
       if (!visitDue(a, v)) { a.visitDone.delete(v); if (inIt) { finish(a, a.cur); a.path = []; } return; }
-      if (inIt || a.visitDone.has(v) || (a.cur && a.cur.visit)) return;
+      if (inIt || a.visitDone.has(v) || (a.cur && (a.cur.visit || a.cur.kind === 'guest'))) return;      // v52: a guest is worth being late for
       a.visitDone.add(v);
       if (a.cur) { showProp(a, null); finish(a, a.cur); }
       const d = hallDoor(v);
@@ -605,10 +605,33 @@
     if (p.actLabel) p.label = p.actLabel;
     const o = partnerOf(p);
     if (o) { a.dir = faceDir(o.px - a.px, o.py - a.py); p.label = 'Chatting with ' + o.name; }
+    if (p.sess && o) chooseTalk(p);
     if (p.pet) { p.pet.hold = p.dur; a.dir = faceDir(p.pet.px - a.px, p.pet.py - a.py); }
     a.activity = p.label;
     showProp(a, p.prop && (p.prop === 'lute' || !hasAnim(a, p.anim)) ? p.prop : null);
     if (p.hide) setHidden(a, true);
+  }
+  // v52: once both are here, pick something for these two to talk about (js/chats.js); without it, the short chat from chatPlan stands
+  function chooseTalk(p) {
+    const ss = p.sess;
+    if (ss.told === undefined) ss.told = (GW.Chats && safe(() => GW.Chats.pick(S.actors[ss.members[0]].arch, S.actors[ss.members[1]].arch, ss.want))) || null;
+    const T = ss.told; if (!T) return;
+    let t = 400; p.lines = [];
+    T.lines.forEach((text, k) => { if ((k + T.first) % 2 === p.slot) p.lines.push({ t, text }); t += GW.Chats.gap(text); });
+    p.dur = t + 900; ss.id = T.id;
+  }
+  // v52: a guest (js/guests.js) asks a villager over for a word: `who` is an archetype, or whoever is nearest if they are indoors.
+  //   -> { name, here(), over(), say(text), end() } or null
+  function meet(who, cell, from) {
+    if (!S || S.fest) return null;
+    const free = S.actors.filter(a => !a.hidden && !(a.cur && (a.cur.visit || a.cur.kind === 'guest')));
+    const near = free.slice().sort((x, y) => Math.hypot(x.px - cell.gx, x.py - cell.gy) - Math.hypot(y.px - cell.gx, y.py - cell.gy));
+    const a = free.find(x => x.arch === who) || near[0]; if (!a) return null;
+    const at = NB.concat([[1, 1], [-1, -1], [1, -1], [-1, 1]]).map(d => ({ gx: cell.gx + d[0], gy: cell.gy + d[1] })).find(c => isFree(c.gx, c.gy)); if (!at) return null;
+    if (a.cur) { showProp(a, null); finish(a, a.cur); }
+    const p = mkPlan('guest', { routine: false, goal: at, fxAt: { gx: cell.gx, gy: cell.gy }, anim: 'idle', prop: null, fx: null, every: 0, lines: [], dur: 60000, label: 'Going to say hello to ' + from, actLabel: 'Talking to ' + from });
+    enter(a, p);
+    return { name: a.name, arch: a.arch, here: () => a.cur === p && p.phase === 'act', over: () => a.cur !== p, say: t => say(a, t), end: () => { if (a.cur === p) finish(a, p); }, at: () => ({ gx: a.px, gy: a.py }) };
   }
   function finish(a, p) {
     if (p.sess) {
@@ -1391,6 +1414,8 @@
       safe(() => tickFocus(dt));
     },
 
+    meet: function (who, cell, from) { return safe(() => meet(who, cell, from)); },          // v52: js/guests.js
+    chats: function () { return S ? S.chats.map(c => ({ id: c.id || null, who: c.members.map(i => S.actors[i].arch), open: c.open })) : []; },
     describe: function (id) { const a = findActor(id); return a ? a.activity : ''; },
 
     list: function () { return S ? S.actors.map(infoOf) : []; },

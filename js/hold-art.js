@@ -24,6 +24,7 @@
   function mix(a, b, t) { var r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t, gg = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t, bb = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(gg) << 8) | Math.round(bb); }
   var OUT = 0x14161a, CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   var ROCK = HA.ROCK = [0x1a1e28, 0x262c38, 0x343c4a, 0x46505e, 0x5c6676];
   var CUT = HA.CUT = [0x3a3a44, 0x4a4a56, 0x5c5c6a, 0x70707e, 0x8a8a96];
   var GOLD = 0xe0bc54, LAMP = [0xd88a30, 0xf0b850, 0xffe0a0];

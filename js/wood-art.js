@@ -61,6 +61,7 @@
   function memo2(fn) { var m = new Map(); return function (a, b) { var k = Math.round(a * 96) * 100003 + Math.round(b * 96); var v = m.get(k); if (v === undefined) { v = fn(a, b); m.set(k, v); } return v; }; }
   var CACHE = {};
   function once(key, make) { return CACHE[key] || (CACHE[key] = make()); }        // the same piece asked for twice (wood and garden) is painted once
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   function shadeCol(ramp, v) { return ramp[clamp(Math.round(v), 0, ramp.length - 1)]; }
   function dith(x, y) { return B4[(y + 64) & 3][(x + 64) & 3] / 16 - 0.47; }
 

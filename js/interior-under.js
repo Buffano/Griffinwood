@@ -53,6 +53,7 @@
   }
   function mole(key, coat, hat, extra) {
     var pal = { coat: coat, cap: extra && extra.cap !== undefined ? extra.cap : (hat !== 0x2a2428 && hat !== 0xe8dcc0 && hat !== 0x8a8a8a ? hat : null), apron: extra && extra.apron, small: !!(extra && extra.small), specs: !(extra && extra.glasses === false) };
+    (GW.UnderFolk = GW.UnderFolk || {})[key] = pal;      // v52: so she looks the same when she visits (js/guests.js)
     var o = { key: key, custom: customOf(function () { return GW.UnderArt.mole(pal); }), skin: 0x5c4e52, hair: 0x2a2428, dress: coat, hem: 0x2a2428, shawl: coat, shoe: 0xd890a0, hat: hat || 0x2a2428, short: true, wide: true, apron: null, glasses: true, pin: 0xe0bc54, sprig: 0x2a2428, eye: 0x1a1420 };
     for (var k in (extra || {})) o[k] = extra[k];
     return L.prep(o);

@@ -18,6 +18,7 @@
   var OUT = 0x2a1418;
   var CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   function disc(g, cx, cy, rx, ry, c) { for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry + 0.01)))); R(g, cx - w, cy + y, w * 2 + 1, 1, c); } }
   // the rock strata, top to bottom: rust, cream, brick, sand, deep red, purple
   var STRATA = MA.STRATA = [0xb85a3a, 0xe0b48a, 0xa8462e, 0xd89a64, 0x8a3424, 0x6a3a4a, 0xc0704a, 0x7a2a22];

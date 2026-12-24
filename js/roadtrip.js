@@ -150,15 +150,56 @@
     RT.busy = true;
     function swap() {
       if (done) return; done = true;
+      if (card) RT.card(card[0], card[1]);             // v52: the card goes up first, and the map is built behind it
+      RT.whenBuilt(B, to, !!card, arrive);
+    }
+    function arrive() {
       safe('hop-leave', function () { A.leave({ fade: false, hop: true }); });
       safe('hop-enter', function () { B.enter({ fade: false, hop: true, from: start || 'east' }); });
-      if (card) RT.card(card[0], card[1]);
       root.setTimeout(function () { safe('fadeIn', function () { if (cam && cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); RT.busy = false; }, card ? 1300 : 200);
     }
     if (!cam || !cam.fadeOut) { swap(); return true; }
     safe('fadeOut', function () { cam.fadeOut(300, 0, 0, 0, function (c, pr) { if (pr >= 1) swap(); }); });
     root.setTimeout(swap, 520);
     return true;
+  };
+  // v52: the "on the way" sign. Building a map holds everything up for a moment; whenBuilt() lets the sign (or the travel card) be drawn first.
+  var WAIT = { Road: 'Lacing up your boots&hellip;', Orchard: 'Up past the windmill&hellip;', Garden: 'Mind the moss&hellip;', Flats: 'Shaking the sand out&hellip;', Mesa: 'Mind the edge&hellip;', Canal: 'Putting up an umbrella&hellip;', OldQ: 'Asking for directions, twice&hellip;', Heights: 'Quite a lot of steps&hellip;', Crown: 'Wiping your feet&hellip;', Sunken: 'Holding your breath&hellip;',
+    Mossback: 'Up through the pines&hellip;', Bellmeadow: 'Counting goats&hellip;', Corkscrew: 'Round, and round, and round&hellip;', GateHall: 'Somebody large is finding the key&hellip;', Deeps: 'Down, and warmer&hellip;', Star: 'Nearly at the top&hellip;',
+    Crossways: 'The moles are nearly ready&hellip;', Glowcap: 'Letting your eyes get used to it&hellip;', OldStreets: 'Somebody is lighting the way&hellip;', Founders: 'Mind the step. It is an old one&hellip;', MillLane: 'The cart is nearly here&hellip;',
+    Emberdown: 'Following the feather&hellip;', Windsteps: 'Untangling the kite string&hellip;', HighSteps: 'Do not look down&hellip;', Aerie: 'Hold on to the feathers&hellip;' };
+  RT.sign = function (text) {
+    safe('sign', function () { var w = document.getElementById('gw-wait'); if (!w) return; if (text) w.innerHTML = text; w.style.display = text ? 'block' : 'none'; });
+  };
+  RT.whenBuilt = function (M, name, carded, fn) {
+    if (!M || !M.built || M.built()) { fn(); return; }
+    if (!carded) RT.sign(WAIT[name] || 'On the way&hellip;');
+    root.setTimeout(function () { try { fn(); } finally { if (!carded) RT.sign(null); } }, carded ? 140 : 60);
+  };
+  // v52: maps are put away once you have been gone a while: the one you are on stays, and the last RT.KEEP you visited
+  RT.KEEP = 2;
+  var recent = [];
+  RT.visited = function (name) { recent = recent.filter(function (n) { return n !== name; }); recent.unshift(name); RT.tidySoon(); };
+  RT.tidySoon = function () { clearTimeout(RT._tidyT); RT._tidyT = root.setTimeout(RT.tidy, 2500); };
+  RT.tidy = function () {
+    if (RT.busy) { RT.tidySoon(); return 0; }
+    var kept = 0, gone = 0;
+    recent.slice().forEach(function (n) {
+      var M = GW[n]; if (!M || !M.putAway || !M.built() || M.active()) return;
+      if (kept < RT.KEEP) { kept++; return; }
+      if (M.putAway()) { gone++; recent = recent.filter(function (q) { return q !== n; }); }
+    });
+    if (gone) (GW.artForget || []).forEach(function (f) { safe('forget', f); });      // the painters let go of their copies; anything still in use is kept by whoever is using it
+    return gone;
+  };
+  RT.recent = function () { return recent.slice(); };
+  // take a map's pictures out of memory, unless something still on the screen (here, in the village or in an open room) is wearing one
+  RT.dropPictures = function (sc, keys) {
+    var used = {}, n = 0;
+    function look(list) { (list || []).forEach(function (o) { if (!o) return; if (o.texture && o.texture.key) used[o.texture.key] = true; if (o.list) look(o.list); }); }
+    safe('used', function () { var all = sc.sys && sc.sys.game && sc.sys.game.scene && sc.sys.game.scene.scenes; (Array.isArray(all) ? all : [sc]).forEach(function (q) { if (q && q.children && Array.isArray(q.children.list)) look(q.children.list); }); });
+    Object.keys(keys).forEach(function (k) { if (/^rt-/.test(k) || used[k]) return; safe('drop', function () { if (sc.textures.exists(k)) { sc.textures.remove(k); n++; } }); });
+    return n;
   };
   RT.homeView = function (cam) {                     // back in front of the West Gate, with the village bounds
     if (!cam) return;
@@ -192,6 +233,7 @@
     function BM(n) { return (root.Phaser && Phaser.BlendModes && Phaser.BlendModes[n]) || 0; }
     function tex(key, canvas) {
       var sc = S.scene;
+      if (S.keys) S.keys[key] = true;                  // v52: so they can be put away with the map
       if (!sc.textures.exists(key)) { sc.textures.addCanvas(key, canvas); safe('filter', function () { sc.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST); }); }
       return key;
     }
@@ -304,7 +346,7 @@
     function sight(id) { safe('sight', function () { if (S.opts.onSight) S.opts.onSight(id); }); }
     function sfx(n) { safe('sfx', function () { if (GW.Audio && GW.Audio.sfx) GW.Audio.sfx(n); }); }
     function season() { try { return (GW.Season && GW.Season.get && GW.Season.get()) || 'spring'; } catch (e) { return 'spring'; } }
-    function info(id, name, role, activity) { if (S.opts.onInfo) safe('info', function () { S.opts.onInfo({ id: id, name: name, role: role, activity: activity }); }); }
+    function info(id, name, role, activity) { safe('met', function () { if (GW.Guests) GW.Guests.met(name); }); if (S.opts.onInfo) safe('info', function () { S.opts.onInfo({ id: id, name: name, role: role, activity: activity }); }); }
     function hidesPlayfield(p, tall) {
       for (var u = 0.5; u <= COLS - 0.5; u += 1) for (var v = 0.5; v <= ROWS - 0.5; v += 1) {
         var c = iso(u, v);
@@ -599,7 +641,8 @@
     };
     function build() {
       if (S.built) return;
-      S.built = true;
+      base = Object.assign({}, S);
+      S.built = true; S.keys = {};
       S.objs = []; S.zones = []; S.leafy = []; S.snow = []; S.puffs = []; S.people = [];
       safe(cfg.name + ' ground', buildGround);
       safe(cfg.name + ' build', function () { cfg.build(K); });
@@ -609,10 +652,30 @@
         var key = 'rt-newstar'; if (!S.scene.textures.exists(key)) S.scene.textures.addCanvas(key, SH.starCanvas(10));
         S.newStar = reg(S.scene.add.image(BOUNDS.x + BOUNDS.w * 0.68, BOUNDS.y + 70, key).setScale(2).setDepth(-1055).setVisible(false));
       });
-      safe('input', installInput);
+      if (!S.inputOn) { S.inputOn = base.inputOn = true; safe('input', installInput); }
       setVisibleAll(false);
     }
     M._build = build;
+    // v52: put the map away: its pictures and people go, S goes back to how it was before the build (counters of how often you tapped stay),
+    //   and the next visit builds it again. Only ever a map you are not on (RT.tidy decides when).
+    var base = {};
+    M.built = function () { return !!S.built; };
+    M.putAway = function () {
+      if (!S.built || S.active || S.moving) return false;
+      setHover(null);
+      var sc = S.scene, keys = S.keys || {};
+      if (S.tip) safe('tip', function () { S.tip.destroy(); });
+      S.puffs.forEach(function (p) { safe('puff', function () { p.t.destroy(); }); });
+      S.objs.forEach(function (o) { safe('away', function () { if (sc.tweens && sc.tweens.killTweensOf) sc.tweens.killTweensOf(o); o.destroy(); }); });
+      Object.keys(S).forEach(function (k) {
+        if (k in base) S[k] = base[k];
+        else if (!((/N$/.test(k) && typeof S[k] === 'number') || /^(told|rockGiven)/.test(k))) delete S[k];
+      });
+      S.objs = []; S.zones = []; S.built = false; K.G = null;
+      S.moving = S.active = false;                     // the first visit is built in the middle of a fade, so never go back to that
+      RT.dropPictures(sc, keys);
+      return true;
+    };
     function dayState() {
       var t = tm(S.getTime()), n = 0.5 + 0.5 * Math.cos(2 * Math.PI * t);
       S.t = t; S.night = sstep(0.5, 0.9, n);
@@ -652,7 +715,7 @@
       var cam = camOf(), st = (cfg.start && (cfg.start[o.from] || cfg.start[o.from === 'west' ? 'west' : 'east'])) || ROAD[0], a = iso(st[0], st[1]);
       if (!o.hop) safe('vb', function () { if (cam && typeof cam.getBounds === 'function') { var vb = cam.getBounds(); if (vb && vb.width) RT.homeVB = { x: vb.x, y: vb.y, w: vb.width, h: vb.height }; } });
       safe('unfocus', function () { if (GW.Activities && GW.Activities.unfocus) GW.Activities.unfocus(); });
-      S.active = true;
+      S.active = true; RT.visited(cfg.name);
       setVisibleAll(true); dayState(); moveGrade(true);
       if (cam) { safe('stopFollow', function () { if (cam.stopFollow) cam.stopFollow(); }); cam.setBounds(BOUNDS.x, BOUNDS.y, BOUNDS.w, BOUNDS.h); cam.centerOn(a.x, a.y - 40); }
       applySeason(); amb(cfg.amb || 'north');
@@ -663,16 +726,17 @@
     function swapOut(o) {
       if (!S.active) return;
       o = o || {};
-      S.active = false; setHover(null);
+      S.active = false; setHover(null); RT.tidySoon();
       if (S.tip) { safe('tip', function () { S.tip.destroy(); }); S.tip = null; }
       setVisibleAll(false); moveGrade(false); amb(null);
       if (cfg.onLeave) safe('onLeave', function () { cfg.onLeave(K, o); });
       if (!o.hop) RT.homeView(camOf());
     }
-    function transition(swap) {
+    function transition(swap, entering) {
       var cam = camOf(), done = false;
       S.moving = true;
-      function go() { if (done) return; done = true; safe('swap', swap); safe('fadeIn', function () { if (cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); root.setTimeout(function () { S.moving = false; }, 500); }
+      function go() { if (done) return; done = true; RT.whenBuilt(entering ? M : null, cfg.name, false, land); }
+      function land() { safe('swap', swap); safe('fadeIn', function () { if (cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); root.setTimeout(function () { S.moving = false; }, 500); }
       if (!cam || !cam.fadeOut) return go();
       safe('fadeOut', function () { cam.fadeOut(300, 0, 0, 0, function (c, pr) { if (pr >= 1) go(); }); });
       root.setTimeout(go, 520);
@@ -680,7 +744,7 @@
     M.enter = function (o) {
       if (!S.ready || S.active || S.moving || onOtherMap()) return false;
       if (o && o.fade === false) { swapIn(o); return true; }
-      transition(function () { swapIn(o); }); return true;
+      transition(function () { swapIn(o); }, true); return true;
     };
     M.leave = function (o) {
       if (!S.ready || !S.active || S.moving) return false;
@@ -690,8 +754,9 @@
     M.list = function () { if (!S.built) return []; var out = []; safe('list', function () { out = cfg.list(K) || []; }); return out; };
     M.clear = function () { if (S.pim) S.pim.shop = 0; if (cfg.clear) safe('clear', function () { cfg.clear(K); }); };
     M.update = function (time, delta) {
-      if (!S.ready || !S.built) return;
-      dayState();
+      if (!S.ready) return;
+      dayState();                                      // v52: always the right time of day, built or not (rooms ask the map who is out)
+      if (!S.built) return;
       if (!S.active) return;
       safe(cfg.name + ' update', function () {
         var dt = Math.min(100, delta || 16);

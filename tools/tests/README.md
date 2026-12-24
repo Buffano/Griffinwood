@@ -8,7 +8,7 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 | Script | Checks | Good result |
 |---|---|---|
 | `python3 inline_check.py` | syntax of the inline scripts (needs node) | `bad = 0` |
-| `python3 full_check.py` | egg, room and Bestiary counts | v51: 362 eggs, 130 rooms, 137 creatures. "errors" is stub noise, about 2 per room (284) |
+| `python3 full_check.py` | egg, room and Bestiary counts | v52: 368 eggs, 130 rooms, 137 creatures. "errors" is stub noise, about 2 per room (284) |
 | `python3 roomcheck.py` | nobody walks through furniture | `still crossing after detours: 0` |
 | `python3 health_sweep.py` | every map, zone, room and the journal; takes minutes | `problems []`, `final errs []` |
 
@@ -25,6 +25,9 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 - `python3 play_windsteps.py` : v49, the travel card to the kite at the dock, at phone size; also checks that the folk are the same drawing indoors and out, and never in two places. Ends with `FAILED []`.
 - `python3 play_highsteps.py` : v50, the great kite, the four levers and perches, and the real weather at home, at phone size. Ends with `FAILED []`.
 - `python3 play_aerie.py` : v51, being fetched, the rota, the ending, and the four changes afterwards, at phone size; one drawing and one place per griffin. Ends with `FAILED []`.
+- `python3 play_guests.py` : v52, the six visitors (whole visits, eggs, doors, one drawing, one place) and the villagers' chats. Ends with `FAILED []`.
+- `python3 tidy_maps.py` : v52, maps put away and rebuilt: memory level, every picture the same as the first time. Ends with `FAILED []`.
+- `python3 vox_same.py` : v52, every voxel drawing, the new caster against the old (`vox_old.js`). Must say `different []`.
 - `python3 tap_well.py` : taps the well through the pointer handlers; saves the transition screen.
 
 ## Preview

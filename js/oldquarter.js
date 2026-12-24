@@ -253,6 +253,7 @@
     nib: { id: 'nib', style: 'cap', hat: 0x2a3a2a, coat: 0x6a4a2a, skin: 0xb8906a, hair: 0x5a3a20, accent: 0xffc050, sleeve: 0x6a4a2a, pants: 0x3a3a2a, shoe: 0x2a1a14, animal: 'hedgehog', fur2: 0x3a2a1a, fur2b: 0x8a6a4a, muzzle: 0xe8d4b8 },
     boatman: { id: 'boatman', style: 'hood', hat: 0x1a1a2a, coat: 0x1e1e30, skin: 0xb8a898, hair: 0x6a6a7a, accent: 0xa8d8f0, sleeve: 0x1e1e30, pants: 0x1a1a24, shoe: 0x101018 }
   };
+  OldQ.LOOKS = LOOKS;                                   // v52: js/guests.js
   var NAMES = { tock: 'Tockwell Pell', mabel: 'Mabel Gamp', quillon: 'Quillon Crane', nib: 'Nib', boatman: 'The Boatman' };
   var ROLE = { tock: 'Clockmaker (Cogsworthy Pell\'s cousin)', mabel: 'Umbrella maker', quillon: 'Bookseller (heron)', nib: 'Lamplighter (hedgehog)', boatman: 'A boatman. Nobody knows more.' };
   var LINES = {

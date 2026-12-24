@@ -860,9 +860,15 @@
   var NOLIFT = { owlery: 1, barracks: 1, 'class-beasts': 1, 'student-lake': 1, 'hedge-maze': 1, 'owlery-home': 1 };
   function solidHit(r, x, y, pad) { return x > r[0] - pad && x < r[2] + pad && y > r[1] - pad && y < r[3] + pad; }
   // pieces that touch make one piece of furniture (an armchair is a back, two arms and a seat): if either end is in it, ignore it all
-  function liveSolids(sol, x0, y0, x1, y1) {
+  function solidGroups(sol) {                          // v52: worked out once for a room's furniture, not at every step anybody takes
+    if (sol._grp && sol._grp.length === sol.length) return sol._grp;
     var grp = sol.map(function (r, i) { return i; }), touch = function (a, b) { return a[0] <= b[2] + 0.06 && b[0] <= a[2] + 0.06 && a[1] <= b[3] + 0.06 && b[1] <= a[3] + 0.06; };
     for (var i = 0; i < sol.length; i++) for (var j = i + 1; j < sol.length; j++) if (touch(sol[i], sol[j])) { var from = grp[j], to = grp[i]; grp = grp.map(function (v) { return v === from ? to : v; }); }
+    try { Object.defineProperty(sol, '_grp', { value: grp, enumerable: false, configurable: true, writable: true }); } catch (e) { /* worked out again next time */ }
+    return grp;
+  }
+  function liveSolids(sol, x0, y0, x1, y1) {
+    var grp = solidGroups(sol);
     var skip = {}; sol.forEach(function (r, i) { if (solidHit(r, x0, y0, PAD) || solidHit(r, x1, y1, PAD)) skip[grp[i]] = 1; });
     return sol.filter(function (r, i) { return !skip[grp[i]]; });
   }
@@ -1133,7 +1139,7 @@
         if (hit.kind === 'close' || hit.kind === 'outside') return close();
         sfx('click');
         if (hit.kind === 'cat') { var cp = P(this.cat.x, this.cat.y); this.say(pickLine(def.cat.lines), cp[0], cp[1] - 16, 'cat'); this.cat.wait = Math.max(this.cat.wait, 2500); this.cat.path = []; return; }
-        if (hit.kind === 'person') { var v = hit.v, pd = v.pd; this.sayP(v, pickLine(pd.lines.click)); if (typeof opts.onInfo === 'function') safe(function () { opts.onInfo({ name: pd.name, role: pd.role, activity: v.act }); }); return; }
+        if (hit.kind === 'person') { var v = hit.v, pd = v.pd; safe(function () { if (GW.Guests) GW.Guests.met(pd.name); }); this.sayP(v, pickLine(pd.lines.click)); if (typeof opts.onInfo === 'function') safe(function () { opts.onInfo({ name: pd.name, role: pd.role, activity: v.act }); }); return; }
         if (hit.kind === 'window') { var t = timeNow(); this.say(def.windowLine ? def.windowLine(t) : 'A lovely view.', OX + 70, OY - 46, 'parch'); return; }
         var s = hit.s;
         if (s.info && typeof opts.onInfo === 'function') safe(function () { opts.onInfo(s.info(sc)); });

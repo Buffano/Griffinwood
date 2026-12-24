@@ -460,7 +460,8 @@
   function transition(swap) {
     var cam = S.scene.cameras.main, done = false;
     S.moving = true;
-    function go() { if (done) return; done = true; safe('swap', swap); safe('fadeIn', function () { if (cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); root.setTimeout(function () { S.moving = false; }, 500); }
+    function go() { if (done) return; done = true; var RT = GW.RoadTrip; if (S.built || !RT || !RT.whenBuilt) return land(); RT.whenBuilt({ built: function () { return !!S.built; } }, 'Garden', false, land); }      // v52: the "on the way" sign while it is painted
+    function land() { safe('swap', swap); safe('fadeIn', function () { if (cam.fadeIn) cam.fadeIn(650, 0, 0, 0); }); root.setTimeout(function () { S.moving = false; }, 500); }
     if (!cam.fadeOut) return go();
     safe('fadeOut', function () { cam.fadeOut(300, 0, 0, 0, function (c, pr) { if (pr >= 1) go(); }); });
     root.setTimeout(go, 520);

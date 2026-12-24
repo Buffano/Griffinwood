@@ -396,7 +396,7 @@
   function facingOf(dx, dy) { return Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'down' : 'up'); }
   function dayT() { var t = S.opts.getTime ? +S.opts.getTime() || 0 : 0.4; return ((t % 1) + 1) % 1; }
   function onDock(info) {
-    if (!S || S.v || S.disabled) return null;
+    if (!S || S.v || S.disabled || (GW.Guests && GW.Guests.active && GW.Guests.active())) return null;      // v52: one visitor at a time
     var t = dayT();
     if (t < 0.22 || t > 0.8) return null;
     if (Math.random() > (S.opts.chance == null ? 0.7 : S.opts.chance)) return null;
@@ -546,6 +546,8 @@
     if (!S || !S.v) return;
     safe('update', function () { stepVisitor(S.v, Math.min(100, Math.max(0, delta || 0)), time); });
   };
+  // v52: js/guests.js uses the same speech bubble. holder: { bubble, bubbleT }
+  Vis.say = function (holder, text) { if (S) say(holder, text); };
   Vis.list = function () {
     if (!S || !S.v) return [];
     var v = S.v;

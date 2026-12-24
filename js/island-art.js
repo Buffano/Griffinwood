@@ -117,21 +117,33 @@
     var zb = new Int16Array(W * H).fill(-9999), col = new Int32Array(W * H).fill(-1), gl = new Int32Array(W * H).fill(-1);
     var nA = Math.round((a1 - a0) / sa), nB = Math.round((b1 - b0) / sa), solid = S.solid, ia, ib, z, a, b, m, k;
     var e = sa * 1.5, hasGlow = false;
-    for (z = zmin; z <= zmax; z++) {
-      for (ia = 0; ia < nA; ia++) {
-        a = a0 + (ia + 0.5) * sa;
-        for (ib = 0; ib < nB; ib++) {
-          b = b0 + (ib + 0.5) * sa;
+    // v52: from the top down and the front back, so whatever is already covered is never worked out. The highest face on a pixel wins, and
+    //   the nearest of equals, exactly as when this ran the other way round (tools/tests/vox_same.py compares the two on every drawing).
+    var nC = nA * nB, X = new Int32Array(nC), Y8 = new Float64Array(nC), Y0 = new Int32Array(nC), AS = new Float64Array(nA), BS = new Float64Array(nB), above = new Uint8Array(nC), now = new Uint8Array(nC), sw, i;
+    for (ia = 0; ia < nA; ia++) AS[ia] = a0 + (ia + 0.5) * sa;
+    for (ib = 0; ib < nB; ib++) BS[ib] = b0 + (ib + 0.5) * sa;
+    for (ia = 0; ia < nA; ia++) for (ib = 0; ib < nB; ib++) { i = ia * nB + ib; X[i] = Math.floor((AS[ia] - BS[ib]) * 16) - xmin; var y8 = Y8[i] = (AS[ia] + BS[ib]) * 8, yr = Math.round(y8 - 0.5); Y0[i] = Math.abs(y8 - 0.5 - yr) < 1e-6 ? 1e9 : Math.floor(y8 - 0.5) - ymin; }   // 1e9: right on an edge, so worked out afresh for each z
+    for (z = zmin + Math.floor(zmax - zmin); z >= zmin; z--) {
+      now.fill(0);                                     // 0: not asked, 1: empty, 2: solid
+      for (ia = nA - 1; ia >= 0; ia--) {
+        a = AS[ia];
+        for (ib = nB - 1; ib >= 0; ib--) {
+          i = ia * nB + ib;
+          var x = X[i]; if (x < 0 || x >= W) continue;
+          var ys = Y0[i], yt; if (ys === 1e9) { ys = Math.floor(Y8[i] - z - 0.5) - ymin; yt = Math.floor(Y8[i] - (z + 1) - 0.5) - ymin; } else { ys -= z; yt = ys - 1; }
+          var canS = ys >= 0 && ys < H && z > zb[ys * W + x], canT = yt >= 0 && yt < H && z + 1 > zb[yt * W + x];
+          if (!canS && !canT) continue;
+          b = BS[ib];
           m = solid(a, b, z);
-          if (!m) continue;
-          var top = !solid(a, b, z + 1), fl = !solid(a, b + e, z), fr = !solid(a + e, b, z);
+          if (!m) { now[i] = 1; continue; }
+          now[i] = 2;
+          var top = above[i] ? above[i] === 1 : !solid(a, b, z + 1);
+          if (top ? !canT : !canS) continue;
+          var fl = !solid(a, b + e, z), fr = !solid(a + e, b, z);
           if (!top && !fl && !fr) continue;
           var face = top ? 'T' : (fl && (!fr || ((ia + ib) & 1))) ? 'L' : fr ? 'R' : 'L';
           var zz = top ? z + 1 : z;
-          var x = Math.floor((a - b) * 16) - xmin, y = Math.floor((a + b) * 8 - zz - 0.5) - ymin;
-          if (x < 0 || y < 0 || x >= W || y >= H) continue;
-          k = y * W + x;
-          if (zz < zb[k]) continue;
+          k = (top ? yt : ys) * W + x;
           var r = S.color(a, b, zz, face, m, top);
           if (r == null) continue;
           zb[k] = zz;
@@ -139,6 +151,7 @@
           else { col[k] = r[0]; gl[k] = r[1] == null ? -1 : r[1]; if (r[1] != null) hasGlow = true; }
         }
       }
+      sw = above; above = now; now = sw;
     }
     var o = cnv(W, H), id = o.g.createImageData(W, H), d = id.data, gc = null, gd = null, gi = null;
     if (hasGlow) { gc = cnv(W, H); gi = gc.g.createImageData(W, H); gd = gi.data; }

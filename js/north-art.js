@@ -19,6 +19,7 @@
   var OUT = 0x1a1a1e;
   var CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   var RAMP = NA.RAMP = {
     pine: [0x14281e, 0x1e3a28, 0x2a4e32, 0x3a663e, 0x52824e],
     larch: [0x4a3a14, 0x6e5620, 0x96782c, 0xbc9a3a, 0xdcbc5a],

@@ -360,6 +360,12 @@
     'paper-windmill': { t: 'Like Blowing on Soup', r: ['In the miller\u2019s house, a toy made for a wind nobody had felt.', 'You have some breath to spare.'] },
     'work-song': { t: 'The Other Half of the Song', r: ['Something under the garden knows half a tune.', 'Listen, listen, then hum it back.'] },
     'pickled-moonlight': { t: 'Picked Ripe', r: ['Every jar in the cellar has a label but one.', 'Lift the lid.'] },
+    'guest-washing': { t: 'The Best Gap', r: ['Somebody from Highstring visits, now and then.', 'Tap her between the lamp posts.'] },
+    'guest-sky': { t: 'It Goes All the Way Over', r: ['A mole who never leaves her burrow leaves it.', 'Tap her while she looks up.'] },
+    'guest-paving': { t: 'Very Good Paving', r: ['A gatekeeper is not on holiday. He says so.', 'Tap him while he knocks on the ground.'] },
+    'guest-sentence': { t: 'Worth the Wait', r: ['The eldest mushroom comes up to say something.', 'Tap him, and be patient.'] },
+    'guest-umbrella': { t: 'How Do You Know When to Go In?', r: ['An umbrella maker visits a place where it does not rain.', 'Tap her while she holds out her hand.'] },
+    'guest-cloud': { t: 'A Lovely Underneath', r: ['Even weather-keepers get a day off. She has had one.', 'Tap her while she looks at a cloud.'] },
     'founders-plaque': { t: 'Mind the Moles', r: ['After the fountain opens, something new stands beside it.', 'Read it, in the village square.'] },
     'toolroom-tally': { t: 'Until the Sky Is Kind', r: ['An old brick wall keeps count of something.', 'Read the tally to the very end.'] },
     'grounds-bowing-dummy': { t: 'He Has Standards', r: ['On the duelling lawn, a straw opponent', 'with very good manners.'] },
@@ -698,6 +704,12 @@
     { id: 'work-song', room: 'garden-cellar', label: 'Both halves of the miller\'s work song.' },
     { id: 'pickled-moonlight', room: 'garden-cellar', label: 'One jar of moonlight, picked ripe.' },
     { id: 'about-now', room: 'village', label: 'The first train to Griffinwood Fountain, exactly about now.' },
+    { id: 'guest-washing', room: 'visiting', label: 'Paprika, and two lamp posts.' },
+    { id: 'guest-sky', room: 'visiting', label: 'Tuppence, looking up.' },
+    { id: 'guest-paving', room: 'visiting', label: 'Hamm, inspecting the paving.' },
+    { id: 'guest-sentence', room: 'visiting', label: 'Elder Morel\'s whole sentence.' },
+    { id: 'guest-umbrella', room: 'visiting', label: 'Mabel, and no rain at all.' },
+    { id: 'guest-cloud', room: 'visiting', label: 'Mizzle, underneath a cloud.' },
     { id: 'founders-plaque', room: 'founders', label: 'The plaque by the fountain.' },
     { id: 'every-lamp', room: 'oldstreets', label: 'Every lamp in the old town, lit.' },
     { id: 'hopscotch', room: 'oldstreets', label: 'The old hopscotch, without a wobble.' },
@@ -1378,6 +1390,12 @@
   ICONS['ginkgo-tail'] = paint16(function (a) { a.blob(8, 11, 6, 3, 'c'); a.rect(2, 8, 13, 2, 'E'); a.blob(8, 5, 4, 3, 'o'); a.px(5, 2, 'w'); a.px(11, 2, 'w'); a.px(6, 5, 'k'); a.px(10, 5, 'k'); a.rect(7, 6, 3, 1, 'w'); a.line(3, 11, 13, 11, 'E'); });
   ICONS['not-a-kite'] = paint16(function (a) { a.blob(4, 6, 3, 4, 'c'); a.blob(12, 6, 3, 4, 'c'); a.rect(1, 6, 6, 1, 'o'); a.rect(10, 6, 6, 1, 'o'); a.rect(7, 3, 2, 8, 'E'); a.px(6, 1, 'E'); a.px(9, 1, 'E'); a.line(8, 11, 6, 15, 'r'); });
   ICONS['old-perch'] = paint16(function (a) { a.blob(9, 11, 6, 4, 'S'); a.blob(9, 9, 5, 2, 'w'); a.blob(7, 9, 2, 1, 'S'); a.line(1, 5, 5, 5, 'y'); a.line(1, 5, 2, 4, 'y'); a.line(1, 5, 2, 6, 'y'); });
+  ICONS['guest-washing'] = paint16(function (a) { a.rect(0, 14, 16, 2, 'G'); a.rect(2, 4, 1, 10, 'E'); a.rect(13, 4, 1, 10, 'E'); a.rect(1, 2, 3, 2, 'y'); a.rect(12, 2, 3, 2, 'y'); a.line(3, 5, 12, 5, 'w'); a.rect(7, 5, 2, 3, 'r'); });
+  ICONS['guest-sky'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); a.blob(4, 4, 3, 1, 'w'); a.blob(12, 6, 2, 1, 'w'); a.blob(8, 14, 5, 4, 'E'); a.px(7, 10, 'y'); a.px(9, 10, 'y'); a.rect(8, 11, 1, 1, 'r'); });
+  ICONS['guest-paving'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'E'); [0, 1, 2].forEach(function (r) { [0, 1, 2].forEach(function (c) { a.rect(1 + c * 5, 1 + r * 5, 4, 4, (r + c) % 2 ? 'c' : 'w'); }); }); a.blob(8, 8, 1, 1, 'y'); });
+  ICONS['guest-sentence'] = paint16(function (a) { a.rect(6, 8, 4, 7, 'c'); a.blob(8, 6, 6, 3, 'r'); a.px(5, 5, 'w'); a.px(8, 4, 'w'); a.px(11, 6, 'w'); a.px(12, 12, 'E'); a.px(14, 12, 'E'); a.px(2, 12, 'E'); });
+  ICONS['guest-umbrella'] = paint16(function (a) { a.blob(8, 6, 6, 4, 'P'); a.rect(1, 8, 14, 3, 'b'); a.rect(0, 9, 16, 7, 'b'); a.rect(8, 7, 1, 7, 'E'); a.rect(6, 13, 2, 1, 'E'); a.px(8, 1, 'y'); });
+  ICONS['guest-cloud'] = paint16(function (a) { a.rect(0, 0, 16, 16, 'b'); a.blob(8, 4, 6, 2, 'w'); a.blob(5, 3, 3, 2, 'w'); a.blob(8, 12, 4, 4, 'w'); a.px(6, 11, 'y'); a.px(10, 11, 'y'); a.rect(5, 14, 7, 1, 'r'); });
   ICONS['home-kite'] = paint16(function (a) { a.rect(9, 1, 3, 3, 'r'); a.rect(12, 1, 2, 3, 'y'); a.rect(10, 4, 3, 2, 'y'); a.line(10, 6, 4, 11, 'w'); a.rect(3, 9, 2, 5, 'E'); a.rect(0, 13, 10, 1, 'c'); a.rect(0, 14, 16, 2, 'b'); });
   ICONS['cloud-yak'] = paint16(function (a) { a.blob(7, 8, 6, 5, 'w'); a.blob(4, 6, 3, 3, 'w'); a.blob(12, 10, 2, 2, 'R'); a.line(10, 5, 8, 2, 'E'); a.line(13, 6, 15, 3, 'E'); a.px(10, 8, 'k'); a.px(13, 8, 'k'); a.rect(3, 13, 2, 1, 'E'); a.rect(9, 13, 2, 1, 'E'); });
   ICONS['paper-moth'] = ICONS['not-a-kite'];
@@ -1837,7 +1855,7 @@
     return pages;
   }
   // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
-  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, highsteps: 1, aerie: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  var OUTDOOR_ROOMS = { visiting: 1, rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, highsteps: 1, aerie: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
   function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }

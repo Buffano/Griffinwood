@@ -27,6 +27,7 @@
   function hex(c) { return '#' + ('000000' + (c >>> 0).toString(16)).slice(-6); }
   var OUT = 0x1a1a1e, CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   function ramps() { return NA.RAMP; }
   var SLATE = [0x2a2e36, 0x3a404a, 0x4c5460, 0x606a76, 0x76808c];
 

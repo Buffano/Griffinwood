@@ -20,6 +20,7 @@
   var OUT = 0x1a1428;
   var CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   var RAMP = VA.RAMP = {
     stone: [0x3e384c, 0x544c64, 0x6e6680, 0x8a829c, 0xa8a0b8],
     pale: [0x5e5a6a, 0x7a7488, 0x9a94a6, 0xb8b2c2, 0xd4d0dc],

@@ -25,6 +25,7 @@
   function mix(a, b, t) { var r = ((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t, gg = ((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t, bb = (a & 255) + ((b & 255) - (a & 255)) * t; return (Math.round(r) << 16) | (Math.round(gg) << 8) | Math.round(bb); }
   var OUT = 0x1a120e, CACHE = {};
   function once(k, f) { return CACHE[k] || (CACHE[k] = f()); }
+  (GW.artForget = GW.artForget || []).push(function () { CACHE = {}; });     // v52: let go of the copies when far-off maps are put away
   var EARTH = UA.EARTH = [0x1e1612, 0x2e221a, 0x3e2e22, 0x52402e, 0x6a5440];
   var BRICK = UA.BRICK = [0x4a2a1e, 0x7a4430, 0x8e5238, 0xa4644a, 0xb87a5a];
   var WOOD = UA.WOOD = [0x3a2414, 0x5a3a20, 0x7a5232, 0x9a6c44];
