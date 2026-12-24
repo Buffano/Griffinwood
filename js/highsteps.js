@@ -76,7 +76,7 @@
   var AFTER = ['"You\'re still here! Good. I\'ve thought of eleven more things. They\'re all about drizzle."', '"Tell me about the rain again. Did it land on anybody nice?"', '"Tuesday tomorrow. Oiling. You could come. You don\'t have to. You could, though."'];
   HS.taleN = 0;
   HS.tale = function () {
-    E().set('mizzle'); var n = HS.taleN++; if (n === TALES.length - 1) collect('mizzle-tales');
+    E().set('mizzle'); if (has('end') && !HS.toldEnd) { HS.toldEnd = true; return 'Mizzle is holding a cup of tea in each wing. "They CAME! All of them! They said sorry, they meant to be a week. They said the oiling was PERFECT. They\'re coming back on Tuesday. To HELP." The second cup has been used.'; } var n = HS.taleN++; if (n === TALES.length - 1) collect('mizzle-tales');
     if (n < TALES.length) return TALES[n]; if (has('rained') && !HS.toldRain) { HS.toldRain = true; return '"It LANDED? On washing? And somebody noticed?" Mizzle has to sit down. "Forty years," says Mizzle. "Somebody NOTICED."'; } return AFTER[(n - TALES.length) % 3];
   };
 
@@ -107,6 +107,11 @@
   ];
   function perch(K, z, n) {                                     // n: 1-4
     var S = K.S, w = WX[n - 1], T = SHOWS[n - 1];
+    if (n === 4 && has('gold') && GW.Aerie) {                      // v51: hold up the feather, and be fetched
+      if (S.fetch) return; S.fetch = true; K.zsay(z, has('aerie') ? 'You hold up the gold feather. There is a rush of wings, almost at once. "I was passing," says Old Thane.' : 'You stand on the fourth perch, and hold up the gold feather as high as you can. For a moment, nothing. Then a shadow goes over you, and round, and something enormous lands behind you, very softly. Old Thane. He looks at the feather. He looks at the sky. He lowers one wing.');
+      try { GW.Creatures.griffinHome(); var A = GW.AerieArt.griffin('thane', 'perch', 0), q = K.iso(L.perches[3][0] + 2.6, L.perches[3][1] + 2.4); S.thane = K.putAt('thane', A, q.x, q.y, K.depth(L.perches[3][0] + 2.6, L.perches[3][1] + 2.4)); } catch (e) { /* he still comes */ }
+      root.setTimeout(function () { S.fetch = false; if (S.thane) { S.thane.setVisible(false); S.thane = null; } if (HS.active()) GW.Aerie.ride(true); }, has('aerie') ? 2600 : 6200); return;
+    }
     if (!open(n)) { K.zsay(z, ['There is something out there in the cloud: a shape, very big and very still. No way to get to it that you can see.', 'Cloud. You put a foot out, and there is nothing under it. Something has to show you where the steps are.'][(S.noN = ((S.noN == null ? -1 : S.noN) + 1)) % 2]); return; }
     if (W.kind !== w) { K.zsay(z, has('p' + n) ? 'You know the way on from here already. It was very well shown.' : T.no[0]); return; }
     var first = E().set('p' + n); K.zsay(z, T.yes); if (!first) return; K.sfx('door'); if (n === 4) { E().set('gold'); K.egg('four-perches'); root.setTimeout(function () { if (HS.active()) RT.card('A gold light', 'On the highest peak of all. Somebody is home.'); }, 5200); }
@@ -116,7 +121,7 @@
     var S = K.S, HA = GW.HighArt, WA = GW.WindArt, sc = S.scene, i, P0 = K.iso;
     // the Aerie, far off
     S.aerieKeys = [K.tex('hs-aerie0', HA.aerie(false).c), K.tex('hs-aerie1', HA.aerie(true).c)]; S.aerie = K.putAt('aerie-a', HA.aerie(false), OX + 700, 150, -1040); S.aerieGlow = K.glow(OX + 700, 150 - 344, 90, 90, '255,214,120');
-    K.zone('aerie', OX + 700, -120, 260, 420, { label: 'The highest peak', pri: 2, act: function (z) { if (!has('gold')) { K.zsay(z, ['The highest mountain there is. Its top is always in cloud. Always. "I\'ve never seen it," says Mizzle, "and I MAKE the clouds."', 'It is a long way past the last perch. Whatever is up there would rather not say.'][(S.aeN = ((S.aeN == null ? -1 : S.aeN) + 1)) % 2]); return; } K.egg('gold-gap'); K.zsay(z, ['There: a gold light, at the very top. The feather in your pocket stands straight up. Not pulling, any more. Just standing, the way you do when you hear your name.', 'The great kite will not go that high. You tried. It got shy. "Nobody goes to the Aerie," says Mizzle. "You have to be fetched."'][(S.agN = ((S.agN == null ? -1 : S.agN) + 1)) % 2]); } });
+    K.zone('aerie', OX + 700, -120, 260, 420, { label: 'The highest peak', pri: 2, act: function (z) { if (!has('gold')) { K.zsay(z, ['The highest mountain there is. Its top is always in cloud. Always. "I\'ve never seen it," says Mizzle, "and I MAKE the clouds."', 'It is a long way past the last perch. Whatever is up there would rather not say.'][(S.aeN = ((S.aeN == null ? -1 : S.aeN) + 1)) % 2]); return; } K.egg('gold-gap'); K.zsay(z, ['There: a gold light, at the very top. The feather in your pocket stands straight up. Not pulling, any more. Just standing, the way you do when you hear your name.', 'The great kite will not go that high. You tried. It got shy. "Nobody goes to the Aerie," says Mizzle. "You have to be FETCHED." The feather leans toward the fourth perch, meaningfully.'][(S.agN = ((S.agN == null ? -1 : S.agN) + 1)) % 2]); } });
     // the tower
     var T = HA.tower(), tp = P0(L.tower[0], L.tower[1]), dx = tp.x + T.door.dx * 2, dy = tp.y + T.door.dy * 2; K.put('tower', T, L.tower[0], L.tower[1], K.depth(L.tower[0] + 2.5, L.tower[1] + 2.5)); if (T.glow) { S.tGlow = K.putAt('tower-glow', { c: T.glow, ax: T.ax, ay: T.ay }, tp.x, tp.y, K.DEPTH.glow); S.tGlow.setBlendMode(K.BM('ADD')); }
     K.zone('big-door', dx - 14, dy - 86, 74, 106, { label: 'A very big front door', pri: 5, act: function (z) { K.sfx('door'); K.egg('very-big-door'); K.zsay(z, ['You stand on tiptoe and knock on the griffins\' front door, politely, three times. It makes a sound like a mountain clearing its throat. Nobody comes. But a much smaller voice, behind the much smaller door, says: "IT\'S OPEN! THE LITTLE ONE! THE LITTLE ONE\'S OPEN!"', 'A bronze door, as tall as a house. The knocker is a griffin. It has the expression of somebody trying not to laugh.'][(S.bdN = ((S.bdN == null ? -1 : S.bdN) + 1)) % 2]); } });

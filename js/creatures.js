@@ -358,31 +358,46 @@
     var far = 0; pts.forEach(function (p) { far = Math.max(far, Math.hypot(p[0] - root[0], p[1] - root[1])); });
     b.poly(pts, function (x, y) { var k = Math.hypot(x - root[0], y - root[1]) / far; return k > 0.62 ? (((x + y) & 1) && k < 0.7 ? base : tip) : base; });
   }
-  function drawGriffinFly(b, f) {
+  // v51: every griffin is Old Thane's own drawing in other colours (the Aerie, the statue, the castle tower and Emberdown all use these)
+  var GRIFF = {
+    thane: { taw: TAW, crm: CRM, base: WBASE, tip: WTIP },
+    maud: { taw: 0xa898bc, crm: 0xf6f0fa, base: 0xd4c8e0, tip: 0x7a3a72, extra: function (b, x, y, d) { b.line(x - 2, y - 5, x + 4, y - 4, 0xe8b838, true); b.px(x + 5, y - 4, 0x3a3040); b.px(x - 3, y - 5, 0xf08a8a); } },                  // a pencil behind the ear
+    aurelia: { taw: 0xd0ccc4, crm: 0xffffff, base: 0xf4eee0, tip: 0xd0a030, extra: function (b, x, y, d) { b.rect(x + d * 1 - 1, y - 2, 1, 3, 0x7a5a1c); b.rect(x + d * 1 + 2, y - 2, 1, 3, 0x7a5a1c); b.line(x + d - 1, y - 3, x + d + 2, y - 3, 0x7a5a1c, true); b.line(x + d - 1, y + 1, x + d + 2, y + 1, 0x7a5a1c, true); } },   // spectacles
+    crumpet: { taw: 0xb87444, crm: 0xf8e4c4, base: 0xe4c49a, tip: 0xa03a2a, extra: function (b, x, y) { b.rect(x - 2, y - 6, 6, 3, 0xffffff); b.ell(x + 1, y - 7, 4, 2.4, 0xffffff); } },                                                         // a cook's hat
+    brisk: { taw: 0xc0a860, crm: 0xf4f0d8, base: 0xdcd8a8, tip: 0x3a7a4a, extra: function (b, x, y) { b.rect(x - 5, y - 4, 12, 1, 0xd8b050); b.rect(x - 2, y - 7, 6, 3, 0xe8c868); b.rect(x - 2, y - 5, 6, 1, 0x3a7a4a); } },                     // a straw hat
+    small: { taw: 0xf0bc68, crm: 0xffffff, base: 0xfaf0d0, tip: 0x5a9ae0, extra: function (b, x, y) { b.px(x + 1, y - 5, 0xffffff); b.px(x + 2, y - 6, 0xffffff); b.px(x, y - 6, 0xffffff); } },                                                  // a tuft that will not lie down
+    linnet: { taw: 0xcc9488, crm: 0xfceee4, base: 0xecd0c4, tip: 0xb04868 },
+    barley: { taw: 0xdcc078, crm: 0xf8f0dc, base: 0xe8dcb4, tip: 0x6a4a2a }
+  };
+  function drawGriffinFly(b, f, G) {
+    G = G || GRIFF.thane;
     var fr = [0, 1, 2, 1][f];
-    if (fr === 0) { b.part(); wing(b, [30, 15], [[27, 15], [31, 2], [37, 4], [33, 16]], shade(WBASE, 0.82), shade(WTIP, 0.85)); }
-    b.part(); b.line(13, 19, 6, 17, TAW); b.line(6, 17, 2, 14, TAW); b.ell(2, 13, 2, 2, 0x8a5a2a);
-    b.part(); b.ell(15, 24, 3, 3, TAW); b.part(); b.ell(24, 20, 11, 5.5, TAW); b.px(18, 22, 0xb8803a); b.px(22, 23, 0xb8803a);
-    b.part(); b.ell(33, 18, 5, 5, CRM); b.rect(36, 23, 3, 2, BEAK); b.px(39, 24, BEAK);
-    b.part(); b.ell(39, 13, 5, 4.5, CRM); b.px(35, 10, 0xd8ccb0); b.px(34, 11, 0xd8ccb0);
+    if (fr === 0) { b.part(); wing(b, [30, 15], [[27, 15], [31, 2], [37, 4], [33, 16]], shade(G.base, 0.82), shade(G.tip, 0.85)); }
+    b.part(); b.line(13, 19, 6, 17, G.taw); b.line(6, 17, 2, 14, G.taw); b.ell(2, 13, 2, 2, 0x8a5a2a);
+    b.part(); b.ell(15, 24, 3, 3, G.taw); b.part(); b.ell(24, 20, 11, 5.5, G.taw); b.px(18, 22, 0xb8803a); b.px(22, 23, 0xb8803a);
+    b.part(); b.ell(33, 18, 5, 5, G.crm); b.rect(36, 23, 3, 2, BEAK); b.px(39, 24, BEAK);
+    b.part(); b.ell(39, 13, 5, 4.5, G.crm); b.px(35, 10, 0xd8ccb0); b.px(34, 11, 0xd8ccb0);
     b.part(); b.poly([[43, 11], [48, 13.5], [43, 16]], BEAK); b.px(47, 14, 0x8a5f22); b.px(40, 12, DARK); b.px(41, 12, DARK); b.px(40, 11, 0xffffff);
+    if (G.extra) { b.part(); G.extra(b, 39, 13, 1); }
     b.part();
-    if (fr === 0) wing(b, [24, 16], [[20, 17], [14, 1], [22, 0], [31, 15]], WBASE, WTIP);
-    else if (fr === 1) wing(b, [24, 16], [[20, 17], [3, 11], [6, 7], [31, 14]], WBASE, WTIP);
-    else wing(b, [24, 17], [[20, 18], [12, 33], [20, 33], [31, 19]], WBASE, WTIP);
+    if (fr === 0) wing(b, [24, 16], [[20, 17], [14, 1], [22, 0], [31, 15]], G.base, G.tip);
+    else if (fr === 1) wing(b, [24, 16], [[20, 17], [3, 11], [6, 7], [31, 14]], G.base, G.tip);
+    else wing(b, [24, 17], [[20, 18], [12, 33], [20, 33], [31, 19]], G.base, G.tip);
   }
   // perched, facing left: 0 sit, 1 preen, 2 ruffle (wing half open)
-  function drawGriffinPerch(b, f) {
-    b.part(); b.line(29, 32, 34, 26, TAW); b.line(34, 26, 33, 20, TAW); b.ell(33, 19, 2, 2, 0x8a5a2a);
-    b.part(); b.ell(22, 27, 8, 7, TAW);
-    b.part(); b.rect(10, 26, 3, 9, TAW); b.rect(14, 27, 3, 8, shade(TAW, 0.9)); b.rect(9, 34, 4, 1, BEAK); b.rect(14, 34, 4, 1, BEAK);
-    b.part(); b.ell(13, 21, 6, 7, CRM);
-    b.part(); if (f === 2) wing(b, [18, 16], [[17, 15], [26, 1], [34, 8], [30, 26], [19, 26]], WBASE, WTIP);
-    else wing(b, [18, 16], [[17, 14], [32, 18], [31, 29], [18, 26]], WBASE, WTIP);
+  function drawGriffinPerch(b, f, G) {
+    G = G || GRIFF.thane;
+    b.part(); b.line(29, 32, 34, 26, G.taw); b.line(34, 26, 33, 20, G.taw); b.ell(33, 19, 2, 2, 0x8a5a2a);
+    b.part(); b.ell(22, 27, 8, 7, G.taw);
+    b.part(); b.rect(10, 26, 3, 9, G.taw); b.rect(14, 27, 3, 8, shade(G.taw, 0.9)); b.rect(9, 34, 4, 1, BEAK); b.rect(14, 34, 4, 1, BEAK);
+    b.part(); b.ell(13, 21, 6, 7, G.crm);
+    b.part(); if (f === 2) wing(b, [18, 16], [[17, 15], [26, 1], [34, 8], [30, 26], [19, 26]], G.base, G.tip);
+    else wing(b, [18, 16], [[17, 14], [32, 18], [31, 29], [18, 26]], G.base, G.tip);
     b.part(); var hx = f === 1 ? 15 : 10, hy = f === 1 ? 15 : 11;
-    b.ell(hx, hy, 5, 4.5, CRM); b.px(hx + 4, hy - 3, 0xd8ccb0); b.px(hx + 5, hy - 2, 0xd8ccb0);
+    b.ell(hx, hy, 5, 4.5, G.crm); b.px(hx + 4, hy - 3, 0xd8ccb0); b.px(hx + 5, hy - 2, 0xd8ccb0);
     b.part(); b.poly([[hx - 4, hy - 1], [hx - 8.5, hy + 1.5], [hx - 4, hy + 3]], BEAK); b.px(hx - 8, hy + 2, 0x8a5f22);
     if (f === 1) b.line(hx - 2, hy - 1, hx - 1, hy - 1, DARK, true); else { b.px(hx - 1, hy - 1, DARK); b.px(hx - 2, hy - 1, DARK); b.px(hx - 1, hy - 2, 0xffffff); }
+    if (G.extra) { b.part(); G.extra(b, hx, hy, -1); }
   }
   // sunset phoenix: slender, plum-rose-gold, gold crest plumes, two ribbon tail streamers. faces right.
   function drawPhoenix(b, f) {
@@ -571,6 +586,12 @@
   }
   function drawDewSpark(b) { b.px(2, 0, 0xffffff); b.px(2, 1, 0xcdeef8); b.px(1, 2, 0xcdeef8); b.px(2, 2, 0xffffff); b.px(3, 2, 0xcdeef8); b.px(2, 3, 0xcdeef8); }
 
+  function gSheet(id, fly) { return fly ? sheet(50, 34, 4, function (b, f) { drawGriffinFly(b, f, GRIFF[id]); }, 25, 17) : sheet(36, 36, 3, function (b, f) { drawGriffinPerch(b, f, GRIFF[id]); }, 20, 35); }
+  // v51: one frame of one griffin, for the Aerie and the rooms: { c, ax, ay } at half size (the fly pose faces right, the perched one left)
+  var GONE = {};
+  C.griffin = function (id, pose, f) { var k = id + pose; if (!GONE[k]) GONE[k] = gSheet(id, pose === 'fly'); var A = GONE[k], c = canvas(A.w, A.h); c.getContext('2d').drawImage(A.c, -(f % A.n) * A.w, 0); return { c: c, ax: A.ax, ay: A.ay }; };
+  C.griffinNow = function () { return S && S.griffin && !S.griffin.dead ? S.griffin.who : null; };       // who is over the village, or on the statue
+  C.griffinHome = function () { if (S && S.griffin && !S.griffin.dead) kill(S.griffin); };
   var ART = null;
   function paint() {
     if (ART) return ART;
@@ -584,6 +605,7 @@
       owlFlyB: sheet(26, 18, 3, makeOwlFly(OWLPAL.sable), 13, 9), owlPerchB: sheet(14, 18, 2, makeOwlPerch(OWLPAL.sable), 7, 17),
       owlFlyP: sheet(26, 18, 3, makeOwlFly(OWLPAL.scops), 13, 9), owlPerchP: sheet(14, 18, 2, makeOwlPerch(OWLPAL.scops), 7, 17),
       letter: sheet(7, 5, 1, drawLetter, 3.5, 5), grifFly: sheet(50, 34, 4, drawGriffinFly, 25, 17), grifPerch: sheet(36, 36, 3, drawGriffinPerch, 20, 35),
+      grifFlyMaud: gSheet('maud', 1), grifPerchMaud: gSheet('maud'), grifFlyAurelia: gSheet('aurelia', 1), grifPerchAurelia: gSheet('aurelia'), grifFlyCrumpet: gSheet('crumpet', 1), grifPerchCrumpet: gSheet('crumpet'), grifFlyBrisk: gSheet('brisk', 1), grifPerchBrisk: gSheet('brisk'),
       phoenix: sheet(40, 22, 4, drawPhoenix, 24, 11), ember: sheet(4, 4, 1, drawEmber, 2, 2, true),
       moss: sheet(36, 44, 10, drawMoss, 17, 41), pebble: sheet(30, 28, 9, drawPebble, 13, 27), stag: sheet(44, 58, 7, drawStag, 22, 56),
       foal: sheet(26, 26, 8, drawFoal, 12, 24), dewspark: sheet(5, 5, 1, drawDewSpark, 2.5, 2.5, true), key: sheet(14, 14, 1, drawKey, 7, 13)
@@ -606,7 +628,7 @@
     slot('imp', 0.3, 0.4); slot('imp', 0.52, 0.64); slot('imp', 0.86, 0.96);
     rare('island-turtle', 0.75, 0.26, 0.58, true);
     rare('lake-serpent', 0.65, 0.22, 0.45, true); rare('lake-serpent', 0.5, 0.6, 0.9, false);
-    rare('griffin', 0.6, 0.3, 0.6, true);
+    rare('griffin', GW.AerieHome && GW.AerieHome.done() ? 1 : 0.6, 0.3, 0.6, true);
     rare('phoenix', 0.6, 0.7, 0.715, true);
     // v11: Mother Moss (daytime, about one or two visits), Dewdrop (dawn only), the Moon Stag (night, rare; never missing three nights running)
     var mm = 0; [[0.26, 0.4, 0.6], [0.48, 0.6, 0.55], [0.64, 0.7, 0.3]].forEach(function (w) { if (r() < w[2]) { slot('mother-moss', w[0], w[1]); mm++; } });
@@ -1109,13 +1131,15 @@
   }
   function startGriffin() {
     if (S.griffin && !S.griffin.dead) return false;
+    if (GW.AerieHome && GW.AerieHome.busy()) return false;          // v51: they are all at home while you are visiting
+    var who = (GW.AerieHome && GW.AerieHome.statue(S.scene.dayCount | 0)) || 'thane', sfx = who === 'thane' ? '' : who.charAt(0).toUpperCase() + who.slice(1), FLY = 'grifFly' + sfx, SIT = 'grifPerch' + sfx;
     var st = at(POS.statue.gx, POS.statue.gy), perch = { x: st.x + POS.statue.perch[0], y: st.y }, ph = POS.statue.perch[1];
     var c = at(19.5, 26.5), R = { x: 230, y: 115 };
-    var r = Rec('griffin', 'Old Thane, a wild griffin', { st: 'in', t: 0 });
-    r.im = clickable(r, own(r, img('grifFly', 0, 0, 0, D_FLY)), 4); flyerShadow(r, 110);
+    var r = Rec('griffin', who === 'thane' ? 'Old Thane, a wild griffin' : GW.AerieArt.NAMES[who] + ', a griffin from the Aerie', { st: 'in', t: 0, who: who });
+    r.im = clickable(r, own(r, img(FLY, 0, 0, 0, D_FLY)), 4); flyerShadow(r, 110);
     r.act = function () { return { in: 'Gliding in from the mountains', circle: 'Circling high over the lake', land: 'Landing on its stone likeness', perch: r.pre ? 'Preening on the griffin statue' : 'Perched on the griffin statue, keeping watch', out: 'Heading home to the mountains' }[r.st]; };
     r.bounds = function () { return boxOf(r.im); };
-    r.onClick = function () { if (r.st === 'perch') r.ruffle = 900; };
+    r.onClick = function () { if (r.st === 'perch') r.ruffle = 900; if (who !== 'thane' && S.scene.collectEgg) S.scene.collectEgg('new-griffin'); };
     var a0 = -0.6, loops = 1.25;
     function circ(a) { return { x: c.x + Math.cos(a) * R.x, y: c.y + Math.sin(a) * R.y }; }
     r.update = function (dt) {
@@ -1135,14 +1159,14 @@
       } else if (r.st === 'perch') {
         x = perch.x; y = perch.y; h = -ph; pd = GW.depth(POS.statue.gx, POS.statue.gy) + 6;
         r.pre = Math.floor(r.t / 2500) % 4 === 2; r.ruffle = Math.max(0, (r.ruffle || 0) - dt);
-        frame(r.im, 'grifPerch', r.ruffle > 0 || Math.floor(r.t / 2500) % 7 === 5 ? 2 : r.pre ? 1 : 0); r.im.setFlipX(false);
+        frame(r.im, SIT, r.ruffle > 0 || Math.floor(r.t / 2500) % 7 === 5 ? 2 : r.pre ? 1 : 0); r.im.setFlipX(false);
         if (r.t > 22000) { r.st = 'out'; r.t = 0; }
       } else {
         u = Math.min(1, r.t / 5200); x = lerp(perch.x, perch.x - 1000, u); y = lerp(perch.y, perch.y - 560, u * u); h = lerp(-ph, 460, Math.pow(u, 0.6));
         fl = Math.floor(r.t / 120) % 4; r.im.setFlipX(true);
         if (u >= 1) { kill(r); return; }
       }
-      if (r.st !== 'perch') frame(r.im, 'grifFly', fl);
+      if (r.st !== 'perch') frame(r.im, FLY, fl);
       placeFlyer(r, x, y, h, pd, y > at(20, 27.6).y - 10);
       r.vis = r.st === 'in' ? Math.min(1, r.t / 800) : r.st === 'out' ? 1 - Math.max(0, (r.t - 4400) / 800) : 1; r.im.setAlpha(r.vis);
     };
@@ -1253,7 +1277,7 @@
       r.t += dt; r.life -= dt; var f = 0, a = 1, nowT = S.curT;
       if (r.ov) {
         var o = r.ov; o.t += dt;
-        if (o.ph === 'grow') { r.k = 1 + 2 * backOut(o.t / 750); f = o.t < 250 ? 0 : 6; if (o.t > 750) { o.ph = 'wave'; o.t = 0; r.k = 3; if (GW.East && GW.East.has('gold') && !S.mossGold) { S.mossGold = true; say(r, 'You saw a light on? Oh, I AM glad, dear. I did wonder if they still sat up.', 5200); }   /* v50 */ else if (GW.East && GW.East.has('wind') && !S.mossWind) { S.mossWind = true; say(r, 'The wind smells of tea and paper again. You did that, dear. I noticed.', 5200); }   /* v49 */ else if (GW.East && GW.East.has('door') && !S.mossEast) { S.mossEast = true; say(r, 'You smell of warm pennies, dear. I knew somebody who slept out there.', 5200); } else say(r, pick(MOSS_GROW_LINES), 3600); }   /* v48 */ }
+        if (o.ph === 'grow') { r.k = 1 + 2 * backOut(o.t / 750); f = o.t < 250 ? 0 : 6; if (o.t > 750) { o.ph = 'wave'; o.t = 0; r.k = 3; if (GW.East && GW.East.has('end') && !S.mossEnd) { S.mossEnd = true; say(r, 'Eggs in the old nests again! Oh, my dear. The hoard will be so pleased.', 5200); }   /* v51 */ else if (GW.East && GW.East.has('gold') && !S.mossGold) { S.mossGold = true; say(r, 'You saw a light on? Oh, I AM glad, dear. I did wonder if they still sat up.', 5200); }   /* v50 */ else if (GW.East && GW.East.has('wind') && !S.mossWind) { S.mossWind = true; say(r, 'The wind smells of tea and paper again. You did that, dear. I noticed.', 5200); }   /* v49 */ else if (GW.East && GW.East.has('door') && !S.mossEast) { S.mossEast = true; say(r, 'You smell of warm pennies, dear. I knew somebody who slept out there.', 5200); } else say(r, pick(MOSS_GROW_LINES), 3600); }   /* v48 */ }
         else if (o.ph === 'wave') { r.k = 3 + Math.sin(o.t * 0.004) * 0.04; f = Math.floor(o.t / 260) % 2 ? 7 : 6; if (o.t > 3400) { o.ph = 'shrink'; o.t = 0; } }
         else { r.k = 3 - 2 * ease(o.t / 900); f = 0; if (o.t > 900) { r.k = 1; r.ov = null; r.chat = rnd(4000, 8000); } }
         if (r.ov && Math.random() < dt / 45) spark(r.im.x + rnd(-34, 34) * r.k, r.im.y - rnd(4, 80) * r.k, true);

@@ -16,6 +16,7 @@
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) { var p = at(x, y), a = at(x, y - 1), b = at(x + 1, y), l = at(x - 1, y), n = at(x, y + 1), q = (y * 2 * w + x) * 2; B[q] = l === a && l !== n && a !== b ? a : p; B[q + 1] = a === b && a !== l && b !== n ? b : p; B[q + w * 2] = n === l && n !== b && l !== a ? l : p; B[q + w * 2 + 1] = b === n && b !== a && n !== l ? b : p; }
     g.putImageData(d, 0, 0); return o;
   }
+  GK.twice = twice;
   GK.spec = function () { return (GW.Kite && GW.Kite.get()) || { shape: 'diamond', a: 0, b: 2, tail: 'bows' }; };
   GK.key = function (f) { return GW.Kite.key(GK.spec(), f || 0, false); };
   GK.art = function (f) { var k = GK.key(f); if (ARTS[k]) return ARTS[k]; var A = GW.Kite.art(GK.spec(), f || 0, false); return (ARTS[k] = { c: twice(A.c), ax: A.ax * 2, ay: A.ay * 2 }); };

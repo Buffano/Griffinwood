@@ -13,7 +13,7 @@
   var GW = (root.GW = root.GW || {});
   function safe(f) { try { return f(); } catch (e) { if (root.console) console.warn('Sail:', e && e.message); return null; } }
   var KEY = 'griffinwood-boat-v1', MEMN = '';
-  var SL = GW.Sail = { MAPS: ['Emberdown', 'Windsteps', 'HighSteps'], FEATHER: [39.3, 13.95, 7], BOAT: [40.5, 9.6], DOCK: [39.0, 13.0] };
+  var SL = GW.Sail = { MAPS: ['Emberdown', 'Windsteps', 'HighSteps', 'Aerie'], FEATHER: [39.3, 13.95, 7], BOAT: [40.5, 9.6], DOCK: [39.0, 13.0] };
   SL.NAMES = ['The Marginally Seaworthy', 'The Floating Excuse', 'Plan B', 'Definitely a Boat', 'The Mostly Dry', 'Wind Permitting', 'The Second Opinion', 'Probably Fine'];
   SL.name = function () { var n = ''; try { n = localStorage.getItem(KEY) || ''; } catch (e) { n = MEMN; } n = n || MEMN; return SL.NAMES.indexOf(n) >= 0 ? n : ''; };
   function setName(n) { MEMN = n; try { localStorage.setItem(KEY, n); } catch (e) { /* private mode */ } }
@@ -60,9 +60,10 @@
     document.body.appendChild(d); setTimeout(function () { d.style.opacity = '1'; }, 20);
     setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 500); }, ms);
   };
-  var LINE = { Emberdown: ['Emberdown', 'The feather leans east, and so do you.'], Windsteps: ['The Windsteps', 'Flat calm. You help by leaning.'], HighSteps: ['The High Steps', 'By sea to Highstring, and then straight up.'] };
+  var LINE = { Emberdown: ['Emberdown', 'The feather leans east, and so do you.'], Windsteps: ['The Windsteps', 'Flat calm. You help by leaning.'], HighSteps: ['The High Steps', 'By sea to Highstring, and then straight up.'], Aerie: ['The Aerie', 'He was already waiting. He says he was not.'] };
   SL.busy = false;
   SL.out = function (map) {
+    if (GW.Aerie && ((SL.current() === 'HighSteps' && map === 'Aerie') || SL.current() === 'Aerie')) return GW.Aerie.ride(map === 'Aerie', map);   // v51: Old Thane takes you
     if (GW.GreatKite && ((SL.current() === 'HighSteps' && map === 'Windsteps') || (SL.current() === 'Windsteps' && map === 'HighSteps'))) return GW.GreatKite.fly(map === 'HighSteps');   // v50
     var M = GW[map]; if (SL.busy || !M || !M.enter) return false; SL.busy = true; sfx('door');
     SL.crossing(LINE[map][0], 'Aboard ' + SL.name() + '. ' + LINE[map][1], true, 3600);
@@ -75,7 +76,8 @@
     { id: 'home', name: 'Griffinwood', sub: 'Home, by the east dock' },
     { id: 'Emberdown', name: 'Emberdown', sub: 'The island of empty nests' },
     { id: 'Windsteps', name: 'The Windsteps', sub: 'Green mountains, and the kite-makers of Highstring' },
-    { id: 'HighSteps', name: 'The High Steps', sub: 'Above the clouds, on the great kite' }
+    { id: 'HighSteps', name: 'The High Steps', sub: 'Above the clouds, on the great kite' },
+    { id: 'Aerie', name: 'The Aerie', sub: 'Home of the griffins. Ask for Thane' }
   ];
   SL.choose = function () {
     if (typeof document === 'undefined' || !document.body || SL.busy) return false; close();
@@ -83,12 +85,12 @@
     el = document.createElement('div'); el.id = 'gw-sailto'; el.style.cssText = 'position:fixed;inset:0;z-index:9200;display:flex;align-items:center;justify-content:center;background:rgba(40,20,40,.5);font-family:Georgia,serif';
     var b = document.createElement('div'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Where to?'); b.style.cssText = 'width:min(340px,88vw);max-height:88vh;overflow-y:auto;background:linear-gradient(#fbe3c4,#f3c3a8);border:2px solid #b8583a;border-radius:12px;box-shadow:0 0 0 2px #2b2140,0 8px 24px rgba(0,0,0,.5);padding:14px;color:#4a2430';
     var h = document.createElement('div'); h.textContent = 'Where to?'; h.style.cssText = 'font-size:20px;text-align:center;color:#8a3040'; b.appendChild(h);
-    var p = document.createElement('div'); p.textContent = cur === 'HighSteps' ? 'On the great kite' : 'Aboard ' + (SL.name() || 'your boat'); p.style.cssText = 'font-size:14px;font-style:italic;text-align:center;margin:4px 0 10px'; b.appendChild(p);
+    var p = document.createElement('div'); p.textContent = cur === 'Aerie' ? 'On Old Thane, if you ask nicely' : cur === 'HighSteps' ? 'On the great kite' : 'Aboard ' + (SL.name() || 'your boat'); p.style.cssText = 'font-size:14px;font-style:italic;text-align:center;margin:4px 0 10px'; b.appendChild(p);
     SL.STOPS.forEach(function (s) {
-      var open = s.id === 'HighSteps' ? has('flown') : s.id !== 'Windsteps' || SL.windsOpen(), here = s.id === cur, k = document.createElement('button'); k.type = 'button'; k.setAttribute('data-stop', s.id); k.disabled = !open || here;
+      var open = s.id === 'Aerie' ? has('aerie') : s.id === 'HighSteps' ? has('flown') : s.id !== 'Windsteps' || SL.windsOpen(), here = s.id === cur, k = document.createElement('button'); k.type = 'button'; k.setAttribute('data-stop', s.id); k.disabled = !open || here;
       k.style.cssText = 'display:block;width:100%;min-height:52px;margin:6px 0;padding:8px 12px;border-radius:8px;text-align:left;border:' + (here ? '2px solid #8a3040' : '1px solid #c8805a') + ';background:' + (open ? '#fff6e6' : '#e8d0b8') + ';color:#4a2430;font:16px Georgia,serif;cursor:' + (k.disabled ? 'default' : 'pointer');
-      k.textContent = open ? s.name : s.id === 'HighSteps' ? 'Somewhere further up' : 'Somewhere further east'; var m = document.createElement('div'); m.style.cssText = 'font-size:13px;font-style:italic'; m.textContent = here ? 'You are here' : open ? s.sub : s.id === 'HighSteps' ? 'The old stairs in the Windsteps go into the cloud' : 'Look for it from the highest nest on Emberdown'; k.appendChild(m);
-      k.addEventListener('click', function (e) { e.stopPropagation(); if (k.disabled) return; close(); sfx('pop'); if (s.id === 'home') SL.back(); else SL.out(s.id); }); b.appendChild(k);
+      k.textContent = open ? s.name : s.id === 'Aerie' ? 'The highest place of all' : s.id === 'HighSteps' ? 'Somewhere further up' : 'Somewhere further east'; var m = document.createElement('div'); m.style.cssText = 'font-size:13px;font-style:italic'; m.textContent = here ? 'You are here' : open ? s.sub : s.id === 'Aerie' ? 'You have to be fetched' : s.id === 'HighSteps' ? 'The old stairs in the Windsteps go into the cloud' : 'Look for it from the highest nest on Emberdown'; k.appendChild(m);
+      k.addEventListener('click', function (e) { e.stopPropagation(); if (k.disabled) return; close(); sfx('pop'); if (s.id === 'home' && cur === 'Aerie') GW.Aerie.ride(false, 'home'); else if (s.id === 'home') SL.back(); else SL.out(s.id); }); b.appendChild(k);
     });
     el.appendChild(b); el.addEventListener('click', function (e) { if (e.target === el) close(); });
     ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); });

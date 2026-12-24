@@ -259,6 +259,10 @@
     var bp = wp('R', BELL.u + 10, BELL.v - 4); art.eggs['tower-bell-ding'] = { sx: bp[0] + 5, sy: bp[1] - 16 }; art.bellAt = wp('R', BELL.u + 5, BELL.v + 2);
     var sgr = P(3.9, 1.3, 20);
     add({ id: 'spyglass', x: sgr[0] - 14, y: sgr[1] - 22, w: 34, h: 38, texts: ['The brass spyglass points at the village. Through it: the baker waving at a loaf. The loaf is not waving back.', 'You peer through the spyglass. A very large eyelash looks back. Oh. It is your eyelash.', 'Through the spyglass: Brinehaven, its lighthouse, and a gull judging you. Everything is tiny and mostly fine.', 'A tag on the tripod says: "Property of the Royal Lookout. Do not point at the Queen. (She noticed.)"'] });
+    var smp = P(2.3, 5.6, 0), smN = 0; add({ id: 'small-thane', x: smp[0] - 24, y: smp[1] - 36, w: 48, h: 44, fn: function (sc) {        // v51
+      if (!sc.smallT) { sc.say('A sunny bit of floor, with nothing on it. It would suit somebody.', smp[0], smp[1] - 20, 'parch'); return; } sc.smallR = 1200;
+      sc.say(['"HELLO! I live here now! I asked the King and he said yes before I\'d finished! There are ONE HUNDRED AND FOUR stairs! I\'ve been down them TWICE!"', '"Breakfast is at eight. And then there\'s ANOTHER one if you go to the kitchen and look sad. I\'ve told everybody."', '"I can see the statue from here. I\'m practising. Watch. This is noble." He holds very still for nearly two seconds.', '"The pigeon says I\'m a Junior Lookout. I have to salute. I fall over a bit when I salute."'][smN++ % 4], smp[0] + 6, smp[1] - 40, 'parch');
+    } });
     add({ id: 'stool', x: art.stoolAt[0] - 11, y: art.stoolAt[1] - 6, w: 22, h: 26, text: 'The lookout stool. Three legs, one cushion, a lifetime of vigilance. The cushion has a dent shaped like a very tired lookout.' });
     add({ id: 'chart-table', x: art.tableAt[0] - 14, y: art.tableAt[1] - 9, w: 28, h: 20, texts: ['A table with a village map held down by a mug. The mug says "LOOKOUT\'S TEA. Strictly after the second bell."', 'On the table map: "X marks where the bucket went. Y marks where it came back. Z marks where we do not discuss."'] });
     var ch = wallRect('R', 103, 125, 34, 65);
@@ -350,6 +354,15 @@
     closed: function () { return false; },
     windowLine: function () { return 'The village is down there, being very small.'; },
     build: function (sc, art) {
+      // v51: Small Thane lives here, once the griffins know you: the same drawing as at the Aerie, with a cushion and a suitcase
+      try {
+        if (GW.AerieHome && GW.AerieHome.done()) {
+          var sp = L.P(2.3, 5.6, 0), B = mk(74, 40), bg = B.g, fk = function (f) { var k = 'gwi-tower-small' + f; if (!sc.textures.exists(k)) { var A0 = GW.AerieArt.small('perch', f); sc.textures.addCanvas(k, A0.c); } return k; }, A1 = GW.AerieArt.small('perch', 0);
+          R(bg, 6, 18, 44, 10, '#2b2140'); R(bg, 8, 16, 40, 10, '#4a78c0'); R(bg, 10, 14, 36, 8, '#6a98dc'); R(bg, 14, 15, 28, 3, '#8ab4ec'); R(bg, 27, 17, 3, 2, '#f8d878'); R(bg, 54, 16, 18, 13, '#2b2140'); R(bg, 55, 17, 16, 11, '#d87848'); R(bg, 55, 21, 16, 1, '#a85a30'); R(bg, 60, 14, 6, 3, '#5a3420'); R(bg, 57, 23, 3, 3, '#f8d878'); R(bg, 65, 18, 3, 3, '#4a88d0');
+          if (!sc.textures.exists('gwi-tower-bed')) sc.textures.addCanvas('gwi-tower-bed', B.c);
+          sc.A(sc.add.image(sp[0], sp[1], 'gwi-tower-bed').setOrigin(28 / 74, 20 / 40).setDepth(40)); sc.smallT = sc.A(sc.add.image(sp[0], sp[1] - 2, fk(0)).setOrigin(A1.ax / A1.c.width, A1.ay / A1.c.height).setDepth(60)); sc.smallK = [fk(0), fk(1), fk(2)]; sc.smallY = sp[1] - 2;
+        }
+      } catch (e) { sc.smallT = null; }
       // ambience: the lighthouse bed (sea wash and creaks); cleared when the room closes or we leave it
       (function () {
         function amb(v) { try { if (GW.Audio && GW.Audio.setRoomAmbience) GW.Audio.setRoomAmbience(v); } catch (e) { /* audio is optional */ } }
@@ -384,6 +397,7 @@
       });
     },
     tick: function (sc, dt, t, time) {
+      if (sc.smallT) { if (sc.smallR > 0) sc.smallR -= dt; sc.smallT.setTexture(sc.smallK[sc.smallR > 0 ? 2 : Math.floor(time / 1900) % 4 === 2 ? 1 : 0]).setY(sc.smallY - (sc.smallR > 0 || Math.floor(time / 5200) % 2 ? Math.round(Math.abs(Math.sin(time * 0.008)) * 7) : 0)); }
       var tw = sc.tower, art = sc.art; if (!tw) return;
       if (sc.closing && sc.ambOff) sc.ambOff();
       var nt = L.nightOf(t), k;

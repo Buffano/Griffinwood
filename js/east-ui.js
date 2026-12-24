@@ -26,8 +26,11 @@
     , { id: 'small-steps', open: 50, t: 'Stairs for Somebody Smaller', l: 'Beside every enormous griffin step on the High Steps is a small one, cut with talons, exactly the right height for a person. They were expecting somebody. They had guessed the size from memory.', h: 'On the High Steps, near the tower, look for some very small steps.' },
     { id: 'small-house', open: 50, t: 'Gentle Rain, at Night', l: 'The weather engine has one setting worn smoother than all the others. It is marked with a very small house with a castle behind it. It makes gentle rain, at night, over Griffinwood: the sort that is over by breakfast. Somebody used to choose it, over and over.', h: 'In the weather engine room, one dial is more worn than the rest.' },
     { id: 'one-set-west', open: 50, t: 'One Set Goes West', l: 'The great hall at the top of the tower is thick with dust, and there are fresh marks in it. Many sets of feet come and go toward the highest peak. Only one goes the other way: west, over the edge, to Griffinwood.', h: 'Climb to the broken top of the tower, and look at the dust.' }
+    , { id: 'spring-morning', open: 51, t: 'A Spring Morning', l: 'In the Hall of the Rota hangs a very old painting: the founders, climbing up out of a green hill into the light. On every hill around them sit griffins, watching over them, and trying not to be frightening.', h: 'In the great hall at the Aerie, look at the painting.' },
+    { id: 'aurelias-list', open: 51, t: 'Safe, Safe, Safe', l: 'Aurelia, the eldest griffin, has a list of every family that founded Griffinwood. She ticked them off, one by one, when they were settled. Every name has a tick. One has three.', h: 'Ask the eldest griffin to read you her list, right to the end.' },
+    { id: 'kept-chair', open: 51, t: 'One Small Chair', l: 'In a hall where everything is griffin-sized, there is one small chair. It has been dusted every day since the founders came up into the light, in case anybody from Griffinwood ever climbed all the way up to say hello.', h: 'By the fire in the great hall, there is something exactly your size.' }
   ];
-  for (var i = 10; i <= 12; i++) CLUES.push({ id: 'east-' + i });
+  for (var i = 13; i <= 12; i++) CLUES.push({ id: 'east-' + i });
   var M = GW.EastMystery = { CLUES: CLUES };
   M.has = function (id) { return !!CS.load()[id]; };
   M.clue = function (id) {
