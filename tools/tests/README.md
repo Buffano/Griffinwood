@@ -8,7 +8,7 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 | Script | Checks | Good result |
 |---|---|---|
 | `python3 inline_check.py` | syntax of the inline scripts (needs node) | `bad = 0` |
-| `python3 full_check.py` | egg, room and Bestiary counts | v47: 326 eggs, 118 rooms, 125 creatures. "errors" is stub noise, about 2 per room (260) |
+| `python3 full_check.py` | egg, room and Bestiary counts | v48: 334 eggs, 121 rooms, 128 creatures. "errors" is stub noise, about 2 per room (266) |
 | `python3 roomcheck.py` | nobody walks through furniture | `still crossing after detours: 0` |
 | `python3 health_sweep.py` | every map, zone, room and the journal; takes minutes | `problems []`, `final errs []` |
 
@@ -21,6 +21,7 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 ## Playing through
 - `python3 play_underneath.py` : the Underneath, well to finale and back.
 - `python3 play_milllane.py` : v47, rockfall to cellar, every railway stop, at phone size; ends with `FAILED []`.
+- `python3 play_emberdown.py` : v48, feather to egg reset, at phone size; ends with `FAILED []`.
 - `python3 tap_well.py` : taps the well through the pointer handlers; saves the transition screen.
 
 ## Preview

@@ -484,7 +484,7 @@
           kfire: ['Ahh. Toes. Finally.', 'The fire is the one honest courtier in this castle.'],
           kwin: ['Seven boats. Eight! ...Nine. Someone is waving at me.'],
           read: ['Turnips up, pumpkins down. Ah, the realm in balance.'],
-          click: ['Tobiah of Griffinwood, at your service. Mostly at the biscuit tin\'s.', 'Welcome, friend! Do try the cake. ...No, wait. Not that cake.', 'Being king is mostly nodding, and then lunch.'],
+          get click() { var A = ['Tobiah of Griffinwood, at your service. Mostly at the biscuit tin\'s.', 'Welcome, friend! Do try the cake. ...No, wait. Not that cake.', 'Being king is mostly nodding, and then lunch.']; return GW.East && GW.East.has('crown') ? A.concat(['My spare crown? In a NEST? ...Is it happy there? Then we shall say no more about it.']) : A; },   // v48
           arrive: ['Good morning! Is there tea?'], leave: ['Off to bed. Wake me for pumpkins.']
         }
       },

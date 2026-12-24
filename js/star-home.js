@@ -85,6 +85,6 @@
   };
   // on another map (an island, the Quay, the road...), the village sky sprites hide
   function inMap() {
-    return !!safe(function () { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane'].some(function (k) { var M = GW[k]; return M && M.active && M.active(); }) || (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()); });
+    return !!safe(function () { return ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown'].some(function (k) { var M = GW[k]; return M && M.active && M.active(); }) || (GW.Interior && GW.Interior.isOpen && GW.Interior.isOpen()); });
   }
 })();
