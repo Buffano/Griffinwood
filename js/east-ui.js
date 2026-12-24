@@ -23,8 +23,11 @@
     , { id: 'going-up', open: 49, t: 'Up the Cloud Stairs', l: 'A hundred griffins, or nine, or three. Singing, or silent. A hundred years ago, or last week. Nobody in Highstring tells it the same way, except for one thing: when the griffins left, they went up the old stairs, into the cloud.', h: 'Three people in Highstring each remember the griffins differently. Hear all three.' },
     { id: 'claw-knot', open: 49, t: 'Not Finished Yet', l: 'The oldest kite in Highstring has a knot in its string that no paw could tie. It was tied with a claw. On the Windsteps, that knot is the one you leave in a piece of work you mean to come back to. It means: not finished yet.', h: 'The oldest kite in the village hangs on the teahouse wall. Look at its string.' },
     { id: 'looking-back', open: 49, t: 'The One Who Looked Back', l: 'All the dents in the Old Perch face up, to the clouds. All but one. The deepest dent of all faces west, over the sea, to Griffinwood. Somebody stopped here, over and over, to look back.', h: 'Across the second bridge from Highstring there is a flat stone. Sit on it.' }
+    , { id: 'small-steps', open: 50, t: 'Stairs for Somebody Smaller', l: 'Beside every enormous griffin step on the High Steps is a small one, cut with talons, exactly the right height for a person. They were expecting somebody. They had guessed the size from memory.', h: 'On the High Steps, near the tower, look for some very small steps.' },
+    { id: 'small-house', open: 50, t: 'Gentle Rain, at Night', l: 'The weather engine has one setting worn smoother than all the others. It is marked with a very small house with a castle behind it. It makes gentle rain, at night, over Griffinwood: the sort that is over by breakfast. Somebody used to choose it, over and over.', h: 'In the weather engine room, one dial is more worn than the rest.' },
+    { id: 'one-set-west', open: 50, t: 'One Set Goes West', l: 'The great hall at the top of the tower is thick with dust, and there are fresh marks in it. Many sets of feet come and go toward the highest peak. Only one goes the other way: west, over the edge, to Griffinwood.', h: 'Climb to the broken top of the tower, and look at the dust.' }
   ];
-  for (var i = 7; i <= 12; i++) CLUES.push({ id: 'east-' + i });
+  for (var i = 10; i <= 12; i++) CLUES.push({ id: 'east-' + i });
   var M = GW.EastMystery = { CLUES: CLUES };
   M.has = function (id) { return !!CS.load()[id]; };
   M.clue = function (id) {

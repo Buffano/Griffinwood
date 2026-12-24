@@ -1253,7 +1253,7 @@
       r.t += dt; r.life -= dt; var f = 0, a = 1, nowT = S.curT;
       if (r.ov) {
         var o = r.ov; o.t += dt;
-        if (o.ph === 'grow') { r.k = 1 + 2 * backOut(o.t / 750); f = o.t < 250 ? 0 : 6; if (o.t > 750) { o.ph = 'wave'; o.t = 0; r.k = 3; if (GW.East && GW.East.has('wind') && !S.mossWind) { S.mossWind = true; say(r, 'The wind smells of tea and paper again. You did that, dear. I noticed.', 5200); }   /* v49 */ else if (GW.East && GW.East.has('door') && !S.mossEast) { S.mossEast = true; say(r, 'You smell of warm pennies, dear. I knew somebody who slept out there.', 5200); } else say(r, pick(MOSS_GROW_LINES), 3600); }   /* v48 */ }
+        if (o.ph === 'grow') { r.k = 1 + 2 * backOut(o.t / 750); f = o.t < 250 ? 0 : 6; if (o.t > 750) { o.ph = 'wave'; o.t = 0; r.k = 3; if (GW.East && GW.East.has('gold') && !S.mossGold) { S.mossGold = true; say(r, 'You saw a light on? Oh, I AM glad, dear. I did wonder if they still sat up.', 5200); }   /* v50 */ else if (GW.East && GW.East.has('wind') && !S.mossWind) { S.mossWind = true; say(r, 'The wind smells of tea and paper again. You did that, dear. I noticed.', 5200); }   /* v49 */ else if (GW.East && GW.East.has('door') && !S.mossEast) { S.mossEast = true; say(r, 'You smell of warm pennies, dear. I knew somebody who slept out there.', 5200); } else say(r, pick(MOSS_GROW_LINES), 3600); }   /* v48 */ }
         else if (o.ph === 'wave') { r.k = 3 + Math.sin(o.t * 0.004) * 0.04; f = Math.floor(o.t / 260) % 2 ? 7 : 6; if (o.t > 3400) { o.ph = 'shrink'; o.t = 0; } }
         else { r.k = 3 - 2 * ease(o.t / 900); f = 0; if (o.t > 900) { r.k = 1; r.ov = null; r.chat = rnd(4000, 8000); } }
         if (r.ov && Math.random() < dt / 45) spark(r.im.x + rnd(-34, 34) * r.k, r.im.y - rnd(4, 80) * r.k, true);

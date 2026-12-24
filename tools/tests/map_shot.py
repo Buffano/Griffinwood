@@ -3,10 +3,10 @@ import sys,json
 from playwright.sync_api import sync_playwright
 R=REPO+'/js/'
 MAP=sys.argv[1]  # Flats | Mesa
-mods=['world-art.js','island-art.js','sprites.js','wood-art.js','westroad-art.js','westroad.js','roadtrip.js','sallow-art.js','sallow.js','mesa-art.js','mesa.js','velmarrow-art.js','canal.js','oldquarter.js','heights.js','crown.js','sunken.js','north-art.js','north-art2.js','hold-art.js','star-ui.js','hold-ui.js','star-home.js','mossback.js','bellmeadow.js','corkscrew.js','gatehall.js','deeps.js','starchamber.js','velmarrow-ui.js','under-ui.js','under-art.js','crossways.js','glowcap.js','oldstreets.js','founders.js','mill-art.js','milllane.js','rail.js','east-ui.js','east-art.js','emberdown.js','sail.js','wind-art.js','kite.js','windsteps.js']
+mods=['world-art.js','island-art.js','sprites.js','wood-art.js','westroad-art.js','westroad.js','roadtrip.js','sallow-art.js','sallow.js','mesa-art.js','mesa.js','velmarrow-art.js','canal.js','oldquarter.js','heights.js','crown.js','sunken.js','north-art.js','north-art2.js','hold-art.js','star-ui.js','hold-ui.js','star-home.js','mossback.js','bellmeadow.js','corkscrew.js','gatehall.js','deeps.js','starchamber.js','velmarrow-ui.js','under-ui.js','under-art.js','crossways.js','glowcap.js','oldstreets.js','founders.js','mill-art.js','milllane.js','rail.js','east-ui.js','east-art.js','emberdown.js','sail.js','wind-art.js','kite.js','windsteps.js','high-art.js','greatkite.js','highsteps.js']
 import os
 mods=[m for m in mods if os.path.exists(R+m)]
-OXS={'Flats':60000,'Mesa':66000,'Canal':72000,'OldQ':78000,'Heights':84000,'Crown':90000,'Sunken':96000,'Mossback':102000,'Bellmeadow':108000,'Corkscrew':114000,'GateHall':120000,'Deeps':126000,'Star':132000,'Crossways':140000,'Glowcap':146000,'OldStreets':152000,'Founders':158000,'MillLane':164000,'Emberdown':170000,'Windsteps':176000}
+OXS={'Flats':60000,'Mesa':66000,'Canal':72000,'OldQ':78000,'Heights':84000,'Crown':90000,'Sunken':96000,'Mossback':102000,'Bellmeadow':108000,'Corkscrew':114000,'GateHall':120000,'Deeps':126000,'Star':132000,'Crossways':140000,'Glowcap':146000,'OldStreets':152000,'Founders':158000,'MillLane':164000,'Emberdown':170000,'Windsteps':176000,'HighSteps':182000}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':1000}); errs=[]
     pg.on('console',lambda m: errs.append(m.text) if m.type in('warning','error') and 'willRead' not in m.text else None); pg.on('pageerror',lambda e: errs.append(str(e)))
@@ -27,6 +27,7 @@ with sync_playwright() as p:
         E("([v,n])=>shot(v,n)",[v,night]); pg.locator('#c').screenshot(path=f'{OUT}/{name}.png')
     OX=OXS[MAP]
     V={'x':OX-700,'y':-560,'w':1560,'h':1340} if MAP in ('Crossways','Glowcap','OldStreets','Founders','MillLane') else {'x':OX-720,'y':-320,'w':1760,'h':1220} if MAP not in ('Canal','OldQ','Heights','Crown','Sunken','Mossback','Bellmeadow','Corkscrew','GateHall','Deeps','Star') else ({'x':OX-860,'y':-380,'w':2040,'h':1380} if MAP=='Canal' else ({'x':OX-760,'y':-560,'w':1840,'h':1440} if MAP=='Heights' else {'x':OX-820,'y':-420,'w':1980,'h':1440} if MAP in ('Crown','Sunken') else {'x':OX-820,'y':-560,'w':1980,'h':1560} if MAP in ('Mossback','Bellmeadow') else {'x':OX-760,'y':-820,'w':1700,'h':1300} if MAP=='Corkscrew' else {'x':OX-700,'y':-560,'w':1560,'h':1100} if MAP=='GateHall' else {'x':OX-640,'y':-560,'w':1520,'h':1060} if MAP=='Deeps' else {'x':OX-640,'y':-600,'w':1400,'h':1260} if MAP=='Star' else {'x':OX-800,'y':-420,'w':1880,'h':1300}))
+    if MAP=='HighSteps': V={'x':OX-720,'y':-420,'w':1760,'h':1320}
     if MAP=='Windsteps': V={'x':OX-960,'y':-400,'w':1920,'h':1380}
     if MAP=='Emberdown': V={'x':OX-900,'y':-420,'w':2100,'h':1480}
     for a in sys.argv[2:]: exec(a)

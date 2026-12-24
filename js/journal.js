@@ -333,6 +333,15 @@
     'not-a-kite': { t: 'A Very Good Likeness', r: ['Among the kites of Highstring hangs one that is not.', 'It blinks.'] },
     'old-perch': { t: 'The Deepest Dent', r: ['Over the second bridge, a stone worn smooth by large feet.', 'Sit where the dent is deepest.'] },
     'home-kite': { t: 'Where You Live', r: ['Once the wind is back, look at your own east dock.', 'Something of yours is flying there.'] },
+    'great-kite': { t: 'It Only Likes You', r: ['The cloud stairs are too windy for feet.', 'Read the note. A sail, a rope, and some bamboo.'] },
+    'first-flight': { t: 'Think Light Thoughts', r: ['Somebody has built a kite the size of a house.', 'Hold on.'] },
+    'very-big-door': { t: 'Three Polite Knocks', r: ['The tower\u2019s front door is as tall as a house.', 'Knock anyway.'] },
+    'mizzle-tales': { t: 'All the Way to the End', r: ['Mizzle has not spoken to anybody for forty years.', 'Keep listening. It is worth it.'] },
+    'rain-at-home': { t: 'That Was You', r: ['Four levers, and one of them is blue.', 'Look out of the window afterwards.'] },
+    'diary-day-one': { t: 'I Hope Somebody Saw', r: ['Forty years of weather diaries have a first page.', 'It is at the very end of the bottom shelf.'] },
+    'cloud-trout': { t: 'Mostly Not There', r: ['Something jumps in the sea of cloud.', 'Be patient. Third time lucky.'] },
+    'four-perches': { t: 'For Visitors. Take Your Time', r: ['Each great stone knows the way to the next, but only in its own weather.', 'Look at the pictures by the door.'] },
+    'gold-gap': { t: 'Somebody Is Home', r: ['The highest peak is always in cloud. Always.', 'Follow all four perches, and look up.'] },
     'mill-lane-tidied': { t: 'Yours, D. Loam, Foreman', r: ['Light the old town, and a rockfall is tidied.', 'Read the smaller note under the sign.'] },
     'wheel-turns': { t: 'As If It Had Never Stopped', r: ['Leaves, then gates, then a lever.', 'The order is carved over the mill door.'] },
     'about-now': { t: 'Exactly About Now', r: ['When the old wheel turns, a green roof appears by the fountain.', 'Ring for the train.'] },
@@ -652,6 +661,15 @@
     { id: 'not-a-kite', room: 'windsteps', label: 'A paper moth among the kites.' },
     { id: 'old-perch', room: 'windsteps', label: 'A stone seat, facing home.' },
     { id: 'home-kite', room: 'emberdown', label: 'Your kite, over your village.' },
+    { id: 'great-kite', room: 'windsteps', label: 'Your kite, the size of a house.' },
+    { id: 'first-flight', room: 'highsteps', label: 'Up through the cloud.' },
+    { id: 'very-big-door', room: 'highsteps', label: 'Three polite knocks.' },
+    { id: 'mizzle-tales', room: 'highsteps', label: 'Everything Mizzle had saved up to say.' },
+    { id: 'rain-at-home', room: 'high-engine', label: 'Rain on Griffinwood. That was you.' },
+    { id: 'diary-day-one', room: 'high-corner', label: 'The first page of forty years.' },
+    { id: 'cloud-trout', room: 'highsteps', label: 'A cloud trout, mostly.' },
+    { id: 'four-perches', room: 'highsteps', label: 'Sun, rain, fog and wind.' },
+    { id: 'gold-gap', room: 'highsteps', label: 'A gold light on the highest peak.' },
     { id: 'mill-lane-tidied', room: 'milllane', label: 'The foreman\'s apology to the rocks.' },
     { id: 'wheel-turns', room: 'milllane', label: 'The founders\' wheel, turning again.' },
     { id: 'fountain-below', room: 'oldstreets', label: 'The old town\'s fountain, running.' },
@@ -816,6 +834,9 @@
     { id: 'cloud-yak', r: 'Legendary \u00b7 The Windsteps', g: 'east', n: 'Cloud Yak', l: 'Enormous, soft, and asleep through nearly everything. Fell asleep in the Wind\u2019s Door because it was cosy, and stopped the wind for a week. Has been told. Did not wake up.', h: 'Something is snoring behind the third bridge.' },
     { id: 'paper-moth', r: 'Rare \u00b7 The Windsteps', g: 'east', n: 'Paper Moth', l: 'Lives among kites, and is often taken for one. It considers this the highest praise. Goes pink when noticed.', h: 'Look closely at the kites in Highstring. One pole has two.' },
     { id: 'step-hare', r: 'Uncommon \u00b7 The Windsteps', g: 'east', n: 'Step Hare', l: 'Jumps from mountain to mountain in one go, and then waits for you, looking patient. Has never used a bridge. Mentions it.', h: 'On whichever peak you are not on.' },
+    { id: 'cloud-trout', r: 'Uncommon \u00b7 The High Steps', g: 'east', n: 'Cloud Trout', l: 'Lives in the cloud sea, and is about nine parts cloud itself. Jumps for the view. Lands without a splash, only a small \u201cfff\u201d.', h: 'Watch the cloud below the tower.' },
+    { id: 'weathercock', r: 'Rare \u00b7 The High Steps', g: 'east', n: 'Weathercock', l: 'A real one, with feathers. Points the wrong way out of principle, and has never once got it right by accident, which takes skill.', h: 'On a post by the tower, being wrong.' },
+    { id: 'thunder-mouse', r: 'Rare \u00b7 The High Steps', g: 'east', n: 'Thunder Mouse', l: 'Very small, very shy, and goes off like a thunderstorm when surprised. Is so sorry. Is so, so sorry.', h: 'Scurrying about in front of the tower. Say hello gently.' },
     { id: 'flour-vole', r: 'Common \u00b7 Underneath', g: 'under', n: 'Flour Vole', l: 'White from nose to tail, until it sneezes. Then it is brown, and mortified, and has to go and put itself back on.', h: 'By the sacks at the old mill.' },
     { id: 'sluice-snail', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Sluice Snail', l: 'Opens very small gates, very slowly. Has never once been thanked, and has never once minded.', h: 'Asleep in the leaves at the top of Mill Lane.' },
     { id: 'crumb-beetle', r: 'Common \u00b7 Underneath', g: 'under', n: 'Crumb Beetle', l: 'Marches up and down old tables in a thorough line, checking for crumbs. There have been none for three hundred years. You never know.', h: 'On the table in the feast kitchen.' },
@@ -1338,6 +1359,18 @@
   ICONS['cloud-yak'] = paint16(function (a) { a.blob(7, 8, 6, 5, 'w'); a.blob(4, 6, 3, 3, 'w'); a.blob(12, 10, 2, 2, 'R'); a.line(10, 5, 8, 2, 'E'); a.line(13, 6, 15, 3, 'E'); a.px(10, 8, 'k'); a.px(13, 8, 'k'); a.rect(3, 13, 2, 1, 'E'); a.rect(9, 13, 2, 1, 'E'); });
   ICONS['paper-moth'] = ICONS['not-a-kite'];
   ICONS['step-hare'] = paint16(function (a) { a.blob(6, 10, 4, 3, 'c'); a.blob(11, 7, 2, 2, 'c'); a.line(10, 5, 8, 1, 'c'); a.line(12, 5, 12, 1, 'c'); a.px(12, 7, 'k'); a.blob(2, 9, 1, 1, 'w'); a.rect(8, 9, 4, 1, 'b'); a.rect(3, 13, 4, 1, 'E'); a.rect(9, 13, 2, 1, 'E'); });
+  // v50
+  ICONS['great-kite'] = paint16(function (a) { [0, 1, 2, 3, 4, 5].forEach(function (i) { a.rect(8 - i, i, i, 1, 'r'); a.rect(8, i, i + 1, 1, 'y'); }); [0, 1, 2, 3, 4].forEach(function (i) { a.rect(3 + i, 6 + i, 5 - i, 1, 'y'); a.rect(8, 6 + i, 5 - i, 1, 'r'); }); a.px(6, 4, 'k'); a.px(10, 4, 'k'); a.line(8, 11, 8, 13, 'w'); a.rect(6, 13, 5, 1, 'E'); a.blob(8, 12, 1, 1, 'c'); });
+  ICONS['first-flight'] = paint16(function (a) { a.blob(4, 13, 4, 2, 'w'); a.blob(11, 14, 5, 2, 'w'); a.blob(8, 12, 3, 2, 'w'); a.line(8, 10, 8, 2, 'y'); a.line(8, 2, 5, 5, 'y'); a.line(8, 2, 11, 5, 'y'); a.px(2, 4, 'w'); a.px(13, 7, 'w'); });
+  ICONS['very-big-door'] = paint16(function (a) { a.rect(3, 4, 10, 12, 'S'); a.blob(8, 4, 5, 3, 'S'); a.rect(4, 5, 8, 11, 'E'); a.blob(8, 5, 3, 2, 'E'); a.rect(8, 3, 1, 13, 'k'); a.px(6, 9, 'y'); a.rect(10, 12, 2, 4, 'r'); });
+  ICONS['mizzle-tales'] = paint16(function (a) { a.blob(8, 9, 5, 5, 'w'); a.blob(6, 8, 1, 1, 'y'); a.blob(10, 8, 1, 1, 'y'); a.px(6, 8, 'k'); a.px(10, 8, 'k'); a.px(8, 10, 'o'); a.rect(4, 3, 9, 2, 'b'); a.rect(4, 12, 9, 2, 'r'); a.rect(11, 12, 2, 4, 'r'); a.px(6, 12, 'c'); a.px(9, 12, 'c'); });
+  ICONS['rain-at-home'] = paint16(function (a) { a.blob(8, 4, 6, 3, 'S'); a.blob(5, 3, 3, 2, 'w'); a.line(4, 8, 3, 10, 'b'); a.line(8, 8, 7, 10, 'b'); a.line(12, 8, 11, 10, 'b'); a.rect(6, 12, 5, 3, 'c'); a.line(5, 12, 8, 10, 'r'); a.line(8, 10, 11, 12, 'r'); a.rect(0, 15, 16, 1, 't'); });
+  ICONS['diary-day-one'] = paint16(function (a) { a.rect(3, 2, 10, 12, 'b'); a.rect(4, 2, 1, 12, 'k'); a.rect(6, 4, 6, 4, 'c'); a.blob(9, 6, 2, 1, 'w'); a.rect(6, 10, 5, 1, 'c'); a.rect(12, 3, 1, 11, 'w'); });
+  ICONS['cloud-trout'] = paint16(function (a) { a.blob(8, 6, 5, 3, 'w'); a.blob(8, 7, 4, 2, 'S'); a.rect(1, 4, 2, 5, 'S'); a.px(12, 5, 'k'); a.px(6, 5, 'b'); a.px(8, 6, 'b'); a.px(10, 5, 'b'); a.blob(5, 14, 5, 2, 'w'); a.blob(12, 14, 4, 2, 'w'); });
+  ICONS['four-perches'] = paint16(function (a) { a.blob(4, 4, 2, 2, 'y'); a.blob(12, 4, 2, 1, 'S'); a.line(11, 6, 10, 7, 'b'); a.line(13, 6, 12, 7, 'b'); a.rect(2, 10, 5, 1, 'w'); a.rect(1, 12, 6, 1, 'w'); a.rect(3, 14, 4, 1, 'w'); a.line(9, 11, 14, 11, 't'); a.px(14, 10, 't'); a.line(9, 13, 13, 13, 't'); });
+  ICONS['gold-gap'] = paint16(function (a) { a.line(8, 4, 1, 15, 'S'); a.line(8, 4, 15, 15, 'S'); a.rect(6, 9, 5, 7, 'S'); a.rect(4, 12, 9, 4, 'S'); a.rect(7, 6, 3, 4, 'w'); a.blob(8, 3, 1, 1, 'y'); a.px(8, 0, 'y'); a.px(5, 3, 'y'); a.px(11, 3, 'y'); });
+  ICONS['weathercock'] = paint16(function (a) { a.rect(8, 11, 1, 5, 'k'); a.rect(3, 12, 11, 1, 'k'); a.blob(7, 7, 3, 3, 'o'); a.blob(10, 4, 2, 2, 'o'); a.rect(9, 1, 2, 2, 'r'); a.px(13, 4, 'y'); a.px(11, 4, 'k'); a.line(4, 7, 1, 3, 't'); a.line(4, 8, 2, 5, 'b'); });
+  ICONS['thunder-mouse'] = paint16(function (a) { a.blob(8, 11, 4, 2, 'S'); a.blob(12, 10, 2, 2, 'S'); a.blob(11, 7, 1, 1, 'R'); a.blob(13, 7, 1, 1, 'R'); a.px(13, 10, 'k'); a.line(4, 10, 2, 8, 'y'); a.line(2, 8, 4, 6, 'y'); a.line(4, 6, 2, 3, 'y'); a.px(8, 3, 'y'); a.px(15, 4, 'y'); });
   // v47
   ICONS['street-bunny'] = ICONS['dust-bunny'];
   ICONS['mill-lane-tidied'] = paint16(function (a) { a.rect(1, 2, 14, 8, 'E'); a.rect(2, 3, 12, 6, 'w'); a.rect(4, 5, 5, 1, 'k'); a.px(11, 5, 'y'); a.px(12, 6, 'y'); a.px(10, 6, 'y'); a.px(11, 6, 'y'); a.rect(7, 10, 2, 6, 'E'); a.rect(5, 11, 5, 3, 'w'); });
@@ -1683,7 +1716,7 @@
     if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
     if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
     if (pre(r, ['mossback', 'north', 'bellmeadow', 'bell', 'corkscrew', 'cork', 'gatehall', 'hold', 'deeps', 'star'])) return 'north';
-    if (pre(r, ['emberdown', 'ember', 'windsteps', 'wind'])) return 'east';
+    if (pre(r, ['emberdown', 'ember', 'windsteps', 'wind', 'highsteps', 'high'])) return 'east';
     if (pre(r, ['crossways', 'under', 'glowcap', 'glow', 'oldstreets', 'old', 'founders', 'found', 'milllane'])) return 'under';
     return 'griffinwood';
   }
@@ -1767,7 +1800,7 @@
     return pages;
   }
   // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
-  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  var OUTDOOR_ROOMS = { rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, highsteps: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
   function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
@@ -1913,6 +1946,7 @@
     { id: 'under-hum', t: 'A Hum Under the Garden', h: 'Heard at the end of a tidied lane.', l: 'In the Sunken Garden, in the Old Wood, a stair goes down into dark water, and something hums there. The moles hear it too, all along the water tunnel. They say it would be rude to ask. They say, if the old wheel ever turned, the water would go down, and you could go and see.' },
     { id: 'east-griffin', t: 'Where Does He Go?', h: 'Heard on the east dock, from nobody in particular.', l: 'Old Thane comes in from the east, sits on his own statue for a while, and goes home again. Everybody waves. Nobody has ever asked where home is. The fishermen say there used to be more of them, in their grandmothers\u2019 grandmothers\u2019 day. A whole sky of them, they say.' },
     { id: 'east-wind', t: 'The Wind Has a Door', h: 'Heard in Highstring, on the Windsteps.', l: 'The kite-makers say that the wind lives in the mountain, and comes out every morning by its own front door. It has never once been late. So when it did not come at all, for a whole week, nobody was frightened. They were worried about it.' },
+    { id: 'east-keeper', t: 'Must Like Clouds', h: 'Heard on the High Steps, all at once, from somebody who had been saving it up.', l: 'Forty years ago there was an advertisement in a small newspaper: WEATHER-KEEPER WANTED. MUST LIKE CLOUDS. Mizzle was the only one who answered. The people who placed it had already gone out when Mizzle arrived. They had left the kettle on, and a note to say they would not be long.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }

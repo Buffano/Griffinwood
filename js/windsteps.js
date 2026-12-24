@@ -29,7 +29,7 @@
     peaks: { landing: [0.9, 14.6], perch: [27.4, 6.6], door: [8.0, 0.8] }, tea: [11.6, 10.7], loft: [17.9, 10.7], home: [11.2, 15.2], hut: [3.0, 14.9],
     washing: [21.4, 17.0], pole: [17.0, 14.0], yak: [17.4, 18.9], perch: [28.2, 9.0], boat: [8.1, 28.5], jetty: [4.4, 20.9],
     skein: [[5.6, 17.9], [21.0, 14.6], [15.7, 10.6], [21.4, 18.6]], bristle: [17.8, 14.4], persimmon: [14.4, 13.5], paprika: [21.9, 17.0],
-    ginkgo: [[17.0, 19.9], [18.9, 19.7], [20.1, 19.0], [18.2, 20.0]], pines: [[5.8, 15.6, 0], [1.2, 19.4, 1], [10.9, 12.6, 0], [26.2, 8.3, 1], [26.6, 11.2, 0], [15.6, 5.2, 1]],
+    ginkgo: [[17.0, 19.9], [18.9, 19.7], [20.1, 19.0], [18.2, 20.0]], pines: [[5.8, 15.6, 0], [1.2, 19.4, 1], [10.9, 12.6, 0], [26.2, 8.3, 1], [26.6, 11.2, 0], [8.6, 5.6, 1]],
     lamps: [[7.0, 18.2], [13.9, 15.7], [21.4, 12.9], [15.9, 9.8], [12.4, 6.7]], hare: [[4.6, 19.4], [12.4, 17.6], [27.0, 10.9], [14.4, 4.9]], stool: [15.0, 12.6]
   };
   var HOMES = { tea: [3.0, 2.4], loft: [3.0, 2.4], home: [2.0, 1.8], hut: [1.7, 1.5] };
@@ -62,7 +62,7 @@
     name: 'Windsteps', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'ws', amb: 'north', snow: 0.8, rumour: 'east-wind',
     BOUNDS: { x: OX - 960, y: -400, w: 1920, h: 1380 },
     title: 'The Windsteps', role: 'The Sunrise Isles', blurb: 'Green mountains standing in the sea, a village full of kites, and not one breath of wind.',
-    start: { sea: [5.0, 18.4], east: [5.0, 18.4], west: [5.0, 18.4], village: [15.6, 14.5] }, tints: { winter: 0xdce6f2, autumn: 0xffdca8 },
+    start: { sky: [14.4, 6.0], sea: [5.0, 18.4], east: [5.0, 18.4], west: [5.0, 18.4], village: [15.6, 14.5] }, tints: { winter: 0xdce6f2, autumn: 0xffdca8 },
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { }, onEnter: function () { }, onLeave: function () { }
   });
   WS.layout = L; WS.inHouse = inHouse; WS.where = where; WS.reach = reach; WS.BR = BR; WS.inWater = function (u, v) { return onTop(u, v) < 0; };
@@ -146,7 +146,16 @@
     K.put('peak-door', P0, L.peaks.door[0], L.peaks.door[1], K.depth(9.6, 3.6)); K.put('peak-landing', WA.peak('landing'), L.peaks.landing[0], L.peaks.landing[1], K.depth(2.0, 15.6)); K.put('peak-perch', WA.peak('perch'), L.peaks.perch[0], L.peaks.perch[1], K.depth(28.4, 7.6));
     var dx = pp.x + P0.door.dx * 2, dy = pp.y + P0.door.dy * 2; S.doorAt = [dx, dy]; S.doorGlow = K.glow(dx, dy, 120, 120, '170,230,255');
     far(3, 'door-wind', dx, dy, 90, 96, { label: 'The Wind\'s Door', pri: 6, act: function (z) { K.goIn('wind-door', z, 'A round stone mouth in the mountain, hung with chimes.'); } });
-    far(3, 'stairs', pp.x + 116, pp.y + 10, 80, 250, { label: 'The cloud stairs', pri: 4, act: function (z) { K.zsay(z, has('wind') ? ['The old stairs, going up into the cloud. With the wind back, the clouds up there are racing past like horses. You get four steps up, and are blown politely back down.', 'Bristle has pinned a note to the bottom step: "NEEDS A DIFFERENT SORT OF KITE. A BIG ONE. MEASURING. DO NOT TOUCH THE STRING. B."'][(S.stN = ((S.stN == null ? -1 : S.stN) + 1)) % 2] : 'Stone steps, very old and very steep, each one as high as your knee. They go up into the cloud and do not come out. The cloud is not moving. Nothing is. It does not feel like a good day to climb into something that has stopped.'); } });
+    far(3, 'stairs', pp.x + 116, pp.y + 10, 80, 250, { label: 'The cloud stairs', pri: 4, act: function (z) {
+      if (!has('wind')) { K.zsay(z, 'Stone steps, very old and very steep, each one as high as your knee. They go up into the cloud and do not come out. The cloud is not moving. Nothing is. It does not feel like a good day to climb into something that has stopped.'); return; }
+      if (has('gk')) { K.zsay(z, 'The old stairs, going up into the racing cloud. You will not be needing them. You have a KITE.'); return; }
+      E().set('gk-ask'); var need = [['gk-sail', 'A SAIL (try Paprika\'s washing)'], ['gk-rope', 'A ROPE THAT WON\'T BREAK (Skein has one)'], ['gk-frame', 'BAMBOO (by the Old Perch)']].filter(function (q) { return !has(q[0]); });
+      if (need.length) { K.zsay(z, 'You get four steps up, and the wind blows you politely back down. Bristle has pinned up a note: "TOO WINDY FOR FEET. SO: A KITE BIG ENOUGH FOR A PERSON. ' + (need.length === 3 ? 'NEEDED: ' : 'STILL NEEDED: ') + need.map(function (q) { return q[1]; }).join('. ') + '."'); return; }
+      E().set('gk'); K.sfx('door'); K.egg('great-kite'); K.zsay(z, 'One best bedsheet, one safety rope, six canes of bamboo, and Bristle, running round it with a pot of glue, making small happy noises. It is your kite. It is exactly your kite, only it is the size of a house. "Well?" says Bristle. "Don\'t look at ME. It only likes YOU."'); root.setTimeout(function () { if (WS.active()) RT.card('The great kite', 'Paper, bamboo, a bedsheet, and a very great deal of hope.'); }, 4200);
+    } });
+    // the great kite, once it is built (js/greatkite.js)
+    var gq = K.iso(16.0, 3.6); S.gkAt = gq; S.gk = K.reg(sc.add.image(gq.x, gq.y, K.tex('ws-gk-none', WA.cloud(0).c)).setScale(2).setVisible(false)); S.gkZone = far(3, 'great-kite', gq.x, gq.y - 110, 120, 160, { label: 'The great kite \u00b7 hold on', pri: 7, act: function (z) { K.zsay(z, 'You sit on the little wooden seat, and hold on with everything you have. "Think light thoughts!" shouts Bristle, from a long way down already.'); if (GW.GreatKite) GW.GreatKite.fly(true); } });
+    var bb = K.iso(29.4, 8.0); K.put('bamboo', GW.HighArt.bamboo(), 29.4, 8.0); far(2, 'bamboo', bb.x, bb.y - 60, 80, 120, { label: 'Bamboo', pri: 5, act: function (z) { if (has('gk-ask') && !has('gk-frame')) { E().set('gk-frame'); K.sfx('pop'); K.zsay(z, 'You choose six long canes. They bend, and spring back, and say "whup". Bristle will like these.'); return; } K.zsay(z, ['A clump of bamboo, taller than it was yesterday. It is growing as you watch. It would prefer you didn\'t.', 'Tock, tock, says the bamboo, in the wind.'][(S.baN = ((S.baN == null ? -1 : S.baN) + 1)) % 2]); } });
     K.zone('peak', pp.x - 20, pp.y - 190, 240, 220, { label: 'The high steps', pri: 1, lines: ['The mountain goes up and up, and then goes behind a cloud to do the rest in private.', 'There is something on the very highest ledge you can see. A twig, sticking out. It must be an extremely large twig.'] });
     var lp = K.iso(2.3, 15.9); K.zone('peak0', lp.x, lp.y - 120, 100, 150, { label: 'A small mountain', pri: 1, lines: ['A mountain the size of a church, standing in the sea on its own, like somebody waiting for a bus.'] });
     // drifting clouds round the high places
@@ -188,7 +197,7 @@
     far(1, 'mypole', yq.x, yq.y - 90, 44, 140, { label: 'The kite pole', pri: 4, act: function (z) { K.zsay(z, !has('kite') ? 'The best pole in Highstring, right outside the loft. It is empty. A label: "RESERVED."' : has('wind') ? 'Your kite. It is flying. You made that, out of paper, and it is FLYING.' : 'Your kite, on the best pole in the village, hanging straight down with everybody else\'s. It looks very smart. It looks ready.'); } });
     // washing, stool, lanterns, pines and grass
     S.washKeys = [0, 1, 2].map(function (f) { return K.tex('ws-wash' + f, WA.washing(f).c); }); S.wash2 = K.put('washing', WA.washing(0), L.washing[0], L.washing[1]); var wq = K.iso(L.washing[0], L.washing[1]);
-    far(1, 'washing', wq.x + 10, wq.y - 80, 180, 80, { label: 'The washing', pri: 3, act: function (z) { K.zsay(z, has('wind') ? ['Flapping, snapping, and bone dry. A pillowcase makes a run for it.', 'There is an empty peg where a sock should be. There is always one.'][(S.waN = ((S.waN == null ? -1 : S.waN) + 1)) % 2] : 'A week\'s washing, all of it wet. It is the same week\'s washing as last week. Drip, it says.'); } });
+    far(1, 'washing', wq.x + 10, wq.y - 80, 180, 80, { label: 'The washing', pri: 3, act: function (z) { if (has('gk-ask') && !has('gk-sail')) { E().set('gk-sail'); K.sfx('pop'); K.zsay(z, 'Paprika\'s best bedsheet, enormous and very clean. A note is pegged to it: "FOR THE KITE. I KNOW. EVERYBODY KNOWS. BRING IT BACK FOLDED." You take it down, and peg the pegs back up, neatly, in a row.'); return; } K.zsay(z, has('wind') ? ['Flapping, snapping, and bone dry. A pillowcase makes a run for it.', 'There is an empty peg where a sock should be. There is always one.'][(S.waN = ((S.waN == null ? -1 : S.waN) + 1)) % 2] : 'A week\'s washing, all of it wet. It is the same week\'s washing as last week. Drip, it says.'); } });
     K.put('stool', WA.stool(), L.stool[0], L.stool[1]);
     S.lampGlows = L.lamps.map(function (p) { K.put('lantern', WA.lantern(), p[0], p[1]); var q = K.iso(p[0], p[1]); return K.glow(q.x, q.y - 42, 70, 60, '255,210,130'); });
     L.pines.forEach(function (p) { S.leafy.push(K.put('pine' + p[2], WA.pine(p[2]), p[0], p[1])); });
@@ -205,7 +214,7 @@
     // the folk
     S.who = {}; Object.keys(WA.LOOKS).forEach(function (id) {
       var a = K.walker(id, WA.LOOKS[id], WA.NAMES[id]); a.alpha = 0; a.n = -1; S.who[id] = a;
-      a.tap = function (z) { a.talk = 3000; a.n++; var st = STORY[id] && a.n % 3 === 1; K.zsay(z, st ? WS.story(id, Math.floor(a.n / 3)) : WS.talk(id, STORY[id] ? (a.n % 3 ? 1 : 0) : a.n)); K.info(id, WA.NAMES[id], WA.ROLES[id], a.act); };
+      a.tap = function (z) { a.talk = 3000; a.n++; if (id === 'skein' && has('gk-ask') && !has('gk-rope')) { E().set('gk-rope'); K.sfx('pop'); K.zsay(z, 'Skein looks at her safety rope. She has not let go of it since she was six. She undoes the knot, one loop at a time, and holds it out. "It\'s a good rope," she says. "It never once had to do anything. That\'s how good it is."'); K.info(id, WA.NAMES[id], WA.ROLES[id], a.act); return; } var st = STORY[id] && a.n % 3 === 1; K.zsay(z, st ? WS.story(id, Math.floor(a.n / 3)) : WS.talk(id, STORY[id] ? (a.n % 3 ? 1 : 0) : a.n)); K.info(id, WA.NAMES[id], WA.ROLES[id], a.act); };
     });
   }
 
@@ -227,6 +236,7 @@
     // the hare: sits, then one enormous jump to the next peak
     S.hareT += dt; var H = L.hare, a = H[S.hareLeg], b = H[(S.hareLeg + 1) % 4], hk = clamp((S.hareT - 5200) / 1100, 0, 1), hx = a[0] + (b[0] - a[0]) * hk, hy = a[1] + (b[1] - a[1]) * hk; K.place(S.hare, hx, hy, -Math.sin(hk * Math.PI) * 170); if (hk > 0 && hk < 1) S.hare.img.setDepth(K.depth(30, 20)); S.hare.img.setTexture(hk > 0 && hk < 1 ? S.hare.keys.jump[0] : S.hare.keys.idle[0]).setFlipX(b[0] - b[1] < a[0] - a[1]); S.hare.zone.off = hk > 0; if (hk >= 1) { S.hareT = 0; S.hareLeg = (S.hareLeg + 1) % 4; }
     S.boat.setPosition(S.boat.x, S.boatY + Math.round(Math.sin(time * 0.0011) * (wind ? 3 : 1)));
+    S.gk.setVisible(has('gk')); S.gkZone.off = !has('gk'); if (has('gk') && GW.GreatKite) { var gf = Math.floor(time / 300) % 3, gkk = 'ws-gk-' + GW.GreatKite.key(gf), GA = GW.GreatKite.art(gf); K.tex(gkk, GA.c); S.gk.setTexture(gkk).setOrigin(GA.ax / GA.c.width, GA.ay / GA.c.height).setPosition(S.gkAt.x + Math.sin(time * 0.0012) * 5, S.gkAt.y - 164 + Math.sin(time * 0.0017) * 6).setAngle(Math.sin(time * 0.0012) * 3).setDepth(K.depth(16.0, 3.6) + 40); }
     // the folk
     for (id in W) { var p = W[id], on = where(id, t) === 'out'; p.alpha = clamp(p.alpha + (on ? dt : -dt) / 600, 0, 1); if (p.talk > 0) p.talk -= dt; }
     function stand(q, at, face, anim, act) { q.x = at[0]; q.y = at[1]; q.face = face; q.anim = q.talk > 0 ? 'wave' : anim; q.act = act; K.drawWalker(q, time); }
