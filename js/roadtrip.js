@@ -370,6 +370,20 @@
         if (view === 'back') for (y = y0; y < y1 + 6; y += 2) for (x = x0; x <= x1; x += 2) set(x + (y & 2 ? 1 : 0), y, dark);
         else { set(view === 'side' ? (left ? x1 + 1 : x0 - 1) : x0 - 1, y0 + 1, dark); set(view === 'side' ? (left ? x1 + 1 : x0 - 1) : x1 + 1, y0 + 2, dark); }
       }
+      if (look.animal === 'panda') {                   // v49: red panda folk: big white-edged ears, a white face, and a ringed tail
+        var wt = 0xfff4e4, sd2 = left ? 1 : -1, tl = look.small ? 1 : 0, rk, ry, tx2;
+        if (view === 'side') { set(cx - 1, ey, sk); set(cx, ey, sk); set(cx - 1, ey - 1, wt); set(cx, ey - 1, sk); set(cx + 1, ey - 1, wt); }
+        else [[x0, -1], [x1, 1]].forEach(function (e) { set(e[0], ey, sk); set(e[0] - e[1], ey, sk); set(e[0], ey - 1, view === 'back' ? sk : dark); set(e[0] + e[1], ey - 1, wt); set(e[0] + e[1], ey, wt); set(e[0], ey - 2, wt); set(e[0] - e[1], ey - 1, sk); });
+        if (view === 'front') { var pm = y0 + 4; set(cx - 1, pm, wt); set(cx, pm, wt); set(cx + 1, pm, wt); set(cx, pm - 1, 0x1a1210); set(cx, pm + 1, wt); set(x0, pm, wt); set(x1, pm, wt); set(x0, pm - 1, wt); set(x1, pm - 1, wt); }
+        else if (view === 'side') { var pn = left ? x0 - 1 : x1 + 1; set(pn, y0 + 4, wt); set(pn + (left ? -1 : 1), y0 + 3, 0x1a1210); set(pn + (left ? 1 : -1), y0 + 4, wt); set(pn + (left ? 1 : -1), y0 + 3, wt); }
+        for (rk = 0; rk < 9; rk++) {                   // the tail: held up beside them, or straight down the back
+          var tc = rk === 8 ? dark : Math.floor(rk / 2) % 2 ? 0xe8a868 : sk; ry = 31 - rk + tl;
+          if (view === 'back') { ry = 23 + rk; tx2 = cx; set(tx2 - 1, ry, tc); set(tx2, ry, tc); set(tx2 + 1, ry, tc); }
+          else if (view === 'side') { tx2 = 13 + sd2 * (4 + Math.min(4, rk + 1)); set(tx2, ry, tc); set(tx2 + sd2, ry, tc); set(tx2 + 2 * sd2, ry, tc); }
+          else { tx2 = 20 + Math.min(2, rk); set(tx2, ry, tc); set(tx2 + 1, ry, tc); set(tx2 + 2, ry, tc); }
+        }
+        return;
+      }
       // ears
       if (view === 'side') { set(cx - 1, ey, sk); set(cx - 1, ey - 1, dark); set(cx, ey, sk); }
       else { set(x0, ey, sk); set(x0, ey - 1, dark); set(x1, ey, sk); set(x1, ey - 1, dark); }
@@ -628,7 +642,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {

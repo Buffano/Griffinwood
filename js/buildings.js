@@ -1219,6 +1219,7 @@
   function nutAt(wx, wy) { if (!(uv().nutmegHere && uv().visible && uv().visible() && uv().nutmegHere())) return false; var h = nutHit(); return wx >= h.x0 && wx <= h.x1 && wy >= h.y0 && wy <= h.y1; }
   var NT = { n: 0 };
   function nutTap() { if (GW.Rail && GW.Rail.open()) NUT_LINES[2] = '"There\'s a STATION! By the fountain! I rode up in the front. I said \'hello\' to the sky and I think it said it back."'; NUT_INFO.text = NUT_LINES[NT.n % NUT_LINES.length]; NT.n++; try { if (uv().talk) uv().talk(); } catch (e) { /* fail soft */ } return false; }
+  function kiteAt(wx, wy) { return !!(GW.Kite && GW.Kite.at && GW.Kite.at(wx, wy)); }   // v49
   function sailAt(wx, wy) { return !!(GW.Sail && GW.Sail.at && GW.Sail.at(wx, wy)); }   // v48
   function stationAt(wx, wy) { return !!(GW.Rail && GW.Rail.at && GW.Rail.at(wx, wy)); }   // v47
   var ZONES = {
@@ -1228,6 +1229,7 @@
     westgate: { key: 'westgate', info: WEST_INFO, hit: westGateHit, at: westGateAt, label: 'West Gate', st: { n: 0 }, go: westTap, hint: function () { return roadReady() ? 'West Gate · to Thistledown Way' : 'West Gate · the road to Velmarrow'; } },
     plaque: { key: 'plaque', info: PLAQUE_INFO, hit: plaqueHit, at: plaqueAt, label: 'The plaque', st: { n: 0 }, go: plaqueTap, hint: function () { return 'The founders\' plaque · the fountain stair'; } },
     nutmeg: { key: 'nutmeg', info: NUT_INFO, hit: nutHit, at: nutAt, label: 'Nutmeg', st: { n: 0 }, go: nutTap, hint: function () { return 'Nutmeg Delve'; } },
+    kite: { key: 'kite', get info() { return (GW.Kite && GW.Kite.info) || {}; }, hit: function () { return GW.Kite.hit(); }, at: kiteAt, label: 'Your kite', st: { n: 0 }, go: function () { return GW.Kite.tap(); }, hint: function () { return GW.Kite.label(); } },   // v49
     sail: { key: 'sail', get info() { return (GW.Sail && GW.Sail.info) || {}; }, hit: function () { return GW.Sail.hit(); }, at: sailAt, label: 'Your boat', st: { n: 0 }, go: function () { return GW.Sail.tap(); }, hint: function () { return GW.Sail.label(); } },   // v48
     station: { key: 'station', get info() { return (GW.Rail && GW.Rail.info) || {}; }, hit: function () { return GW.Rail.hit(); }, at: stationAt, label: 'The station', st: { n: 0 }, go: function () { return GW.Rail.tap(); }, hint: function () { return 'Griffinwood Fountain \u00b7 the Underneath Railway'; } },   // v47
     well: { key: 'well', info: WELL_INFO, hit: wellHit, at: wellAt, label: 'The well', st: { n: 0 }, go: wellTap, hint: function () { return (GW.Under && GW.Under.found && GW.Under.found('well')) ? 'The well · down to Underneath' : 'The well'; } }
@@ -1264,7 +1266,7 @@
         padding: { x: 7, y: 4 }, align: 'center' }).setOrigin(0.5, 1).setDepth(950015);
     } catch (e3) { /* fail soft */ }
   }
-  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; if (westGateAt(wx, wy)) return ZONES.westgate; if (wellAt(wx, wy)) return ZONES.well; if (nutAt(wx, wy)) return ZONES.nutmeg; if (plaqueAt(wx, wy)) return ZONES.plaque; if (stationAt(wx, wy)) return ZONES.station; if (sailAt(wx, wy)) return ZONES.sail; return null; }
+  function zoneAt(wx, wy) { if (owleryAt(wx, wy)) return ZONES.owlery; if (barracksAt(wx, wy)) return ZONES.barracks; if (sideGateAt(wx, wy)) return ZONES.sidegate; if (westGateAt(wx, wy)) return ZONES.westgate; if (wellAt(wx, wy)) return ZONES.well; if (nutAt(wx, wy)) return ZONES.nutmeg; if (plaqueAt(wx, wy)) return ZONES.plaque; if (stationAt(wx, wy)) return ZONES.station; if (sailAt(wx, wy)) return ZONES.sail; if (kiteAt(wx, wy)) return ZONES.kite; return null; }
   function installZones(scene, opts, res) {
     if (!scene || !scene.input || typeof scene.input.on !== 'function') return;
     var down = null;

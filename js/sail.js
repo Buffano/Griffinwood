@@ -1,8 +1,9 @@
-/* Griffinwood Village - js/sail.js  (v48)  Your own little sailboat
+/* Griffinwood Village - js/sail.js  (v48, v49)  Your own little sailboat
  * A gold feather lies on the east dock; pick it up (egg gold-feather) and it points east. Beside the dock is a small boat with no name:
  * choose one from the list (egg boat-named; tap the stern on Emberdown to change it) and sail into the sunrise.
  *   GW.Sail.name() / NAMES / nameCard(then)
  *   GW.Sail.out(map)   from the village to an eastern map;  GW.Sail.back()  home to the east dock
+ *   GW.Sail.choose()   where to? the travel card, once there are two eastern places (you have looked east from the highest nest)
  *   GW.Sail.at(x, y) / hit() / tap() / info / label()   for js/buildings.js (the feather and the boat on the village map)
  * The name is kept in localStorage 'griffinwood-boat-v1' and is not cleared by resetting the eggs. Fail soft throughout.
  */
@@ -12,7 +13,7 @@
   var GW = (root.GW = root.GW || {});
   function safe(f) { try { return f(); } catch (e) { if (root.console) console.warn('Sail:', e && e.message); return null; } }
   var KEY = 'griffinwood-boat-v1', MEMN = '';
-  var SL = GW.Sail = { MAPS: ['Emberdown'], FEATHER: [39.3, 13.95, 7], BOAT: [40.5, 9.6], DOCK: [39.0, 13.0] };
+  var SL = GW.Sail = { MAPS: ['Emberdown', 'Windsteps'], FEATHER: [39.3, 13.95, 7], BOAT: [40.5, 9.6], DOCK: [39.0, 13.0] };
   SL.NAMES = ['The Marginally Seaworthy', 'The Floating Excuse', 'Plan B', 'Definitely a Boat', 'The Mostly Dry', 'Wind Permitting', 'The Second Opinion', 'Probably Fine'];
   SL.name = function () { var n = ''; try { n = localStorage.getItem(KEY) || ''; } catch (e) { n = MEMN; } n = n || MEMN; return SL.NAMES.indexOf(n) >= 0 ? n : ''; };
   function setName(n) { MEMN = n; try { localStorage.setItem(KEY, n); } catch (e) { /* private mode */ } }
@@ -59,13 +60,37 @@
     document.body.appendChild(d); setTimeout(function () { d.style.opacity = '1'; }, 20);
     setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 500); }, ms);
   };
-  var LINE = { Emberdown: ['Emberdown', 'The feather leans east, and so do you.'] };
+  var LINE = { Emberdown: ['Emberdown', 'The feather leans east, and so do you.'], Windsteps: ['The Windsteps', 'Flat calm. You help by leaning.'] };
   SL.busy = false;
   SL.out = function (map) {
     var M = GW[map]; if (SL.busy || !M || !M.enter) return false; SL.busy = true; sfx('door');
     SL.crossing(LINE[map][0], 'Aboard ' + SL.name() + '. ' + LINE[map][1], true, 3600);
-    setTimeout(function () { safe(function () { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); }); safe(function () { M.enter({ from: 'sea', fade: false }); }); if (GW.East) GW.East.set('sailed'); }, 700);
+    setTimeout(function () { safe(function () { if (GW.LazyIsles && GW.LazyIsles.ensure) GW.LazyIsles.ensure('road'); }); safe(function () { var c = SL.current(); if (c) GW[c].leave({ fade: false }); }); safe(function () { M.enter({ from: 'sea', fade: false }); }); if (GW.East) GW.East.set('sailed'); }, 700);
     setTimeout(function () { SL.busy = false; }, 3700); return true;
+  };
+  // where you can sail. The Windsteps open once you have looked east from Emberdown's highest nest (or found its egg before v49)
+  SL.windsOpen = function () { return !!GW.Windsteps && (has('view') || !!safe(function () { return JSON.parse(localStorage.getItem('griffinwood-eggs-v1') || '[]').indexOf('highest-nest') >= 0; })); };
+  SL.STOPS = [
+    { id: 'home', name: 'Griffinwood', sub: 'Home, by the east dock' },
+    { id: 'Emberdown', name: 'Emberdown', sub: 'The island of empty nests' },
+    { id: 'Windsteps', name: 'The Windsteps', sub: 'Green mountains, and the kite-makers of Highstring' }
+  ];
+  SL.choose = function () {
+    if (typeof document === 'undefined' || !document.body || SL.busy) return false; close();
+    var cur = SL.current() || 'home';
+    el = document.createElement('div'); el.id = 'gw-sailto'; el.style.cssText = 'position:fixed;inset:0;z-index:9200;display:flex;align-items:center;justify-content:center;background:rgba(40,20,40,.5);font-family:Georgia,serif';
+    var b = document.createElement('div'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Where to?'); b.style.cssText = 'width:min(340px,88vw);max-height:88vh;overflow-y:auto;background:linear-gradient(#fbe3c4,#f3c3a8);border:2px solid #b8583a;border-radius:12px;box-shadow:0 0 0 2px #2b2140,0 8px 24px rgba(0,0,0,.5);padding:14px;color:#4a2430';
+    var h = document.createElement('div'); h.textContent = 'Where to?'; h.style.cssText = 'font-size:20px;text-align:center;color:#8a3040'; b.appendChild(h);
+    var p = document.createElement('div'); p.textContent = 'Aboard ' + (SL.name() || 'your boat'); p.style.cssText = 'font-size:14px;font-style:italic;text-align:center;margin:4px 0 10px'; b.appendChild(p);
+    SL.STOPS.forEach(function (s) {
+      var open = s.id !== 'Windsteps' || SL.windsOpen(), here = s.id === cur, k = document.createElement('button'); k.type = 'button'; k.setAttribute('data-stop', s.id); k.disabled = !open || here;
+      k.style.cssText = 'display:block;width:100%;min-height:52px;margin:6px 0;padding:8px 12px;border-radius:8px;text-align:left;border:' + (here ? '2px solid #8a3040' : '1px solid #c8805a') + ';background:' + (open ? '#fff6e6' : '#e8d0b8') + ';color:#4a2430;font:16px Georgia,serif;cursor:' + (k.disabled ? 'default' : 'pointer');
+      k.textContent = open ? s.name : 'Somewhere further east'; var m = document.createElement('div'); m.style.cssText = 'font-size:13px;font-style:italic'; m.textContent = here ? 'You are here' : open ? s.sub : 'Look for it from the highest nest on Emberdown'; k.appendChild(m);
+      k.addEventListener('click', function (e) { e.stopPropagation(); if (k.disabled) return; close(); sfx('pop'); if (s.id === 'home') SL.back(); else SL.out(s.id); }); b.appendChild(k);
+    });
+    el.appendChild(b); el.addEventListener('click', function (e) { if (e.target === el) close(); });
+    ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    document.body.appendChild(el); return true;
   };
   SL.current = function () { return SL.MAPS.filter(function (m) { return GW[m] && GW[m].active && GW[m].active(); })[0] || null; };
   SL.back = function () {
@@ -103,6 +128,7 @@
     SL.info.name = SL.name() || 'A small boat'; SL.info.activity = 'Bobbing hopefully';
     if (!has('feather')) { SL.info.text = 'A small sailboat with a striped sail and nothing painted on the back. She would go anywhere, if she knew which way. There is something gold lying on the dock.'; return false; }
     if (!SL.name() || !has('named')) { SL.info.text = 'She will need a name, if you are going to sea.'; SL.nameCard(function () { GW.East.set('named'); SL.refresh(); SL.out('Emberdown'); }); return true; }
+    if (SL.windsOpen()) return SL.choose();
     return SL.out('Emberdown');
   };
   if (typeof setInterval === 'function') setInterval(function () { if (!away()) SL.refresh(); else if (S.boat) { S.boat.setVisible(false); } }, 180);

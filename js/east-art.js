@@ -29,6 +29,7 @@
     }
     IA.outlinePx(o, OUT); return { c: o.c, ax: ox, ay: oy, W: W, H: H, g: g };
   }
+  EA.terrain = function (A, B, zmax, hf, col) { ia(); return terrain(A, B, zmax, hf, col); };      // v49: js/wind-art.js draws the Windsteps with it
   function crack(u, v, z) { var a = IA.fbm(u * 1.3 + z * 0.02, v * 1.3 - z * 0.03); return Math.abs(a - 0.5) < 0.012; }
   function rockCol(glow) {
     return function (u, v, z, sl, face, x, y) {

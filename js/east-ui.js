@@ -20,8 +20,11 @@
     { id: 'swept-nests', open: 48, t: 'The Swept Nests', l: 'Every nest on Emberdown is empty, and every one is spotless: swept, straightened, the down plumped up. Nobody who leaves in a hurry stops to sweep. The griffins took their time.', h: 'Look closely at an empty nest on Emberdown.' },
     { id: 'two-marks', open: 48, t: 'Claws and Talons', l: 'Two rows of marks run along the wall of the old hoard, side by side: big slow claw marks, and quick neat talon marks, counting the same winters. For a long time, the dragons and the griffins both lived here.', h: 'Somebody was counting, on the wall of the dragons\' hoard.' },
     { id: 'all-face-east', open: 48, t: 'All Facing the Same Way', l: 'From the top of the crag you can see it: every nest on the island has been turned, very carefully, to face the green mountains out at sea. It must have taken weeks. It is the way you would leave a chair by a window.', h: 'Look down from the highest nest.' }
+    , { id: 'going-up', open: 49, t: 'Up the Cloud Stairs', l: 'A hundred griffins, or nine, or three. Singing, or silent. A hundred years ago, or last week. Nobody in Highstring tells it the same way, except for one thing: when the griffins left, they went up the old stairs, into the cloud.', h: 'Three people in Highstring each remember the griffins differently. Hear all three.' },
+    { id: 'claw-knot', open: 49, t: 'Not Finished Yet', l: 'The oldest kite in Highstring has a knot in its string that no paw could tie. It was tied with a claw. On the Windsteps, that knot is the one you leave in a piece of work you mean to come back to. It means: not finished yet.', h: 'The oldest kite in the village hangs on the teahouse wall. Look at its string.' },
+    { id: 'looking-back', open: 49, t: 'The One Who Looked Back', l: 'All the dents in the Old Perch face up, to the clouds. All but one. The deepest dent of all faces west, over the sea, to Griffinwood. Somebody stopped here, over and over, to look back.', h: 'Across the second bridge from Highstring there is a flat stone. Sit on it.' }
   ];
-  for (var i = 4; i <= 12; i++) CLUES.push({ id: 'east-' + i });
+  for (var i = 7; i <= 12; i++) CLUES.push({ id: 'east-' + i });
   var M = GW.EastMystery = { CLUES: CLUES };
   M.has = function (id) { return !!CS.load()[id]; };
   M.clue = function (id) {

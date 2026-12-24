@@ -80,7 +80,7 @@
     var HI = EA.hills(); S.hills = K.putAt('hills', HI, OX + 740, 20, -1040);
     K.zone('hills', OX + 740, -90, 520, 240, { label: 'Green mountains, out at sea', pri: 1, act: function (z) { K.zsay(z, [
       'Far out to the east, green mountains stand straight up out of the sea, with clouds round their middles. The feather in your pocket is pointing at them so hard that it tickles.',
-      'The wind between here and there is enormous. You can see it: it has combed the whole sea flat. Not today, says ' + ((GW.Sail && GW.Sail.name()) || 'the boat') + ', very clearly, by going round in a circle.'][(S.hiN = ((S.hiN == null ? -1 : S.hiN) + 1)) % 2]); } });
+GW.East && GW.East.has('wind') ? 'The clouds over the green mountains are racing. Between them, very small and very bright, are kites. Dozens of them.' : 'You watch the clouds round the green mountains for a while. They do not move. Not one of them. ' + (GW.Sail && GW.Sail.windsOpen() ? 'No wind at all over there. A small boat could manage that.' : 'You would see better from the top of the crag.')][(S.hiN = ((S.hiN == null ? -1 : S.hiN) + 1)) % 2]); } });
     // the crag and its round door; the vine steps
     S.cragKeys = [0, 1, 2].map(function (m) { return K.tex('em-crag' + m, EA.crag(m).c); });
     var CR = EA.crag(0), cp = K.iso(L.crag[0], L.crag[1]); S.crag = K.put('crag-a', CR, L.crag[0], L.crag[1], K.depth(L.crag[0] + 2.7, L.crag[1] + 2.7));
@@ -113,7 +113,7 @@
     var HB = IDS.length; S.held = K.reg(sc.add.image(0, 0, K.tex('em-held', EA.item('mirror').c)).setScale(2).setDepth(K.DEPTH.tag - 8).setVisible(false)); void HB; S.heldKeys = {}; IDS.forEach(function (id) { S.heldKeys[id] = K.tex('em-held-' + id, EA.item(id).c); });
     // the boat
     S.boat = K.put('boat', EA.boat(0), L.boat[0], L.boat[1]); S.boatY = S.boat.y; var bp = K.iso(L.boat[0], L.boat[1]);
-    K.zone('boat', bp.x, bp.y - 60, 110, 120, { label: 'Your boat \u00b7 sail home', pri: 6, act: function (z) { K.zsay(z, 'All aboard ' + ((GW.Sail && GW.Sail.name()) || 'the boat') + ', for home.'); if (!GW.Sail || !GW.Sail.back()) K.home(); } });
+    K.zone('boat', bp.x, bp.y - 60, 110, 120, { label: 'Your boat \u00b7 sail on', pri: 6, act: function (z) { if (GW.Sail && GW.Sail.windsOpen()) { K.zsay(z, 'All aboard ' + GW.Sail.name() + '. Where to?'); GW.Sail.choose(); return; } K.zsay(z, 'All aboard ' + ((GW.Sail && GW.Sail.name()) || 'the boat') + ', for home.'); if (!GW.Sail || !GW.Sail.back()) K.home(); } });
     K.zone('stern', bp.x - 40, bp.y + 16, 76, 34, { label: 'The name on the stern \u00b7 tap to repaint', pri: 8, act: function (z) { if (GW.Sail) GW.Sail.nameCard(function () { K.zsay(z, 'You paint it on, slightly downhill: "' + GW.Sail.name() + '". She looks pleased.'); }); } });
     // green things and rocks
     L.trees.forEach(function (t, j) { S.leafy.push(K.put('tree' + (j % 3), EA.tree(j % 3), t[0], t[1])); }); L.rocks.forEach(function (r) { K.put('rock' + r[2], EA.rock(r[2]), r[0], r[1]); });
