@@ -30,7 +30,7 @@
   G.WHO = {
     paprika: {
       name: 'Paprika', role: 'Keeper of the washing lines, Highstring (red panda folk)', old: function () { return east('wind'); },
-      look: function () { return GW.WindArt.LOOKS.paprika; }, from: [37, 14], spot: [20, 10], face: 'right', talk: [16, 17], who: 'gardener', egg: 'guest-washing', doing: 'Looking at the gap between two lamp posts',
+      look: function () { return GW.WindArt.LOOKS.paprika; }, from: [37, 14], spot: [19, 10], face: 'right', talk: [16, 17], who: 'gardener', egg: 'guest-washing', doing: 'Looking at the gap between two lamp posts',
       hello: 'It\'s so FLAT here!', bye: 'Must run. It\'s a drying day.',
       walk: ['"I came on the morning wind. Mostly on purpose."', '"Where do you all keep your washing? Is it a secret?"'],
       moment: ['Paprika looks at one lamp post. Then at the other. Then at the empty air between them. "That," she says, "is the best gap I have ever seen. And there is NOTHING HANGING IN IT."', '"I brought a peg," says Paprika. "Just the one. In case."'],

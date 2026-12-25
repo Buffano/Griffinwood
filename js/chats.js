@@ -15,6 +15,7 @@
   // ---- what you have done
   var DID = {
     any: function () { return true; },
+    xmas: function () { return safe(function () { return GW.Christmas.on(); }, false); },      // v52.1
     velm: function () { return safe(function () { return GW.Mystery.count() > 0; }, false); },
     dry: function () { return ls('griffinwood-finale-v1') === 'seen'; },
     star: function () { return safe(function () { return GW.StarHome.done(); }, false); },
@@ -37,6 +38,11 @@
     { id: 'koi', did: 'any', who: [null, null], L: ['Seen the koi today?', 'Fat as dumplings.', 'Feed them less, then.', 'Never!'] },
     { id: 'tune', did: 'any', who: [null, null], L: ['Heard the new tune?', 'Hummed it all day.', 'It is stuck in my head.', 'Mine too.'] },
     { id: 'frog', did: 'any', who: [null, null], L: ['Rain tomorrow?', 'The frog says so.', 'The frog is never wrong.', 'Wise frog.'] },
+    // ---- Christmas (only in winter, 1 December to 6 January)
+    { id: 'xmas-star', did: 'xmas', who: ['keeper', null], L: ['The star on the tree is straight.', 'It leans a little to the left.', 'It is straight.', 'It is very nice, Piet.', '...I will get the ladder.'] },
+    { id: 'xmas-gift', did: 'xmas', who: ['child', null], L: ['I know what I am getting.', 'Have you been peeking?', 'No. I shook it.', 'And what is it?', 'It rattles, so it is a cat.'] },
+    { id: 'xmas-bun', did: 'xmas', who: ['baker', null], L: ['Forty puddings since breakfast.', 'You must be tired.', 'I am mostly raisins.', 'Merry Christmas, Odette.', 'Merry Christmas! Have a pudding.'] },
+    { id: 'xmas-hat', did: 'xmas', who: [null, null], L: ['Who put the hat on the dragon?', 'Nobody will say.', 'Did he wake up?', 'He smiled, I think.', 'Merry Christmas, Smudge.'] },
     // ---- Velmarrow and the rain
     { id: 'rain-shops', did: 'velm', who: [null, null], L: ['They say it rains in Velmarrow every day.', 'On purpose!', 'Who would do it on purpose?', 'Somebody with a lot of umbrellas to sell.', '...That is quite clever.'] },
     { id: 'rain-hobb', did: 'velm', who: ['fisher', null], L: ['A whole city, all canals.', 'You would like that, Hobb.', 'Too many fish.', 'How can there be too many fish?', 'They would start talking to me.'] },
@@ -86,7 +92,7 @@
     var all = C.LIST.filter(function (c) { return (!want || c.id === want) && on(c) && starter(c, a, b) >= 0; }), h = heard();
     var fresh = all.filter(function (c) { return c.did !== 'any' && !h[c.id]; }), pool;
     if (fresh.length) {                                // news: something only one of these two would say, if there is any; the latest news first
-      var own = fresh.filter(function (c) { return c.who[0]; }); pool = own.length ? own : fresh; pool = [pool[pool.length - 1]];
+      var own = fresh.filter(function (c) { return c.who[0]; }); pool = own.length ? own : fresh; var xm = pool.filter(function (c) { return c.did === 'xmas'; }); pool = [xm.length ? xm[0] : pool[pool.length - 1]];
     } else { pool = all.filter(function (c) { return last.indexOf(c.id) < 0; }); if (!pool.length) pool = all; }
     if (!pool.length) return null;
     var c = pool[Math.floor(Math.random() * pool.length)];

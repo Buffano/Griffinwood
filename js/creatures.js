@@ -591,6 +591,7 @@
   var GONE = {};
   C.griffin = function (id, pose, f) { var k = id + pose; if (!GONE[k]) GONE[k] = gSheet(id, pose === 'fly'); var A = GONE[k], c = canvas(A.w, A.h); c.getContext('2d').drawImage(A.c, -(f % A.n) * A.w, 0); return { c: c, ax: A.ax, ay: A.ay }; };
   C.griffinNow = function () { return S && S.griffin && !S.griffin.dead ? S.griffin.who : null; };       // who is over the village, or on the statue
+  C.smudgeHead = function () { return smudgeHead(); };
   C.griffinHome = function () { if (S && S.griffin && !S.griffin.dead) kill(S.griffin); };
   var ART = null;
   function paint() {
@@ -871,11 +872,13 @@
     });
   }
 
+  function smudgeHead() { var r = S && S.smudge; return r && r.base ? { x: r.base.x - 26 + (r.f === 3 ? 2 : 0), y: r.base.y - (r.f < 2 ? 22 : 34) } : null; }      // v52.1: where a hat goes (js/christmas.js)
   function buildDragon() {
     var R = POS.roof, base = at(R.gx, R.gy, R.z);
     var r = Rec('baby-dragon', 'Smudge, a baby moss dragon', { st: 'sleep', t: 0, nap: rnd(6000, 12000) });
     r.im = clickable(r, own(r, img('dragon', 0, base.x, base.y, GW.depth(36.5, 20.5) + 12)), 4);
     r.ring = own(r, img('ring', 0, 0, 0, GW.depth(36.5, 20.5) + 13).setAlpha(0)); r.zz = own(r, img('z', 0, 0, 0, GW.depth(36.5, 20.5) + 13).setAlpha(0));
+    S.smudge = r;
     r.gl = own(r, glow('cr-glow', 60)); r.gl.setPosition(base.x - 4, base.y - 18);
     r.act = function () { return { sleep: S.nightK > 0.6 ? 'Snoring by the warm chimney, tummy glowing' : 'Napping on the cottage roof', wake: 'Waking up, blinking at the sky', stretch: 'Stretching its little wings with a yawn', puff: 'Puffing a perfect smoke ring' }[r.st] || 'Napping on the cottage roof'; };
     r.bounds = function () { return boxOf(r.im); };
@@ -885,7 +888,7 @@
       r.t += dt; var f = 2;
       if (r.st === 'sleep') { f = Math.floor(r.t / 1100) % 2; if (r.t > r.nap) { r.st = 'wake'; r.t = 0; } }
       else { var s = seq[r.st]; f = r.st === 'stretch' ? 3 : r.st === 'puff' ? 4 : 2; if (r.t > s[1]) { if (r.st === 'wake2') { r.ringT = 0; } r.st = s[0]; r.t = 0; if (r.st === 'sleep') r.nap = S.nightK > 0.6 ? rnd(26000, 40000) : rnd(14000, 24000); } }
-      frame(r.im, 'dragon', f);
+      frame(r.im, 'dragon', f); r.f = f; r.base = base;
       if (r.ringT != null) {
         r.ringT += dt; var u = r.ringT / 2400;
         r.ring.setPosition(base.x - 34 - u * 10, base.y - 26 - u * 46).setScale(2 + u * 2).setAlpha(u < 1 ? 0.95 * (1 - u) : 0);

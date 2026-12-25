@@ -81,6 +81,7 @@
 <script src="js/visitors.js"></script>
 <script src="js/chats.js"></script>
 <script src="js/guests.js"></script>
+<script src="js/christmas.js"></script>
 <script src="js/creatures.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/pirate-crew.js"></script>
@@ -697,6 +698,8 @@ class Village extends Phaser.Scene {
       });
     } catch (e) { console.warn('harbor', e); }
 
+    // v52.1: Christmas, in winter, from 1 December to 6 January (js/christmas.js)
+    if (GW.Christmas) try { GW.Christmas.install(this, { getTime: () => this.timeOfDay, world: world, lamps: GW.World.DEFAULT_LAYOUT.lamps, onInfo: (h) => showInfo(h, 8000) }); } catch (e) { console.warn('christmas', e); }
     // v52: visitors from far away (js/guests.js): people you have met, on a day out
     if (GW.Guests) try {
       GW.Guests.install(this, { getTime: () => this.timeOfDay, onEgg: (id) => this.collectEgg(id),
@@ -945,6 +948,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (GW.Weather) { try { GW.Weather.update(time, delta); } catch (e) {} }
     if (GW.Harbor) { try { GW.Harbor.update(time, delta); } catch (e) {} }
     if (GW.Visitors) { try { GW.Visitors.update(time, delta); } catch (e) {} }
+    if (GW.Christmas) { try { GW.Christmas.update(time, delta); } catch (e) {} }   // v52.1
     if (GW.Guests) { try { GW.Guests.update(time, delta); } catch (e) {} }   // v52
     if (GW.Creatures) { try { GW.Creatures.update(time, delta); } catch (e) {} }
     GW.Activities.update(time, delta);
