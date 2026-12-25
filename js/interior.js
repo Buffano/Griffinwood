@@ -979,6 +979,7 @@
         this.doorOpen = A(this.add.image(0, 0, T0 + 'door').setOrigin(0, 0).setDepth(2).setAlpha(0)); this.doorT = 0;
         this.boxes = null; this.extraFlames = null; this.owls = null; this.quiet = 0; this.lastT = null;   // v10: nothing carries over from the previous room (same scene object)
         if (def.build) safe(function () { def.build(sc, art); });
+        safe(function () { var X = GW.RoomExtras && GW.RoomExtras[def.key]; if (X) X(sc, art); });      // v53: something of somebody else's that is in here for now (js/smudge.js)
         safe(function () { sc.liftFurniture(art, ov); });    // v33.1
         if (!this.textures.exists(T0 + 'shade')) { var sh = mk(RW, RH); sh.g.drawImage(art.bg.c, 0, 0); sh.g.globalCompositeOperation = 'source-in'; sh.g.fillStyle = '#1b1438'; sh.g.fillRect(0, 0, RW, RH); crisp(sc, T0 + 'shade', sh.c); }
         this.roomShade = A(this.add.image(0, 0, T0 + 'shade').setOrigin(0, 0).setDepth(5001).setAlpha(0));

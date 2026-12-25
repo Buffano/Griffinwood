@@ -350,6 +350,16 @@
     'the-rota': { t: 'Everybody Gets a Turn', r: ['Five hooks, and only one tile.', 'Under him, in the beans, in the pie, under a cushion.'] },
     'small-chair': { t: 'Kept for You', r: ['Twelve clues, five tiles, and one small chair.', 'Sit down. It is a good story.'] },
     'flypast': { t: 'Wing to Wing', r: ['Once they know you, watch the sky over Griffinwood at sunset.', 'Every third evening, or straight after the story.'] },
+    'smudge-down': { t: 'A Roof With Nobody On It', r: ['It has gone quiet on the blue cottage roof.', 'Somebody up there has finished being asleep.'] },
+    'moss-packed': { t: 'I Can Hardly Leave You Behind', r: ['A trowel, some spectacles, and a very large scarf.', 'She has been meaning to look for them since spring.'] },
+    'not-a-shawl': { t: 'It Was Never a Shawl', r: ['Mother Moss breathes in. And in. And in.', 'Hold on to something. The something can be her.'] },
+    'leaning-hill': { t: 'The Hill Leaned Back', r: ['The hills of Embermarch are warm.', 'Keep one company for a while.'] },
+    'hill-turns-over': { t: 'Just Getting Comfortable', r: ['Wait by a hill in Embermarch.', 'Now and then, one of them wants the other side of the pillow.'] },
+    'a-comb-over': { t: 'A Comb-Over', r: ['A comb as long as a cart needs somebody on the other end.', 'Have a go. Then have another.'] },
+    'his-own-size': { t: 'Somebody His Own Size', r: ['Smudge is too shy to say hello first.', 'Three small dragons are out in the long grass. Go and make friends.'] },
+    'tea-thimble': { t: 'The Best Sip of Tea', r: ['A house made of one dropped scale.', 'Mind your knees, and say yes to tea.'] },
+    'just-in-case': { t: 'Just in Case', r: ['Every morning they make one pancake, for somebody who might wake up.', 'It takes everybody to flip it. Perhaps three goes.'] },
+    'under-the-wing': { t: 'Here. Here. Here.', r: ['When four small dragons are friends, they will show you where they sleep.', 'Lie down in the middle.'] },
     'new-griffin': { t: 'A Way of Looking Noble', r: ['It is not always Thane any more.', 'Say hello to whoever is on the statue.'] },
     'full-nests': { t: 'Only Waiting', r: ['The empty nests are not empty now.', 'Go back to the island where it began.'] },
     'mill-lane-tidied': { t: 'Yours, D. Loam, Foreman', r: ['Light the old town, and a rockfall is tidied.', 'Read the smaller note under the sign.'] },
@@ -695,6 +705,16 @@
     { id: 'small-chair', room: 'aerie-hall', label: 'The chair that was kept for you.' },
     { id: 'flypast', room: 'aerie', label: 'Five griffins at sunset.' },
     { id: 'new-griffin', room: 'aerie', label: 'Somebody new on the statue.' },
+    { id: 'smudge-down', room: 'smudge', label: 'He came down off the roof.' },
+    { id: 'moss-packed', room: 'smudge', label: 'Everything in the bag.' },
+    { id: 'not-a-shawl', room: 'embermarch', label: 'It was never a shawl.' },
+    { id: 'leaning-hill', room: 'embermarch', label: 'A hill that leaned back.' },
+    { id: 'hill-turns-over', room: 'embermarch', label: 'A hill, turning over.' },
+    { id: 'a-comb-over', room: 'embermarch', label: 'One long stroke.' },
+    { id: 'his-own-size', room: 'embermarch', label: 'Three smoke rings back.' },
+    { id: 'tea-thimble', room: 'march-scale', label: 'A thimble of tea.' },
+    { id: 'just-in-case', room: 'march-kitchen', label: 'A very good pancake.' },
+    { id: 'under-the-wing', room: 'march-hill', label: 'Under the wing.' },
     { id: 'full-nests', room: 'emberdown', label: 'Three warm eggs.' },
     { id: 'mill-lane-tidied', room: 'milllane', label: 'The foreman\'s apology to the rocks.' },
     { id: 'wheel-turns', room: 'milllane', label: 'The founders\' wheel, turning again.' },
@@ -752,12 +772,12 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North'], ['under', 'Underneath'], ['east', 'The Sunrise Isles']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North'], ['under', 'Underneath'], ['east', 'The Sunrise Isles'], ['march', 'Embermarch']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
     { id: 'moth-fairies', r: 'Common \u00b7 dusk & night', g: 'village', n: 'Moth-Fairies', l: 'Dusty-winged fairies that waltz around lamplight and gossip in tiny hums.', h: 'Look to the lamps after dusk and through the night.' },
-    { id: 'baby-dragon', r: 'Common', g: 'village', n: 'Rooftop Dragonling', l: 'A kettle-sized dragon who naps on warm roof tiles and is very proud of its smoke rings.', h: 'Look up at the rooftops; it naps there most of the day.' },
+    { id: 'baby-dragon', r: 'Common', g: 'village', n: 'Rooftop Dragonling', l: 'Smudge. A kettle-sized dragon who naps on warm roof tiles and is very proud of his smoke rings.', h: 'Look up at the rooftops; it naps there most of the day.' },
     { id: 'water-sprites', r: 'Common', g: 'lake', n: 'Water Sprites', l: 'Skipping-stone spirits that bounce across the waves and giggle in ripples.', h: 'Common on the open water beyond the walls.' },
     { id: 'island-turtle', r: 'Rare', g: 'lake', n: 'Island Turtle', l: 'An ancient turtle with a little tree-island on its shell. The birds there pay no rent.', h: 'Rare: it drifts past on the lake only a few times a day.' },
     { id: 'lake-serpent', r: 'Rare', g: 'lake', n: 'Shy Lake Serpent', l: 'Only its coils ever show; the rest of it is far too bashful for company.', h: 'Rare: watch the open water for coils and a big splash.' },
@@ -769,7 +789,7 @@
     { id: 'wandering-wizard', r: 'Visitor by boat', g: 'visitors', n: 'Wandering Wizard', l: 'A roaming spell-scholar with a lantern-staff, forever \u201cjust passing through\u201d the Wizard Hall.', h: 'Arrives by boat now and then and makes for the castle.' }
   ];
   CREATURES.splice(4, 0,
-    { id: 'mother-moss', r: 'Uncommon \u00b7 daytime', g: 'garden', n: 'Mother Moss', l: 'A grandmotherly moss-green dragon in a lilac shawl and tiny spectacles. She tends the gardens and grows delighted when greeted.', h: 'Uncommon: stroll the village gardens by day. She is easily made to grow with joy.' },
+    { id: 'mother-moss', r: 'Uncommon \u00b7 daytime', g: 'garden', n: 'Mother Moss', l: 'A moss-green dragon in a lilac shawl and tiny spectacles, and Smudge\u2019s mother. She stayed behind to mind the garden, and grows when she is delighted. She is easily delighted.', h: 'Uncommon: stroll the village gardens by day. She is easily made to grow with joy.' },
     { id: 'gargoyle-pebble', r: 'Common \u00b7 dusk to dawn', g: 'garden', n: 'Pebble the Gargoyle', l: 'Stone by day, a round-eyed sentry by night. He hops between castle ledges and waves at anyone who looks up.', h: 'Look up at the castle parapets, and again once dusk falls.' },
     { id: 'dewdrop-foal', r: 'Rare \u00b7 dawn only', g: 'garden', n: 'Dewdrop the Foal', l: 'A tiny shy unicorn foal with a dew-bead mane. She trots off at the first loud footstep.', h: 'Rare, and only at dawn: look among the flowerbeds, and tread softly.' },
     { id: 'moon-stag', r: 'Rare \u00b7 night only', g: 'garden', n: 'The Moon Stag', l: 'A pale stag whose antlers glow like lanterns. It keeps to the quiet lawns at the village edge, and never stays long.', h: 'Rare, and only at night: watch the dark lawns near the walls.' });
@@ -872,6 +892,9 @@
     { id: 'sun-finch', r: 'Uncommon \u00b7 The Aerie', g: 'east', n: 'Sun Finch', l: 'Small, gold, and only sings facing east. Knows four notes, and considers that plenty.', h: 'On the terrace at the Aerie, near the edge.' },
     { id: 'bean-snail', r: 'Rare \u00b7 The Aerie', g: 'east', n: 'Beanstalk Snail', l: 'Climbs all day, reaches the top, sees the finest view in the world, and forgets what it came up for. Comes down to think.', h: 'On the tallest beanpole in Brisk\u2019s garden.' },
     { id: 'pie-magpie', r: 'Uncommon \u00b7 The Aerie', g: 'east', n: 'Pie Magpie', l: 'Has never stolen a pie, and will tell you so before you ask. The pastry on its beak is a coincidence.', h: 'Loitering outside the kitchen at the Aerie.' },
+    { id: 'brass-cricket', r: 'Common \u00b7 Embermarch', g: 'march', n: 'Brass Cricket', l: 'Chirps exactly once a second. The Thimblings set every clock they have by it. Nobody has told it, in case it gets nervous.', h: 'In the grass by the path, in Embermarch. Listen.' },
+    { id: 'hay-vole', r: 'Uncommon \u00b7 Embermarch', g: 'march', n: 'Hay Vole', l: 'Takes its house wherever it goes. The house has a chimney and a doormat. Is always just moving in, and is always very pleased with the view.', h: 'Look for a very small house, going for a walk.' },
+    { id: 'kettle-lark', r: 'Rare \u00b7 Embermarch', g: 'march', n: 'Kettle Lark', l: 'Sings exactly like a kettle coming to the boil. Has made a great many people get up. Has never once been sorry.', h: 'Near the breakfast kitchen, whistling.' },
     { id: 'flour-vole', r: 'Common \u00b7 Underneath', g: 'under', n: 'Flour Vole', l: 'White from nose to tail, until it sneezes. Then it is brown, and mortified, and has to go and put itself back on.', h: 'By the sacks at the old mill.' },
     { id: 'sluice-snail', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Sluice Snail', l: 'Opens very small gates, very slowly. Has never once been thanked, and has never once minded.', h: 'Asleep in the leaves at the top of Mill Lane.' },
     { id: 'crumb-beetle', r: 'Common \u00b7 Underneath', g: 'under', n: 'Crumb Beetle', l: 'Marches up and down old tables in a thorough line, checking for crumbs. There have been none for three hundred years. You never know.', h: 'On the table in the feast kitchen.' },
@@ -1425,6 +1448,20 @@
   ICONS['full-nests'] = paint16(function (a) { a.blob(5, 7, 2, 3, 'c'); a.blob(8, 6, 2, 3, 'b'); a.blob(11, 7, 2, 3, 'R'); a.blob(8, 11, 7, 3, 'E'); a.line(2, 10, 13, 10, 'o'); a.px(5, 6, 'y'); a.px(11, 7, 'y'); });
   ICONS['sun-finch'] = paint16(function (a) { a.blob(7, 9, 4, 3, 'y'); a.blob(11, 6, 2, 2, 'y'); a.px(14, 6, 'o'); a.px(11, 5, 'k'); a.rect(1, 8, 3, 1, 'o'); a.rect(6, 13, 1, 2, 'o'); a.rect(9, 13, 1, 2, 'o'); a.px(14, 2, 'w'); });
   ICONS['bean-snail'] = paint16(function (a) { a.rect(3, 0, 2, 16, 'E'); a.blob(9, 8, 3, 3, 't'); a.blob(9, 8, 1, 1, 'c'); a.rect(5, 4, 2, 9, 'c'); a.px(5, 2, 'c'); a.px(7, 2, 'c'); a.blob(2, 5, 1, 1, 't'); a.blob(2, 12, 1, 1, 't'); });
+  // v53: Embermarch
+  ICONS['smudge-down'] = paint16(function (a) { a.blob(8, 10, 5, 4, 'G'); a.blob(5, 6, 3, 3, 'G'); a.px(4, 6, 'k'); a.px(3, 8, 'w'); a.rect(5, 13, 2, 2, 'G'); a.rect(10, 13, 2, 2, 'G'); a.line(12, 9, 15, 5, 'G'); });
+  ICONS['moss-packed'] = paint16(function (a) { a.rect(2, 7, 12, 8, 'p'); a.rect(2, 10, 12, 1, 'y'); a.line(6, 7, 6, 4, 'E'); a.line(10, 7, 10, 4, 'E'); a.rect(6, 4, 5, 1, 'E'); a.rect(12, 2, 2, 5, 'S'); });
+  ICONS['not-a-shawl'] = paint16(function (a) { a.line(1, 3, 7, 9, 'p'); a.line(1, 4, 6, 10, 'p'); a.line(2, 3, 8, 8, 'p'); a.line(15, 3, 9, 9, 'p'); a.line(15, 4, 10, 10, 'p'); a.line(14, 3, 8, 8, 'p'); a.blob(8, 10, 2, 3, 'G'); a.px(8, 7, 'y'); });
+  ICONS['leaning-hill'] = paint16(function (a) { a.blob(8, 13, 7, 6, 'y'); a.rect(0, 14, 16, 2, 'G'); a.px(5, 10, 'k'); a.px(6, 10, 'k'); a.px(10, 7, 'w'); a.px(12, 9, 'w'); });
+  ICONS['hill-turns-over'] = paint16(function (a) { a.blob(8, 11, 7, 4, 'y'); a.rect(0, 14, 16, 2, 'G'); a.line(3, 3, 12, 3, 'o'); a.px(11, 2, 'o'); a.px(11, 4, 'o'); a.px(10, 1, 'o'); a.px(10, 5, 'o'); });
+  ICONS['a-comb-over'] = paint16(function (a) { a.rect(1, 4, 14, 3, 'n'); for (var i = 2; i < 15; i += 2) a.rect(i, 7, 1, 6, 'E'); a.rect(1, 14, 14, 1, 'y'); });
+  ICONS['his-own-size'] = paint16(function (a) { a.blob(4, 5, 2, 2, 'G'); a.blob(11, 4, 2, 2, 'r'); a.blob(4, 12, 2, 2, 'y'); a.blob(12, 11, 2, 2, 'b'); a.px(8, 8, 'w'); a.px(7, 7, 'w'); a.px(9, 7, 'w'); a.px(7, 9, 'w'); a.px(9, 9, 'w'); });
+  ICONS['tea-thimble'] = paint16(function (a) { a.rect(5, 6, 7, 8, 'S'); a.rect(4, 5, 9, 2, 'w'); a.px(6, 9, 'k'); a.px(8, 9, 'k'); a.px(10, 9, 'k'); a.px(7, 11, 'k'); a.px(9, 11, 'k'); a.px(7, 2, 'w'); a.px(9, 1, 'w'); });
+  ICONS['just-in-case'] = paint16(function (a) { a.blob(8, 11, 7, 3, 'n'); a.blob(8, 9, 7, 3, 'o'); a.rect(6, 6, 4, 3, 'y'); a.px(12, 11, 'o'); });
+  ICONS['under-the-wing'] = paint16(function (a) { a.line(1, 13, 8, 2, 'o'); a.line(8, 2, 15, 13, 'o'); a.line(4, 13, 8, 3, 'n'); a.line(12, 13, 8, 3, 'n'); a.rect(1, 13, 14, 2, 'y'); a.px(7, 10, 'r'); a.px(9, 10, 'r'); a.rect(7, 11, 3, 1, 'r'); a.px(8, 12, 'r'); });
+  ICONS['brass-cricket'] = paint16(function (a) { a.blob(7, 9, 4, 2, 'y'); a.blob(11, 8, 2, 2, 'o'); a.px(12, 7, 'k'); a.line(5, 8, 2, 4, 'o'); a.line(2, 4, 1, 12, 'o'); a.line(12, 6, 15, 2, 'o'); });
+  ICONS['hay-vole'] = paint16(function (a) { a.line(3, 7, 8, 2, 'n'); a.line(8, 2, 13, 7, 'n'); a.rect(4, 7, 9, 5, 'y'); a.rect(7, 8, 3, 4, 'n'); a.blob(13, 12, 2, 2, 'E'); a.px(14, 11, 'k'); a.rect(5, 12, 2, 2, 'E'); a.rect(10, 12, 2, 2, 'E'); });
+  ICONS['kettle-lark'] = paint16(function (a) { a.blob(7, 9, 4, 3, 'n'); a.blob(10, 5, 2, 2, 'n'); a.px(11, 4, 'k'); a.rect(13, 5, 2, 1, 'o'); a.px(9, 2, 'n'); a.line(3, 9, 0, 7, 'E'); a.px(15, 2, 'w'); a.px(14, 1, 'w'); a.rect(6, 12, 1, 3, 'o'); });
   ICONS['pie-magpie'] = paint16(function (a) { a.blob(7, 8, 4, 3, 'k'); a.blob(7, 10, 3, 1, 'w'); a.blob(11, 5, 2, 2, 'k'); a.px(11, 4, 'w'); a.rect(14, 5, 2, 1, 'E'); a.px(14, 7, 'o'); a.line(4, 8, 0, 6, 'b'); a.rect(6, 12, 1, 3, 'E'); a.rect(9, 12, 1, 3, 'E'); });
   // v47
   ICONS['street-bunny'] = ICONS['dust-bunny'];
@@ -1711,7 +1748,7 @@
     '#gwj-shelf{pointer-events:auto;display:inline-flex;align-items:flex-end;gap:2px;padding:2px 3px 0;margin:-2px 4px -2px 0;border-bottom:3px solid #6e4828;vertical-align:middle;position:relative}',
     '#gwj-shelf:after{content:"";position:absolute;left:-2px;right:-2px;bottom:-6px;height:3px;background:#3a2414;border-radius:0 0 2px 2px}',
     '.gwj-spine{position:relative;width:15px;height:34px;padding:0;border:0;border-radius:2px 2px 0 0;background:var(--sc);cursor:pointer;box-shadow:inset -3px 0 0 rgba(0,0,0,.25),inset 2px 0 0 rgba(255,255,255,.15)}',
-    '@media (max-width:430px){.gwj-spine{width:13px}#gwj-shelf{gap:1.5px}}',
+    '@media (max-width:430px){.gwj-spine{width:12px}#gwj-shelf{gap:1px}}',
     '.gwj-spine:nth-child(2n){height:31px} .gwj-spine:nth-child(3n){height:36px}',
     '.gwj-spine i{position:absolute;left:2px;right:3px;top:6px;height:2px;background:var(--sb);box-shadow:0 14px 0 var(--sb)}',
     '.gwj-spine:hover,.gwj-spine.gwj-cur{transform:translateY(-3px)} .gwj-spine:focus-visible{outline:2px solid #f7f1e3;outline-offset:1px}',
@@ -1756,6 +1793,7 @@
     { id: 'north', t: 'The Road North', sub: 'From Mossback Rise to the top<br>of the mountain', col: '#4a5466', band: '#e0bc54' },
     { id: 'under', t: 'Underneath', sub: 'The tunnels under Griffinwood,<br>and who dug them', col: '#6a4a2e', band: '#e0b85a' },
     { id: 'east', t: 'The Sunrise Isles', sub: 'East, over the sea, to wherever<br>the griffin goes home', col: '#b8506a', band: '#ffd884' },
+    { id: 'march', t: 'Embermarch', sub: 'Far away over the sea,<br>on the back of a friend', col: '#c8882a', band: '#fff0b4' },
     { id: 'beasts', t: 'The Bestiary', sub: '', col: '#7a4a2a', band: '#e6d6b4' }
   ];
   var BBYID = {}; BOOKS.forEach(function (b) { BBYID[b.id] = b; });
@@ -1771,12 +1809,13 @@
     if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
     if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
     if (pre(r, ['mossback', 'north', 'bellmeadow', 'bell', 'corkscrew', 'cork', 'gatehall', 'hold', 'deeps', 'star'])) return 'north';
+    if (pre(r, ['embermarch', 'march', 'smudge'])) return 'march';
     if (pre(r, ['emberdown', 'ember', 'windsteps', 'wind', 'highsteps', 'high', 'aerie'])) return 'east';
     if (pre(r, ['crossways', 'under', 'glowcap', 'glow', 'oldstreets', 'old', 'founders', 'found', 'milllane'])) return 'under';
     return 'griffinwood';
   }
   function bookEggs(id) { var out = []; S.eggs.forEach(function (e, idx) { if (regionOf(e) === id) out.push(idx); }); return out; }
-  function rumourRegion(r) { return r.id.indexOf('velmarrow') === 0 ? 'velmarrow' : r.id.indexOf('under') === 0 ? 'under' : r.id.indexOf('east') === 0 ? 'east' : 'north'; }
+  function rumourRegion(r) { return r.id.indexOf('velmarrow') === 0 ? 'velmarrow' : r.id.indexOf('under') === 0 ? 'under' : r.id.indexOf('east') === 0 ? 'east' : r.id.indexOf('march') === 0 ? 'march' : 'north'; }
 
   function safe(fn) { try { return fn(); } catch (e) { if (window.console) console.warn('[GW.Journal]', e); return null; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -1851,11 +1890,12 @@
     if (id === 'north' && GW.StarMystery && GW.StarMystery.list) pages.push({ kind: 'star' });
     if (id === 'under' && GW.DigMystery && GW.DigMystery.list) pages.push({ kind: 'dig' });
     if (id === 'east' && GW.EastMystery) pages.push({ kind: 'east' });
+    if (id === 'march' && GW.March) pages.push({ kind: 'march' });
     if (id === 'griffinwood') { pages.push({ kind: 'library' }); pages.push({ kind: 'finale' }); if (keeper()) pages.push({ kind: 'keeper' }); }
     return pages;
   }
   // a map's own eggs count as "out and about" (room = the map's key), the rest are rooms
-  var OUTDOOR_ROOMS = { visiting: 1, rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, highsteps: 1, aerie: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
+  var OUTDOOR_ROOMS = { visiting: 1, rimeveil: 1, pirate: 1, cay: 1, north: 1, forest: 1, hill: 1, sunken: 1, road: 1, flats: 1, mesa: 1, canal: 1, oldq: 1, heights: 1, crown: 1, mossback: 1, bellmeadow: 1, corkscrew: 1, gatehall: 1, deeps: 1, star: 1, crossways: 1, glowcap: 1, oldstreets: 1, founders: 1, milllane: 1, emberdown: 1, windsteps: 1, highsteps: 1, aerie: 1, embermarch: 1, smudge: 1, sky: 1, village: 1, courtyard: 1, 'practice-grounds': 1, 'student-lake': 1 };
   function regionOutdoor(e) { return !!OUTDOOR_ROOMS[e.room]; }
   function pageOfEgg(idx) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].idx && p[i].idx.indexOf(idx) >= 0) return i; return 0; }
   function pageOfBeast(id) { var p = buildPages(); for (var i = 0; i < p.length; i++) if (p[i].ids && p[i].ids.indexOf(id) >= 0) return i; return 0; }
@@ -1900,6 +1940,7 @@
     }
     if (id === 'under') { try { L = GW.DigMystery.list(); c = L.filter(function (x) { return !x.found && x.open; })[0]; } catch (e) { c = null; } if (c) return { kind: 'clue', t: 'Who Dug the Tunnels?', h: c.h }; }
     if (id === 'east') { if (!(GW.East && GW.East.has('sailed'))) return { kind: 'clue', t: 'Something Gold', h: 'Something gold is lying on the east dock, and there is a small boat beside it.' }; try { L = GW.EastMystery.list(); c = L.filter(function (x) { return !x.found && x.open; })[0]; } catch (e) { c = null; } if (c) return { kind: 'clue', t: 'Why Only One?', h: c.h }; }
+    if (id === 'march' && GW.March) { var MS = GW.March.STORY.filter(function (q) { return !GW.March.has(q.k); })[0]; if (MS) return { kind: 'clue', t: 'The Story So Far', h: MS.k === 'awake' && !(GW.East && GW.East.has('door')) ? 'Smudge is asleep on his roof. They say that somewhere in the east there is a dragons\u2019 hoard. Perhaps opening it will make a noise.' : MS.h }; }
     var miss = bookEggs(id).filter(function (x) { return !S.found[S.eggs[x].id]; })[0];
     if (miss != null) { var d = DATA[S.eggs[miss].id] || {}, r = d.r || ['A secret no one has rhymed yet.', 'Keep your eyes open.']; return { kind: 'egg', idx: miss, h: r[0] + ' ' + (r[1] || '') }; }
     return { kind: 'done' };
@@ -2003,16 +2044,17 @@
     { id: 'east-wind', t: 'The Wind Has a Door', h: 'Heard in Highstring, on the Windsteps.', l: 'The kite-makers say that the wind lives in the mountain, and comes out every morning by its own front door. It has never once been late. So when it did not come at all, for a whole week, nobody was frightened. They were worried about it.' },
     { id: 'east-keeper', t: 'Must Like Clouds', h: 'Heard on the High Steps, all at once, from somebody who had been saving it up.', l: 'Forty years ago there was an advertisement in a small newspaper: WEATHER-KEEPER WANTED. MUST LIKE CLOUDS. Mizzle was the only one who answered. The people who placed it had already gone out when Mizzle arrived. They had left the kettle on, and a note to say they would not be long.' },
     { id: 'east-feather', t: 'It Fell. It Is a Thing Feathers Do', h: 'Heard at the Aerie, from four griffins at once.', l: 'The day before you found a gold feather on the east dock, Old Thane was seen pulling one out, looking at it, and practising dropping it. He dropped it nine times. Asked about it afterwards, he said that he had a cold.' },
+    { id: 'march-hills', t: 'Just for a Minute', h: 'Heard in the golden grasslands of Embermarch.', l: 'There were a great many dragons once, walking to the red mountains. Three of them said they would just lie down for a minute, and the others should go on ahead. The Thimblings put a blanket over them. Then it was spring, and the blanket grew.' },
   ];
   var RUMOUR_KEY = 'griffinwood-rumours-v1';
   function rumoursHeard() { try { return JSON.parse(localStorage.getItem(RUMOUR_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function rumoursHTML() {
     var heard = rumoursHeard(), RR = RUMOURS.filter(function (r) { return rumourRegion(r) === S.bookId || !BBYID[S.bookId] || S.bookId === 'griffinwood'; }), n = RR.filter(function (r) { return heard[r.id]; }).length;
-    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">' + (S.bookId === 'north' ? 'Of the mountain, the hold,<br>and a star that fell' : S.bookId === 'east' ? 'Of the sea to the east,<br>and who flew over it' : S.bookId === 'under' ? 'Of the warm dark under the village,<br>and what moles say in it' : 'Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp') + '</p>' +
+    return '<h2 class="gwj-h">Rumours</h2><div class="gwj-rule"></div><p class="gwj-sub">' + (S.bookId === 'north' ? 'Of the mountain, the hold,<br>and a star that fell' : S.bookId === 'march' ? 'Of a country made mostly of grass,<br>and what is underneath it' : S.bookId === 'east' ? 'Of the sea to the east,<br>and who flew over it' : S.bookId === 'under' ? 'Of the warm dark under the village,<br>and what moles say in it' : 'Of Velmarrow, a far-off city in the west,<br>ruled by a duchess who is always slightly damp') + '</p>' +
       RR.map(function (r) {
         return heard[r.id] ? '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon('star') + '</div><div><div class="gwj-title">' + esc(r.t) + '</div><p class="gwj-text">' + esc(r.l) + '</p></div></div>'
           : '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(r.h) + '</p></div></div>';
-      }).join('') + '<p class="gwj-note">' + n + ' of ' + RR.length + ' heard. More will surely follow' + (S.bookId === 'east' ? ', further out.' : S.bookId === 'under' ? ', further down.' : ', along the road.') + '</p>';
+      }).join('') + '<p class="gwj-note">' + n + ' of ' + RR.length + ' heard. More will surely follow' + (S.bookId === 'march' ? ', further on.' : S.bookId === 'east' ? ', further out.' : S.bookId === 'under' ? ', further down.' : ', along the road.') + '</p>';
   }
   // v32: the Velmarrow Mystery. Twelve clue slots (js/velmarrow-ui.js, GW.Mystery); found clues are written in, open ones show a hint,
   //   slots for districts not yet open show only a question mark.
@@ -2052,8 +2094,16 @@
         return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div><p class="gwj-text gwj-riddle">' + esc(c.h) + '</p></div></div>';
       }).join('') + ((GW.East && GW.East.has('end')) ? '<p class="gwj-note"><b>Solved.</b> It was his turn, and he liked it too much to say so. There were always more of them, and they were always watching.</p>' : '<p class="gwj-note">' + n + ' of ' + L.length + ' clues. Old Thane, when asked, looks at the sea.</p>');
   }
+  // v53: The Story So Far (js/march-ui.js, GW.March), and the two films again
+  function marchHTML() {
+    var M = GW.March, seen = false, L = M.STORY.map(function (c) {
+      if (M.has(c.k)) return '<div class="gwj-entry found"><div class="gwj-frame">' + svgIcon({ awake: 'smudge-down', packed: 'moss-packed', flown: 'not-a-shawl', friends: 'his-own-size' }[c.k] || 'under-the-wing') + '</div><div><div class="gwj-title">' + esc(c.t) + '</div><p class="gwj-text">' + esc(c.l) + '</p></div></div>';
+      var first = !seen; seen = true; return '<div class="gwj-entry missing"><div class="gwj-frame">?</div><div><div class="gwj-title">???</div>' + (first ? '<p class="gwj-text gwj-riddle">' + esc(c.h) + '</p>' : '') + '</div></div>';
+    }).join('');
+    return '<h2 class="gwj-h">The Story So Far</h2><div class="gwj-rule"></div><p class="gwj-sub">How Smudge woke up,<br>and where he went</p>' + L + (M.has('flown') ? '<p class="gwj-note"><button type="button" class="gwj-link" data-do="film-flight">Watch the flight again \u25b8</button></p>' : M.has('awake') ? '<p class="gwj-note"><button type="button" class="gwj-link" data-do="film-wake">Watch him wake up again \u25b8</button></p>' : '<p class="gwj-note">It has not started yet. It is nearly awake.</p>');
+  }
   function pageHTML(p, i, side) {
-    var inner = p.kind === 'rcover' ? rcoverHTML() : p.kind === 'library' ? libraryHTML() : p.kind === 'star' ? starHTML() : p.kind === 'dig' ? digHTML() : p.kind === 'east' ? eastHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
+    var inner = p.kind === 'rcover' ? rcoverHTML() : p.kind === 'library' ? libraryHTML() : p.kind === 'star' ? starHTML() : p.kind === 'dig' ? digHTML() : p.kind === 'march' ? marchHTML() : p.kind === 'east' ? eastHTML() : p.kind === 'mystery' ? mysteryHTML() : p.kind === 'rumours' ? rumoursHTML() : p.kind === 'intro' ? introHTML() : p.kind === 'finale' ? finaleHTML() : p.kind === 'bcover' ? bcoverHTML() : p.kind === 'keeper' ? keeperHTML() :
       p.kind === 'beasts' ? '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.ids.map(beastHTML).join('') :
       '<h2 class="gwj-h">' + esc(p.title) + '</h2><div class="gwj-rule"></div>' + p.idx.map(entryHTML).join('');
     return '<section class="gwj-page ' + side + (p.idx && p.idx.length > 4 ? ' gwj-dense' : '') + '"><div class="gwj-body">' + inner + '</div><div class="gwj-foot">— ' + (i + 1) + ' —</div></section>';
@@ -2148,6 +2198,7 @@
         else if (dd === 'cancel') { S.confirm = null; sfx('click'); render(0); }
         else if (dd === 'reset-eggs') doReset('eggs');
         else if (dd === 'reset-beasts') doReset('beasts');
+        else if (dd === 'film-flight' || dd === 'film-wake') { api.close(); safe(function () { GW.Cutscene.play(dd === 'film-wake' ? GW.Cutscene.WAKE : GW.Cutscene.FLIGHT, {}); }); }
         else if (dd === 'festival') { api.close(); if (GW.Festival && GW.Festival.start) safe(function () { GW.Festival.start(); }); }
       }
       else if (t.hasAttribute('data-book')) gotoBook(t.getAttribute('data-book'));
@@ -2223,7 +2274,7 @@
         readFound();
         if (book) setBook(book);
         if (typeof page === 'number') { if (!book) setBook('griffinwood'); S.page = page; }
-        else if (typeof page === 'string') { if (!book) setBook(page === 'bcover' || page === 'beasts' ? 'beasts' : page === 'mystery' ? 'velmarrow' : page === 'star' ? 'north' : page === 'dig' ? 'under' : page === 'east' ? 'east' : 'griffinwood'); S.page = pageOfKind(page); }
+        else if (typeof page === 'string') { if (!book) setBook(page === 'bcover' || page === 'beasts' ? 'beasts' : page === 'mystery' ? 'velmarrow' : page === 'star' ? 'north' : page === 'dig' ? 'under' : page === 'march' ? 'march' : page === 'east' ? 'east' : 'griffinwood'); S.page = pageOfKind(page); }
         else {
           var nw = S.eggs.map(function (e, i) { return S.found[e.id] && !S.seen[e.id] ? i : -1; }).filter(function (i) { return i >= 0; });
           var nb = CREATURES.filter(function (c) { return S.sighted[c.id] && !S.seen[c.id]; });

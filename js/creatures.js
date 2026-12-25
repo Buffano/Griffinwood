@@ -217,8 +217,11 @@
   }
   // baby dragon: chubby moss-green, peach belly and back nubs, lilac wings, cream horns. faces left.
   // 0/1 sleep breathing, 2 awake, 3 stretch (wings up, yawn), 4 puff (mouth open),
-  function drawDragon(b, f) {
-    var G = 0x6cc08a, GD = 0x3f8a5c, BEL = 0xf6d8a0, WING = 0xb79be0, HORN = 0xf4ecd0, NUB = 0xf0b870, br = f === 1 ? 1 : 0, sleep = f < 2;
+  // v53: 5 walk (legs changed over), 6 laughing (eyes shut, mouth open). pal: the other baby dragons (Embermarch)
+  var YOUNG = { smudge: {}, cinder: { G: 0xe8785a, GD: 0xa8402e, BEL: 0xffe0a8, WING: 0xf4b84a, NUB: 0xffd070 }, tumble: { G: 0x6ab0e0, GD: 0x3a6ea8, BEL: 0xe8f4ff, WING: 0x9ae0d0, NUB: 0xd8f0ff }, pudding: { G: 0xf4dc90, GD: 0xb8904a, BEL: 0xfff6dc, WING: 0xf4a8b8, NUB: 0xd89a60 } };
+  function drawDragon(b, f, pal) {
+    pal = pal || {}; var laugh = f === 6, step = f === 5 ? 1 : 0; if (f > 4) f = 2;
+    var G = pal.G || 0x6cc08a, GD = pal.GD || 0x3f8a5c, BEL = pal.BEL || 0xf6d8a0, WING = pal.WING || 0xb79be0, HORN = 0xf4ecd0, NUB = pal.NUB || 0xf0b870, br = f === 1 ? 1 : 0, sleep = f < 2;
     b.part(); b.rect(13, 26, 21, 2, G); b.poly([[13, 24], [9, 26], [13, 28]], G); b.px(10, 26, NUB);              // tail wraps the front
     if (f === 3) {
       b.part(); b.poly([[24, 15], [17, 2], [22, 3], [26, 1], [29, 13]], WING); b.line(24, 14, 18, 3, 0x8a6ac0, true); b.line(25, 14, 24, 2, 0x8a6ac0, true);
@@ -239,9 +242,10 @@
       b.line(14, 19, 17, 16, HORN, true); b.line(12, 19, 13, 16, HORN, true);
     } else {
       b.part(); b.rect(11, 17, 6, 7, G); b.ell(14, 22, 3, 4, BEL);
-      b.part(); b.ell(8, 27, 2.6, 1.6, G); b.ell(14, 27, 2.6, 1.6, G);
+      b.part(); b.ell(8 + step * 2, 27, 2.6, 1.6, G); b.ell(14 - step * 2, 27, 2.6, 1.6, G); if (step) { b.part(); b.ell(27, 27.5, 3, 1.6, G); }
       b.part(); b.ell(10, 15, 6.5, 5, G); b.ell(5, 16.5, 3.5, 3, G); b.px(2, 16, GD);
-      if (f === 4) { b.rect(1, 18, 4, 1, DARK); b.line(8, 13, 9, 12, DARK, true); b.line(10, 12, 11, 13, DARK, true); }
+      if (laugh) { b.rect(2, 18, 4, 2, DARK); b.px(3, 19, PINK); b.line(7, 14, 8, 13, DARK, true); b.line(9, 13, 10, 14, DARK, true); }
+      else if (f === 4) { b.rect(1, 18, 4, 1, DARK); b.line(8, 13, 9, 12, DARK, true); b.line(10, 12, 11, 13, DARK, true); }
       else { b.rect(8, 13, 2, 2, DARK); b.px(8, 13, WHITE); }
       b.px(11, 17, PINK); b.line(13, 11, 16, 8, HORN, true); b.line(11, 11, 12, 8, HORN, true);
     }
@@ -591,7 +595,13 @@
   var GONE = {};
   C.griffin = function (id, pose, f) { var k = id + pose; if (!GONE[k]) GONE[k] = gSheet(id, pose === 'fly'); var A = GONE[k], c = canvas(A.w, A.h); c.getContext('2d').drawImage(A.c, -(f % A.n) * A.w, 0); return { c: c, ax: A.ax, ay: A.ay }; };
   C.griffinNow = function () { return S && S.griffin && !S.griffin.dead ? S.griffin.who : null; };       // who is over the village, or on the statue
-  C.smudgeHead = function () { return smudgeHead(); };
+  C.smudgeHead = function () { return (GW.SmudgeDay && GW.SmudgeDay.offRoof() ? GW.SmudgeDay.head() : smudgeHead()); };
+  // v53: single frames for the map of Embermarch, the rooms, the cutscenes and the village green: { c, ax, ay } at half size
+  var ONES = {};
+  function oneOf(k, make, f) { var A = ONES[k] || (ONES[k] = make()), id = k + (f % A.n); if (ONES[id]) return ONES[id]; var c = canvas(A.w, A.h); c.getContext('2d').drawImage(A.c, -(f % A.n) * A.w, 0); return (ONES[id] = { c: c, ax: A.ax, ay: A.ay }); }
+  C.dragonling = function (id, f) { return oneOf('d-' + id + '-', function () { return sheet(40, 30, 7, function (b, i) { drawDragon(b, i, YOUNG[id]); }, 20, 29); }, f); };
+  C.mossFrame = function (f) { return oneOf('moss-', function () { return paint().moss; }, f); };
+  C._sheet = sheet; C.mossHome = function () { if (S && S.moss && !S.moss.dead) { kill(S.moss); S.moss = null; } };
   C.griffinHome = function () { if (S && S.griffin && !S.griffin.dead) kill(S.griffin); };
   var ART = null;
   function paint() {
@@ -599,7 +609,7 @@
     ART = {
       ring: sheet(12, 8, 1, drawRing, 6, 4, true), z: sheet(6, 6, 1, drawZ, 3, 3),
       imp: sheet(18, 22, 10, drawImp, 9, 21), moth: sheet(7, 6, 3, drawMoth, 3.5, 3, true),
-      dragon: sheet(40, 30, 5, drawDragon, 20, 29), drop: sheet(10, 13, 3, drawDrop, 5, 12),
+      dragon: sheet(40, 30, 7, function (b, f) { drawDragon(b, f); }, 20, 29), drop: sheet(10, 13, 3, drawDrop, 5, 12),
       turtle: sheet(92, 50, 3, drawTurtle, 47, 50), head: sheet(16, 26, 5, drawHead, 8, 26), coil: sheet(22, 11, 4, drawCoil, 11, 11),
       splash: sheet(16, 12, 3, drawSplash, 8, 11, true), owlFly: sheet(26, 18, 3, drawOwlFly, 13, 9), owlPerch: sheet(14, 18, 2, drawOwlPerch, 7, 17),
       owlFlyW: sheet(26, 18, 3, makeOwlFly(OWLPAL.snowy), 13, 9), owlPerchW: sheet(14, 18, 2, makeOwlPerch(OWLPAL.snowy), 7, 17),
@@ -882,10 +892,14 @@
     r.gl = own(r, glow('cr-glow', 60)); r.gl.setPosition(base.x - 4, base.y - 18);
     r.act = function () { return { sleep: S.nightK > 0.6 ? 'Snoring by the warm chimney, tummy glowing' : 'Napping on the cottage roof', wake: 'Waking up, blinking at the sky', stretch: 'Stretching its little wings with a yawn', puff: 'Puffing a perfect smoke ring' }[r.st] || 'Napping on the cottage roof'; };
     r.bounds = function () { return boxOf(r.im); };
-    r.onClick = function () { if (r.st === 'sleep') { r.st = 'wake'; r.t = 0; } };
+    r.onClick = function () { if (GW.SmudgeDay && GW.SmudgeDay.ready()) { GW.SmudgeDay.wake(); return; } if (r.st === 'sleep') { r.st = 'wake'; r.t = 0; } };
+    r.bang = own(r, S.scene.add.text(base.x - 26, base.y - 40, '!', { fontFamily: 'Georgia, serif', fontSize: '20px', color: '#8a2030', backgroundColor: '#f3e6c4', padding: { x: 7, y: 1 } }).setOrigin(0.5, 1).setDepth(D_BUBBLE).setVisible(false));   // v53
     var seq = { wake: ['stretch', 1600], stretch: ['wake2', 1500], wake2: ['puff', 700], puff: ['after', 1300], after: ['sleep', 1400] };
     r.update = function (dt) {
-      r.t += dt; var f = 2;
+      r.t += dt; var f = 2, off = !!(GW.SmudgeDay && GW.SmudgeDay.offRoof()), up = !off && !!(GW.SmudgeDay && GW.SmudgeDay.ready());      // v53: wide awake, or down in the village
+      if (off !== r.off) { r.off = off; [r.im, r.gl, r.zz, r.ring].forEach(function (q) { q.setVisible(!off); }); }
+      r.bang.setVisible(up).setY(base.y - 40 - Math.abs(Math.sin(S.time * 0.004)) * 7); if (off) return;
+      if (up) { frame(r.im, 'dragon', Math.floor(S.time / 700) % 7 === 3 ? 6 : 2); r.f = 2; r.base = base; r.st = 'wake2'; r.t = 0; r.zz.setAlpha(0); r.ring.setAlpha(0); return; }
       if (r.st === 'sleep') { f = Math.floor(r.t / 1100) % 2; if (r.t > r.nap) { r.st = 'wake'; r.t = 0; } }
       else { var s = seq[r.st]; f = r.st === 'stretch' ? 3 : r.st === 'puff' ? 4 : 2; if (r.t > s[1]) { if (r.st === 'wake2') { r.ringT = 0; } r.st = s[0]; r.t = 0; if (r.st === 'sleep') r.nap = S.nightK > 0.6 ? rnd(26000, 40000) : rnd(14000, 24000); } }
       frame(r.im, 'dragon', f); r.f = f; r.base = base;
@@ -1259,7 +1273,7 @@
 
   // ---- Mother Moss
   function startMoss() {
-    if (S.moss && !S.moss.dead) return false;
+    if (S.moss && !S.moss.dead || (GW.SmudgeDay && GW.SmudgeDay.hasMoss())) return false;
     var stands = gardenStands(); if (!stands.length) return false;
     var entries = [{ gx: 2, gy: 16 }, { gx: 20, gy: 2 }, { gx: 37, gy: 14 }].filter(function (e) { return cellFree(e.gx, e.gy); });
     var home = pick(entries.length ? entries : [pick(stands)]), first = pick(stands), path = bfs(home, first), popIn = !path.length;

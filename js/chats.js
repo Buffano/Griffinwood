@@ -14,6 +14,7 @@
   function ls(k) { return safe(function () { return root.localStorage.getItem(k); }, null); }
   // ---- what you have done
   var DID = {
+    smudge: function () { return GW.March && GW.March.has('awake'); }, flown: function () { return GW.March && GW.March.has('flown'); }, smudgefriends: function () { return GW.March && GW.March.has('friends'); },      // v53
     any: function () { return true; },
     xmas: function () { return safe(function () { return GW.Christmas.on(); }, false); },      // v52.1
     velm: function () { return safe(function () { return GW.Mystery.count() > 0; }, false); },
@@ -72,7 +73,10 @@
     { id: 'griffin-bun', did: 'end', who: ['baker', null], L: ['One of the griffins breathed in.', 'They do that.', 'Outside my window. For ten minutes.', 'What did you do?', 'Made cinnamon. Obviously.'] },
     { id: 'griffin-biscuit', did: 'end', who: ['child', null], L: ['Do griffins like biscuits?', 'I expect so. What sort?', 'I gave one a round one.', 'Did it say thank you?', 'It gave me half back.'] },
     { id: 'griffin-tower', did: 'end', who: ['knight', null], L: ['There is a small griffin in the tower.', 'Is that allowed?', 'He has a suitcase.', 'Then he must be allowed.', 'He saluted me. With the wrong foot.'] },
-    { id: 'eggs-emberdown', did: 'end', who: [null, null], L: ['There are eggs in the old nests again.', 'Out on Emberdown? Really?', 'Real ones. Speckled.', 'Who is minding them?', 'Everybody, by the sound of it.'] }
+    { id: 'eggs-emberdown', did: 'end', who: [null, null], L: ['There are eggs in the old nests again.', 'Out on Emberdown? Really?', 'Real ones. Speckled.', 'Who is minding them?', 'Everybody, by the sound of it.'] },
+    { id: 'smudge-down', did: 'smudge', who: [null, null], L: ['Smudge is on the ground!', 'What, all of him?', 'He walked past the bakery. He looked in.', 'Did he like it?', 'He has gone round to look in again.'] },
+    { id: 'moss-flew', did: 'flown', who: [null, null], L: ['I always said that shawl was a funny shape.', 'You never said that.', 'I thought it, very loudly.', 'She went over my chimney. She said excuse me.'] },
+    { id: 'smudge-friends', did: 'smudgefriends', who: [null, null], L: ['Smudge has made friends.', 'Small ones?', 'Dragon ones. Three of them. Far away.', 'He has been doing smoke rings all morning, in threes.', 'I wondered what that was for.'] }
   ];
 
   function heard() { var h = MEM; try { h = JSON.parse(root.localStorage.getItem(KEY) || 'null') || MEM; } catch (e) { /* private mode */ } return h; }
