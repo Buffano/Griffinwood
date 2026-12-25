@@ -14,6 +14,7 @@
   function ls(k) { return safe(function () { return root.localStorage.getItem(k); }, null); }
   // ---- what you have done
   var DID = {
+    flame: function () { return GW.March && GW.March.has('flame') && GW.March.has('flown'); }, pzmask: function () { return GW.March && GW.March.has('pz-mask'); }, pzduck: function () { return GW.March && GW.March.has('pz-duck'); },      // v54
     smudge: function () { return GW.March && GW.March.has('awake'); }, flown: function () { return GW.March && GW.March.has('flown'); }, smudgefriends: function () { return GW.March && GW.March.has('friends'); },      // v53
     any: function () { return true; },
     xmas: function () { return safe(function () { return GW.Christmas.on(); }, false); },      // v52.1
@@ -76,7 +77,10 @@
     { id: 'eggs-emberdown', did: 'end', who: [null, null], L: ['There are eggs in the old nests again.', 'Out on Emberdown? Really?', 'Real ones. Speckled.', 'Who is minding them?', 'Everybody, by the sound of it.'] },
     { id: 'smudge-down', did: 'smudge', who: [null, null], L: ['Smudge is on the ground!', 'What, all of him?', 'He walked past the bakery. He looked in.', 'Did he like it?', 'He has gone round to look in again.'] },
     { id: 'moss-flew', did: 'flown', who: [null, null], L: ['I always said that shawl was a funny shape.', 'You never said that.', 'I thought it, very loudly.', 'She went over my chimney. She said excuse me.'] },
-    { id: 'smudge-friends', did: 'smudgefriends', who: [null, null], L: ['Smudge has made friends.', 'Small ones?', 'Dragon ones. Three of them. Far away.', 'He has been doing smoke rings all morning, in threes.', 'I wondered what that was for.'] }
+    { id: 'smudge-friends', did: 'smudgefriends', who: [null, null], L: ['Smudge has made friends.', 'Small ones?', 'Dragon ones. Three of them. Far away.', 'He has been doing smoke rings all morning, in threes.', 'I wondered what that was for.'] },
+    { id: 'lamp-smudge', did: 'flame', who: [null, null], L: ['The lamp by the blue cottage was lit when I got there.', 'Piet?', 'Smaller than Piet.', 'Greener?', 'Quite a lot greener.'] },
+    { id: 'mask-statue', did: 'pzmask', who: [null, null], L: ['Somebody has put a mask on the griffin statue.', 'Which way round?', 'The right way.', 'Then it can stay.'] },
+    { id: 'duck-fountain', did: 'pzduck', who: [null, null], L: ['There is a duck in the fountain.', 'There is always a duck in the fountain.', 'This one squeaks.', 'Have you been squeezing the ducks?'] }
   ];
 
   function heard() { var h = MEM; try { h = JSON.parse(root.localStorage.getItem(KEY) || 'null') || MEM; } catch (e) { /* private mode */ } return h; }

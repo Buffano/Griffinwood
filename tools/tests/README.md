@@ -28,6 +28,7 @@ They run against stand-ins for Phaser, so they check logic and art, not the real
 - `python3 play_guests.py` : v52, the six visitors (whole visits, eggs, doors, one drawing, one place) and the villagers' chats. Ends with `FAILED []`.
 - `python3 play_christmas.py` : v52.1, the Christmas layer goes up in winter in season and is tidied away. Ends with `FAILED []`.
 - `python3 play_embermarch.py` : v53, Smudge wakes, the three things, the flight, Embermarch and its rooms, home and back, egg reset, at phone size. Ends with `FAILED []`.
+- `python3 play_lanternfall.py` : v54, the High Pools, the sneeze, the night market, the prizes at home, egg reset, at phone size. Ends with `FAILED []`.
 - `python3 tidy_maps.py` : v52, maps put away and rebuilt: memory level, every picture the same as the first time. Ends with `FAILED []`.
 - `python3 vox_same.py` : v52, every voxel drawing, the new caster against the old (`vox_old.js`). Must say `different []`.
 - `python3 tap_well.py` : taps the well through the pointer handlers; saves the transition screen.

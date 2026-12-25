@@ -31,7 +31,7 @@
     name: 'Embermarch', OX: OX, COLS: COLS, ROWS: ROWS, ROAD: ROAD, prefix: 'mg', amb: 'north', snow: 0.5, rumour: 'march-hills',
     BOUNDS: { x: OX - 860, y: -460, w: 2000, h: 1420 },
     title: 'Embermarch', role: 'The golden grasslands', blurb: 'Grass as far as you can see, and wind going through it. The hills are breathing.',
-    start: { sky: [11.0, 14.4], sea: [11.0, 14.4], east: [11.0, 14.4], west: [11.0, 14.4] }, tints: { winter: 0xf0eef6, autumn: 0xffe0a8 },
+    start: { hills: [24.6, 9.6], sky: [11.0, 14.4], sea: [11.0, 14.4], east: [11.0, 14.4], west: [11.0, 14.4] }, tints: { winter: 0xf0eef6, autumn: 0xffe0a8 },
     lift: function () { return 0; }, ground: ground, build: build, tick: tick, list: list, ambient: ambient, season: function () { }, clear: function () { },
     onEnter: function () { try { GW.Creatures.mossHome(); } catch (e) { /* optional */ } set('awake'); set('flown'); }, onLeave: function () { }
   });
@@ -83,7 +83,16 @@
     K.zone('kitchen', tp.x, tp.y - 96, 180, 140, { label: 'Somebody\u2019s teapot', pri: 3, lines: ['A copper teapot, dragon size, lying where it was put down. The Thimblings have moved in. When the kettle\'s on, the whole house whistles.'] });
     var cp = K.iso(L.cake[0], L.cake[1]); K.put('cake', D.pancake(), L.cake[0], L.cake[1]); K.zone('cake', cp.x, cp.y - 34, 220, 80, { label: 'Breakfast, just in case', pri: 4, act: function (z) { K.zsay(z, K.cyc(['A pancake as big as a pond, with a pat of butter the size of a mattress. There is a ladder up the side, for the syrup.', 'A little flag in the butter says GOOD MORNING. It looks as if it has been said every day for a very long time.'], z)); } });
     var pp = K.iso(L.post[0], L.post[1]); K.put('post', D.post(), L.post[0], L.post[1]); K.zone('post', pp.x, pp.y - 70, 90, 90, { label: 'The lookout', pri: 3, act: function (z) { K.zsay(z, K.cyc(['You put your eye to the spyglass. Red mountains. Steam. And on the very highest terrace, something the size of a cathedral stretches, turns round three times, and lies down again.', 'A notice: "DRAGONS SEEN TODAY: 3. DRAGONS SEEN YESTERDAY: 3."'], z)); } });
-    var sp = K.iso(L.sign[0], L.sign[1]); K.put('sign', D.sign(), L.sign[0], L.sign[1]); K.zone('sign', sp.x, sp.y - 46, 110, 80, { label: 'A signpost', pri: 5, act: function (z) { K.zsay(z, 'THE RED MOUNTAINS. ROAD SHUT UNTIL THE KETTLES BOIL. Underneath, in smaller writing: "NOT LONG NOW."'); } });
+    var sp = K.iso(L.sign[0], L.sign[1]); K.put('sign', D.sign(), L.sign[0], L.sign[1]); K.zone('sign', sp.x, sp.y - 46, 110, 80, { label: 'The road to the red mountains', pri: 5, act: function (z) { if (has('road')) { K.zsay(z, 'Up you go, into the red. Four small dragons go with you, and one of them is carrying a seed.'); RT.hopTo('Embermarch', 'Lanternfall', 'Embermarch>Lanternfall', 'south'); return; } K.zsay(z, 'THE RED MOUNTAINS. ROAD SHUT UNTIL THE KETTLES BOIL. Underneath, in smaller writing: "NOT LONG NOW." There is a small kettle next to it, on the end of a pipe. It is not boiling.'); } });
+    // v54: the pipe that brings the hot water down, and forty years of what Nib combs out
+    var LA = GW.LanternArt; if (LA) {
+      S.pipeK = [K.tex('mg-pipe1', LA.pipe(true).c), K.tex('mg-pipe0', LA.pipe(false).c)]; S.pipe = K.putAt('pipe1', LA.pipe(true), sp.x - 190, sp.y + 42, K.depth(L.sign[0], L.sign[1]) + 30); S.kettle = K.putAt('kettle', LA.kettle(), sp.x - 110, sp.y + 46, K.depth(L.sign[0], L.sign[1]) + 32);
+      K.zone('pipe', sp.x - 160, sp.y + 24, 150, 70, { label: 'A pipe, with something in it', pri: 6, act: function (z) {
+        if (has('road')) { K.zsay(z, K.cyc(['A trickle comes out, and the little kettle goes "pheeep". Every time. It is very pleased with itself.', 'Cold water, all the way from the mountains. It is supposed to be hot.'], z)); return; }
+        if (!has('friends')) { K.zsay(z, 'A copper pipe, coming down from the mountains. Something is stuck in the end of it. It would take more than one of you. It would take about six, and some of them small enough to get behind.'); return; }
+        S.puN = (S.puN || 0) + 1; K.sfx('door'); if (S.puN < 3) { K.zsay(z, ['You pull. It is grass. It is a great DEAL of grass. Nib has gone very quiet. "Ah," says Nib. "I did wonder where all the combings went."', 'Everybody pulls. Another yard of it comes out, and another. "Forty years," says Nib. "I just popped it down the hole."'][S.puN - 1]); return; }
+        set('road'); K.egg('combed-grass'); K.zsay(z, 'It comes out all at once, like a very long yellow cat, and everybody sits down. There is a gurgle. There is a trickle. And the little kettle on the signpost gives one small, brave whistle. The road is open.');
+      } }); }
     // the great comb and its crew
     var bp = K.iso(L.comb[0], L.comb[1]); S.comb = K.put('comb', D.comb(), L.comb[0], L.comb[1], K.depth(L.comb[0], L.comb[1]) + 4); S.combAt = bp;
     K.zone('comb', bp.x, bp.y - 34, 150, 60, { label: 'A comb. A big one', pri: 5, act: function (z) { S.coN = (S.coN || 0) + 1; if (S.coN % 3 === 0) { K.egg('a-comb-over'); K.zsay(z, 'You take one end, Nib takes the other, and together you do one long stroke, right along the hill. Every blade of grass lies down, smooth and gold. Far underneath you, something purrs. "He LIKES you," says Nib. "He\'s never done that for me."'); } else K.zsay(z, ['A comb as long as a cart. It takes four of them to lift it, and they sing while they do it.', '"Want a go?" says Nib. "Everybody wants a go."'][(S.coN % 3) - 1]); } });
@@ -149,6 +158,7 @@
   }
 
   function tick(K, dt, time) {
+    if (K.S.pipe) K.S.pipe.setTexture(K.S.pipeK[has('road') ? 1 : 0]);
     var S = K.S, D = GW.DragonArt, cam = sc0(K), v = cam && cam.worldView, fr = has('friends');
     // the hills breathe, and now and then one of them turns over
     S.hills.forEach(function (o, j) {

@@ -4,7 +4,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _paths import HERE, REPO
 import mimetypes
 from playwright.sync_api import sync_playwright
-MAPS=['Flats','Mesa','Canal','OldQ','Heights','Crown','Sunken','Mossback','Bellmeadow','Corkscrew','GateHall','Deeps','Star','Crossways','Glowcap','OldStreets','Founders','MillLane','Emberdown','Windsteps','HighSteps','Aerie','Embermarch']
+MAPS=['Flats','Mesa','Canal','OldQ','Heights','Crown','Sunken','Mossback','Bellmeadow','Corkscrew','GateHall','Deeps','Star','Crossways','Glowcap','OldStreets','Founders','MillLane','Emberdown','Windsteps','HighSteps','Aerie','Embermarch', 'Lanternfall', 'HighPools']
 INIT="""(()=>{ window.__cvs=[]; const o=document.createElement; document.createElement=function(t){const e=o.apply(document,arguments); if(String(t).toLowerCase()==='canvas') __cvs.push(new WeakRef(e)); return e;};
  window.__live=()=>{ let px=0; __cvs.forEach(w=>{const c=w.deref(); if(c) px+=c.width*c.height;}); return Math.round(px/1e5)/10; }; })()"""
 FAILED=[]

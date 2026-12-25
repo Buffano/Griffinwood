@@ -19,12 +19,14 @@
   var MOSS = [23, 18.6], BAG = [24.4, 18.0], SPOTS = [[23.9, 16.6], [23.6, 14.4], [22.0, 12.4], [21.4, 11.6], [22.0, 12.4], [23.6, 14.4]], TROWEL = [14.3, 5.4];
   SD.MOSS = MOSS; SD.TROWEL = TROWEL;
   SD.ready = function () { return !!(GW.East && GW.East.has('door')) && !has('awake') && !!GW.Cutscene && !!GW.DragonArt; };
-  SD.away = function () { return !!safe(function () { return GW.Embermarch.active(); }); };
+  SD.away = function () { return !!safe(function () { return ['Embermarch', 'Lanternfall', 'HighPools'].some(function (k) { return GW[k] && GW[k].active(); }); }); };
   function t() { return safe(function () { return +S.o.getTime(); }) || 0; }
   SD.packing = function () { return has('awake') && !has('flown'); };
   SD.hasMoss = function () { return SD.packing() || SD.away(); };
   SD.pottering = function () { var q = t(); return has('flown') && q > 0.30 && q < 0.70; };      // after the first journey: down on the green by day, on the roof the rest of the time
-  SD.offRoof = function () { return SD.packing() || SD.away() || SD.pottering(); };
+  var LAMP = [36.3, 15.2];                                 // v54: by the lamp at the corner of the blue cottage
+  SD.LAMP = LAMP; SD.lighting = function () { var q = t(); return has('flame') && has('flown') && q >= 0.70 && q < 0.755; };
+  SD.offRoof = function () { return SD.packing() || SD.away() || SD.pottering() || SD.lighting(); };
   SD.head = function () { return S && S.sm && S.sm.visible !== false && S.here ? { x: S.sm.x + (S.flip ? 24 : -24), y: S.sm.y - 38 } : null; };
 
   // ------------------------------------------------------------------ the story
@@ -51,7 +53,9 @@
     var L = GW.March.THINGS.filter(function (k) { return !has(k); }), k = L[(S.mN = (S.mN == null ? -1 : S.mN) + 1) % L.length]; S.o.onInfo('<b>Mother Moss</b> &middot; Packing<br>' + MISS[k]);
   }
   var SAY = { pack: ['Smudge looks at everything as if it had been put there this morning, for him. He is particularly taken with the ground.', 'He leans on your leg. He is about as heavy as a full kettle, and as warm.', 'Smudge sneezes. A perfect smoke ring wobbles off across the green. He watches it go with enormous pride.'], home: ['Smudge is telling a flowerbed about Cinder, and Pudding, and Tumble. The flowerbed is a good listener.', 'He has found the exact middle of the green, and is lying in it.', 'Smudge puffs three smoke rings, one for each of them, and waits, in case it works.'] };
-  function smudge() { var L = SAY[SD.packing() ? 'pack' : 'home']; S.lap = 1500; S.o.onInfo('<b>Smudge</b> &middot; ' + (SD.packing() ? 'Wide awake' : 'Back from abroad') + '<br>' + L[(S.sN = (S.sN == null ? -1 : S.sN) + 1) % L.length]); }
+  function smudge() {
+    if (SD.lighting()) { safe(function () { root.__gwScene.collectEgg('lamp-lighter'); }); S.o.onInfo('<b>Smudge</b> &middot; Lamplighter\u2019s assistant<br>' + ['One small, neat flame, and the lamp by the blue cottage is lit. Piet the lamplighter used to do this one. He says he is happy to share. Smudge sits up very straight, in case anybody is painting him.', 'He checks it. He checks it again. It is still lit! He did that.'][(S.lN = (S.lN == null ? -1 : S.lN) + 1) % 2]); return; }
+    var L = SAY[SD.packing() ? 'pack' : 'home']; S.lap = 1500; S.o.onInfo('<b>Smudge</b> &middot; ' + (SD.packing() ? 'Wide awake' : 'Back from abroad') + '<br>' + L[(S.sN = (S.sN == null ? -1 : S.sN) + 1) % L.length]); }
   function trowel() {
     if (S.trN) { give('trowel', 'You put a small round pumpkin next to it, with a cushion of leaves on top. From somewhere behind the stall comes a gasp. The trowel tips over, all by itself. Nobody was ever sitting on it. Obviously.', 'The trowel'); return; }
     S.trN = 1; S.o.onInfo('<b>A trowel, standing up in the pumpkins</b><br>There\'s a paper flag on the handle: "THRONE. BACK SOON. N." Nettlewick would never give up a throne. Not unless there was a better one going.<br><i>Try again.</i>');
@@ -78,6 +82,7 @@
   function up() {
     var C = GW.Creatures, D = GW.DragonArt, i; S.all = []; S.here = true; for (i = 0; i < 10; i++) tex('sd-moss' + i, C.mossFrame(i)); for (i = 0; i < 7; i++) tex('sd-smudge' + i, C.dragonling('smudge', i));
     S.ms = img('sd-moss0', C.mossFrame(0), MOSS, moss); S.sm = img('sd-smudge2', C.dragonling('smudge', 2), SPOTS[0], smudge); S.bag = img('sd-bag', D.bag(), BAG, function () { if (has('flown')) ask('Back to Embermarch?', 'The bag is packed. It is always packed, these days.', 'Hold on tight', function () { SD.fly(false); }); else moss(); });
+    var fc = document.createElement('canvas'); fc.width = 14; fc.height = 9; var fg = fc.getContext('2d'); [['#f0803a', 0, 2, 13, 5], ['#ffc040', 3, 1, 9, 7], ['#fff6c0', 7, 3, 6, 3]].forEach(function (q) { fg.fillStyle = q[0]; fg.fillRect(q[1], q[2], q[3], q[4]); }); S.fl = S.sc.add.image(0, 0, tex('sd-flame', { c: fc })).setOrigin(1, 0.5).setScale(2).setVisible(false); S.all.push(S.fl);
     S.tr = img('sd-trowel', D.trowel(), TROWEL, trowel); S.gx = SPOTS[0][0]; S.gy = SPOTS[0][1]; S.leg = 0; S.wait = 2500; S.flip = false;
     safe(function () { var b = S.o.world.blocked, k = Math.round(MOSS[0]) + ',' + Math.round(MOSS[1]); if (!b.has(k)) { b.add(k); S.blk = k; } });
   }
@@ -87,7 +92,9 @@
   SD.update = function (time, dt) {
     if (!S || !GW.DragonArt || !GW.Creatures || !GW.Creatures.mossFrame) return; var want = has('awake'); if (want !== S.here) { if (want) up(); else down(); } if (!want) return;
     var pk = SD.packing(), pot = pk || SD.pottering(), aw = SD.away(); dt = Math.min(100, dt || 16);
-    S.ms.setVisible(pk && !aw).setTexture('sd-moss' + (Math.floor(time / 900) % 6 === 4 ? 1 : Math.floor(time / 2600) % 5 === 3 ? 8 + Math.floor(time / 500) % 2 : 0)); S.bag.setVisible(!aw); S.tr.setVisible(pk && !has('trowel')); S.sm.setVisible(pot && !aw); if (!pot) return;
+    S.ms.setVisible(pk && !aw).setTexture('sd-moss' + (Math.floor(time / 900) % 6 === 4 ? 1 : Math.floor(time / 2600) % 5 === 3 ? 8 + Math.floor(time / 500) % 2 : 0)); S.bag.setVisible(!aw); S.tr.setVisible(pk && !has('trowel')); var lt = !pk && !aw && SD.lighting(); S.sm.setVisible((pot || lt) && !aw); if (S.fl) S.fl.setVisible(false);
+    if (lt) { var lp = GW.iso(LAMP[0], LAMP[1]), k = time % 5200, puffs = k < 900; S.gx = SPOTS[0][0]; S.gy = SPOTS[0][1]; S.leg = 0; S.sm.setTexture('sd-smudge' + (puffs ? 4 : k < 2600 ? 6 : 2)).setFlipX(false).setPosition(Math.round(lp.x), Math.round(lp.y)).setDepth(GW.depth(LAMP[0], LAMP[1]) + 5); if (S.fl) S.fl.setVisible(puffs && k > 200).setPosition(lp.x - 36, lp.y - 24).setDepth(GW.depth(LAMP[0], LAMP[1]) + 6); return; }
+    if (!pot) return;
     var to = SPOTS[S.leg], dx = to[0] - S.gx, dy = to[1] - S.gy, d = Math.hypot(dx, dy), f = 2;
     if (S.lap > 0) { S.lap -= dt; f = 6; } else if (d > 0.03) { var st = Math.min(d, dt * 0.0011); S.gx += dx / d * st; S.gy += dy / d * st; if (Math.abs(dx - dy) > 0.01) S.flip = dx - dy > 0; f = Math.floor(time / 170) % 2 ? 5 : 2; }
     else { S.wait -= dt; var w = Math.floor(time / 1300) % 7; f = w === 3 ? 6 : w === 5 ? 4 : 2; if (S.wait <= 0) { S.wait = 2600 + (S.leg * 731) % 2400; S.leg = (S.leg + 1) % SPOTS.length; } }
