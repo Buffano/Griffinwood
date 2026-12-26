@@ -167,7 +167,7 @@
   var WAIT = { Road: 'Lacing up your boots&hellip;', Orchard: 'Up past the windmill&hellip;', Garden: 'Mind the moss&hellip;', Flats: 'Shaking the sand out&hellip;', Mesa: 'Mind the edge&hellip;', Canal: 'Putting up an umbrella&hellip;', OldQ: 'Asking for directions, twice&hellip;', Heights: 'Quite a lot of steps&hellip;', Crown: 'Wiping your feet&hellip;', Sunken: 'Holding your breath&hellip;',
     Mossback: 'Up through the pines&hellip;', Bellmeadow: 'Counting goats&hellip;', Corkscrew: 'Round, and round, and round&hellip;', GateHall: 'Somebody large is finding the key&hellip;', Deeps: 'Down, and warmer&hellip;', Star: 'Nearly at the top&hellip;',
     Crossways: 'The moles are nearly ready&hellip;', Glowcap: 'Letting your eyes get used to it&hellip;', OldStreets: 'Somebody is lighting the way&hellip;', Founders: 'Mind the step. It is an old one&hellip;', MillLane: 'The cart is nearly here&hellip;',
-    Emberdown: 'Following the feather&hellip;', Windsteps: 'Untangling the kite string&hellip;', HighSteps: 'Do not look down&hellip;', Aerie: 'Hold on to the feathers&hellip;', Embermarch: 'Mind the long grass&hellip;', Lanternfall: 'Up the steps&hellip;', HighPools: 'Up some more steps&hellip;' };
+    Emberdown: 'Following the feather&hellip;', Windsteps: 'Untangling the kite string&hellip;', HighSteps: 'Do not look down&hellip;', Aerie: 'Hold on to the feathers&hellip;', Embermarch: 'Mind the long grass&hellip;', Lanternfall: 'Up the steps&hellip;', HighPools: 'Up some more steps&hellip;', LongTable: 'Laying the table&hellip;', TallGarden: 'Watering the flowers&hellip;' };
   RT.sign = function (text) {
     safe('sign', function () { var w = document.getElementById('gw-wait'); if (!w) return; if (text) w.innerHTML = text; w.style.display = text ? 'block' : 'none'; });
   };
@@ -705,7 +705,7 @@
     }
     K.applySeason = applySeason;
     function camOf() { return S.scene && S.scene.cameras && S.scene.cameras.main; }
-    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools'];
+    var OTHER = ['Island', 'Rim', 'Pirate', 'Cay', 'North', 'Forest', 'Garden', 'Orchard', 'Road', 'Flats', 'Mesa', 'Canal', 'OldQ', 'Heights', 'Crown', 'Sunken', 'Mossback', 'Bellmeadow', 'Corkscrew', 'GateHall', 'Deeps', 'Star', 'Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools', 'LongTable', 'TallGarden'];
     function onOtherMap() { try { return OTHER.some(function (k) { if (k === cfg.name) return false; var M2 = GW[k]; return !!(M2 && M2.active && M2.active()); }); } catch (e) { return false; } }
     M.canEnter = function () { return !onOtherMap(); };
     function swapIn(o) {

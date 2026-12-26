@@ -33,7 +33,16 @@
     { k: 'flame', t: 'Smudge\u2019s First Flame', l: 'He tried a smoke ring. He tried a bubble. He tried a very small spark that said \u201cpip\u201d. Then somebody opened the pepper.', h: 'The boiler under the bathhouse needs a dragon to light it. Smudge has never managed a flame. Old Cumin, at the market, sells something that makes everybody sneeze.' },
     { k: 'mylantern', t: 'One of Them Is Yours', l: 'There are a great many lanterns in Lanternfall, and Wick can tell you who every one of them belongs to.', h: 'The lanterns are lit. Wick, the lantern maker, has kept a hook free.' }
   );
+  // v55: and home
+  M.KEPT = ['k-chair', 'k-row', 'k-book', 'k-toy'];
+  M.kept = function () { return M.KEPT.filter(M.has).length; };
+  M.STORY.push(
+    { k: 'bigmorrow', t: 'When We Fit', l: 'Rumble measured himself against a doorpost, and then against you, and said that he thought it was probably time. He only dropped you once, and only for a moment, and only on purpose.', h: 'The teenagers in Lanternfall say they are nearly big enough to go home. Ask Rumble about a lift.' },
+    { k: 'kept', t: 'They Kept Her Place', l: 'A chair, pulled in, with the cushion plumped. A row that nobody had weeded. A book, open at her page. A small wooden dragon, dusted every Sunday.', h: 'Mother Moss is hiding in a teacup. She thinks they have forgotten her. There are four things she is sure they will have given away.' },
+    { k: 'home', t: 'Will Be Back', l: 'She got out of the teacup, and she grew, and she grew. And somebody very large said \u201cMoss?\u201d', h: 'You have seen all four. Tell her.' },
+    { k: 'visited', t: 'Tuck', l: 'Breathe in. Think of a flowerbed. Tuck. It is not as easy as it looks when you are the size of a church. But they have been practicing.', h: 'Look about the green, most days, around the middle of the day. Somebody may have come to see the tulips.' }
+  );
   M.water = function (n) { return M.has('plug') && (n < 2 || (M.has('rocks') && (n < 3 || M.has('sponge')))); };      // is there water in the High Pools, pool 1, 2 or 3?
   M.PRIZES = ['pz-duck', 'pz-mask', 'pz-paper', 'pz-wind'];
-  M.step = function () { var s = M.STORY.filter(function (q) { return !M.has(q.k); })[0]; return s ? s.h : 'Beyond Lanternfall there is one very large footprint, with a pond in it.'; };
+  M.step = function () { var s = M.STORY.filter(function (q) { return !M.has(q.k); })[0]; return s ? s.h : 'And they all go home for supper. Which home depends on the day.'; };
 })();

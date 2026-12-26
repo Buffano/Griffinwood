@@ -150,10 +150,14 @@
 <script src="js/march-ui.js"></script>
 <script src="js/dragon-art.js"></script>
 <script src="js/lantern-art.js"></script>
+<script src="js/big-art.js"></script>
 <script src="js/embermarch.js"></script>
 <script src="js/highpools.js"></script>
 <script src="js/lanternfall.js"></script>
+<script src="js/longtable.js"></script>
+<script src="js/tallgarden.js"></script>
 <script src="js/market.js"></script>
+<script src="js/visits.js"></script>
 <script src="js/prizes.js"></script>
 <script src="js/cutscene.js"></script>
 <script src="js/smudge.js"></script>
@@ -195,6 +199,7 @@
 <script src="js/interior-aerie.js"></script>
 <script src="js/interior-march.js"></script>
 <script src="js/interior-lantern.js"></script>
+<script src="js/interior-big.js"></script>
 <script src="js/interior-found.js"></script>
 <script src="js/under-village.js"></script>
 <script src="js/interior-barracks.js"></script>
@@ -626,6 +631,22 @@ const EGGS = [
   {id:'lantern-tune', room:'lanternfall', label:'The lantern tune, all the way through.'},
   {id:'wind-up-win', room:'lanternfall', label:'First over the line, on two clockwork legs.'},
   {id:'lamp-lighter', room:'smudge', label:'Smudge, lighting a lamp at dusk, sitting up very straight.'},
+  {id:'a-lift-home', room:'longtable', label:'A ride home on Rumble, who only dropped you once, on purpose.'},
+  {id:'in-a-teacup', room:'longtable', label:'Mother Moss, in a teacup, being brave in very small amounts.'},
+  {id:'salt-please', room:'longtable', label:'The salt, moved a very long way, by you.'},
+  {id:'butter-slide', room:'longtable', label:'The far side of the butter, on your bottom.'},
+  {id:'across-the-milk', room:'longtable', label:'A voyage across some spilled milk, as far as the biscuit.'},
+  {id:'dew-upside-down', room:'tallgarden', label:'You, the wrong way up, with the sky at your feet.'},
+  {id:'rain-on-request', room:'tallgarden', label:'Rain, on exactly one flowerbed, for exactly one minute.'},
+  {id:'birds-in-him', room:'tallgarden', label:'A bench, halfway up a grandfather. "MOSS WAS HERE. ALSO BRACKEN."'},
+  {id:'bookworm', room:'big-book', label:'A bookworm, in a tie, at a good bit.'},
+  {id:'gentle-top', room:'big-toybox', label:'A tune you did not know you knew, and somebody very large humming it.'},
+  {id:'marks-on-the-wall', room:'big-mossroom', label:'How tall she was at six, and seven, and eight, and how tall they thought she would be.'},
+  {id:'dear-smudge', room:'big-letters', label:'A letter, read out loud, to a small green nose under the flap.'},
+  {id:'will-be-back', room:'longtable', label:'Somebody very large, saying her name.'},
+  {id:'back-again', room:'lantern-maker', label:'A lantern, very small and very green, and a label with two words crossed out.'},
+  {id:'a-visit', room:'smudge', label:'One dragon, the size of a church, being the size of a haystack, to look at some tulips.'},
+  {id:'the-other-woody', room:'big-toybox', label:'Two small wooden dragons on one cushion, exactly as pleased as each other.'},
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);
@@ -770,6 +791,7 @@ class Village extends Phaser.Scene {
 
     if (GW.Festival) try { GW.Festival.install(this, { getTime: () => this.timeOfDay, isComplete: () => found.size >= EGGS.length, total: EGGS.length }); } catch (e) { console.warn('festival', e); }
     if (GW.AerieHome) try { GW.AerieHome.install(this, { getTime: () => this.timeOfDay, onEgg: (id) => this.collectEgg(id), onInfo: (h) => showInfo(h, 9000), away: () => !!GW.StarHome && GW.StarHome.inMap() }); } catch (e) { console.warn('aerie', e); }   // v51
+    if (GW.Visits) try { GW.Visits.install(this, { getTime: () => this.timeOfDay, world: world, onInfo: (h) => showInfo(h, 10000) }); } catch (e) { console.warn('visits', e); }   // v55
     if (GW.Prizes) try { GW.Prizes.install(this, { getTime: () => this.timeOfDay, world: world, onInfo: (h) => showInfo(h, 8000) }); } catch (e) { console.warn('prizes', e); }   // v54
     if (GW.SmudgeDay) try { GW.SmudgeDay.install(this, { getTime: () => this.timeOfDay, world: world, onInfo: (h) => showInfo(h, 11000) }); } catch (e) { console.warn('smudge', e); }   // v53
     if (GW.StarHome) try { GW.StarHome.install(this, { getTime: () => this.timeOfDay, onEgg: (id) => this.collectEgg(id), onInfo: (h) => showInfo(h) }); } catch (e) { console.warn('starhome', e); }   // v41: the new star and its visits
@@ -816,7 +838,7 @@ if (GW.Corkscrew) try { GW.Corkscrew.install(scene, { getTime: () => scene.timeO
 if (GW.GateHall) try { GW.GateHall.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('gatehall', e); }   // v39
 if (GW.Deeps) try { GW.Deeps.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('deeps', e); }   // v40
 if (GW.Star) try { GW.Star.install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn('star', e); }   // v41
-for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools']) if (GW[k]) try { GW[k].install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn(k, e); }   // v43-v46: Underneath
+for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools', 'LongTable', 'TallGarden']) if (GW[k]) try { GW[k].install(scene, { getTime: () => scene.timeOfDay, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} }, onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>${i.activity}`, 6000) }); } catch (e) { console.warn(k, e); }   // v43-v46: Underneath
       } },
       cay: { mod: () => GW.Cay, build: () => {
         if (GW.Cay) try { GW.Cay.install(scene, { getTime: () => scene.timeOfDay, eggs: CAY_EGGS, isFound: id => found.has(id), onEgg: (id) => scene.collectEgg(id), onInfo: (i) => showInfo(`<b>${i.name}</b> · ${i.role}<br>Now: ${i.activity}`, 6000), onSight: (id) => { if (GW.Journal && GW.Journal.sighted) try { GW.Journal.sighted(id); } catch (e) {} } }); } catch (e) { console.warn('cay', e); }
@@ -930,7 +952,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     const onIsle = !onRim && !onPir && !onCay && GW.Island && GW.Island.active && GW.Island.active();
     const onNorth = GW.North && GW.North.active && GW.North.active();     // v24: Griffinwood Quay
     const onForest = (GW.Forest && GW.Forest.active && GW.Forest.active()) || (GW.Garden && GW.Garden.active && GW.Garden.active()) || (GW.Orchard && GW.Orchard.active && GW.Orchard.active()); // v26/v27: nobody lives in the Old Wood or the Sunken Garden (yet)
-    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active(), onOldQ = GW.OldQ && GW.OldQ.active && GW.OldQ.active(), onHeights = GW.Heights && GW.Heights.active && GW.Heights.active(), onCrown = GW.Crown && GW.Crown.active && GW.Crown.active(), onSunken = GW.Sunken && GW.Sunken.active && GW.Sunken.active(), onMossback = GW.Mossback && GW.Mossback.active && GW.Mossback.active(), onBell = GW.Bellmeadow && GW.Bellmeadow.active && GW.Bellmeadow.active(), onCork = GW.Corkscrew && GW.Corkscrew.active && GW.Corkscrew.active(), onGate = GW.GateHall && GW.GateHall.active && GW.GateHall.active(), onDeeps = GW.Deeps && GW.Deeps.active && GW.Deeps.active(), onStar = GW.Star && GW.Star.active && GW.Star.active(), underM = ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools'].map(k => GW[k]).find(M => M && M.active && M.active());   // v31, v32, v33
+    const onFlats = GW.Flats && GW.Flats.active && GW.Flats.active(), onMesa = GW.Mesa && GW.Mesa.active && GW.Mesa.active(), onCanal = GW.Canal && GW.Canal.active && GW.Canal.active(), onOldQ = GW.OldQ && GW.OldQ.active && GW.OldQ.active(), onHeights = GW.Heights && GW.Heights.active && GW.Heights.active(), onCrown = GW.Crown && GW.Crown.active && GW.Crown.active(), onSunken = GW.Sunken && GW.Sunken.active && GW.Sunken.active(), onMossback = GW.Mossback && GW.Mossback.active && GW.Mossback.active(), onBell = GW.Bellmeadow && GW.Bellmeadow.active && GW.Bellmeadow.active(), onCork = GW.Corkscrew && GW.Corkscrew.active && GW.Corkscrew.active(), onGate = GW.GateHall && GW.GateHall.active && GW.GateHall.active(), onDeeps = GW.Deeps && GW.Deeps.active && GW.Deeps.active(), onStar = GW.Star && GW.Star.active && GW.Star.active(), underM = ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools', 'LongTable', 'TallGarden'].map(k => GW[k]).find(M => M && M.active && M.active());   // v31, v32, v33
     const onRoad = (GW.Road && GW.Road.active && GW.Road.active()) || onFlats || onMesa || onCanal || onOldQ || onHeights || onCrown || onSunken || onMossback || onBell || onCork || onGate || onDeeps || onStar || !!underM;     // v30: Thistledown Way (v31: and the Flats and the Mesas)
     const rows = (onIsle || onRim || onPir || onCay || onNorth || onForest || onRoad) ? [] : GW.Activities.list().filter(p => !p.hidden);
     if (onRoad) { try { (onFlats ? GW.Flats : onMesa ? GW.Mesa : onCanal ? GW.Canal : onOldQ ? GW.OldQ : onHeights ? GW.Heights : onCrown ? GW.Crown : onSunken ? GW.Sunken : onMossback ? GW.Mossback : onBell ? GW.Bellmeadow : onCork ? GW.Corkscrew : onGate ? GW.GateHall : onDeeps ? GW.Deeps : onStar ? GW.Star : underM ? underM : GW.Road).list().forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity })); } catch (e) {} }
@@ -940,6 +962,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (onRim && GW.Rim.list) { try { GW.Rim.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, rim: 1 })); } catch (e) {} }
     if (onIsle && GW.Island.life) { try { GW.Island.life.list().filter(p => !p.hidden).forEach(p => rows.push({ id: p.id, name: p.name, role: p.role, activity: p.activity, isle: 1 })); } catch (e) {} }
     if (!onIsle && !onRim && !onPir && !onCay && !onNorth && !onForest && !onRoad && GW.DuchessVisit && GW.DuchessVisit.list) { try { GW.DuchessVisit.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role, activity: v.activity })); } catch (e) {} }
+    if (!onIsle && !onRim && !onPir && !onCay && !onNorth && !onForest && !onRoad && GW.Visits && GW.Visits.list) { try { GW.Visits.list().forEach(v => rows.unshift({ id: '', name: v.name, role: v.role + ' (visiting)', activity: v.activity })); } catch (e) {} }   // v55
     if (!onNorth && !onForest && !onRoad && GW.Guests && GW.Guests.list) { try { GW.Guests.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visiting)', activity: v.activity })); } catch (e) {} }
     if (!onNorth && !onForest && !onRoad && GW.Visitors && GW.Visitors.list) { try { GW.Visitors.list().forEach(v => rows.push({ id: '', name: v.name, role: v.role + ' (visitor)', activity: v.activity })); } catch (e) {} }
     ul.innerHTML = rows.map(p => `<li data-id="${p.id}"${p.isle ? ' data-isle="1"' : ''}${p.rim ? ' data-rim="1"' : ''}${p.pir ? ' data-pir="1"' : ''}${p.nv ? ' data-nv="1"' : ''}><b>${p.name}</b> · ${p.role}<span>${p.activity}</span></li>`).join('');
@@ -954,6 +977,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (GW.StarHome) { try { GW.StarHome.update(time, delta); } catch (e) {} }   // v41
     if (GW.AerieHome) { try { GW.AerieHome.update(time, delta); } catch (e) {} }   // v51
     if (GW.SmudgeDay) { try { GW.SmudgeDay.update(time, delta); } catch (e) {} }   // v53
+    if (GW.Visits) { try { GW.Visits.update(time, delta); } catch (e) {} }   // v55
     if (GW.Prizes) { try { GW.Prizes.update(time); GW.Prizes.drift(time); } catch (e) {} }   // v54
     if (GW.NorthUI) { try { GW.NorthUI.tick(); } catch (e) {} }                 // v42
     if (GW.UnderUI) { try { GW.UnderUI.tick(); } catch (e) {} }                 // v43
@@ -981,7 +1005,7 @@ for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', '
     if (GW.GateHall) { try { GW.GateHall.update(time, delta); } catch (e) {} }   // v39
     if (GW.Deeps) { try { GW.Deeps.update(time, delta); } catch (e) {} }         // v40
     if (GW.Star) { try { GW.Star.update(time, delta); } catch (e) {} }           // v41
-    for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools']) { if (GW[k]) { try { GW[k].update(time, delta); } catch (e) {} } }   // v43-v46: Underneath
+    for (const k of ['Crossways', 'Glowcap', 'OldStreets', 'Founders', 'MillLane', 'Emberdown', 'Windsteps', 'HighSteps', 'Aerie', 'Embermarch', 'Lanternfall', 'HighPools', 'LongTable', 'TallGarden']) { if (GW[k]) { try { GW[k].update(time, delta); } catch (e) {} } }   // v43-v46: Underneath
     if (GW.PirateVisit) { try { GW.PirateVisit.update(time, delta); } catch (e) {} }
     if (GW.DuchessVisit) { try { GW.DuchessVisit.update(time, delta); } catch (e) {} }
     if (GW.Ferry && GW.Ferry.update) { try { GW.Ferry.update(time, delta); } catch (e) {} }

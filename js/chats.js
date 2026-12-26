@@ -14,6 +14,7 @@
   function ls(k) { return safe(function () { return root.localStorage.getItem(k); }, null); }
   // ---- what you have done
   var DID = {
+    mosshome: function () { return GW.March && GW.March.has('home'); },      // v55
     flame: function () { return GW.March && GW.March.has('flame') && GW.March.has('flown'); }, pzmask: function () { return GW.March && GW.March.has('pz-mask'); }, pzduck: function () { return GW.March && GW.March.has('pz-duck'); },      // v54
     smudge: function () { return GW.March && GW.March.has('awake'); }, flown: function () { return GW.March && GW.March.has('flown'); }, smudgefriends: function () { return GW.March && GW.March.has('friends'); },      // v53
     any: function () { return true; },
@@ -80,7 +81,11 @@
     { id: 'smudge-friends', did: 'smudgefriends', who: [null, null], L: ['Smudge has made friends.', 'Small ones?', 'Dragon ones. Three of them. Far away.', 'He has been doing smoke rings all morning, in threes.', 'I wondered what that was for.'] },
     { id: 'lamp-smudge', did: 'flame', who: [null, null], L: ['The lamp by the blue cottage was lit when I got there.', 'Piet?', 'Smaller than Piet.', 'Greener?', 'Quite a lot greener.'] },
     { id: 'mask-statue', did: 'pzmask', who: [null, null], L: ['Somebody has put a mask on the griffin statue.', 'Which way round?', 'The right way.', 'Then it can stay.'] },
-    { id: 'duck-fountain', did: 'pzduck', who: [null, null], L: ['There is a duck in the fountain.', 'There is always a duck in the fountain.', 'This one squeaks.', 'Have you been squeezing the ducks?'] }
+    { id: 'duck-fountain', did: 'pzduck', who: [null, null], L: ['There is a duck in the fountain.', 'There is always a duck in the fountain.', 'This one squeaks.', 'Have you been squeezing the ducks?'] },
+    { id: 'hill-green', did: 'mosshome', who: [null, null], L: ['There was a hill on the green on Tuesday.', 'There is no hill on the green.', 'Not today.', 'I had my sandwiches on it. It said "You are welcome."'] },
+    { id: 'pumpkins-all', did: 'mosshome', who: [null, null], L: ['Somebody has bought all the pumpkins.', 'All of them?', 'In one hand.', 'Then I hope that somebody is making soup.'] },
+    { id: 'wave-back', did: 'mosshome', who: [null, null], L: ['I waved at a dragon this morning.', 'And?', 'It waved back. I had to hold on to the lamp post.', 'They are very well brought up.'] },
+    { id: 'moss-proper', did: 'mosshome', who: [null, null], L: ['Mother Moss has been home.', 'I thought THIS was home.', 'She says it is. She says that one is too.', 'That sounds like a lot of washing.'] }
   ];
 
   function heard() { var h = MEM; try { h = JSON.parse(root.localStorage.getItem(KEY) || 'null') || MEM; } catch (e) { /* private mode */ } return h; }

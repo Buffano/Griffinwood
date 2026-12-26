@@ -19,7 +19,7 @@
   var MOSS = [23, 18.6], BAG = [24.4, 18.0], SPOTS = [[23.9, 16.6], [23.6, 14.4], [22.0, 12.4], [21.4, 11.6], [22.0, 12.4], [23.6, 14.4]], TROWEL = [14.3, 5.4];
   SD.MOSS = MOSS; SD.TROWEL = TROWEL;
   SD.ready = function () { return !!(GW.East && GW.East.has('door')) && !has('awake') && !!GW.Cutscene && !!GW.DragonArt; };
-  SD.away = function () { return !!safe(function () { return ['Embermarch', 'Lanternfall', 'HighPools'].some(function (k) { return GW[k] && GW[k].active(); }); }); };
+  SD.away = function () { return !!safe(function () { return ['Embermarch', 'Lanternfall', 'HighPools', 'LongTable', 'TallGarden'].some(function (k) { return GW[k] && GW[k].active(); }); }); };
   function t() { return safe(function () { return +S.o.getTime(); }) || 0; }
   SD.packing = function () { return has('awake') && !has('flown'); };
   SD.hasMoss = function () { return SD.packing() || SD.away(); };
@@ -40,7 +40,12 @@
     at[list.length - 1] = function () { safe(function () { if (GW.LazyIsles) GW.LazyIsles.ensure('road'); }); GW.March.set('packed'); GW.March.set('flown'); safe(function () { GW.Embermarch.enter({ from: 'sky', fade: false }); }); };
     return CS.play(list, { at: at, done: function () { if (first) egg('not-a-shawl'); } });
   };
-  SD.home = function () { var CS = GW.Cutscene; if (!CS || CS.active()) return false; sfx('door'); return CS.play(CS.HOMEWARD, { at: { 0: function () { safe(function () { GW.Embermarch.leave({ fade: false }); }); look(); } } }); };
+  SD.lift = function (first, from) {                          // v55: to Bigmorrow, with Rumble the first time, and with Mother Moss after that
+    var CS = GW.Cutscene; if (!CS || CS.active() || !GW.LongTable) return false; sfx('door'); var list = first ? CS.LIFT : CS.LIFTAGAIN, at = {};
+    at[list.length - 1] = function () { safe(function () { if (GW.LazyIsles) GW.LazyIsles.ensure('road'); }); GW.March.set('bigmorrow'); if (from) safe(function () { GW[from].leave({ fade: false, hop: true }); }); safe(function () { GW.LongTable.enter({ from: 'sky', fade: false, hop: !!from }); }); };
+    return CS.play(list, { at: at, done: function () { if (first) egg('a-lift-home'); } });
+  };
+  SD.home = function () { var CS = GW.Cutscene; if (!CS || CS.active()) return false; sfx('door'); return CS.play(CS.HOMEWARD, { at: { 0: function () { safe(function () { ['Embermarch', 'LongTable', 'TallGarden'].forEach(function (k) { if (GW[k] && GW[k].active()) GW[k].leave({ fade: false }); }); }); look(); } } }); };
   function give(k, text, name) { if (!GW.March.set(k)) return; sfx('egg'); S.o.onInfo('<b>' + name + '</b><br>' + text + '<br><i>' + (GW.March.found() < 3 ? GW.March.found() + ' of 3 found. Mother Moss is on the green, by the fountain.' : 'That\'s all three! Take them to Mother Moss, on the green by the fountain.') + '</i>'); }
   SD.give = give;
 
@@ -64,11 +69,11 @@
   // ------------------------------------------------------------------ a small question
   var el = null;
   function shut() { if (el && el.parentNode) el.parentNode.removeChild(el); el = null; }
-  function ask(title, line, yes, fn) {
+  function ask(title, line, yes, fn, more) {      // more: [[label, fn], ...] further answers (v55)
     shut(); el = document.createElement('div'); el.id = 'gw-ask'; el.style.cssText = 'position:fixed;inset:0;z-index:9200;display:flex;align-items:center;justify-content:center;background:rgba(30,40,30,.5);font-family:Georgia,serif';
     var b = document.createElement('div'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', title); b.style.cssText = 'width:min(330px,88vw);box-sizing:border-box;background:linear-gradient(#f4ecd0,#dfe0b0);border:2px solid #4a8446;border-radius:12px;box-shadow:0 0 0 2px #2b2140,0 8px 24px rgba(0,0,0,.5);padding:16px;color:#3a3020;text-align:center';
     var h = document.createElement('div'); h.textContent = title; h.style.cssText = 'font-size:21px;color:#2f6a3a'; b.appendChild(h); var p = document.createElement('div'); p.textContent = line; p.style.cssText = 'font-size:16px;font-style:italic;margin:6px 0 12px'; b.appendChild(p);
-    [[yes, 1], ['Not just yet', 0]].forEach(function (q) { var k = document.createElement('button'); k.type = 'button'; k.textContent = q[0]; k.setAttribute('data-ask', q[1] ? 'yes' : 'no'); k.style.cssText = 'display:block;width:100%;min-height:46px;margin-top:8px;border-radius:8px;font:17px Georgia,serif;cursor:pointer;' + (q[1] ? 'background:#4a8446;border:1px solid #2f5a30;color:#fff' : 'background:#fff8e4;border:1px solid #a8a070;color:#3a3020'); k.addEventListener('click', function (e) { e.stopPropagation(); shut(); if (q[1]) fn(); }); b.appendChild(k); });
+    [[yes, 1, fn]].concat((more || []).map(function (m) { return [m[0], 2, m[1]]; }), [['Not just yet', 0]]).forEach(function (q) { var k = document.createElement('button'); k.type = 'button'; k.textContent = q[0]; k.setAttribute('data-ask', q[1] === 2 ? 'more' : q[1] ? 'yes' : 'no'); k.style.cssText = 'display:block;width:100%;min-height:46px;margin-top:8px;border-radius:8px;font:17px Georgia,serif;cursor:pointer;' + (q[1] ? 'background:#4a8446;border:1px solid #2f5a30;color:#fff' : 'background:#fff8e4;border:1px solid #a8a070;color:#3a3020'); k.addEventListener('click', function (e) { e.stopPropagation(); shut(); if (q[1]) q[2](); }); b.appendChild(k); });
     el.appendChild(b); el.addEventListener('click', function (e) { if (e.target === el) shut(); }); ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend'].forEach(function (ev) { el.addEventListener(ev, function (e) { e.stopPropagation(); }); }); document.body.appendChild(el);
   }
   SD.ask = ask;
@@ -81,7 +86,7 @@
   }
   function up() {
     var C = GW.Creatures, D = GW.DragonArt, i; S.all = []; S.here = true; for (i = 0; i < 10; i++) tex('sd-moss' + i, C.mossFrame(i)); for (i = 0; i < 7; i++) tex('sd-smudge' + i, C.dragonling('smudge', i));
-    S.ms = img('sd-moss0', C.mossFrame(0), MOSS, moss); S.sm = img('sd-smudge2', C.dragonling('smudge', 2), SPOTS[0], smudge); S.bag = img('sd-bag', D.bag(), BAG, function () { if (has('flown')) ask('Back to Embermarch?', 'The bag is packed. It is always packed, these days.', 'Hold on tight', function () { SD.fly(false); }); else moss(); });
+    S.ms = img('sd-moss0', C.mossFrame(0), MOSS, moss); S.sm = img('sd-smudge2', C.dragonling('smudge', 2), SPOTS[0], smudge); S.bag = img('sd-bag', D.bag(), BAG, function () { if (has('bigmorrow')) ask('Where to?', 'The bag is packed. It is always packed, these days.', 'Embermarch', function () { SD.fly(false); }, [['Bigmorrow', function () { SD.lift(false); }]]); else if (has('flown')) ask('Back to Embermarch?', 'The bag is packed. It is always packed, these days.', 'Hold on tight', function () { SD.fly(false); }); else moss(); });
     var fc = document.createElement('canvas'); fc.width = 14; fc.height = 9; var fg = fc.getContext('2d'); [['#f0803a', 0, 2, 13, 5], ['#ffc040', 3, 1, 9, 7], ['#fff6c0', 7, 3, 6, 3]].forEach(function (q) { fg.fillStyle = q[0]; fg.fillRect(q[1], q[2], q[3], q[4]); }); S.fl = S.sc.add.image(0, 0, tex('sd-flame', { c: fc })).setOrigin(1, 0.5).setScale(2).setVisible(false); S.all.push(S.fl);
     S.tr = img('sd-trowel', D.trowel(), TROWEL, trowel); S.gx = SPOTS[0][0]; S.gy = SPOTS[0][1]; S.leg = 0; S.wait = 2500; S.flip = false;
     safe(function () { var b = S.o.world.blocked, k = Math.round(MOSS[0]) + ',' + Math.round(MOSS[1]); if (!b.has(k)) { b.add(k); S.blk = k; } });
