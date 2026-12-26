@@ -392,6 +392,32 @@
     'back-again': { t: 'BACK', r: ['A small green lantern in Lanternfall has a label on it.', 'Wick will want to change it.'] },
     'a-visit': { t: 'Tucked In', r: ['Most days, now, somebody comes to see the green.', 'Around the middle of the day. You will not miss them.'] },
     'the-other-woody': { t: 'Two of Them', r: ['Once she is home, look on the shelf in the toy box again.', 'There used to be one.'] },
+    'who-is-asking': { t: 'Who’s Asking?', r: ['The last house on the Quay is empty, and the door is stuck.', 'Push. Be polite about it.'] },
+    'duck-plates': { t: 'Lunch off the Roof', r: ['Three ducks are having lunch off something that is not a plate.', 'They would swap, for the good china.'] },
+    'too-many-teaspoons': { t: 'Forty-One Teaspoons', r: ['Somebody is sitting on the chimney of the last house.', 'She would like something with a lid.'] },
+    'hello-window': { t: 'HELLO', r: ['The windows of the last house have eleven years of salt on them.', 'Somebody has written on one. From the inside.'] },
+    'squeaky-tune': { t: 'Leave That One', r: ['The floorboards on the Quay’s last house need nailing down.', 'All but one.'] },
+    'somebody-home': { t: 'A Light in the Top Window', r: ['There is a lamp on the roof of the last house. It has not been lit for years.', 'Oil, and a wick, and then a match.'] },
+    'bag-ending': { t: 'Bag-Ending', r: ['Whoever mends it may keep it.', 'Six jobs, in any order you like.'] },
+    'first-sprout': { t: 'Two Green Elbows', r: ['Plant something in the garden at Bag-Ending.', 'Then go to bed. It works better if you do not watch.'] },
+    'pick-of-the-bunch': { t: 'It Took Three Days', r: ['Things in your garden take about three days. Real ones.', 'Nothing in it ever minds waiting.'] },
+    'for-next-door': { t: 'For Me?', r: ['You have more in your garden than you need.', 'Somebody on the Quay has not got a garden.'] },
+    'bag-down': { t: 'What the Name Is For', r: ['There is a hook on the parlor wall, just the right height.', 'You have been carrying that all day.'] },
+    'mortimer-shuffles': { t: 'MORTIMER GOES HERE', r: ['There is a chalk square on the parlor floor.', 'There is nothing in it.'] },
+    'one-creak': { t: 'One for No, Two for Yes', r: ['Mortimer cannot talk. He can creak.', 'Ask him something.'] },
+    'wallpaper-opinion': { t: 'Everyone’s a Critic', r: ['There are paint pots in the corner of the parlor.', 'Mortimer has opinions about wallpaper.'] },
+    'down-the-back': { t: 'Fourpence, in Five Coins', r: ['Every armchair has treasure in it.', 'You just have to feel for it.'] },
+    'kettle-knows': { t: 'It Always Knows', r: ['The parlor kettle will not boil when you ask it to.', 'It is waiting until somebody is on their way.'] },
+    'knock-knock': { t: 'Knock, Knock, Knock', r: ['About once a day, somebody comes to Bag-Ending for tea.', 'Open the door.'] },
+    'favorite-biscuit': { t: 'How Did You Know?', r: ['Everybody who comes to tea has a favorite biscuit.', 'They will tell you, if you listen to how they say it.'] },
+    'very-large-guest': { t: 'He Did Not Like to Knock', r: ['When the biggest dragons can come and go, one of them comes to tea.', 'He will not fit through the door. Look at the window.'] },
+    'round-window': { t: 'It Fits Exactly', r: ['There is a round window in the bedroom at Bag-Ending.', 'Look out of it. At night, for choice.'] },
+    'under-the-bed': { t: 'Only Here for the Slippers', r: ['There is something under your bed.', 'It is all right. It is a bit shy.'] },
+    'good-night': { t: 'Your Own Bed', r: ['It has been a long day.', 'It is exactly as soft as it looks.'] },
+    'lamp-answered': { t: 'Once. Twice.', r: ['Put your hand in front of the lamp at Bag-Ending, and take it away.', 'Then watch the river.'] },
+    'the-owners-postcard': { t: 'We Saw Your Lamp', r: ['Ned and Perpetua went to see the edge of the map.', 'They have written.'] },
+    'ten-things': { t: 'A Very Good Start', r: ['The shelves in the lookout fill themselves up with things you have found, all over the world.', 'Come and look when there are ten.'] },
+    'full-shelves': { t: 'No More Room', r: ['There are twenty-four spaces on the shelves in the lookout.', 'There is something out there for every one of them.'] },
     'new-griffin': { t: 'A Way of Looking Noble', r: ['It is not always Thane any more.', 'Say hello to whoever is on the statue.'] },
     'full-nests': { t: 'Only Waiting', r: ['The empty nests are not empty now.', 'Go back to the island where it began.'] },
     'mill-lane-tidied': { t: 'Yours, D. Loam, Foreman', r: ['Light the old town, and a rockfall is tidied.', 'Read the smaller note under the sign.'] },
@@ -779,6 +805,32 @@
     { id: 'back-again', room: 'lantern-maker', label: 'BACK.' },
     { id: 'a-visit', room: 'smudge', label: 'Come to see the tulips.' },
     { id: 'the-other-woody', room: 'big-toybox', label: 'Side by side.' },
+    { id: 'who-is-asking', room: 'north', label: 'He wanted to know who was asking.' },
+    { id: 'duck-plates', room: 'north', label: 'Fair’s fair.' },
+    { id: 'too-many-teaspoons', room: 'north', label: 'It’s the lid.' },
+    { id: 'hello-window', room: 'north', label: 'HELLO back.' },
+    { id: 'squeaky-tune', room: 'north', label: 'Squeak-a-deek.' },
+    { id: 'somebody-home', room: 'north', label: 'Somebody lives here.' },
+    { id: 'bag-ending', room: 'north', label: 'Home.' },
+    { id: 'first-sprout', room: 'north', label: 'It came up!' },
+    { id: 'pick-of-the-bunch', room: 'north', label: 'Grown by you.' },
+    { id: 'for-next-door', room: 'north', label: 'She had to find a vase.' },
+    { id: 'bag-down', room: 'home-parlor', label: 'Ahhh.' },
+    { id: 'mortimer-shuffles', room: 'home-parlor', label: 'He does not.' },
+    { id: 'one-creak', room: 'home-parlor', label: 'Creak, creak.' },
+    { id: 'wallpaper-opinion', room: 'home-parlor', label: 'He will get used to it.' },
+    { id: 'down-the-back', room: 'home-parlor', label: 'And half a biscuit.' },
+    { id: 'kettle-knows', room: 'home-parlor', label: 'Better find a cup.' },
+    { id: 'knock-knock', room: 'home-parlor', label: 'Come in, come in!' },
+    { id: 'favorite-biscuit', room: 'home-parlor', label: 'You were listening.' },
+    { id: 'very-large-guest', room: 'home-parlor', label: 'THANK YOU FOR HAVING ME.' },
+    { id: 'round-window', room: 'home-bedroom', label: 'Somebody measured.' },
+    { id: 'under-the-bed', room: 'home-bedroom', label: 'Evening.' },
+    { id: 'good-night', room: 'home-bedroom', label: 'Good night.' },
+    { id: 'lamp-answered', room: 'home-lookout', label: 'You never found out who.' },
+    { id: 'the-owners-postcard', room: 'home-lookout', label: 'THANK YOU.' },
+    { id: 'ten-things', room: 'home-lookout', label: 'You remember all of them.' },
+    { id: 'full-shelves', room: 'home-lookout', label: 'You will need another shelf.' },
     { id: 'full-nests', room: 'emberdown', label: 'Three warm eggs.' },
     { id: 'mill-lane-tidied', room: 'milllane', label: 'The foreman\'s apology to the rocks.' },
     { id: 'wheel-turns', room: 'milllane', label: 'The founders\' wheel, turning again.' },
@@ -836,7 +888,7 @@
   ];
 
   // ------------------------------------------------------------------ Bestiary (22 creatures, 7 groups)
-  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North'], ['under', 'Underneath'], ['east', 'The Sunrise Isles'], ['march', 'Embermarch']];
+  var GROUPS = [['village', 'Village Folk'], ['garden', 'Garden & Castle'], ['lake', 'Lake & Shore'], ['skies', 'The Skies'], ['visitors', 'Visitors'], ['below', 'Down Below'], ['isle', 'Brinehaven'], ['rimeveil', 'The Rimeveil'], ['saltfang', 'Saltfang Key'], ['academy', 'The Academy'], ['cay', 'Mournwhistle Cay'], ['grounds', 'The Grounds'], ['clockwork', 'The Clockworks'], ['forest', 'The Old Wood'], ['sunken', 'The Sunken Garden'], ['home', 'Bag-Ending'], ['hill', 'Applecross Hill'], ['westroad', 'The West Road'], ['velmarrow', 'Velmarrow'], ['north', 'The Road North'], ['under', 'Underneath'], ['east', 'The Sunrise Isles'], ['march', 'Embermarch']];
   var CREATURES = [
     { id: 'garden-sprite', r: 'Common', g: 'village', n: 'Garden Sprite', l: 'Thumb-high leaf-folk who hop from bed to bed, tidying petals nobody asked them to tidy.', h: 'Busiest among the flowerbeds at dawn and dusk.' },
     { id: 'imp', r: 'Common', g: 'village', n: 'Pumpkin Imp', l: 'A brick-red rascal with a weakness for market pumpkins. Never caught, always guilty.', h: 'Keep an eye on the pumpkins at the market stall.' },
@@ -967,6 +1019,11 @@
     { id: 'sugar-ant', r: 'Uncommon \u00b7 Bigmorrow', g: 'march', n: 'Sugar Ant', l: 'Moves one lump of sugar from here to there, and then back. Nobody asked. It has never lost one.', h: 'Look for a sugar lump going for a walk.' },
     { id: 'bumblebus', r: 'Rare \u00b7 Bigmorrow', g: 'march', n: 'Bumblebus', l: 'Runs between the daisy and the foxglove. You wait ages, and then three come at once. No standing on the upper wing.', h: 'Going round and round the Tall Garden, humming.' },
     { id: 'dew-keeper', r: 'Rare \u00b7 Bigmorrow', g: 'march', n: 'Dew Keeper', l: 'Takes in the dew every evening, and puts it out again every morning, one drop at a time. Has never dropped one. Please do not mention it.', h: 'In the Tall Garden, carrying something round and shiny.' },
+    { id: 'mortimer', r: 'One of a kind \u00b7 Bag-Ending', g: 'home', n: 'Mortimer', l: 'An armchair. Very large, very green, a little bald on the arms. One creak for no, two for yes. Shuffles about when you are not looking, and has never once admitted it.', h: 'In the parlor of your own house, somewhere that is not his square.' },
+    { id: 'teaspoon-jackdaw', r: 'Rare \u00b7 Bag-Ending', g: 'home', n: 'Teaspoon Jackdaw', l: 'Owns forty-one teaspoons. Has counted them. Is counting them now. Please do not stir anything near her.', h: 'On the chimney of the last house on the Quay. Later, on a biscuit tin.' },
+    { id: 'plate-duck', r: 'Common \u00b7 Bag-Ending', g: 'home', n: 'Plate Duck', l: 'Will not eat straight off the grass like a common duck. Prefers china. Will make do with a roof.', h: 'By the last house on the Quay, at lunch. It is always lunch.' },
+    { id: 'pot-snail', r: 'Uncommon \u00b7 Bag-Ending', g: 'home', n: 'Pot Snail', l: 'Lives in a very small flowerpot. Goes from one end of your garden to the other, and then goes back to see if it has changed.', h: 'On the path between the garden beds, making excellent time.' },
+    { id: 'doormat-hedgehog', r: 'Uncommon \u00b7 Bag-Ending', g: 'home', n: 'Doormat Hedgehog', l: 'Lies down outside a front door and waits to be useful. Extremely good at boots. Would rather you did not shake him out.', h: 'Look down before you go in at your own front door.' },
     { id: 'flour-vole', r: 'Common \u00b7 Underneath', g: 'under', n: 'Flour Vole', l: 'White from nose to tail, until it sneezes. Then it is brown, and mortified, and has to go and put itself back on.', h: 'By the sacks at the old mill.' },
     { id: 'sluice-snail', r: 'Uncommon \u00b7 Underneath', g: 'under', n: 'Sluice Snail', l: 'Opens very small gates, very slowly. Has never once been thanked, and has never once minded.', h: 'Asleep in the leaves at the top of Mill Lane.' },
     { id: 'crumb-beetle', r: 'Common \u00b7 Underneath', g: 'under', n: 'Crumb Beetle', l: 'Marches up and down old tables in a thorough line, checking for crumbs. There have been none for three hundred years. You never know.', h: 'On the table in the feast kitchen.' },
@@ -1520,27 +1577,59 @@
   ICONS['full-nests'] = paint16(function (a) { a.blob(5, 7, 2, 3, 'c'); a.blob(8, 6, 2, 3, 'b'); a.blob(11, 7, 2, 3, 'R'); a.blob(8, 11, 7, 3, 'E'); a.line(2, 10, 13, 10, 'o'); a.px(5, 6, 'y'); a.px(11, 7, 'y'); });
   ICONS['sun-finch'] = paint16(function (a) { a.blob(7, 9, 4, 3, 'y'); a.blob(11, 6, 2, 2, 'y'); a.px(14, 6, 'o'); a.px(11, 5, 'k'); a.rect(1, 8, 3, 1, 'o'); a.rect(6, 13, 1, 2, 'o'); a.rect(9, 13, 1, 2, 'o'); a.px(14, 2, 'w'); });
   ICONS['bean-snail'] = paint16(function (a) { a.rect(3, 0, 2, 16, 'E'); a.blob(9, 8, 3, 3, 't'); a.blob(9, 8, 1, 1, 'c'); a.rect(5, 4, 2, 9, 'c'); a.px(5, 2, 'c'); a.px(7, 2, 'c'); a.blob(2, 5, 1, 1, 't'); a.blob(2, 12, 1, 1, 't'); });
+  // v56: Bag-Ending
+  ICONS['who-is-asking'] = paint16(function (a) { a.rect(2, 1, 9, 14, 'n'); a.rect(3, 2, 7, 13, 'b'); a.rect(8, 8, 1, 2, 'y'); a.rect(10, 4, 4, 11, 't'); a.rect(11, 4, 3, 1, 'h'); a.rect(12, 9, 3, 6, 't'); a.rect(12, 9, 3, 1, 'h'); });
+  ICONS['duck-plates'] = paint16(function (a) { a.blob(6, 9, 4, 2, 'w'); a.blob(11, 5, 2, 2, 'w'); a.rect(13, 5, 2, 1, 'O'); a.px(11, 4, 'k'); a.rect(1, 13, 13, 2, 'A'); a.rect(1, 13, 13, 1, 'a'); });
+  ICONS['too-many-teaspoons'] = paint16(function (a) { [2, 6, 10].forEach(function (x, i) { a.blob(x + 1, 3 + i, 1, 1, 'g'); a.rect(x + 1, 6 + i, 1, 6, 'g'); }); a.rect(1, 11, 14, 4, 'r'); a.rect(0, 10, 16, 2, 'y'); });
+  ICONS['hello-window'] = paint16(function (a) { a.rect(1, 1, 14, 14, 'w'); a.rect(2, 2, 12, 12, 's'); a.rect(4, 4, 1, 7, 'b'); a.rect(8, 4, 1, 7, 'b'); a.rect(5, 7, 3, 1, 'b'); a.rect(11, 4, 1, 1, 'b'); a.rect(11, 6, 1, 5, 'b'); });
+  ICONS['squeaky-tune'] = paint16(function (a) { a.rect(0, 10, 16, 5, 'n'); a.rect(0, 10, 16, 1, 'E'); a.rect(5, 9, 6, 5, 'y'); a.rect(5, 9, 6, 1, 'Y'); a.rect(8, 1, 1, 5, 'k'); a.rect(8, 1, 4, 1, 'k'); a.rect(11, 1, 1, 4, 'k'); a.blob(7, 6, 1, 0.6, 'k'); a.blob(10, 5, 1, 0.6, 'k'); });
+  ICONS['somebody-home'] = paint16(function (a) { a.blob(8, 8, 6, 6, 'Y', false); a.rect(5, 4, 6, 8, 'y'); a.rect(6, 5, 4, 6, 'w'); a.rect(7, 7, 2, 3, 'O'); a.rect(4, 12, 8, 2, 'o'); a.rect(5, 2, 6, 2, 'o'); a.rect(7, 1, 2, 1, 'k'); });
+  ICONS['bag-ending'] = paint16(function (a) { a.rect(3, 7, 9, 8, 'q'); a.rect(1, 5, 13, 2, 'u'); a.rect(3, 4, 9, 1, 'u'); a.rect(6, 1, 4, 3, 'y'); a.rect(5, 0, 6, 1, 'u'); a.rect(8, 10, 3, 5, 'b'); a.rect(4, 9, 2, 3, 'c'); a.rect(12, 1, 2, 4, 'g'); });
+  ICONS['first-sprout'] = paint16(function (a) { a.rect(1, 12, 14, 3, 'N'); a.rect(7, 6, 2, 6, 't'); a.blob(4, 6, 2, 1, 'h'); a.blob(11, 6, 2, 1, 'h'); });
+  ICONS['pick-of-the-bunch'] = paint16(function (a) { a.rect(7, 8, 2, 8, 't'); a.blob(8, 5, 5, 4, 'y'); a.blob(8, 5, 2, 2, 'n'); a.blob(4, 12, 2, 1, 'h'); });
+  ICONS['for-next-door'] = paint16(function (a) { a.rect(3, 8, 10, 7, 'E'); a.rect(3, 8, 10, 1, 'n'); a.blob(5, 4, 2, 2, 'q'); a.blob(10, 4, 2, 2, 'p'); a.blob(8, 3, 1, 1, 'y'); a.rect(7, 10, 2, 3, 'r'); });
+  ICONS['bag-down'] = paint16(function (a) { a.rect(4, 1, 8, 1, 'n'); a.rect(8, 2, 1, 3, 'y'); a.rect(3, 6, 11, 9, 'n'); a.rect(3, 6, 11, 3, 'N'); a.rect(7, 8, 3, 2, 'y'); a.rect(4, 11, 3, 3, 'o'); a.rect(10, 11, 3, 3, 'o'); });
+  ICONS['mortimer-shuffles'] = paint16(function (a) { a.rect(1, 6, 9, 1, 'w'); a.rect(1, 14, 9, 1, 'w'); a.rect(1, 6, 1, 9, 'w'); a.rect(9, 6, 1, 9, 'w'); a.rect(3, 9, 1, 4, 'w'); a.rect(7, 9, 1, 4, 'w'); a.px(4, 10, 'w'); a.px(6, 10, 'w'); a.px(5, 11, 'w'); a.rect(12, 2, 4, 9, 't'); a.rect(12, 2, 4, 1, 'h'); a.rect(11, 6, 2, 5, 't'); });
+  ICONS['one-creak'] = paint16(function (a) { a.rect(3, 4, 10, 8, 't'); a.rect(4, 3, 8, 1, 'h'); a.rect(1, 8, 3, 6, 't'); a.rect(12, 8, 3, 6, 't'); a.rect(4, 11, 8, 3, 'T'); a.rect(5, 6, 6, 4, 'y'); a.rect(2, 14, 2, 1, 'n'); a.rect(12, 14, 2, 1, 'n'); a.line(1, 1, 3, 3, 'w'); a.line(14, 1, 12, 3, 'w'); });
+  ICONS['wallpaper-opinion'] = paint16(function (a) { a.rect(3, 1, 8, 13, 'w'); a.rect(3, 1, 2, 13, 'b'); a.rect(7, 1, 2, 13, 'b'); a.rect(2, 12, 10, 3, 's'); a.blob(13, 10, 1, 4, 'n'); });
+  ICONS['down-the-back'] = paint16(function (a) { a.blob(5, 6, 3, 3, 'y'); a.rect(4, 5, 2, 3, 'o'); a.blob(11, 9, 3, 3, 'g'); a.rect(10, 8, 2, 3, 'G'); a.blob(5, 13, 3, 1, 'o'); });
+  ICONS['kettle-knows'] = paint16(function (a) { a.blob(7, 10, 5, 4, 'A'); a.rect(5, 5, 4, 1, 'k'); a.rect(12, 7, 3, 2, 'A'); a.line(3, 5, 3, 2, 'k'); a.line(3, 2, 11, 2, 'k'); a.line(11, 2, 11, 5, 'k'); a.px(15, 5, 'w'); a.px(14, 3, 'w'); a.px(15, 1, 'w'); });
+  ICONS['knock-knock'] = paint16(function (a) { a.rect(3, 1, 10, 14, 'B'); a.rect(4, 2, 8, 13, 'b'); a.blob(8, 7, 2, 2, 'y'); a.blob(8, 8, 1, 1, 'b'); a.px(1, 5, 'w'); a.px(0, 7, 'w'); a.px(15, 5, 'w'); a.px(15, 8, 'w'); });
+  ICONS['favorite-biscuit'] = paint16(function (a) { a.blob(8, 8, 6, 5, 'o'); a.blob(8, 8, 3, 2, 'r'); a.px(7, 7, 'q'); a.px(4, 6, 'E'); a.px(11, 11, 'E'); a.px(12, 6, 'E'); });
+  ICONS['very-large-guest'] = paint16(function (a) { a.rect(0, 1, 16, 14, 'w'); a.rect(1, 2, 14, 12, 't'); a.blob(8, 8, 5, 4, 'y'); a.rect(7, 5, 2, 7, 'k'); a.px(6, 6, 'w'); });
+  ICONS['round-window'] = paint16(function (a) { a.blob(8, 8, 7, 7, 'w'); a.blob(8, 8, 5, 5, 'P'); a.blob(9, 7, 2, 2, 'Y', false); a.rect(8, 2, 1, 12, 'w'); a.rect(2, 8, 12, 1, 'w'); });
+  ICONS['under-the-bed'] = paint16(function (a) { a.rect(0, 2, 16, 5, 'p'); a.rect(0, 2, 16, 1, 'w'); a.rect(1, 7, 14, 8, 'k'); a.blob(5, 10, 1, 1, 'y', false); a.blob(10, 10, 1, 1, 'y', false); a.rect(0, 7, 1, 8, 'n'); a.rect(15, 7, 1, 8, 'n'); });
+  ICONS['good-night'] = paint16(function (a) { a.rect(1, 9, 14, 4, 'b'); a.blob(4, 8, 3, 1, 'w'); a.rect(0, 5, 1, 10, 'n'); a.rect(15, 9, 1, 6, 'n'); a.rect(9, 1, 4, 1, 'Y'); a.line(12, 1, 9, 4, 'Y'); a.rect(9, 4, 4, 1, 'Y'); });
+  ICONS['lamp-answered'] = paint16(function (a) { a.rect(0, 9, 16, 6, 'B'); a.rect(0, 0, 16, 9, 'P'); a.blob(12, 7, 1, 1, 'y', false); a.rect(12, 10, 1, 4, 'y'); a.px(3, 2, 'w'); a.px(7, 4, 'w'); a.rect(1, 7, 4, 7, 'y'); a.rect(2, 8, 2, 5, 'w'); });
+  ICONS['the-owners-postcard'] = paint16(function (a) { a.rect(1, 3, 14, 10, 'w'); a.rect(2, 4, 6, 8, 'c'); a.rect(2, 9, 6, 3, 'b'); a.rect(4, 6, 2, 3, 'r'); a.rect(12, 4, 2, 3, 'r'); a.rect(9, 8, 5, 1, 'S'); a.rect(9, 10, 5, 1, 'S'); });
+  ICONS['ten-things'] = paint16(function (a) { a.rect(1, 6, 14, 1, 'n'); a.rect(1, 13, 14, 1, 'n'); a.rect(2, 2, 3, 4, 'c'); a.blob(8, 4, 1, 1, 'y'); a.rect(11, 3, 3, 3, 'r'); a.blob(4, 11, 1, 1, 'q'); a.rect(7, 9, 2, 4, 'g'); a.rect(11, 10, 3, 3, 't'); });
+  ICONS['full-shelves'] = paint16(function (a) { [4, 9, 14].forEach(function (y, k) { a.rect(0, y, 16, 1, 'n'); ['r', 'y', 'b', 't', 'q'].forEach(function (c, i) { a.rect(i * 3 + 1, y - 3 + (i + k) % 2, 2, 3 - (i + k) % 2, ['r', 'y', 'b', 't', 'q'][(i + k * 2) % 5]); }); }); });
+  ICONS['mortimer'] = ICONS['one-creak'];
+  ICONS['teaspoon-jackdaw'] = paint16(function (a) { a.blob(6, 10, 4, 3, 'P'); a.blob(11, 5, 2, 2, 'P'); a.px(12, 4, 'w'); a.rect(13, 5, 2, 1, 'k'); a.rect(14, 5, 1, 6, 'g'); a.blob(14, 12, 1, 1, 'g'); a.rect(5, 14, 1, 2, 'k'); a.rect(8, 14, 1, 2, 'k'); });
+  ICONS['plate-duck'] = paint16(function (a) { a.blob(6, 9, 4, 2, 'w'); a.blob(11, 5, 2, 2, 'w'); a.rect(13, 5, 2, 1, 'O'); a.px(11, 4, 'k'); a.rect(1, 13, 13, 1, 'w'); a.rect(3, 14, 9, 1, 'b'); });
+  ICONS['pot-snail'] = paint16(function (a) { a.rect(1, 12, 13, 2, 'E'); a.rect(3, 5, 8, 7, 'l'); a.rect(2, 3, 10, 2, 'i'); a.blob(7, 8, 1, 1, 'L'); a.rect(13, 8, 1, 4, 'E'); a.px(15, 7, 'E'); });
+  ICONS['doormat-hedgehog'] = paint16(function (a) { a.blob(7, 9, 6, 3, 'N'); [2, 5, 8, 11].forEach(function (x, i) { a.line(x, 8 + i % 2, x - 1, 5 + i % 2, 'n'); a.px(x + 1, 10, 'E'); }); a.blob(13, 10, 1, 1, 'E'); a.px(15, 10, 'k'); a.px(13, 9, 'k'); a.rect(4, 13, 2, 1, 'E'); a.rect(9, 13, 2, 1, 'E'); });
   // v55: Bigmorrow
   ICONS['a-lift-home'] = paint16(function (a) { a.blob(8, 10, 5, 2, 'b'); a.blob(13, 7, 2, 2, 'b'); a.line(7, 8, 2, 3, 'y'); a.line(8, 8, 4, 2, 'y'); a.line(9, 8, 6, 2, 'y'); a.rect(8, 6, 2, 3, 'r'); a.px(14, 6, 'k'); a.line(3, 11, 0, 13, 'b'); });
-  ICONS['in-a-teacup'] = paint16(function (a) { a.rect(2, 7, 10, 6, 'w'); a.rect(3, 13, 8, 1, 'w'); a.rect(12, 8, 2, 1, 'w'); a.rect(13, 9, 1, 2, 'w'); a.rect(12, 11, 2, 1, 'w'); a.rect(2, 9, 10, 1, 'b'); a.blob(7, 5, 2, 2, 'G'); a.px(6, 5, 'y'); a.px(8, 5, 'y'); a.rect(1, 14, 13, 1, 'S'); });
+  ICONS['in-a-teacup'] = paint16(function (a) { a.rect(2, 7, 10, 6, 'w'); a.rect(3, 13, 8, 1, 'w'); a.rect(12, 8, 2, 1, 'w'); a.rect(13, 9, 1, 2, 'w'); a.rect(12, 11, 2, 1, 'w'); a.rect(2, 9, 10, 1, 'b'); a.blob(7, 5, 2, 2, 't'); a.px(6, 5, 'y'); a.px(8, 5, 'y'); a.rect(1, 14, 13, 1, 'S'); });
   ICONS['salt-please'] = paint16(function (a) { a.rect(5, 5, 6, 10, 'w'); a.rect(5, 2, 6, 3, 'S'); a.px(6, 3, 'k'); a.px(8, 3, 'k'); a.px(10, 3, 'k'); a.rect(5, 9, 6, 1, 'b'); });
   ICONS['butter-slide'] = paint16(function (a) { a.rect(4, 6, 9, 7, 'y'); a.rect(2, 9, 2, 4, 'y'); a.rect(1, 13, 14, 1, 'w'); a.line(13, 6, 15, 13, 'o'); a.rect(8, 3, 2, 3, 'r'); a.px(8, 2, 'n'); });
   ICONS['across-the-milk'] = paint16(function (a) { a.rect(1, 12, 14, 3, 'w'); a.rect(4, 9, 8, 3, 'n'); a.rect(8, 2, 1, 7, 'E'); a.rect(9, 3, 4, 2, 'r'); a.rect(9, 5, 3, 1, 'w'); a.rect(9, 6, 2, 1, 'r'); });
   ICONS['dew-upside-down'] = paint16(function (a) { a.blob(8, 8, 6, 6, 'b'); a.blob(5, 5, 2, 1, 'w'); a.rect(7, 6, 3, 4, 'r'); a.rect(7, 10, 3, 2, 'o'); });
   ICONS['rain-on-request'] = paint16(function (a) { a.rect(7, 6, 7, 8, 'b'); a.line(6, 11, 2, 5, 'b'); a.blob(2, 4, 1, 1, 'S'); a.line(1, 8, 0, 11, 'S'); a.line(3, 8, 2, 12, 'S'); a.line(14, 6, 15, 10, 'S'); });
-  ICONS['birds-in-him'] = paint16(function (a) { a.blob(8, 13, 7, 3, 'S'); a.rect(4, 6, 1, 5, 'n'); a.blob(4, 4, 2, 2, 'G'); a.rect(10, 5, 1, 6, 'n'); a.blob(10, 3, 3, 3, 'G'); a.px(11, 2, 'r'); });
-  ICONS['bookworm'] = paint16(function (a) { a.blob(8, 5, 4, 4, 'G'); a.blob(7, 11, 3, 2, 'G'); a.blob(9, 14, 3, 1, 'G'); a.rect(5, 4, 3, 3, 'w'); a.rect(9, 4, 3, 3, 'w'); a.px(6, 5, 'k'); a.px(10, 5, 'k'); a.rect(7, 9, 2, 2, 'r'); });
-  ICONS['gentle-top'] = paint16(function (a) { a.rect(7, 1, 2, 4, 'n'); a.rect(3, 5, 10, 2, 'r'); a.rect(2, 7, 12, 2, 'y'); a.rect(4, 9, 8, 2, 'b'); a.rect(6, 11, 4, 2, 'G'); a.rect(7, 13, 2, 2, 'S'); });
-  ICONS['marks-on-the-wall'] = paint16(function (a) { a.rect(4, 1, 1, 14, 'n'); a.rect(4, 12, 5, 1, 'r'); a.rect(4, 9, 5, 1, 'b'); a.rect(4, 6, 5, 1, 'r'); a.rect(4, 2, 8, 1, 'S'); a.rect(11, 11, 3, 3, 'G'); });
+  ICONS['birds-in-him'] = paint16(function (a) { a.blob(8, 13, 7, 3, 'S'); a.rect(4, 6, 1, 5, 'n'); a.blob(4, 4, 2, 2, 't'); a.rect(10, 5, 1, 6, 'n'); a.blob(10, 3, 3, 3, 't'); a.px(11, 2, 'r'); });
+  ICONS['bookworm'] = paint16(function (a) { a.blob(8, 5, 4, 4, 't'); a.blob(7, 11, 3, 2, 't'); a.blob(9, 14, 3, 1, 't'); a.rect(5, 4, 3, 3, 'w'); a.rect(9, 4, 3, 3, 'w'); a.px(6, 5, 'k'); a.px(10, 5, 'k'); a.rect(7, 9, 2, 2, 'r'); });
+  ICONS['gentle-top'] = paint16(function (a) { a.rect(7, 1, 2, 4, 'n'); a.rect(3, 5, 10, 2, 'r'); a.rect(2, 7, 12, 2, 'y'); a.rect(4, 9, 8, 2, 'b'); a.rect(6, 11, 4, 2, 't'); a.rect(7, 13, 2, 2, 'S'); });
+  ICONS['marks-on-the-wall'] = paint16(function (a) { a.rect(4, 1, 1, 14, 'n'); a.rect(4, 12, 5, 1, 'r'); a.rect(4, 9, 5, 1, 'b'); a.rect(4, 6, 5, 1, 'r'); a.rect(4, 2, 8, 1, 'S'); a.rect(11, 11, 3, 3, 't'); });
   ICONS['dear-smudge'] = paint16(function (a) { a.rect(1, 4, 14, 9, 'w'); a.line(1, 4, 8, 9, 'n'); a.line(14, 4, 8, 9, 'n'); a.blob(8, 9, 1, 1, 'r'); });
-  ICONS['will-be-back'] = paint16(function (a) { a.rect(2, 1, 2, 14, 'n'); a.rect(12, 1, 2, 14, 'n'); a.rect(4, 3, 8, 2, 'n'); a.rect(4, 7, 8, 2, 'n'); a.rect(3, 11, 10, 3, 'p'); a.px(8, 2, 'G'); a.px(7, 3, 'G'); a.px(9, 3, 'G'); });
-  ICONS['back-again'] = paint16(function (a) { a.rect(7, 1, 2, 2, 'E'); a.blob(8, 8, 4, 5, 'G'); a.rect(7, 6, 2, 5, 'w'); a.rect(6, 13, 4, 1, 'E'); a.px(8, 15, 'y'); });
-  ICONS['a-visit'] = paint16(function (a) { a.blob(6, 11, 5, 4, 'G'); a.rect(9, 4, 2, 6, 'G'); a.blob(11, 4, 3, 2, 'G'); a.px(11, 3, 'k'); a.line(8, 2, 9, 3, 'w'); a.rect(14, 11, 1, 4, 'G'); a.blob(14, 10, 1, 1, 'r'); });
+  ICONS['will-be-back'] = paint16(function (a) { a.rect(2, 1, 2, 14, 'n'); a.rect(12, 1, 2, 14, 'n'); a.rect(4, 3, 8, 2, 'n'); a.rect(4, 7, 8, 2, 'n'); a.rect(3, 11, 10, 3, 'p'); a.px(8, 2, 't'); a.px(7, 3, 't'); a.px(9, 3, 't'); });
+  ICONS['back-again'] = paint16(function (a) { a.rect(7, 1, 2, 2, 'E'); a.blob(8, 8, 4, 5, 't'); a.rect(7, 6, 2, 5, 'w'); a.rect(6, 13, 4, 1, 'E'); a.px(8, 15, 'y'); });
+  ICONS['a-visit'] = paint16(function (a) { a.blob(6, 11, 5, 4, 't'); a.rect(9, 4, 2, 6, 't'); a.blob(11, 4, 3, 2, 't'); a.px(11, 3, 'k'); a.line(8, 2, 9, 3, 'w'); a.rect(14, 11, 1, 4, 't'); a.blob(14, 10, 1, 1, 'r'); });
   ICONS['the-other-woody'] = paint16(function (a) { a.rect(1, 9, 5, 3, 'n'); a.rect(4, 6, 2, 3, 'n'); a.rect(5, 5, 2, 2, 'n'); a.rect(10, 9, 5, 3, 'o'); a.rect(10, 6, 2, 3, 'o'); a.rect(9, 5, 2, 2, 'o'); a.rect(0, 13, 16, 2, 'r'); });
   ICONS['butter-mouse'] = paint16(function (a) { a.blob(6, 10, 4, 3, 'y'); a.blob(11, 8, 2, 2, 'y'); a.blob(9, 4, 1, 1, 'y'); a.px(12, 7, 'k'); a.px(14, 9, 'r'); a.line(2, 10, 0, 6, 'o'); });
   ICONS['sugar-ant'] = paint16(function (a) { a.rect(4, 1, 6, 6, 'w'); a.rect(9, 1, 1, 6, 'S'); a.blob(4, 10, 2, 2, 'n'); a.blob(8, 10, 1, 1, 'n'); a.blob(12, 9, 2, 2, 'n'); a.px(13, 8, 'w'); a.line(5, 12, 3, 15, 'E'); a.line(8, 12, 8, 15, 'E'); a.line(11, 12, 13, 15, 'E'); });
   ICONS['bumblebus'] = paint16(function (a) { a.blob(7, 9, 6, 4, 'y'); a.rect(4, 6, 2, 7, 'k'); a.rect(8, 5, 2, 8, 'k'); a.blob(13, 8, 2, 2, 'k'); a.px(14, 7, 'w'); a.blob(6, 3, 3, 1, 'w'); a.rect(5, 13, 3, 2, 'r'); });
-  ICONS['dew-keeper'] = paint16(function (a) { a.blob(7, 5, 4, 4, 'b'); a.px(5, 3, 'w'); a.blob(7, 12, 5, 2, 'G'); a.blob(13, 11, 1, 1, 'k'); a.rect(3, 14, 1, 2, 'k'); a.rect(7, 14, 1, 2, 'k'); a.rect(11, 14, 1, 2, 'k'); });
+  ICONS['dew-keeper'] = paint16(function (a) { a.blob(7, 5, 4, 4, 'b'); a.px(5, 3, 'w'); a.blob(7, 12, 5, 2, 't'); a.blob(13, 11, 1, 1, 'k'); a.rect(3, 14, 1, 2, 'k'); a.rect(7, 14, 1, 2, 'k'); a.rect(11, 14, 1, 2, 'k'); });
   // v54: Lanternfall and the High Pools
   function lanI(id, c) { ICONS[id] = paint16(function (a) { a.rect(7, 1, 2, 2, 'E'); a.blob(8, 8, 4, 5, c); a.rect(7, 6, 2, 5, 'w'); a.rect(6, 13, 4, 1, 'E'); a.px(8, 15, 'y'); }); }
   lanI('own-lantern', 'r'); lanI('lantern-tune', 'o'); lanI('lamp-lighter', 'y'); lanI('lantern-bat', 'n');
@@ -1557,18 +1646,18 @@
   ICONS['toasted-something'] = paint16(function (a) { a.line(3, 15, 9, 7, 'E'); a.blob(10, 5, 3, 4, 'o'); a.px(9, 4, 'y'); a.px(11, 6, 'n'); });
   ICONS['fortune-yesterday'] = paint16(function (a) { a.blob(8, 7, 5, 5, 'b'); a.blob(6, 5, 2, 1, 'w'); a.rect(4, 12, 9, 2, 'y'); a.px(2, 2, 'y'); a.px(14, 3, 'y'); });
   ICONS['right-mask'] = paint16(function (a) { a.blob(8, 9, 5, 5, 'r'); a.line(4, 5, 2, 1, 'w'); a.line(12, 5, 14, 1, 'w'); a.px(6, 8, 'k'); a.px(10, 8, 'k'); a.rect(6, 12, 5, 1, 'k'); });
-  ICONS['wind-up-win'] = paint16(function (a) { a.blob(8, 10, 5, 3, 'G'); a.blob(12, 6, 2, 2, 'G'); a.px(13, 5, 'k'); a.rect(1, 9, 3, 1, 'S'); a.rect(0, 7, 1, 5, 'S'); a.rect(6, 13, 2, 2, 'y'); a.rect(10, 13, 2, 2, 'y'); });
+  ICONS['wind-up-win'] = paint16(function (a) { a.blob(8, 10, 5, 3, 't'); a.blob(12, 6, 2, 2, 't'); a.px(13, 5, 'k'); a.rect(1, 9, 3, 1, 'S'); a.rect(0, 7, 1, 5, 'S'); a.rect(6, 13, 2, 2, 'y'); a.rect(10, 13, 2, 2, 'y'); });
   ICONS['towel-heron'] = paint16(function (a) { a.line(10, 2, 10, 8, 'w'); a.blob(10, 2, 1, 1, 'w'); a.rect(12, 2, 3, 1, 'o'); a.blob(7, 9, 4, 2, 'S'); a.rect(5, 7, 3, 5, 'r'); a.line(7, 12, 7, 15, 'o'); a.px(10, 1, 'k'); });
   ICONS['soap-otter'] = paint16(function (a) { a.blob(7, 11, 5, 3, 'n'); a.blob(13, 9, 2, 2, 'n'); a.px(13, 8, 'k'); a.blob(5, 7, 2, 2, 'w'); a.blob(9, 6, 2, 2, 'w'); a.blob(7, 4, 1, 1, 'w'); a.line(1, 12, 3, 12, 'n'); });
   ICONS['dumpling-cat'] = paint16(function (a) { a.rect(1, 10, 14, 4, 'n'); a.blob(8, 8, 5, 3, 'w'); a.px(4, 4, 'w'); a.px(12, 4, 'w'); a.px(6, 8, 'k'); a.px(10, 8, 'k'); a.px(8, 9, 'r'); a.line(6, 6, 8, 4, 'S'); a.line(10, 6, 8, 4, 'S'); });
   // v53: Embermarch
-  ICONS['smudge-down'] = paint16(function (a) { a.blob(8, 10, 5, 4, 'G'); a.blob(5, 6, 3, 3, 'G'); a.px(4, 6, 'k'); a.px(3, 8, 'w'); a.rect(5, 13, 2, 2, 'G'); a.rect(10, 13, 2, 2, 'G'); a.line(12, 9, 15, 5, 'G'); });
+  ICONS['smudge-down'] = paint16(function (a) { a.blob(8, 10, 5, 4, 't'); a.blob(5, 6, 3, 3, 't'); a.px(4, 6, 'k'); a.px(3, 8, 'w'); a.rect(5, 13, 2, 2, 't'); a.rect(10, 13, 2, 2, 't'); a.line(12, 9, 15, 5, 't'); });
   ICONS['moss-packed'] = paint16(function (a) { a.rect(2, 7, 12, 8, 'p'); a.rect(2, 10, 12, 1, 'y'); a.line(6, 7, 6, 4, 'E'); a.line(10, 7, 10, 4, 'E'); a.rect(6, 4, 5, 1, 'E'); a.rect(12, 2, 2, 5, 'S'); });
-  ICONS['not-a-shawl'] = paint16(function (a) { a.line(1, 3, 7, 9, 'p'); a.line(1, 4, 6, 10, 'p'); a.line(2, 3, 8, 8, 'p'); a.line(15, 3, 9, 9, 'p'); a.line(15, 4, 10, 10, 'p'); a.line(14, 3, 8, 8, 'p'); a.blob(8, 10, 2, 3, 'G'); a.px(8, 7, 'y'); });
-  ICONS['leaning-hill'] = paint16(function (a) { a.blob(8, 13, 7, 6, 'y'); a.rect(0, 14, 16, 2, 'G'); a.px(5, 10, 'k'); a.px(6, 10, 'k'); a.px(10, 7, 'w'); a.px(12, 9, 'w'); });
-  ICONS['hill-turns-over'] = paint16(function (a) { a.blob(8, 11, 7, 4, 'y'); a.rect(0, 14, 16, 2, 'G'); a.line(3, 3, 12, 3, 'o'); a.px(11, 2, 'o'); a.px(11, 4, 'o'); a.px(10, 1, 'o'); a.px(10, 5, 'o'); });
+  ICONS['not-a-shawl'] = paint16(function (a) { a.line(1, 3, 7, 9, 'p'); a.line(1, 4, 6, 10, 'p'); a.line(2, 3, 8, 8, 'p'); a.line(15, 3, 9, 9, 'p'); a.line(15, 4, 10, 10, 'p'); a.line(14, 3, 8, 8, 'p'); a.blob(8, 10, 2, 3, 't'); a.px(8, 7, 'y'); });
+  ICONS['leaning-hill'] = paint16(function (a) { a.blob(8, 13, 7, 6, 'y'); a.rect(0, 14, 16, 2, 't'); a.px(5, 10, 'k'); a.px(6, 10, 'k'); a.px(10, 7, 'w'); a.px(12, 9, 'w'); });
+  ICONS['hill-turns-over'] = paint16(function (a) { a.blob(8, 11, 7, 4, 'y'); a.rect(0, 14, 16, 2, 't'); a.line(3, 3, 12, 3, 'o'); a.px(11, 2, 'o'); a.px(11, 4, 'o'); a.px(10, 1, 'o'); a.px(10, 5, 'o'); });
   ICONS['a-comb-over'] = paint16(function (a) { a.rect(1, 4, 14, 3, 'n'); for (var i = 2; i < 15; i += 2) a.rect(i, 7, 1, 6, 'E'); a.rect(1, 14, 14, 1, 'y'); });
-  ICONS['his-own-size'] = paint16(function (a) { a.blob(4, 5, 2, 2, 'G'); a.blob(11, 4, 2, 2, 'r'); a.blob(4, 12, 2, 2, 'y'); a.blob(12, 11, 2, 2, 'b'); a.px(8, 8, 'w'); a.px(7, 7, 'w'); a.px(9, 7, 'w'); a.px(7, 9, 'w'); a.px(9, 9, 'w'); });
+  ICONS['his-own-size'] = paint16(function (a) { a.blob(4, 5, 2, 2, 't'); a.blob(11, 4, 2, 2, 'r'); a.blob(4, 12, 2, 2, 'y'); a.blob(12, 11, 2, 2, 'b'); a.px(8, 8, 'w'); a.px(7, 7, 'w'); a.px(9, 7, 'w'); a.px(7, 9, 'w'); a.px(9, 9, 'w'); });
   ICONS['tea-thimble'] = paint16(function (a) { a.rect(5, 6, 7, 8, 'S'); a.rect(4, 5, 9, 2, 'w'); a.px(6, 9, 'k'); a.px(8, 9, 'k'); a.px(10, 9, 'k'); a.px(7, 11, 'k'); a.px(9, 11, 'k'); a.px(7, 2, 'w'); a.px(9, 1, 'w'); });
   ICONS['just-in-case'] = paint16(function (a) { a.blob(8, 11, 7, 3, 'n'); a.blob(8, 9, 7, 3, 'o'); a.rect(6, 6, 4, 3, 'y'); a.px(12, 11, 'o'); });
   ICONS['under-the-wing'] = paint16(function (a) { a.line(1, 13, 8, 2, 'o'); a.line(8, 2, 15, 13, 'o'); a.line(4, 13, 8, 3, 'n'); a.line(12, 13, 8, 3, 'n'); a.rect(1, 13, 14, 2, 'y'); a.px(7, 10, 'r'); a.px(9, 10, 'r'); a.rect(7, 11, 3, 1, 'r'); a.px(8, 12, 'r'); });
@@ -1900,7 +1989,7 @@
   var BOOKS = [
     { id: 'griffinwood', t: 'Griffinwood', sub: 'The village, the castle, the Academy,<br>and everything behind their doors', col: '#5a3a8a', band: '#e8b84a' },
     { id: 'isles', t: 'The Isles', sub: 'Brinehaven, Rimeveil, Saltfang<br>and the Cay', col: '#2f7a6a', band: '#c9f3e2' },
-    { id: 'quay', t: 'The Quay and the Old Wood', sub: 'The Quay, the Old Wood, the sunken garden<br>and Applecross Hill', col: '#3f7a3a', band: '#e8d48a' },
+    { id: 'quay', t: 'The Quay and the Old Wood', sub: 'The Quay, Bag-Ending, the Old Wood,<br>the sunken garden and Applecross Hill', col: '#3f7a3a', band: '#e8d48a' },
     { id: 'west', t: 'The West Road', sub: 'Thistledown Way, the Flats<br>and the Rumbleback Mesas', col: '#b0602a', band: '#f2d89a' },
     { id: 'velmarrow', t: 'Velmarrow', sub: 'The city where it always rains,<br>on purpose', col: '#2f5aa0', band: '#a8dcf4' },
     { id: 'north', t: 'The Road North', sub: 'From Mossback Rise to the top<br>of the mountain', col: '#4a5466', band: '#e0bc54' },
@@ -1918,6 +2007,7 @@
     if (r === 'sunken') return e.id.indexOf('garden-') === 0 ? 'quay' : 'velmarrow';   // the sunken garden (Old Wood) and the Sunken Ward share a key
     if (r === 'north') return 'quay';                                                        // 'north' is the Quay; 'north-...' rooms are Mossback Rise
     if (pre(r, ['rimeveil', 'rim', 'pirate', 'cay', 'hulk', 'dive', 'isle']) || r === 'lighthouse' || r === 'cottage-nan' || r === 'cottage-boat') return 'isles';
+    if (r === 'home-parlor' || r === 'home-bedroom' || r === 'home-lookout') return 'quay';      // v56: Bag-Ending
     if (pre(r, ['quay', 'forest', 'hill', 'mill', 'garden'])) return 'quay';
     if (pre(r, ['road', 'flats', 'mesa', 'fort', 'dustspur', 'kettle'])) return 'west';
     if (pre(r, ['canal', 'oldq', 'heights', 'crown', 'velmarrow', 'sunken'])) return 'velmarrow';
@@ -2451,6 +2541,7 @@
     regionOf: function (id) { var e = null; S.eggs.forEach(function (x) { if (x.id === id) e = x; }); return e ? regionOf(e) : null; },
     isOpen: function () { return S.open; },
     // for tests / the lead: riddle and title data (read-only copies)
+    paintIcon: function (g, id, x, y) { (ICONS[id] || ICONS.star).forEach(function (row, j) { for (var i = 0; i < 16; i++) { var c = PAL[(row || '').charAt(i)]; if (c) { g.fillStyle = c; g.fillRect(x + i, y + j, 1, 1); } } }); },   // v56: the same picture, on a shelf (js/home-art.js)
     icon: function (id) { return svgIcon(ICONS[id] ? id : 'star'); },   // inline SVG pixel icon for an egg or creature id
     entries: function () { return S.eggs.map(function (e) { var d = DATA[e.id] || {}; return { id: e.id, title: d.t || e.id, riddle: (d.r || []).slice(), found: !!S.found[e.id], room: e.room || null, book: regionOf(e) }; }); }
   };

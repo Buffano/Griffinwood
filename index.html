@@ -91,6 +91,8 @@
 <script src="js/pirate-visit.js"></script>
 <script src="js/duchess-visit.js"></script>
 <script src="js/cay.js"></script>
+<script src="js/home-art.js"></script>
+<script src="js/home.js"></script>
 <script src="js/northvillage.js"></script>
 <script src="js/northvillage-life.js"></script>
 <script src="js/wood-art.js"></script>
@@ -200,6 +202,7 @@
 <script src="js/interior-march.js"></script>
 <script src="js/interior-lantern.js"></script>
 <script src="js/interior-big.js"></script>
+<script src="js/interior-home.js"></script>
 <script src="js/interior-found.js"></script>
 <script src="js/under-village.js"></script>
 <script src="js/interior-barracks.js"></script>
@@ -647,6 +650,32 @@ const EGGS = [
   {id:'back-again', room:'lantern-maker', label:'A lantern, very small and very green, and a label with two words crossed out.'},
   {id:'a-visit', room:'smudge', label:'One dragon, the size of a church, being the size of a haystack, to look at some tulips.'},
   {id:'the-other-woody', room:'big-toybox', label:'Two small wooden dragons on one cushion, exactly as pleased as each other.'},
+  {id:'who-is-asking', room:'north', label:'An armchair called Mortimer, who has stopped leaning on the door.'},
+  {id:'duck-plates', room:'north', label:'Three roof tiles, swapped for three saucers, with three ducks.'},
+  {id:'too-many-teaspoons', room:'north', label:'A jackdaw, forty-one teaspoons, and a biscuit tin.'},
+  {id:'hello-window', room:'north', label:'The word HELLO, on a very salty window, and what was behind it.'},
+  {id:'squeaky-tune', room:'north', label:'One floorboard that sings, left just as it was.'},
+  {id:'somebody-home', room:'north', label:'A light in the top window, and a boat ringing its bell at it.'},
+  {id:'bag-ending', room:'north', label:'A house of your own, where your bag gets put down at the end of the day.'},
+  {id:'first-sprout', room:'north', label:'A sprout, on the first day it had ever seen.'},
+  {id:'pick-of-the-bunch', room:'north', label:'Something you grew yourself.'},
+  {id:'for-next-door', room:'north', label:'Something out of your garden, given to the neighbors.'},
+  {id:'bag-down', room:'home-parlor', label:'Your bag, put down, at the end of the day.'},
+  {id:'mortimer-shuffles', room:'home-parlor', label:'A chalk square, with a large M in it, and no Mortimer.'},
+  {id:'one-creak', room:'home-parlor', label:'A creak. Then, after a bit, another one.'},
+  {id:'wallpaper-opinion', room:'home-parlor', label:'What Mortimer thinks of the new wallpaper.'},
+  {id:'down-the-back', room:'home-parlor', label:'What was down the back of Mortimer.'},
+  {id:'kettle-knows', room:'home-parlor', label:'A kettle that boils a minute before the knock.'},
+  {id:'knock-knock', room:'home-parlor', label:'Somebody at the door, with something small wrapped up in paper.'},
+  {id:'favorite-biscuit', room:'home-parlor', label:'Exactly the right biscuit.'},
+  {id:'very-large-guest', room:'home-parlor', label:'A very large eye at the window, having its tea.'},
+  {id:'round-window', room:'home-bedroom', label:'A round window, with the whole river going past it.'},
+  {id:'under-the-bed', room:'home-bedroom', label:'Two round yellow eyes, and a very neat pair of slippers.'},
+  {id:'good-night', room:'home-bedroom', label:'A dream you had, in your own bed.'},
+  {id:'lamp-answered', room:'home-lookout', label:'A light, a long way out, saying hello back.'},
+  {id:'the-owners-postcard', room:'home-lookout', label:'A postcard from a long way out.'},
+  {id:'ten-things', room:'home-lookout', label:'Ten things on a shelf, and where every one of them came from.'},
+  {id:'full-shelves', room:'home-lookout', label:'Every shelf full, right to the ends.'},
 ];
 const MAP_EGGS = EGGS.filter(e => !e.room && !e.isle);
 const ISLE_EGGS = EGGS.filter(e => e.isle);

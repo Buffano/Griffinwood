@@ -104,6 +104,8 @@
     if (!landAt(u, v)) return u < QUAY ? 3 : 4;
     if (v < MOAT0) return 5;
     if (u < QUAY + 0.32) return 7;
+    if (v > 22.4 && v < 26.4 && Math.abs(u - 7.45 - Math.sin(v * 1.7) * 0.07) < (v > 25 ? 0.4 : 0.5)) return 2;                                          // v56: the path to the last house (js/home.js)
+    if (v > 23.5 && v < 27.2 && u > 9.2 && u < 15.6) return Math.abs(v - 25.4) < 0.34 ? 2 : 6;                                                      // and its garden
     if (v > 22.4) return u < 8.6 && v < 22.9 ? 7 : 0;
     if (u < 8.6) return 1;
     if (v < 4.6 && u < 13.7) return 2;
@@ -1184,7 +1186,7 @@
   North._findPath = findPath;
   North.kit = function () {
     return { S: S, scene: S.scene, IA: IA, iso: iso, depth: depth, reg: reg, tex: tex, radialTex: radialTex, zone: zone, moveZone: moveZone, say: say, findPath: findPath,
-      world: world, layout: L, doorOf: North.doorOf, boatState: boatState, safe: safe, BM: BM, DEPTH: DEPTH };
+      light: light, stripsOf: stripsOf, snowOf: snowOf, shadow: shadow, world: world, layout: L, doorOf: North.doorOf, boatState: boatState, safe: safe, BM: BM, DEPTH: DEPTH };
   };
 
   // =====================================================================================================
@@ -1215,6 +1217,7 @@
     safe('fx', buildFx);
     safe('zones', buildZones);
     safe('eggs', buildEggs);
+    safe('home', function () { if (GW.Home) GW.Home.onQuay(North.kit()); });     // v56: Bag-Ending, the last house (js/home.js)
     safe('input', installInput);
     S.buildMs = Date.now() - t0;
     setVisibleAll(false);
@@ -1396,6 +1399,7 @@
         var bq = Math.abs(dk.u - L.bridge.a) < 0.75 ? 2.35 : 1.55 + 0.12 * Math.sin(dk.u * 2 + i), dp = iso(dk.u, bq);
         dk.img.setPosition(dp.x, dp.y + 4 + Math.round(Math.sin(time * 0.004 + i)) ).setDepth(depth(dk.u, bq) + 1).setFlipX(dk.dir < 0).setFrame(Math.floor(time / 400 + i) % 6 === 0 ? 'f1' : (i ? 'f0' : 'f1'));
       }
+      if (GW.Home) safe('home', function () { GW.Home.tick(time, dt); });
       if (North.life && North.life.update) North.life.update(time, dt);
     });
   };

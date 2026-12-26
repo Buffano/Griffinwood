@@ -132,6 +132,7 @@
     return 'day';
   }
   Life.PEOPLE = PEOPLE;
+  Life.away = {};                                      // v56: { id: true } while somebody is round at yours (js/home.js), so they are not out here as well
   Life._routeKey = routeKey;
 
   // ---------- sprites ----------
@@ -209,7 +210,8 @@
   }
   function clickPerson(a) {
     a.talk = 2800; a.nline = (a.nline || 0) + 1;
-    K.say(a.img.x, a.img.y - 80, a.p.lines[(a.nline - 1) % a.p.lines.length]);
+    var tip = GW.Home && !GW.Home.all() && a.nline % 3 === 2 && { maudie: '"That last house has been empty for years. Lovely house. There\'s a note on the sign, if you go right to the end of the cobbles."', ottilie: '"There\'s an EMPTY HOUSE at the end," says Ottilie. "It has DUCKS."', corwin: '"I\'d mend that last house myself," says Corwin, "only it says whoever mends it has to keep it, and I\'ve got a boat."' }[a.id];   // v56
+    K.say(a.img.x, a.img.y - 80, tip || a.p.lines[(a.nline - 1) % a.p.lines.length]);
     if (S.opts && typeof S.opts.onInfo === 'function') safe('info', function () { S.opts.onInfo({ id: a.id, name: a.p.name, role: a.p.role, activity: activityOf(a) }); });
   }
   function activityOf(a) {
@@ -253,13 +255,13 @@
       if (a.walking) { if (walkPath(a, dt)) settle(a, a.p.routes[a.rk][a.i]); }
       else { a.dwell -= dt; if (a.dwell <= 0) goStop(a, a.i + 1); }
     } else if (a.talk > 0 && a.anim === 'walk') a.anim = 'idle';
-    var p = K.iso(a.x, a.y), show = a.mode !== 'boat' && a.mode !== 'gone';
+    var p = K.iso(a.x, a.y), show = a.mode !== 'boat' && a.mode !== 'gone' && !Life.away[a.id];
     a.img.setVisible(K.S.active && show).setPosition(Math.round(p.x), Math.round(p.y + 2)).setDepth(K.depth(a.x, a.y) + 5).setAlpha(a.alpha);
     if (show) a.img.setFrame(frameName(a, time + a.phase));
     K.moveZone(a.zone, p.x, p.y - 36); a.zone.off = !show || a.alpha < 0.5;
     // Corwin in his boat
     if (a.id === 'corwin' && BOATMAN) {
-      var bs = K.S.boats && K.S.boats.corwin && K.S.boats.corwin.cur, on = a.mode === 'boat' && bs && bs.phase !== 'away' && bs.phase !== 'home';
+      var bs = K.S.boats && K.S.boats.corwin && K.S.boats.corwin.cur, on = a.mode === 'boat' && bs && bs.phase !== 'away' && bs.phase !== 'home' && !Life.away.corwin;
       BOATMAN.setVisible(K.S.active && !!on);
       if (on) { BOATMAN.setPosition(bs.x + 2, bs.y - 6).setDepth(K.depth(bs.gx, bs.gy) + 3).setFrame(hasFrame(a.key, 'sit-' + (Math.floor(time / 500) % 2)) ? 'sit-' + (Math.floor(time / 500) % 2) : 'idle-down-0').setAlpha(K.S.boats.corwin.img.alpha); }
     }
@@ -376,6 +378,7 @@
     return S.actors.map(function (a) {
       var home = a.p.inside(t), barn = !home && !!(a.p.barn && a.p.barn(t)), boat = !!(a.p.boat && a.p.boat(t));
       var act = boat ? activityOf({ mode: 'boat', id: a.id }) : home ? activityOf({ mode: 'gone', id: a.id }) : barn ? activityOf({ mode: 'gone', id: a.id, door: { barn: true } }) : (a.act || '');
+      if (Life.away[a.id]) return { id: a.id, name: a.p.name, role: a.p.role, activity: 'Round at Bag-Ending, with you', here: false };
       return { id: a.id, name: a.p.name, role: a.p.role, activity: act, here: !home && !boat && !barn };
     });
   };

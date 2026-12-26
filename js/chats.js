@@ -14,6 +14,7 @@
   function ls(k) { return safe(function () { return root.localStorage.getItem(k); }, null); }
   // ---- what you have done
   var DID = {
+    bagending: function () { return GW.Home && GW.Home.all(); },      // v56
     mosshome: function () { return GW.March && GW.March.has('home'); },      // v55
     flame: function () { return GW.March && GW.March.has('flame') && GW.March.has('flown'); }, pzmask: function () { return GW.March && GW.March.has('pz-mask'); }, pzduck: function () { return GW.March && GW.March.has('pz-duck'); },      // v54
     smudge: function () { return GW.March && GW.March.has('awake'); }, flown: function () { return GW.March && GW.March.has('flown'); }, smudgefriends: function () { return GW.March && GW.March.has('friends'); },      // v53
@@ -85,7 +86,9 @@
     { id: 'hill-green', did: 'mosshome', who: [null, null], L: ['There was a hill on the green on Tuesday.', 'There is no hill on the green.', 'Not today.', 'I had my sandwiches on it. It said "You are welcome."'] },
     { id: 'pumpkins-all', did: 'mosshome', who: [null, null], L: ['Somebody has bought all the pumpkins.', 'All of them?', 'In one hand.', 'Then I hope that somebody is making soup.'] },
     { id: 'wave-back', did: 'mosshome', who: [null, null], L: ['I waved at a dragon this morning.', 'And?', 'It waved back. I had to hold on to the lamp post.', 'They are very well brought up.'] },
-    { id: 'moss-proper', did: 'mosshome', who: [null, null], L: ['Mother Moss has been home.', 'I thought THIS was home.', 'She says it is. She says that one is too.', 'That sounds like a lot of washing.'] }
+    { id: 'moss-proper', did: 'mosshome', who: [null, null], L: ['Mother Moss has been home.', 'I thought THIS was home.', 'She says it is. She says that one is too.', 'That sounds like a lot of washing.'] },
+    { id: 'last-house', did: 'bagending', who: [null, null], L: ['There is a light on in the last house on the Quay.', 'There can not be. Nobody lives there.', 'Somebody does now.', 'Oh, good. I never liked it being dark.'] },
+    { id: 'pink-roof', did: 'bagending', who: [null, null], L: ['Have you met the armchair?', 'I sat on him. He sighed.', 'A good sigh, or a bad sigh?', 'He asked when I was coming back.'] }
   ];
 
   function heard() { var h = MEM; try { h = JSON.parse(root.localStorage.getItem(KEY) || 'null') || MEM; } catch (e) { /* private mode */ } return h; }

@@ -837,6 +837,10 @@
     var mgr = S.village.game.scene;
     return !!safe(function () { if (S.modalClose) safe(S.modalClose); S.room = room; mgr.stop(KEY); mgr.start(KEY, { room: room }); safe(function () { mgr.bringToTop(KEY); }); sfx('door'); return true; });
   }
+  function redo() {               // v56: paint the room you are standing in again, as it is now (you have changed the wallpaper: js/interior-home.js)
+    if (!S.open || !S.room) return false; var mgr = S.village.game.scene, room = S.room;
+    return !!safe(function () { mgr.stop(KEY); mgr.start(KEY, { room: room }); safe(function () { mgr.bringToTop(KEY); }); return true; });
+  }
   function close() {
     if (!S.open) return false;
     if (S.modalOpen && S.modalOpen()) { safe(S.modalClose); return true; }   // Esc closes an overlay first
@@ -1427,7 +1431,7 @@
   }
 
   GW.Interior = {
-    install: install, open: open, close: close, go: go, addRoom: addRoom, sight: sight,
+    install: install, open: open, close: close, go: go, redo: redo, addRoom: addRoom, sight: sight,
     isOpen: function () { return !!S.open; },
     time: function () { return timeNow(); },          // v33: the time of day, for room fixtures that change with it
     current: function () { return S.open ? S.room : null; },
