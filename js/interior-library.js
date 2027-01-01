@@ -56,6 +56,17 @@
       '<div style="margin-top:12px;text-align:right;color:#8a5a3a;font-style:italic;font-size:13px">❦ return to the shelf when done</div>');
     L.sfx('page');
   }
+  // the storybook on the stand by the stair: The Duchess's Crown, a page of its own at /storybook/ (repo folder storybook/)
+  function openStorybook() {
+    var box = modalShell('<div style="font-size:13px;color:#8a5a3a;padding-right:34px">A storybook for reading aloud</div>' +
+      '<h2 style="margin:4px 34px 10px 0;font-size:24px;line-height:1.1;color:#6a3a1a">The Duchess’s Crown</h2>' +
+      '<img src="storybook/pages/01.jpg" alt="Sir Bram and Captain Roarick at sea in a washtub, with the castle behind them" style="display:block;width:100%;aspect-ratio:16/9;max-height:28vh;object-fit:cover;object-position:50% 72%;border:3px solid #3a2218;box-sizing:border-box;background:#4c2a88">' +
+      '<p style="margin:12px 0 14px">A washtub, a wooden spoon, a very large harbor, and a crown that is not where it should be. Eighteen pages, and it does all the voices itself.</p>' +
+      '<a id="gw-storybook" href="storybook/" target="_blank" rel="noopener" style="display:block;text-align:center;padding:13px 16px;background:#4c2a88;color:#ffe9a8;border:3px solid #e8b84a;outline:2px solid #3a2218;font-size:19px;font-weight:bold;text-decoration:none">Open the storybook</a>' +
+      '<div style="margin-top:10px;text-align:center;color:#8a5a3a;font-style:italic;font-size:14px">It opens in a new tab. The village will wait.</div>', true);
+    box.querySelector('img').onerror = function () { this.style.display = 'none'; };
+    L.sfx('page');
+  }
   // constellations in a 120x120 eyepiece (original star patterns)
   var CONST = [
     { n: 'The Griffin', s: [[22, 40], [30, 34], [38, 36], [44, 30], [50, 34], [46, 42], [36, 46], [28, 50], [40, 52]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [6, 7], [6, 8]] },
@@ -237,6 +248,15 @@
     poly(g, [[lc[0] - 8, lc[1] - 19], [lc[0], lc[1] - 20], [lc[0], lc[1] - 26], [lc[0] - 7, lc[1] - 25]], '#fbf3da'); poly(g, [[lc[0], lc[1] - 20], [lc[0] + 8, lc[1] - 19], [lc[0] + 7, lc[1] - 25], [lc[0], lc[1] - 26]], '#efe2c0');
     halo(mg, lc[0], lc[1] - 23, 12, '#ffd070', 0.5);
     art.statics.unshift({ id: 'lectern', x: lc[0] - 10, y: lc[1] - 28, w: 20, h: 28, stop: true, fn: function () { openLore(Math.floor(Math.random() * LORE.length)); } });
+    // the storybook stand, front right at the foot of the stair (the book itself is a floating sprite)
+    shadowOn(g, 8.6, 5.2, 10, 4); var bk = P(8.6, 5.2, 0);
+    R(g, bk[0] - 7, bk[1] - 3, 14, 4, OUT); R(g, bk[0] - 6, bk[1] - 3, 12, 3, WOODD); R(g, bk[0] - 6, bk[1] - 3, 12, 1, WOODH);
+    R(g, bk[0] - 3, bk[1] - 12, 6, 10, OUT); R(g, bk[0] - 2, bk[1] - 12, 4, 10, WOOD); R(g, bk[0] - 2, bk[1] - 12, 1, 10, WOODH); R(g, bk[0] - 2, bk[1] - 8, 4, 1, GOLD);
+    R(g, bk[0] - 9, bk[1] - 16, 18, 5, OUT); R(g, bk[0] - 8, bk[1] - 15, 16, 3, '#6a3ab0'); R(g, bk[0] - 8, bk[1] - 15, 16, 1, '#9a6ae0');
+    for (k = 0; k < 6; k++) R(g, bk[0] - 8 + k * 3, bk[1] - 12, 1, 2, GOLD);   // the cloth's gold fringe
+    halo(mg, bk[0], bk[1] - 26, 22, '#ffd070', 0.5);
+    art.storyAt = [bk[0], bk[1] - 17];
+    art.statics.unshift({ id: 'storybook', x: bk[0] - 13, y: bk[1] - 39, w: 26, h: 40, stop: true, fn: function () { openStorybook(); } });
     // furniture with own depth: archivist's desk, two reading desks
     var pieces = {};
     function desk(name, x0, y0, x1, y1, lamp) {
@@ -264,6 +284,12 @@
       else { R(TM.g, bx + 6, 5, 3, 3, GOLD); R(TM.g, bx + 7, 6, 1, 1, OUT); for (var t3 = 0; t3 < 5; t3++) R(TM.g, bx + 3 + t3 * 2, 9, 1, 1, GOLDH); R(TM.g, bx + 4, 4, 1, 1, '#2a4a20'); } }
     art.tomeTex = TM.c;
     var SH = mk(7, 9); poly(SH.g, [[3, 0], [6, 4], [3, 9], [0, 4]], '#b46ae0'); poly(SH.g, [[3, 0], [6, 4], [3, 5]], '#d8b0ff'); R(SH.g, 2, 3, 1, 2, '#ffffff'); art.shardTex = SH.c;
+    var SB = mk(20, 19), bg2 = SB.g;   // the storybook: purple cover, gold corners, a small crown with one blue stone
+    R(bg2, 0, 1, 20, 18, OUT); R(bg2, 1, 2, 3, 16, '#3a1f6a'); R(bg2, 4, 2, 13, 15, '#5a32a0'); R(bg2, 4, 2, 13, 1, '#8a5ad0'); R(bg2, 17, 3, 2, 14, '#efe2c0'); R(bg2, 18, 3, 1, 14, '#c8b890'); R(bg2, 4, 17, 14, 1, '#efe2c0');
+    R(bg2, 1, 4, 3, 1, GOLD); R(bg2, 1, 15, 3, 1, GOLD); [[4, 2], [15, 2], [4, 15], [15, 15]].forEach(function (c) { R(bg2, c[0], c[1], 2, 2, GOLD); });
+    R(bg2, 7, 10, 7, 2, GOLD); R(bg2, 7, 12, 7, 1, GOLDD); R(bg2, 7, 7, 1, 3, GOLD); R(bg2, 13, 7, 1, 3, GOLD); R(bg2, 10, 6, 1, 4, GOLDH); R(bg2, 8, 9, 5, 1, GOLD); R(bg2, 10, 10, 1, 1, '#6ab8ff');
+    art.storyTex = SB.c;
+    var GL = mk(5, 5); R(GL.g, 2, 0, 1, 5, '#ffe9a0'); R(GL.g, 0, 2, 5, 1, '#ffe9a0'); R(GL.g, 2, 2, 1, 1, '#ffffff'); art.glintTex = GL.c;
     ART = art;
     return art;
   }
@@ -323,6 +349,9 @@
       sc.sun = A(sc.add.image(art.orrery[0], art.orrery[1], T0 + 'sun').setDepth(dep(2.7, 2.2) + 0.9));
       sc.tome = A(sc.add.image(art.tomeAt[0], art.tomeAt[1], T0 + 'tome', 'f0').setOrigin(0.5, 1).setDepth(dep(6.7, 6.45))); sc.tomeT = 0; sc.rattleT = 3000;
       sc.shard = A(sc.add.image(art.shardAt[0], art.shardAt[1], T0 + 'shard').setDepth(dep(2.9, 6.35)));
+      cr(sc, T0 + 'story', art.storyTex); cr(sc, T0 + 'glint', art.glintTex);
+      sc.story = A(sc.add.image(art.storyAt[0], art.storyAt[1], T0 + 'story').setOrigin(0.5, 1).setDepth(dep(8.6, 5.2)));
+      sc.storyGl = [0, 1, 2].map(function () { return A(sc.add.image(art.storyAt[0], art.storyAt[1], T0 + 'glint').setDepth(dep(8.6, 5.2) + 1).setAlpha(0)); });
       sc.orrSpin = 0; sc.orrA = 0;
       sc.readers = READERS.map(function (s, i) {
         var sheet = L.paintPerson(s.look), tex = cr(sc, 'gwi-p-' + s.look.key, sheet.c);
@@ -346,6 +375,8 @@
       [16, 11, 7, 16].forEach(function (rr, i) { var a = t * Math.PI * 2 * [1, 3, 7, 0.5][i] + sc.orrA * (i + 1) + i * 1.7; sc.planets[i].setPosition(Math.round(o[0] + Math.cos(a) * rr), Math.round(o[1] + Math.sin(a) * rr * 0.45) - (i === 3 ? 3 : 0)).setDepth(100 + 49 + (Math.sin(a) > 0 ? 1.2 : 0.4)); });
       sc.sun.setAlpha(0.85 + 0.15 * Math.sin(time / 500));
       sc.shard.y = sc.art.shardAt[1] + Math.sin(time / 500) * 1.5; sc.shard.setAngle ? sc.shard.setAngle(Math.sin(time / 700) * 8) : 0;
+      sc.story.y = sc.art.storyAt[1] - 2 - Math.round(1.5 + 1.5 * Math.sin(time / 650));
+      sc.storyGl.forEach(function (q, i) { var p = (time / 2600 + i / 3) % 1, n = Math.floor(time / 2600 + i / 3); q.setPosition(sc.art.storyAt[0] + [-12, 11, -7, 13, 4][(n + i * 2) % 5], Math.round(sc.art.storyAt[1] - 6 - p * 18)).setAlpha(Math.sin(p * Math.PI) * 0.9); });
       sc.rattleT -= dt; if (sc.rattleT <= 0) { sc.rattleT = 4000 + Math.random() * 5000; sc.tomeT = Math.max(sc.tomeT, 500); }
       if (sc.tomeT > 0) { sc.tomeT -= dt; sc.tome.x = sc.art.tomeAt[0] + (Math.floor(time / 40) % 2 ? 1 : -1); sc.tome.setFrame(sc.tomeT > 700 || Math.floor(time / 120) % 2 ? 'f1' : 'f0'); } else { sc.tome.x = sc.art.tomeAt[0]; sc.tome.setFrame('f0'); }
       sc.readers.forEach(function (st, j) {
@@ -382,7 +413,7 @@
         orrery: ['Tick, tock, little worlds.'],
         scope: ['Clear skies tonight. The Lantern is bright.', 'Is that a comet, or a smudge? A smudge. Again.'],
         chart: ['One more star for The Moth.'],
-        click: ['Welcome to the Library. Whisper, browse, and do not feed the chained one.', 'Wenna Quill, Archivist. Lore books glow; the rest just sulk on the shelf.', 'The observatory is up the stair. Do not lean on the telescope.'],
+        click: ['Welcome to the Library. Whisper, browse, and do not feed the chained one.', 'Wenna Quill, Archivist. Lore books glow; the rest just sulk on the shelf.', 'The observatory is up the stair. Do not lean on the telescope.', 'Have you met the storybook by the stair? It reads itself aloud. I have spoken to it about the volume.'],
         arrive: ['Morning, books. Behave.'], leave: ['Lights out. Goodnight, books.']
       }
     }]
