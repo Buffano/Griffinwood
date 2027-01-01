@@ -36,4 +36,7 @@ def bust(m):
 html = re.sub(r'<script src="(js/[^"?]+\.js)"></script>', bust, html)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
+# The Duchess's Crown storybook: a page of its own, copied as it is to <site>/storybook/
+if os.path.isdir(os.path.join(ROOT, 'storybook')):
+    shutil.copytree(os.path.join(ROOT, 'storybook'), os.path.join(OUT, 'storybook'))
 print('js: %d files, %.0f KB -> %.0f KB' % (len(names), before / 1024, after / 1024))

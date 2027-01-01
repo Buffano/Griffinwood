@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Duchess's Crown</title>
+<meta name="claude:search" content="An animated, narrated children's storybook in 18 pages. Readers open the cover, turn pages by swiping or tapping, and hear each page read aloud while the pixel-art picture moves. Has a page list, replay, full screen and a setting that turns pages automatically. Sunset harbor art with parchment text. Also called a picture book, read-along or bedtime story.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1d42">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Duchess's Crown">
+<meta name="description" content="An animated, narrated storybook in 18 pages, from Griffinwood Village.">
+<meta property="og:type" content="book"><meta property="og:title" content="The Duchess's Crown"><meta property="og:description" content="An animated, narrated storybook in 18 pages, from Griffinwood Village."><meta property="og:url" content="https://buffano.github.io/Griffinwood/storybook/"><meta property="og:image" content="https://buffano.github.io/Griffinwood/storybook/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Crimson Text";src:url(CrimsonText-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"Crimson Text";src:url(CrimsonText-SemiBold.ttf);font-weight:600;font-display:swap}
+:root{color-scheme:dark;--night:#2b1d42;--deep:#1d132e;--page:#f0e4c6;--ink:#2e2013;--red:#8f2420;--lamp:#ffc764}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--page);font:19px/1.5 "Crimson Text",Georgia,serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:600 18px/1 "Crimson Text",Georgia,serif;color:var(--ink);background:var(--page);border:0;border-radius:12px;min-height:46px;padding:0 18px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#fff6dd}button:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}button:disabled{opacity:.35;cursor:default}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#cover{position:fixed;inset:0;background:var(--night) url(pages/01.jpg) 36% 50%/cover;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(7vh,env(safe-area-inset-top)) 20px max(6vh,env(safe-area-inset-bottom))}
+#cover h1{margin:0;font-size:clamp(44px,9vmin,96px);line-height:1;font-weight:600;color:#fff4d6;text-shadow:0 2px 0 #5a2346,0 4px 22px #3a1740,0 0 60px #3a1740;text-wrap:balance}
+#cover div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#cover button{font-size:22px;min-height:58px;padding:0 30px;box-shadow:0 5px 0 #6b3c1d,0 12px 30px #1d132e99}
+#resume{background:var(--red);color:#fff1d0}#resume:hover{background:#a72d28}
+@media(max-height:480px){#cover{padding-block:14px}#cover h1{font-size:42px}#cover button{min-height:48px;font-size:19px}}
+</style>
+<section id="cover" aria-label="Cover"><h1>The Duchess’s Crown</h1><div><button id="resume" hidden></button><button id="open">Open the book</button></div></section>
+<style>
+#book{height:100%;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--night)}
+#stage{position:relative;flex:none;width:min(100%,calc((100dvh - 104px)*16/9));aspect-ratio:16/9;overflow:hidden;background:var(--deep);box-shadow:0 10px 50px #120b1f}
+#pages{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#pages::-webkit-scrollbar{display:none}
+#pages img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always;background:var(--deep)}
+#film{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}#film.on{opacity:1}
+#big{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:0 6px 30px #1d132ecc}#big svg{width:40px;height:40px}
+#end{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;max-width:88%;background:var(--page);color:var(--red);border-radius:16px;padding:18px 26px;text-align:center;font-size:30px;font-weight:600;line-height:1.1;box-shadow:0 8px 40px #1d132e}#end button{display:block;margin:12px auto 0;background:var(--red);color:#fff1d0}
+#msg{position:absolute;left:12px;right:12px;bottom:12px;margin:auto;width:fit-content;background:var(--page);color:var(--ink);border-radius:10px;padding:8px 14px;font-size:17px}
+#bar{flex:none;width:min(100%,900px);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 8px}
+#bar>button{display:flex;align-items:center;gap:8px;justify-content:center}#bar .i{width:48px;padding:0;display:grid;place-items:center}#bar .i[hidden]{display:none}#auto{white-space:nowrap}
+#mid{display:flex;gap:8px}
+#where{flex:none;width:min(100%,900px);display:flex;justify-content:center;gap:10px;padding:0 14px;font-size:18px;line-height:1.2;text-align:center}
+#next.go{background:var(--lamp);animation:nod 1.3s ease-in-out infinite}@keyframes nod{50%{transform:translateX(5px)}}
+#auto[aria-pressed=true]{background:var(--lamp)}
+#words{display:none}
+@media(max-aspect-ratio:1/1){#book{justify-content:flex-start;gap:0}#stage{width:100%;box-shadow:none}#where{order:3;width:100%;padding:10px 14px 8px;background:var(--night)}#bar{order:4}
+#words{display:block;flex:1;width:100%;overflow-y:auto;background:var(--page);color:var(--ink);padding:18px max(20px,calc(50% - 300px)) 24px;font-size:clamp(20px,3.2vw,25px);line-height:1.45}#words h2{margin:0 0 10px;color:var(--red);font-size:1.3em;line-height:1.1;text-align:center}#words p{margin:0 0 .6em}}
+@media(max-width:620px){#bar .l{display:none}#bar>button{width:52px;padding:0}#auto{font-size:16px;padding:0 5px;flex:none}#mid{gap:6px}#bar{gap:6px;padding-inline:8px}#bar .i,#bar>button{width:44px;flex:0 1 44px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){#where{display:none}#book{gap:6px}#stage{width:min(100%,calc((100dvh - 60px)*16/9))}#bar{padding-bottom:4px}button{min-height:44px}}
+</style>
+<main id="book" hidden>
+<div id="stage"><div id="pages" tabindex="-1" aria-label="Story pages"></div><video id="film" playsinline preload="auto" disablepictureinpicture></video>
+<button id="big" aria-label="Play this page" hidden><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>
+<div id="end" hidden>The end<button id="again">Read it again</button></div><div id="msg" role="status" hidden></div></div>
+<article id="words" aria-live="polite"></article>
+<div id="where"></div>
+<nav id="bar" aria-label="Book controls"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="l">Back</span></button>
+<div id="mid"><button id="list" class="i" aria-label="All pages"><svg viewBox="0 0 24 24"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg></button><button id="replay" class="i" aria-label="Read this page again"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button><button id="play" class="i" aria-label="Pause"></button><button id="auto" aria-pressed="false">Auto-turn</button><button id="full" class="i" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<button id="next" aria-label="Next page"><span class="l">Next</span><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></nav>
+</main>
+<style>
+#all{width:min(940px,94vw);max-height:88dvh;border:0;border-radius:18px;background:var(--page);color:var(--ink);padding:18px}#all::backdrop{background:#1d132ed9}
+#all header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}#all h2{margin:0;font-size:30px;line-height:1.1;color:var(--red)}#all header button{background:var(--red);color:#fff1d0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+#grid button{background:none;padding:0;text-align:left;line-height:1.2;font-size:17px;border-radius:8px;display:block}#grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px;background:var(--deep)}#grid [aria-current=true] img{outline:4px solid var(--red)}
+</style>
+<dialog id="all" aria-label="All pages"><header><h2>All pages</h2><button id="shut">Close</button></header><div id="grid"></div></dialog>
+<script>
+{
+const story=[
+{
+"t": "Coronation Eve at the Quay",
+"p": [
+"On the eve of the Duchess’s coronation, all of Griffinwood Quay was hung with bunting and lanterns, and two warriors were at sea.",
+"Captain Roarick stood at the bow and pointed at the horizon with his entire arm. Sir Bram sat beside him with a cooking pot on his head.",
+"“BEHOLD!” roared the Captain. “The terror of the seven seas!”",
+"“It’s the harbor,” said Sir Bram.",
+"“It is a VERY large harbor,” said the Captain. “Hard to starboard!”",
+"“Which side is that?”",
+"“The wet one.”"
+]
+},
+{
+"t": "The Crown Crosses the Moat",
+"p": [
+"As the sun went down, a procession crossed the drawbridge: drums, guards, and one very serious steward carrying a small gold crown on a cushion. It had a little gold duck on the front.",
+"“The Duchess’s crown,” whispered Bram.",
+"“Who guards it tonight?” asked Roarick.",
+"“The castle.”",
+"“The castle can’t see the sea.”",
+"They stood up in the tub. “I solemnly vow to guard it from the sea,” said Sir Bram, “and to return Elsie’s tub by Tuesday.”",
+"“Three taps and a purr!” said the Captain. Tap, tap, tap. Purrrr."
+]
+},
+{
+"t": "Geese, Lamps and a Little Boat",
+"p": [
+"That night Dunstan lit his six lamps, in order, and cranked up the drawbridge. “Not because of danger,” he told the boys. “Because of geese.”",
+"The boys were supposed to be in bed. Instead they were on the end of the pier. Bram vowed to stay awake. He managed nearly four minutes.",
+"“Bram!” hissed Roarick. “LOOK!”",
+"Under the castle wall, a tiny boat slid out of the water gate with no splash at all: a small hooded shape at the oars, something lumpy in the bow."
+]
+},
+{
+"t": "The Bells Ring",
+"p": [
+"At dawn, every bell in Griffinwood rang at once. The crown was gone.",
+"The Sergeant stamped down to the Quay and had the guards chain every pier. “No boats in, no boats out, until it is found!”",
+"Corwin looked at his empty nets. Maudie looked at her own, which had nowhere to go. Bram looked at Roarick.",
+"“We saw a rowboat,” Bram whispered.",
+"“We saw a thief,” whispered Roarick. “And we said nothing.”",
+"“We vowed to guard it.”",
+"“Then we sail, Sir Bram.”"
+]
+},
+{
+"t": "HMS Not Sinking",
+"p": [
+"The piers were chained, but nobody had thought to chain the laundry steps.",
+"Elsie Bilberry was pegging out sheets when two small sailors loaded her tub with biscuits, a lantern and a laundry paddle.",
+"“That’s my tub!”",
+"“We’ll bring it back!” said Roarick.",
+"“Will it sink?” asked Elsie.",
+"Bram looked at the tub. “She hasn’t sunk yet,” he said.",
+"Roarick dipped a brush in the whitewash. “Then that is her name.” And on her side he painted, crookedly: HMS NOT SINKING."
+]
+},
+{
+"t": "The Hiccups",
+"p": [
+"The river narrowed, and the river got loud. The Quay children called this stretch the Hiccups.",
+"“Rapids!” cried Roarick, steering with the paddle. “Hard to starboard!”",
+"The tub spun twice. Bram clung to the rim and looked down at the water, which was green, and deep, and went on being deep.",
+"“I am not afraid,” whispered Bram, in a very afraid voice.",
+"A wave slopped in. He pulled off his helmet and bailed. Scoop, splash, scoop. “I solemnly vow,” he panted, “to bail!”",
+"“Hard to port!”",
+"“Which one’s that?”"
+]
+},
+{
+"t": "A Scrap of Paper",
+"p": [
+"Past the last rapid, the tub bumped to a stop on a drowned log.",
+"“We’re stuck!” said Bram.",
+"“We’re docked,” said Roarick. “Dock-ish.”",
+"While Bram pushed with his spoon, Roarick spotted a scrap of paper caught on a twig. It was wet and blotchy and written in a very cross hand: THE CROWN FOR CAPTAIN TALLOW. FOUNDERS’ LIGHT, AT MOONSET.",
+"A small brown feather was stuck to it.",
+"“Who is Captain Tallow?” asked Bram.",
+"“No idea,” said Roarick. “But he sounds expensive.”"
+]
+},
+{
+"t": "The Isles",
+"p": [
+"The river opened into the sea so suddenly that the tub squeaked.",
+"Three islands floated in the haze: Brinehaven with its tidy white lighthouse, crooked old Saltfang Key, and a smudge of fog that they agreed not to look at.",
+"“A crown for a captain,” said Bram slowly. “That’s a trade. Somebody is trading the crown for a prisoner!”",
+"“Founders’ Light,” said Roarick. “Brinehaven has a lighthouse.”",
+"“Gran says the Founders’ Light is the old crooked one on Saltfang,” said Bram. “Nobody goes there.”",
+"“Then we shall.”"
+]
+},
+{
+"t": "Tap, Tap, Tap",
+"p": [
+"The only way to the old lighthouse was through the sea cave under the Key. The tub floated in, and a drip put out the lantern.",
+"“I’m not scared,” said Roarick, from somewhere around the bottom of the tub. “A captain never hides. A captain... waits. Small.”",
+"Bram felt for the wall and tapped it with his spoon. Tap. Tap. Tap.",
+"“Three taps,” he said. “Your turn.”",
+"A purr rumbled through the dark. The taps rang back, higher on the right: a way out."
+]
+},
+{
+"t": "The Gullets Make a Plan",
+"p": [
+"Light flickered ahead. Voices. The boys steered behind a heap of barrels and peeked over the top. In a cavern lit by lanterns, the Gullet gang sat around a table with a fish pie.",
+"“When the little girl brings the crown,” said Boss Gullet, twirling his mustache, “we take it. And we keep Tallow.”",
+"“That’s not fair,” said Big Hake.",
+"“We’re not fair,” said Boss Gullet. “We’re the Gullets.”",
+"“Tactical position,” whispered Roarick.",
+"“It’s a barrel,” whispered Bram.",
+"“Is there more pie?” asked Nipper."
+]
+},
+{
+"t": "Spoon Versus Oar",
+"p": [
+"The boys slipped out of the cave into the dusk, and there, rowing hard, was a small boat. They steered to cut her off. BUMP.",
+"Up stood a girl with an oar. “Get out of my way!”",
+"“Halt!” cried Sir Bram, raising his spoon. “In the name of the Duch—” BONG. Spoon met oar. Oar won.",
+"“You stole the crown!” shouted Roarick.",
+"“I did NOT—” Her chin wobbled. “They’ve got my da. I’m Wren. Captain Tallow is my da. I need the crown to get him back.”"
+]
+},
+{
+"t": "A Fleet of Two",
+"p": [
+"Roarick and Bram looked at each other. Then they told her about the pie.",
+"“They’ll take the crown and keep your father anyway,” said Bram. “They said they’re not fair. They’re the Gullets.”",
+"Wren’s chin went down, then up. “Then I need a plan.”",
+"“We have a warship,” said Roarick.",
+"“It’s a tub,” said Wren.",
+"“HMS Not Sinking,” said Bram. “She hasn’t sunk yet.”",
+"Wren sighed and lashed the Sprat to the tub. “You two are ridiculous.”",
+"“Thank you,” said the Captain."
+]
+},
+{
+"t": "Moonset at the Founders’ Light",
+"p": [
+"At moonset the sky turned the color of a bruise, and a storm blew in. It was a loud storm, but mostly it shouted.",
+"Tub and Sprat bobbed at the foot of the crooked old lighthouse the fishermen called the Founders’ Light, and would soon call something else.",
+"Bram held the rim. “I solemnly vow not to look down,” he said. He looked down. “It’s very down.”",
+"“Eyes on the light, Sir Bram!”",
+"On the rocks by the door, three lanterns swung. The Gullets were waiting."
+]
+},
+{
+"t": "Please",
+"p": [
+"The lighthouse had one door and one small brass plate beside it, and it did not care for shouting.",
+"“OPEN UP!” bellowed Boss Gullet. The door stayed shut.",
+"“OPEN, I SAY!” Nipper kicked it, then hopped on one foot.",
+"Bram stepped out in front of everyone and tipped his pot. “Excuse me,” he said. “Please.”",
+"CREEEAK. The door swung wide. “Thank you, dear,” it creaked. “Do wipe your feet.”",
+"“Hey!” cried Boss Gullet. “That’s OUR door!”",
+"“Not any more,” said Roarick."
+]
+},
+{
+"t": "Bram Holds the Stairs",
+"p": [
+"A stair spiraled up into the dark. “Go!” cried Bram. “I’ll hold the stairs!”",
+"He planted his boots on the third step and raised the lid. The gang charged. Boss Gullet snatched the sack off Wren’s back. BONG! The sack flew up and Wren caught it. “Ow!” BONG! “Ow!”",
+"“I solemnly vow,” said Bram between bongs, “that nobody gets by!”",
+"Upstairs, Roarick, purring loudly in the dark, untied Captain Tallow from a chair and a great many knots."
+]
+},
+{
+"t": "A Careful Truth",
+"p": [
+"Back at the castle, the Duchess sat bareheaded, the crown on a cushion beside her. “Explain,” she said.",
+"Bram stepped forward. “Your Grace, the crown left in a small boat. It was taken by someone the Gullets forced, because they held her father. She brought it back herself. Everything she did, she did because of them.”",
+"The Duchess raised one eyebrow. “That is a very careful way to tell the truth.”",
+"“I practiced in the rapids, Your Grace.”",
+"“Then the Gullets will wash the Quay’s laundry for a year,” she said. “Everyone else may have breakfast.”"
+]
+},
+{
+"t": "Arise, Ser Bram",
+"p": [
+"The next morning, the whole Quay crowded into the castle courtyard, and the Duchess was crowned at last. A very small rain cloud floated over to watch. It rained on her only. She did not mention it.",
+"“Kneel, Bram of the Quay,” she said, and tapped his pot with his own spoon. BONG. “Arise, Ser Bram.”",
+"“I vow,” said Bram, “that the village is safe!”",
+"“Captain Roarick, name your reward.”",
+"“No, thank you,” said Roarick. “A captain’s reward is the horizon.”"
+]
+},
+{
+"t": "To This Day",
+"p": [
+"Captain Tallow offered Roarick a berth on the Winking Herring, and Roarick said yes so fast that his hat fell off.",
+"On the pier, Bram waved his spoon. “Write to me!”",
+"“Three taps and a purr!” called the Captain from the rail.",
+"HMS Not Sinking stayed tied up at the Quay, with her name on her side. To this day she bobs there, and she hasn’t sunk yet. The Quay children still sneak her out on Sundays, and Elsie, hanging out the washing, pretends not to see."
+]
+}
+];
+const $=i=>document.getElementById(i),N=story.length,pad=n=>String(n+1).padStart(2,'0'),film=$('film'),pages=$('pages');
+const ICON={play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>'};
+const save={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let cur=-1,auto=save.get('dc-auto')==='1',timer=0,jumping=false,wanted=false,tried=false,blobUrl='';
+const ahead=document.createElement('video');ahead.muted=true;ahead.preload='auto';
+
+story.forEach((s,i)=>{
+  const im=new Image();im.src=`pages/${pad(i)}.jpg`;im.loading=i<2?'eager':'lazy';im.alt=`Page ${i+1}: ${s.t}. ${s.p.join(' ')}`;im.draggable=false;pages.append(im);
+  const b=document.createElement('button'),t=new Image();t.src=`pages/t${pad(i)}.jpg`;t.loading='lazy';t.alt='';b.append(t,`${i+1}. ${s.t}`);b.onclick=()=>{$('all').close();jump(i)};$('grid').append(b);
+});
+
+function paint(){
+  const playing=!film.paused&&!film.ended;
+  $('play').innerHTML=playing?ICON.pause:ICON.play;$('play').setAttribute('aria-label',playing?'Pause':'Play');
+}
+function start(){
+  wanted=true;$('big').hidden=true;
+  const p=film.play();if(p)p.catch(e=>{if(e.name==='NotAllowedError'){wanted=false;$('big').hidden=false;paint()}});
+}
+function show(i){
+  cur=i;tried=false;clearTimeout(show.t);
+  $('end').hidden=$('msg').hidden=$('big').hidden=true;$('next').classList.remove('go');
+  film.classList.remove('on');film.style.transform='';
+  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=''}
+  if(ahead.dataset.n){delete ahead.dataset.n;ahead.removeAttribute('src');ahead.load()} // stop the early load, so it can't hold up this page
+  film.src=`pages/${pad(i)}.mp4`;start();
+  show.t=setTimeout(()=>{if(cur===i&&wanted&&film.readyState<3){$('msg').textContent='Loading this page…';$('msg').hidden=false}},1500);
+  const s=story[i],w=$('words'),h=document.createElement('h2');h.textContent=s.t;
+  w.replaceChildren(h,...s.p.map(x=>{const p=document.createElement('p');p.textContent=x;return p}));w.scrollTop=0;
+  $('where').textContent=`Page ${i+1} of ${N} · ${s.t}`;
+  $('prev').disabled=i===0;$('next').disabled=i===N-1;
+  [...$('grid').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  save.set('dc-page',i);try{history.replaceState(null,'',`#page-${i+1}`)}catch{}
+}
+const settle=()=>{const w=pages.clientWidth;if(!w)return;const i=Math.max(0,Math.min(N-1,Math.round(pages.scrollLeft/w)));jumping=false;if(i!==cur)show(i);else film.style.transform=''};
+function jump(i){jumping=true;pages.scrollTo({left:i*pages.clientWidth,behavior:'instant'});show(i);setTimeout(()=>jumping=false,80)}
+function turn(d){const i=cur+d;if(i<0||i>=N)return;if(calm.matches)return jump(i);pages.scrollTo({left:i*pages.clientWidth,behavior:'smooth'})}
+function enter(i){$('cover').hidden=true;$('book').hidden=false;jump(i)}
+
+pages.addEventListener('scroll',()=>{if(jumping)return;film.style.transform=`translateX(${cur*pages.clientWidth-pages.scrollLeft}px)`;clearTimeout(timer);timer=setTimeout(settle,110)},{passive:true});
+const size=new ResizeObserver(()=>{if(cur<0)return;jumping=true;pages.scrollTo({left:cur*pages.clientWidth,behavior:'instant'});film.style.transform='';setTimeout(()=>jumping=false,120)});size.observe($('stage'));
+film.addEventListener('playing',()=>{$('msg').hidden=true;film.classList.add('on');paint()});
+film.addEventListener('canplaythrough',()=>{if(cur+1<N&&ahead.dataset.n!=cur+1){ahead.dataset.n=cur+1;ahead.src=`pages/${pad(cur+1)}.mp4`}});
+film.addEventListener('pause',paint);
+film.addEventListener('ended',()=>{wanted=false;paint();if(cur===N-1)$('end').hidden=false;else if(auto)turn(1);else $('next').classList.add('go')});
+film.addEventListener('error',async()=>{ // some browsers need the whole file first
+  const i=cur;if(!film.src||i<0)return;
+  if(!tried){tried=true;try{const r=await fetch(`pages/${pad(i)}.mp4`);if(!r.ok)throw 0;const b=await r.blob();if(cur!==i)return;blobUrl=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));film.src=blobUrl;return start()}catch{}}
+  if(cur===i){$('msg').textContent='This page didn’t load. Check your connection, then tap the replay button.';$('msg').hidden=false}
+});
+const toggle=()=>{if(film.ended||film.error)show(cur);else if(film.paused)start();else{wanted=false;film.pause()}};
+const setAuto=()=>$('auto').setAttribute('aria-pressed',auto);
+$('open').onclick=()=>enter(0);$('big').onclick=start;$('play').onclick=toggle;$('replay').onclick=()=>show(cur);$('again').onclick=()=>jump(0);
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);pages.onclick=toggle;
+$('auto').onclick=()=>{auto=!auto;save.set('dc-auto',auto?1:0);setAuto();if(auto&&film.ended)turn(1)};
+$('list').onclick=()=>{wanted=false;film.pause();$('all').showModal()};$('shut').onclick=()=>$('all').close();$('all').onclick=e=>{if(e.target===$('all'))$('all').close()};
+if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+addEventListener('keydown',e=>{if($('book').hidden||$('all').open)return;
+  if(e.key==='ArrowRight'){e.preventDefault();turn(1)}else if(e.key==='ArrowLeft'){e.preventDefault();turn(-1)}else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
+$('bar').addEventListener('click',e=>{if(e.detail)document.activeElement.blur()}); // so the space bar means pause
+document.addEventListener('visibilitychange',()=>{if(document.hidden)film.pause()});
+const asked=/^#page-(\d+)$/.exec(location.hash),back=asked?asked[1]-1:+(save.get('dc-page')||0);
+if(back>0&&back<N){$('resume').hidden=false;$('resume').textContent=`Go on from page ${back+1}`;$('resume').onclick=()=>enter(back)}
+setAuto();paint();
+}
+</script></body></html>

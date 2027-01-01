@@ -1,0 +1,16 @@
+{
+ "name": "The Duchess's Crown",
+ "short_name": "Duchess's Crown",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2b1d42",
+ "theme_color": "#2b1d42",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
